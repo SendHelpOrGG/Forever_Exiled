@@ -365,6 +365,12 @@ img { display: block; }
 .m-atrium .a-status span:hover { color: var(--text); }
 .m-atrium .a-status { display: flex; align-items: center; justify-content: space-between; padding: 0 96px 0 34px; border-top: 1px solid var(--line); font-size: 9.5px; color: var(--faint); }
 
+/* Watchers, Rare Items, Flasks and Economy are still being built. The bar answers and the plate
+   changes, and everything under it — the columns, the panel, the footer's counts — is left empty
+   rather than wearing the cluster study's numbers under another tab's name. */
+.m-atrium.is-pending .a-body,
+.m-atrium.is-pending .a-status { display: none; }
+
 /* size switcher, character nickname, class icons, uniques switch */
 .m-atrium .a-headline { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .m-atrium .a-sizes { display: flex; gap: 4px; }

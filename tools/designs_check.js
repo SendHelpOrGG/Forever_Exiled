@@ -551,6 +551,39 @@ check('only the plate of the current tab is lit',
   && /transition:\s*opacity\s+\.45s/.test(flat),
   PLATES.length + ' fades, nothing else showing');
 
+/* four of the six destinations are still being built, and must not pretend otherwise */
+{
+  const probe = document.createElement('style');
+  probe.textContent = css;
+  document.head.appendChild(probe);
+  const mock = mockOf('crimson');
+  const navOf = (tab) => mock.querySelector(`[data-nav][data-view="main"][data-tab="${tab}"]`);
+  const built = ['watchers', 'rare', 'flasks', 'economy'].map((tab) => {
+    click(navOf(tab));
+    const body = window.getComputedStyle(mock.querySelector('.a-body')).display;
+    const status = window.getComputedStyle(mock.querySelector('.a-status')).display;
+    const plate = window.getComputedStyle(mock.querySelector(`.a-photo img[data-plate="${tab}"]`)).opacity;
+    const pending = mock.classList.contains('is-pending');
+    const empty = body === 'none' && status === 'none';
+    return { tab, ok: pending && empty && plate === '1', note: `${tab} ${pending ? 'empty' : 'FULL'} plate ${plate}` };
+  });
+  click(navOf('clusters'));
+  const homeText = window.getComputedStyle(mock.querySelector('.a-body')).display;
+  const back = !mock.classList.contains('is-pending') && homeText !== 'none'
+    && window.getComputedStyle(mock.querySelector('.a-status')).display !== 'none';
+  const gear = mock.querySelector('[data-nav][data-view="settings"]');
+  click(gear);
+  const settingsFromPending = mock.classList.contains('view-settings')
+    && window.getComputedStyle(mock.querySelector('.a-settings')).display === 'flex';
+  click(mock.querySelector('[data-return]'));
+  click(navOf('clusters'));
+  probe.remove();
+
+  check('the four destinations still being built answer with an empty page',
+    built.every((b) => b.ok) && back && settingsFromPending,
+    built.map((b) => b.note).join(' · ') + (back ? ' · clusters keeps its page' : ' · clusters did NOT come back'));
+}
+
 check('the layout is written in palette tokens',
   ['accent', 'bg', 'line', 'note', 'mod', 'text', 'muted'].every((n) => token('.m-atrium', n) !== null),
   ['accent', 'bg', 'line', 'note', 'mod', 'text', 'muted'].filter((n) => !token('.m-atrium', n)).join(', ') || 'all present');

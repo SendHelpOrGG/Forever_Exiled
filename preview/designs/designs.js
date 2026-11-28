@@ -442,12 +442,23 @@ function variantSection(v, index) {
 
 /* ============================================================== interactions */
 
+/* Four of the six destinations are still being built. Their tab answers and their plate changes, but
+   the page under the bar is left empty — rather than wearing the cluster study's numbers, its skills
+   and its crafting routes under another tab's name, which reads as a feature that already works. */
+const PENDING = new Set(['watchers', 'rare', 'flasks', 'economy']);
+
+function setTab(mock, tab) {
+  mock.dataset.tab = tab;
+  mock.classList.toggle('is-pending', PENDING.has(tab));
+}
+
 /**
  * Selecting a skill rewrites every hero name in the mock; selecting a combination rewrites the
  * crafting target; the size chips filter the combination list. Same hand-off the real app makes.
  */
 function wireMock(mock) {
   const pickAll = (sel, el) => mock.querySelectorAll(sel).forEach((n) => n.classList.toggle('on', n === el));
+  setTab(mock, mock.dataset.tab || 'clusters');
 
   mock.querySelectorAll('[data-theme]').forEach((b) => {
     const on = mock.classList.contains('t-' + b.dataset.theme);
@@ -468,7 +479,7 @@ function wireMock(mock) {
       pickAll('[data-nav]', nav);
       mock.classList.toggle('view-settings', nav.dataset.view === 'settings');
       /* the plate follows the destination, exactly like the bar highlight does */
-      mock.dataset.tab = nav.dataset.tab || 'clusters';
+      setTab(mock, nav.dataset.tab || 'clusters');
       return;
     }
 
@@ -477,9 +488,9 @@ function wireMock(mock) {
       const main = [...mock.querySelectorAll('[data-nav][data-view="main"]')];
       const back = Math.min(Number(mock.dataset.lastTab || 0), main.length - 1);
       main.forEach((n, i) => n.classList.toggle('on', i === back));
-      if (main[back]) mock.dataset.tab = main[back].dataset.tab || 'clusters';
-      const setTab = mock.querySelector('[data-nav][data-view="settings"]');
-      if (setTab) setTab.classList.remove('on');
+      if (main[back]) setTab(mock, main[back].dataset.tab || 'clusters');
+      const gear = mock.querySelector('[data-nav][data-view="settings"]');
+      if (gear) gear.classList.remove('on');
       return;
     }
 
