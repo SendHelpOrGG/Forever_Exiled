@@ -245,7 +245,7 @@ img { display: block; }
    The action gold is deliberately not in here: it is the third colour, and a third field painted a
    cool palette's faces pink (honey) or a figure's bust lilac (ember). */
 .m-atrium .a-photo s {
-  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: .46;
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: .39;
   background:
     radial-gradient(48% 50% at 80% 30%, var(--note) 0%, transparent 80%),
     radial-gradient(48% 54% at 16% 46%, var(--mod) 0%, transparent 80%);
