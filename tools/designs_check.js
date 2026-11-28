@@ -552,6 +552,30 @@ check('each palette keeps the notables / modifiers split',
   THEMES.every((t) => token(`.m-atrium.t-${t.id}`, 'note') && token(`.m-atrium.t-${t.id}`, 'mod')
     && token(`.m-atrium.t-${t.id}`, 'note') !== token(`.m-atrium.t-${t.id}`, 'mod')));
 
+/* ── the one page that has to sit inside its palette ─────────────────────── */
+
+{
+  // Settings paints its controls — switches, segments, sub-tab rule, action — with --accent, so a
+  // colourless accent left the page with no palette in it at all. Noir therefore wears its gold there.
+  const probe = document.createElement('style');
+  probe.textContent = css;
+  document.head.appendChild(probe);
+  const varIn = (id, sel, name) => window.getComputedStyle(mockOf(id).querySelector(sel)).getPropertyValue(name).trim();
+  const noirGold = varIn('noir', '.a-settings', '--gold');
+  const noirSet = varIn('noir', '.a-settings', '--accent');
+  const noirChrome = varIn('noir', '.a-body', '--accent');
+  const others = THEMES.filter((t) => t.id !== 'noir')
+    .map((t) => [t.id, varIn(t.id, '.a-settings', '--accent'), varIn(t.id, '.a-body', '--accent')]);
+  const untouched = others.every(([, set, frame]) => set === frame && !/^#f4f6f8$/i.test(set));
+  probe.remove();
+
+  check('05 paints its settings controls with the palette gold, not white chrome',
+    noirSet.toLowerCase() === noirGold.toLowerCase()
+    && /^#f4f6f8$/i.test(noirChrome)          // the chrome either side of the page is still white
+    && untouched && others.length === 9,
+    `noir settings ${noirSet} on gold ${noirGold}, chrome ${noirChrome}; ${others.length} others on their own accent`);
+}
+
 /* ── one interaction language, kept ─────────────────────────────────────── */
 
 const hoverInLayout = (css.match(/\.m-atrium[^{},]*:hover/g) || []).length;

@@ -617,6 +617,14 @@ img { display: block; }
 
 /* the splash art is desaturated as well — otherwise the frame is not black and white */
 
+/* Settings paints every control — switches, segments, the sub-tab rule, the action — with --accent,
+   and under noir that accent is white, so the page had no colour in it at all: the one page where the
+   palette read as "no palette". Inside Settings only, noir trades its white accent for the gold the
+   rest of the frame already puts on every value, so the page sits in the palette instead of outside
+   it. The chrome, the type and the hairline stay black and white; the plate behind is untouched. */
+.m-atrium.t-noir .a-settings { --accent: var(--gold); --accent-soft: var(--gold-soft);
+  --accent-hi: var(--gold-soft); --accent-lo: var(--gold); --accent-ink: #120c03; }
+
 /* 06 · neon — three hues, three jobs, on a neutral near-black field: magenta for chrome and
    active fills, cyan for every value and every ranking bar, amber for the one action worth taking.
    Nothing here is tinted; the accents are the only colour the screen has. */
