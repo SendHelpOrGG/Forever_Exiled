@@ -3,9 +3,15 @@
 Economy tab composite: the three golden faces lifted off their black field and set over the supplied
 room photograph.
 
-The faces are the only saturated thing in their frame — the smoke behind them is grey — so the cut is
-made on saturation, not brightness, and the smoke is left behind instead of being carried over as a grey
-cloud. Their own dark crevices are gold-tinted, so they survive the same test and the faces stay solid.
+The faces are the only saturated thing in their frame — the smoke behind them is grey — so the matte is
+built on saturation first and brightness second, and the smoke is left behind instead of being carried
+over as a grey cloud. Their own dark crevices are gold-tinted, so they survive both tests and the faces
+stay solid.
+
+It is a matte, not a cut. Each piece wears a dark rim that is darker and less saturated than the gold it
+frames; a threshold lands inside that rim and slices the silhouette, which is exactly how the first
+version ended up with the orbs' edges chopped flat. Ramps keep the rim, so the pieces stay round, and
+the smoke's faint tint is held back by the same ramp read only near a solid piece.
 
 The background is small: 246×166. It is upscaled hard and left soft on purpose rather than being
 sharpened into halo artefacts — at the size the tab shows it, through a mask and at 70 % opacity, it
@@ -52,22 +58,41 @@ def fill_holes(mask):
     return ImageChops.lighter(mask, holes)
 
 
+def ramp(lo, hi):
+    """A soft 0–255 ramp between two levels, so a matte can be a gradient instead of a cut."""
+    def f(v):
+        if v <= lo:
+            return 0
+        if v >= hi:
+            return 255
+        return int(255 * (v - lo) / (hi - lo))
+    return f
+
+
 def keyed_faces():
     img = Image.open(SRC / 'economy-faces.png').convert('RGB')
     r, g, b = img.split()
     top = ImageChops.lighter(ImageChops.lighter(r, g), b)
     low = ImageChops.darker(ImageChops.darker(r, g), b)
     sat = ImageChops.subtract(top, low)                       # 0 for the grey smoke and the black field
+    luma = img.convert('L')
 
-    # gold *or* bright: a polished face throws white speculars that carry almost no saturation at all,
-    # and cutting on colour alone leaves them as holes
-    gold = sat.point(lambda v: 255 if v > 22 else 0)
-    bright = img.convert('L').point(lambda v: 255 if v > 68 else 0)
-    mask = ImageChops.lighter(gold, bright)
-    mask = mask.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))   # drop the speckles
-    mask = fill_holes(mask)
-    mask = mask.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))    # close the rim
-    mask = mask.filter(ImageFilter.GaussianBlur(1.3))
+    # Ramps, not thresholds. Every piece carries a dark rim, darker than the polished face and barely
+    # more saturated, and a hard cut lands inside that rim — which is how the first version came out
+    # with the orbs' edges chopped off. A soft ramp keeps the rim, so the silhouette stays round. Gold
+    # is measured on saturation and white speculars on brightness, as before, since a polished face
+    # throws highlights that carry almost no colour at all.
+    soft = ImageChops.lighter(sat.point(ramp(10, 36)), luma.point(ramp(58, 100)))
+    hard = soft.point(lambda v: 255 if v >= 96 else 0)
+    hard = hard.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(11))   # drop smoke speckles
+    hard = fill_holes(hard)
+
+    # the ramp only counts within sight of a solid piece: that keeps the smoke's faint tint, and the
+    # specks it leaves in the void, out of the final frame. The extra 7 window is the lip of shadow the
+    # pieces throw onto the field — part of the object to the eye, and missing without it.
+    mask = ImageChops.lighter(ImageChops.multiply(soft, hard.filter(ImageFilter.MaxFilter(21))),
+                              hard.filter(ImageFilter.MaxFilter(7)))
+    mask = mask.filter(ImageFilter.GaussianBlur(1.4))
 
     out = img.convert('RGBA')
     out.putalpha(mask)
