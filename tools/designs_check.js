@@ -521,6 +521,30 @@ check('the art layer is masked away from the type column',
   && /\.m-atrium \.a-photo i \{[^}]*mask-image:\s*var\(--plate-mask\)/.test(flat),
   'one mask, worn by the picture and the tint');
 
+/* the secondaries: the plate is graded by the palette's own complementary pair, not just its accent */
+const secRule = blockOf('.m-atrium .a-photo s');
+const secOpacity = Number((secRule.match(/opacity:\s*([\d.]+)/) || [])[1]);
+const secLayers = THEMES.map((t) => artOf(t.id) && artOf(t.id).querySelector('s'));
+check('the plate takes the palette\u2019s secondaries as a soft complementary grade',
+  secLayers.every(Boolean)
+  && /mix-blend-mode:\s*color/.test(secRule)
+  && /var\(--note\)/.test(secRule) && /var\(--mod\)/.test(secRule)
+  && !/var\(--gold\)/.test(secRule)                  // the third colour belongs to the actions
+  && /mask-image:\s*var\(--plate-mask\)/.test(secRule)
+  && secOpacity > 0.3 && secOpacity < 0.5,           // soft: visible, never a filter
+  `${secLayers.filter(Boolean).length} layers at ${secOpacity} · note + mod, color blend`);
+
+check('the secondary grade sits between the accent and the scrim',
+  THEMES.every((t) => {
+    const photo = artOf(t.id);
+    const accent = photo.querySelector('i');
+    const sec = photo.querySelector('s');
+    const scrim = photo.querySelector('b');
+    if (!accent || !sec || !scrim) return false;
+    const follows = (a, b) => !!(a.compareDocumentPosition(b) & 4);
+    return follows(accent, sec) && follows(sec, scrim);
+  }), 'accent · secondaries · scrim');
+
 check('only the plate of the current tab is lit',
   /\.m-atrium \.a-photo img\[data-plate\] \{[^}]*opacity:\s*0/.test(flat)
   && PLATES.every(([tab]) => new RegExp('\\.m-atrium\\[data-tab="' + tab + '"\\] \\.a-photo img\\[data-plate="' + tab + '"\\]').test(flat))

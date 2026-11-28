@@ -155,6 +155,7 @@ L.atrium = () => {
   <div class="a-photo" aria-hidden="true">
     ${plateArt()}
     <i></i>
+    <s></s>
     <b></b>
   </div>
 

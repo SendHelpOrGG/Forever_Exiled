@@ -202,7 +202,7 @@ img { display: block; }
 /* ── the background ────────────────────────────────────────────────────────────
    Six plates, one per destination, at the subtle step of the study: six <img> carrying the art, an
    <i> that blends the palette's own accent into whichever one is lit with mix-blend-mode: color,
-   and a <b> scrim. The layer sits above the gradient wash (below it a 1440 px painting survives at
+   a second <s> layer of the palette's secondary colours, and a <b> scrim. The layer sits above the gradient wash (below it a 1440 px painting survives at
    about 4 % and disappears) and is masked with a soft core over the open band — beside the title,
    above the cards, left of the panel — that never falls below 30 %, so the art is present across
    the frame and strongest where no text is written. The panel (z-index 1) and the layout
@@ -232,6 +232,23 @@ img { display: block; }
 
 .m-atrium .a-photo i {
   position: absolute; inset: 0; background: var(--accent); opacity: .26; mix-blend-mode: color;
+  -webkit-mask-image: var(--plate-mask); mask-image: var(--plate-mask);
+}
+
+/* The accent gives the plate one hue; the palette's secondaries give it a temperature, and the plate
+   finally reads as lit by the palette instead of merely tinted by it. The pair is the layout's own
+   complement — the notable colour and the cluster-modifier colour, the two hues every palette already
+   holds in opposition — laid as two soft fields flanking the lit core: the notable colour into the
+   upper right, the modifier colour into the left, both fading out well before the frame's edge.
+   'color' blend, so only the hue moves: a field can neither darken a plate nor brighten one, and the
+   strength stays under half, which is what keeps it soft while the plate is still visibly graded.
+   The action gold is deliberately not in here: it is the third colour, and a third field painted a
+   cool palette's faces pink (honey) or a figure's bust lilac (ember). */
+.m-atrium .a-photo s {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: .46;
+  background:
+    radial-gradient(48% 50% at 80% 30%, var(--note) 0%, transparent 80%),
+    radial-gradient(48% 54% at 16% 46%, var(--mod) 0%, transparent 80%);
   -webkit-mask-image: var(--plate-mask); mask-image: var(--plate-mask);
 }
 
