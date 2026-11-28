@@ -4,8 +4,10 @@ Economy tab composite: the three golden faces lifted off their black field and s
 room photograph.
 
 The faces are the only saturated thing in their frame — the smoke behind them is grey — so the matte is
-built on saturation first and brightness second, and the smoke is left behind instead of being carried
-over as a grey cloud. Their own dark crevices are gold-tinted, so they survive both tests and the faces
+built on saturation first, brightness second for the white speculars, and warmth third for the gold that
+has dropped into shadow: the pieces read far redder than blue, the smoke reads slightly bluer than red,
+and that holds all the way down into the dark. The smoke is left behind instead of being carried over as
+a grey cloud. Their own dark crevices are gold-tinted, so they survive both tests and the faces
 stay solid.
 
 It is a matte, not a cut. Each piece wears a dark rim that is darker and less saturated than the gold it
@@ -82,7 +84,14 @@ def keyed_faces():
     # with the orbs' edges chopped off. A soft ramp keeps the rim, so the silhouette stays round. Gold
     # is measured on saturation and white speculars on brightness, as before, since a polished face
     # throws highlights that carry almost no colour at all.
-    soft = ImageChops.lighter(sat.point(ramp(10, 36)), luma.point(ramp(58, 100)))
+    # Gold reflects far more red than blue, and it stays warm in shadow long after it has lost both its
+    # brightness and most of its saturation; the smoke behind the pieces is the opposite, a cool grey
+    # that reads red-minus-blue at or below zero. That one number is what carries the underside of the
+    # pieces — the matte built on saturation and brightness alone cut the middle piece's lower lobe off
+    # where the gold drops into shadow, which is the cropped bottom the eye caught.
+    warm = ImageChops.subtract(r, b)
+    soft = ImageChops.lighter(ImageChops.lighter(sat.point(ramp(10, 36)), luma.point(ramp(58, 100))),
+                              warm.point(ramp(2, 14)))
     hard = soft.point(lambda v: 255 if v >= 96 else 0)
     hard = hard.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(11))   # drop smoke speckles
     hard = fill_holes(hard)
@@ -118,6 +127,15 @@ def build():
     art = art.resize((TARGET_W, int(art.height * k)), Image.LANCZOS)
     x = CENTRE[0] - art.width // 2
     y = CENTRE[1] - art.height // 2
+
+    # A soft dark pocket first. The pieces fade into their own shadow along the bottom: the art gives the
+    # matte almost nothing to hold on to down there, so the edge arrives soft and ragged, and over a lit
+    # photograph that soft edge reads as a cut. Given a dark place to fade into, the same edge is just
+    # shadow, which is what it is.
+    foot = Image.new('L', (W, H), 0)
+    foot.paste(art.split()[3], (x, y))
+    foot = foot.filter(ImageFilter.GaussianBlur(72)).point(lambda v: 255 - int(v * 0.80))
+    bg = ImageChops.multiply(bg, Image.merge('RGB', (foot, foot, foot)))
 
     glow = Image.new('L', (W, H), 0)
     glow.paste(art.split()[3], (x, y))
