@@ -43,6 +43,13 @@ PLATES = [
     ('economy',  TABS / 'economy.jpg',                  (0.0000, 0.0000, 1.0000, 1.0000)),
     ('settings', TABS / 'src' / 'settings-keyart.png',  (0.0278, 0.0000, 0.9443, 1.0000)),
 ]
+# Crops that need to sit lower (or higher) in their plate, as a fraction of the plate's height. The
+# window slides the opposite way up the source by the same amount of *frame*, so the picture drops
+# without resizing the crop. 0.10 = the art moves down a tenth of the frame.
+SHIFT = {
+    'rare': 0.10,
+}
+
 OUT = {
     'watchers': SPLASH / 'tab_watchers_eye.jpg',
     'rare': SPLASH / 'tab_rare_items.jpg',
@@ -52,9 +59,11 @@ OUT = {
 }
 
 
-def plate(src, crop):
+def plate(src, crop, shift=0.0):
     img = Image.open(src).convert('RGB')
     x, y, w, h = crop
+    # slide the window up the source so the art lands lower in the frame, then keep it in bounds
+    y = min(max(0.0, y - shift * h), 1.0 - h)
     box = (round(x * img.width), round(y * img.height),
            round((x + w) * img.width), round((y + h) * img.height))
     img = img.crop(box).resize((W, H), Image.LANCZOS)
@@ -112,7 +121,7 @@ def simulate(img, path):
 
 def main():
     for tab, src, crop in PLATES:
-        img = plate(src, crop)
+        img = plate(src, crop, SHIFT.get(tab, 0.0))
         out = OUT[tab]
         img.save(out, quality=90, optimize=True)
         print(f'{out.name:24s} {img.size[0]}×{img.size[1]}  {out.stat().st_size // 1024} KB')
