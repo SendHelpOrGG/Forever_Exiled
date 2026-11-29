@@ -123,6 +123,29 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             if pattern.search(text):
                 problems.append(f"{path}: '{name}' is declared inside '{container}' but used bare — "
                                 f"write {container}.{name} (CS0246)")
+
+    # A registration is not a resolution. On unpackaged Windows the ms-appx font URI MAUI builds
+    # from an alias never loads and the text stack falls back to the system face without a word, so
+    # the bundled typeface only reaches the screen through the platform family set by
+    # Platforms/Windows/UnpackagedFonts.cs. Dropping the call, or a face from the map, is exactly
+    # the silent fallback this gate exists to stop.
+    entry = "src/ForeverExiled.App/MauiProgram.cs"
+    mapping = "src/ForeverExiled.App/Platforms/Windows/UnpackagedFonts.cs"
+    if entry in sources:
+        if "UnpackagedFonts.Register()" not in sources[entry]:
+            problems.append(f"{entry}: never calls Platforms.Windows.UnpackagedFonts.Register() — "
+                            f"an unpackaged Windows app renders in the system face")
+        declared = re.findall(r'AddFont\(\s*"([^"]+\.ttf)"\s*,\s*"([^"]+)"\s*\)', sources[entry])
+        if declared and mapping not in sources:
+            problems.append(f"{mapping}: missing — it is what turns the registered aliases into a "
+                            f"family the platform can actually load")
+        elif declared:
+            for file, alias in declared:
+                if f'["{alias}"] = "{file}"' not in sources[mapping]:
+                    problems.append(f"{mapping}: no platform family for the '{alias}' alias ({file})")
+            if '}#{' not in sources[mapping]:
+                problems.append(f"{mapping}: never builds the 'file#family' form unpackaged Windows "
+                                f"resolves (the ms-appx URI does not load there)")
     return problems
 
 

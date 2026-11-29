@@ -201,12 +201,26 @@ nothing is the failure being guarded against), and a second item copies the same
 the executable — because the SDK's font target puts them at the root with
 `CopyToPublishDirectory` only, which fills a package and fills `dotnet publish` but leaves the
 **build output** empty, and this app is unpackaged (`WindowsPackageType=None`) and runs from there.
-That one detail is why the fonts survived several passes of "the item is definitely there": it was.
-`tools/check_xaml.py` fails if any `.ttf` in the folder is not an item, if the output copy goes
-missing, or if a registration disappears — and the app no longer relies on the eye:
-`Diagnostics/FontProbe` asks the app package for the font at the four locations MAUI's Windows
-registrar searches, and if none of them has it the footer says **"Inter not in build"** and the
-Output window says where it looked. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so
+That is why the fonts survived several passes of "the item is definitely there": it was.
+
+Being there is still not enough, and that took a fourth pass to learn. For an alias MAUI builds the
+URI `ms-appx:///Inter.ttf`; on unpackaged Windows there is no package to resolve that against, so the
+request fails and the text stack substitutes the system face — silently, per call, with the file
+sitting in plain view. Win2D's `CanvasFontSet` throws in unpackaged apps as well, so even the
+family-name lookup inside MAUI fails quietly. The form unpackaged Windows does understand is a bare
+relative name, `Inter.ttf#Inter`, resolved against the folder the executable is in — the same folder
+the copy above fills. `Platforms/Windows/UnpackagedFonts.Register()`, called from `MauiProgram` under
+`#if WINDOWS`, appends to MAUI's own `Font` mapping for labels and buttons and sets that family after
+MAUI has set the one that cannot load; for a formatted label it walks the runs too, because a span's
+font is mapped on its own and would otherwise put the system face back inside the sentence.
+
+`tools/check_csharp.py` fails if that registration call disappears, if a `<MauiFont>` alias has no
+entry in the map, or if the map stops building the `file#family` form; `tools/check_xaml.py` fails if
+any `.ttf` in the folder is not an item or the output copy goes missing. And the app no longer relies
+on the eye: `Diagnostics/FontProbe` reports through the footer — **"Inter not in build"** when a face is
+missing beside the executable, **"Inter not applied"** when the files are there but no view was ever
+given the family — and says nothing when the typeface is live, writing what it found to the Output
+window instead. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so
 asking a 700 face for Bold is a request to embolden outlines that are already bold — the smeared,
 too-heavy type the app used to show on the wordmark and the size chips, while a 400 face wearing the
 same attribute was faux-bolded into something the stylesheet never asked for. `tools/patch_font_weights.py`

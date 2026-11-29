@@ -28,6 +28,12 @@ public static class MauiProgram
                 fonts.AddFont("InterBold.ttf", "InterBold");
             });
 
+#if WINDOWS
+        // registering is not the same as resolving: an unpackaged Windows app cannot reach a font
+        // through the ms-appx URI MAUI builds, so the platform family is set by hand
+        Platforms.Windows.UnpackagedFonts.Register();
+#endif
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif

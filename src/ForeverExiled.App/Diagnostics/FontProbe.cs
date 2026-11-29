@@ -1,62 +1,60 @@
 using System.Diagnostics;
-using Microsoft.Maui.Storage;
 
 namespace ForeverExiled.App.Diagnostics;
 
 /// <summary>
-/// Whether the app's own typeface is actually in the build.
+/// Whether the app's own typeface is actually on screen.
 ///
-/// Registering a font and shipping it are two different things, and MAUI fails the second one
-/// silently: `ConfigureFonts` records an alias, the Windows font registrar looks for the file in the
-/// app package, and if it is not there the lookup throws, the exception is swallowed with a log
-/// line, and every label quietly renders in the system face. Nothing on screen says so — the app
-/// looks *almost* right, in a narrower, heavier font, and the only way to notice is to compare a
-/// screenshot against the stylesheet by hand.
+/// Registering a font and rendering one are two different things. `ConfigureFonts` records an
+/// alias; on unpackaged Windows the URI that alias turns into never loads (there is no package to
+/// resolve it against), the exception is swallowed with a log line, and every label quietly falls
+/// back to the system face. Nothing on screen says so — the app looks *almost* right, in a
+/// narrower, heavier font — so the footer says it instead, but only when something is wrong.
 ///
-/// So this asks the question directly, using the same four locations MAUI's Windows registrar
-/// searches, in the same order. A font found at any of them is the font the alias will resolve to.
+/// The file has to be beside the executable, because that is what the platform family the mapping
+/// builds (<c>Inter.ttf#Inter</c>) resolves against. And the mapping has to have run, because a
+/// face that is present but never named is a face that is not drawn. Both are asked here.
 /// </summary>
 internal static class FontProbe
 {
-    /// <summary>The places MAUI looks, in its order (FontRegistrar.LoadNativeAppFont).</summary>
-    private static readonly string[] Candidates =
-    {
-        "Inter.ttf",
-        "Assets/Inter.ttf",
-        "Fonts/Inter.ttf",
-        "Assets/Fonts/Inter.ttf",
-    };
-
     /// <summary>
-    /// Returns an empty string when the font is packaged, or a short line naming the fault when it
-    /// is not — short because it is shown in the footer, and the Output window is where the detail
-    /// belongs.
+    /// Returns an empty string when the typeface is in place, or a short line naming the half that
+    /// is missing — short because it is shown in the footer, and the Output window carries the
+    /// detail.
     /// </summary>
     public static async Task<string> VerifyAsync()
     {
-        foreach (var candidate in Candidates)
+        var missing = Platforms.Windows.UnpackagedFonts.MissingFaces();
+        if (missing.Count > 0)
         {
-            try
+            Debug.WriteLine(
+                $"[fonts] {string.Join(", ", missing)} is not beside the executable " +
+                $"({AppContext.BaseDirectory}). Every label is being drawn in the system face. " +
+                "Check the <MauiFont> items and the Content/CopyToOutputDirectory rule in the csproj.");
+
+            return "Inter not in build";
+        }
+
+        // labels map their family at first layout, which is after OnAppearing returns but well
+        // inside this wait; a mapping that has not touched a single view by now is not going to
+        foreach (var _ in Enumerable.Range(0, 30))
+        {
+            if (Platforms.Windows.UnpackagedFonts.Mapped > 0)
             {
-                using var probe = await FileSystem.Current.OpenAppPackageFileAsync(candidate);
-                Debug.WriteLine($"[fonts] Inter is packaged at '{candidate}'; the alias resolves to it.");
+                Debug.WriteLine(
+                    $"[fonts] Inter.ttf#Inter resolved beside the executable; " +
+                    $"{Platforms.Windows.UnpackagedFonts.Mapped} views given the family.");
                 return string.Empty;
             }
-            catch (FileNotFoundException)
-            {
-                // not in this location — the next candidate is where MAUI looks next
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[fonts] probing '{candidate}' raised {ex.GetType().Name}: {ex.Message}");
-            }
+
+            await Task.Delay(20);
         }
 
         Debug.WriteLine(
-            "[fonts] Inter is NOT in the app package. Every label is being drawn in the system face. " +
-            "Check that the csproj still carries <MauiFont Include=\"Resources/Fonts/*\" /> and that " +
-            "the three files are in Resources/Fonts.");
+            "[fonts] the faces are beside the executable but no view was given the family — " +
+            "Platforms.Windows.UnpackagedFonts.Register() is not wired into MauiProgram, or ran after " +
+            "the first page was built.");
 
-        return "Inter not in build";
+        return "Inter not applied";
     }
 }
