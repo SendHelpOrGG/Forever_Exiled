@@ -307,6 +307,19 @@ into `data/`. `tools/check_csharp.py` fails if the shares go back to the league-
 `tools/preview_smoke_test.js` checks that every skill's shares add up to 100 and that a snapshot saved
 against the league count is repaired to 66/34.
 
+A notable's name arrives inside the item text's markup. PoE writes `[id|Name]`, `[id]` when it has no
+display name to offer, and — since poe.ninja changed — `[id]Name`, an id link followed by the name. The
+parser understood the first two, so the third rode into every combination title as
+`[affliction_notable_ancestral_echo]Ancestral Echo`, and the lookups that go by name (the notable's
+effect text, its weight in the pool) all missed. `ClusterJewelParser.ReadableName` now reduces all three
+to the readable half and collapses the whitespace a stripped token leaves behind; `NotableNames.Repair`
+does the same to the names already stored in a snapshot, on load, so an existing league reads correctly
+without another crawler pass. `preview/model.js` carries `readableName` / `repairNotableNames` for the
+same reason it carries the class-share repair. `tools/check_csharp.py` fails if the inline form stops
+being handled, if the stored names stop being repaired, or if a cached snapshot stops going through the
+repair; `tools/preview_smoke_test.js` fails if any rendered combination still shows a bracketed token or
+if a marked-up name is not repaired to its readable form.
+
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the

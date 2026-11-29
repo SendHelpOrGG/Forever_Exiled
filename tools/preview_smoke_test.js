@@ -151,6 +151,23 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('the chip\'s hover states the same share the data holds',
     !topClass || chipTip.includes(fmtPct(topClass.percent)), chipTip);
 
+  /* the item text's markup must never reach a title: poe.ninja started sending a notable as
+     "[affliction_notable_ancestral_echo]Ancestral Echo" and the id rode into every combination */
+  const cardTitles = qa('.a-list .a-card').map((card) => card.textContent).join(' ');
+  check('no combination title carries the item text\'s markup', !/\[[^\]]*\]/.test(cardTitles),
+    (cardTitles.match(/\[[^\]]*\][A-Za-z ]*/g) || []).slice(0, 2).join(' | '));
+
+  const repairedNotables = window.FE_MODEL.repairNotableNames({
+    characters: [{ clusterJewels: [{ notables: [
+      '[affliction_notable_ancestral_echo]Ancestral Echo',
+      '[affliction_notable_sleepless_sentries|Sleepless Sentries]',
+      'Repeater',
+    ] }] }],
+  }).characters[0].clusterJewels[0].notables;
+  check('a stored marked-up notable is repaired to its name',
+    repairedNotables.join(' · ') === 'Ancestral Echo · Sleepless Sentries · Repeater',
+    repairedNotables.join(' · '));
+
   const chips = qa('.a-sizes .a-size');
   check('four size chips: all, large, medium, small', chips.length === 4, chips.map((c) => c.dataset.size).join(' · '));
   check('the chips carry counts', chips.every((c) => /^\d+$/.test(c.querySelector('b').textContent)),

@@ -43,6 +43,7 @@ public static class SampleData
         // repaired here for the same reason a cached league is: shares measured against the
         // skill's league-wide count do not add up to 100
         ClassShares.Repair(document);
+        NotableNames.Repair(document);
         _cached = document;
         return _cached;
     }

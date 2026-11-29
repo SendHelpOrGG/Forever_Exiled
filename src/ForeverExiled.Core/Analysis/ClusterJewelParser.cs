@@ -31,13 +31,24 @@ public static class ClusterJewelParser
         @"^1\s+Added\s+Passive\s+Skill\s+is\s+(?<name>.+)$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    private static readonly Regex BracketTokenRegex = new(
+        @"\[(?<token>[^\[\]]*)\]",
+        RegexOptions.Compiled);
+
+    private static readonly Regex RunsOfWhitespace = new(@"\s+", RegexOptions.Compiled);
+
     /// <summary>
-    /// PoE's advanced item text wraps a notable as <c>[affliction_notable_eye_to_eye|Eye to Eye]</c> — the
-    /// internal id, a pipe, then the name shown in game. Copied straight off the item, that token reached
-    /// the screens as a combination title. This takes the readable half, and falls back to the id with its
-    /// underscores opened out when the text carries no name at all.
+    /// The readable half of a notable, whatever markup the item text arrived in.
+    ///
+    /// PoE marks a passive in three ways and all three have reached the screens:
+    /// <c>[affliction_notable_eye_to_eye]</c> (the id alone), <c>[affliction_notable_eye_to_eye|Eye to Eye]</c>
+    /// (id, pipe, name — what the advanced item text prints) and
+    /// <c>[affliction_notable_eye_to_eye]Eye to Eye</c> (the id as a link with the name printed after it —
+    /// what poe.ninja started sending, which is why combination titles read
+    /// "[affliction_notable_ancestral_echo]Ancestral Echo"). Only the name may survive; an id on its own is
+    /// opened out into words because the game shows nothing better.
     /// </summary>
-    internal static string ReadableName(string raw)
+    public static string ReadableName(string raw)
     {
         var name = (raw ?? string.Empty).Trim();
         if (name.Length == 0)
@@ -45,13 +56,22 @@ public static class ClusterJewelParser
             return name;
         }
 
-        // [id|Name] / [Name] / [id|Name|...]: the last pipe-separated part is what the game prints
-        if (name.StartsWith('[') && name.EndsWith(']'))
+        var tokens = BracketTokenRegex.Matches(name);
+        if (tokens.Count > 0)
         {
-            name = name[1..^1];
-            var parts = name.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            name = parts.Length > 0 ? parts[^1] : name;
+            var onlyToken = tokens.Count == 1 && tokens[0].Index == 0 && tokens[0].Length == name.Length;
+            name = onlyToken
+                // [id|Name] / [Name] / [id|Name|...]: the last pipe-separated part is what the game prints
+                ? ReadableToken(tokens[0].Groups["token"].Value)
+                // [id]Name: the id is a link the text repeats, the name after it is the notable
+                : BracketTokenRegex.Replace(name, match =>
+                {
+                    var parts = SplitToken(match.Groups["token"].Value);
+                    return parts.Length > 1 ? parts[^1] : string.Empty;
+                });
         }
+
+        name = RunsOfWhitespace.Replace(name, " ").Trim();
 
         if (name.Contains('_') && !name.Contains(' '))
         {
@@ -60,6 +80,15 @@ public static class ClusterJewelParser
         }
 
         return name.Trim();
+    }
+
+    private static string[] SplitToken(string token) =>
+        token.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static string ReadableToken(string token)
+    {
+        var parts = SplitToken(token);
+        return parts.Length > 0 ? parts[^1] : string.Empty;
     }
 
     private static readonly Regex EffectRegex = new(

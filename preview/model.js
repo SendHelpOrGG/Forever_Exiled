@@ -1131,6 +1131,57 @@ function selectCombo(index) {
   if (index >= 0 && index < (state.combos || []).length) state.selectedCombo = index;
 }
 
+/** The readable half of a notable, whatever markup the item text arrived in: `[id|Name]`, `[id]Name`
+ *  and `[id]` all reduce to the name (or to the id opened out into words). The app's
+ *  ClusterJewelParser.ReadableName is the same rule; poe.ninja started sending the linked form and it
+ *  reached the combination titles as "[affliction_notable_ancestral_echo]Ancestral Echo". */
+function readableName(raw) {
+  let name = String(raw == null ? '' : raw).trim();
+  if (!name) return name;
+  const tokens = [...name.matchAll(/\[([^\[\]]*)\]/g)];
+  if (tokens.length) {
+    const only = tokens.length === 1 && tokens[0].index === 0 && tokens[0][0] === name;
+    name = only
+      ? readableToken(tokens[0][1])
+      : name.replace(/\[([^\[\]]*)\]/g, (_all, token) => {
+          const parts = splitToken(token);
+          return parts.length > 1 ? parts[parts.length - 1] : '';
+        });
+  }
+  name = name.replace(/\s+/g, ' ').trim();
+  if (name.includes('_') && !name.includes(' ')) {
+    name = name.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  return name.trim();
+}
+
+function splitToken(token) {
+  return String(token).split('|').map((part) => part.trim()).filter(Boolean);
+}
+
+function readableToken(token) {
+  const parts = splitToken(token);
+  return parts.length ? parts[parts.length - 1] : '';
+}
+
+/** Snapshots saved by an older build hold those marked-up names, and the counts/ids are intact, so the
+ *  names are repaired on load the way the app repairs them in NotableNames.Repair. */
+function repairNotableNames(snapshot) {
+  for (const character of (snapshot && snapshot.characters) || []) {
+    for (const jewel of character.clusterJewels || []) {
+      const seen = new Set();
+      jewel.notables = (jewel.notables || [])
+        .map(readableName)
+        .filter((name) => {
+          if (!name || seen.has(name.toLowerCase())) return false;
+          seen.add(name.toLowerCase());
+          return true;
+        });
+    }
+  }
+  return snapshot;
+}
+
 /** Shares measured against a skill's league-wide build count do not add up to 100: the ladder gives
  *  a page of builds, so dividing that page by the whole population turned a 34% class into 5%.
  *  Snapshots written by an older build carry those figures, and the counts were never diluted, so
@@ -1165,6 +1216,7 @@ async function loadSnapshot() {
   }
 
   repairClassShares(snapshot);
+  repairNotableNames(snapshot);
 
   await Promise.all([loadGemIndex(), loadNotableText(), loadNotableWeights(), loadTagColors(), loadCurrencyCosts()]);
 
@@ -1183,4 +1235,6 @@ window.FE_MODEL = {
   get state() { return state; },
   get SIZES() { return SIZES; },
   repairClassShares,
+  repairNotableNames,
+  readableName,
 };

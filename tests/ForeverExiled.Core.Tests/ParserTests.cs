@@ -377,6 +377,77 @@ public class SearchResponseParserTests
 
 public class ClusterJewelParserTests
 {
+    [Theory]
+    [InlineData("Eye to Eye", "Eye to Eye")]
+    [InlineData("[affliction_notable_eye_to_eye|Eye to Eye]", "Eye to Eye")]
+    [InlineData("[affliction_notable_eye_to_eye]Eye to Eye", "Eye to Eye")]
+    [InlineData("[affliction_notable_eye_to_eye]", "Affliction Notable Eye To Eye")]
+    [InlineData("[affliction_notable_eye_to_eye] Eye to Eye", "Eye to Eye")]
+    public void A_notable_is_read_without_the_item_texts_markup(string raw, string expected) =>
+        Assert.Equal(expected, ClusterJewelParser.ReadableName(raw));
+
+    [Fact]
+    public void A_linked_notable_id_never_reaches_the_combination_title()
+    {
+        // poe.ninja started sending "1 Added Passive Skill is [id]Name", and the id rode into the
+        // title: "[affliction_notable_ancestral_echo]Ancestral Echo"
+        var jewel = ClusterJewelParser.Parse(
+            "Medium Cluster Jewel",
+            "Entropy Prism",
+            "rare",
+            84,
+            new[] { "Adds 4 Passive Skills", "Added Small Passive Skills grant: 12% increased Chaos Damage over Time" },
+            new[]
+            {
+                "1 Added Passive Skill is [affliction_notable_ancestral_echo]Ancestral Echo",
+                "1 Added Passive Skill is [affliction_notable_sleepless_sentries]Sleeple",
+            },
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            fractured: false,
+            corrupted: false);
+
+        Assert.NotNull(jewel);
+        Assert.Equal(new[] { "Ancestral Echo", "Sleeple" }, jewel!.Notables);
+        Assert.Equal("Ancestral Echo + Sleeple", jewel.ComboLabel);
+        Assert.DoesNotContain("[", jewel.ComboLabel);
+    }
+
+    [Fact]
+    public void Repairing_a_stored_snapshot_strips_the_markup_from_its_notables()
+    {
+        var document = new SnapshotDocument
+        {
+            Characters = new List<CharacterSnapshot>
+            {
+                new()
+                {
+                    Name = "Jimmywinzwa",
+                    ClassName = "Hierophant",
+                    ClusterJewels = new List<ClusterJewel>
+                    {
+                        new()
+                        {
+                            Size = ClusterSize.Medium,
+                            Notables = new List<string>
+                            {
+                                "[affliction_notable_ancestral_echo]Ancestral Echo",
+                                "[affliction_notable_ancestral_echo|Ancestral Echo]",
+                                "[affliction_notable_sleepless_sentries]Sleeple",
+                            },
+                        },
+                    },
+                },
+            },
+        };
+
+        NotableNames.Repair(document);
+
+        var notables = document.Characters[0].ClusterJewels[0].Notables;
+        Assert.Equal(new[] { "Ancestral Echo", "Sleeple" }, notables);
+        Assert.DoesNotContain(notables, NotableNames.HasMarkup);
+    }
+
     [Fact]
     public void Parses_a_medium_cluster_with_two_notables_and_an_effect_fracture()
     {

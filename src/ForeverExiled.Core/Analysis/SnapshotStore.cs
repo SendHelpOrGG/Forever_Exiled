@@ -45,6 +45,8 @@ public sealed class SnapshotStore
             if (document is not null)
             {
                 ClassShares.Repair(document);
+                // and names saved while the parser kept the item text's [id] markup attached
+                NotableNames.Repair(document);
             }
 
             return document;

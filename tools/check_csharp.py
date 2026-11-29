@@ -189,6 +189,29 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             problems.append(f"{shares}: ClassShares.Repair is gone, so a cached snapshot keeps the "
                             f"diluted shares it was saved with")
 
+    # a notable arrives in the item text as `[id|Name]`, `[id]` or `[id]Name`, and only the name may
+    # reach a screen. The last form is what poe.ninja started sending, and every combination title
+    # read "[affliction_notable_ancestral_echo]Ancestral Echo" until the parser learned it — so the
+    # inline shape, not just the wholly-bracketed one, has to stay handled.
+    parser = "src/ForeverExiled.Core/Analysis/ClusterJewelParser.cs"
+    names = "src/ForeverExiled.Core/Analysis/NotableNames.cs"
+    store = "src/ForeverExiled.Core/Analysis/SnapshotStore.cs"
+    if parser in sources:
+        body = sources[parser]
+        if "BracketTokenRegex.Replace(" not in body:
+            problems.append(f"{parser}: ReadableName only understands a notable that is entirely "
+                            f"bracketed, so `[id]Name` keeps its id and a combination title reads "
+                            f"\"[affliction_notable_ancestral_echo]Ancestral Echo\"")
+        if "RunsOfWhitespace" not in body:
+            problems.append(f"{parser}: the whitespace left behind by a stripped token is no longer "
+                            f"collapsed, so a name can print with a leading gap")
+    if parser in sources and names not in sources:
+        problems.append(f"{names}: missing — nothing repairs the marked-up names already stored in a "
+                        f"snapshot, and the screens read those")
+    if store in sources and "NotableNames.Repair(" not in sources[store]:
+        problems.append(f"{store}: a cached snapshot is no longer repaired, so a league saved with "
+                        f"marked-up notables keeps showing \"[affliction_notable_...]\" titles")
+
     # MAUI's Windows CharacterSpacing conversion assumes a 16px em (pt * 0.0624), so a stylesheet's
     # em value has to be applied on the platform control instead of passed through the property
     tracking = "src/ForeverExiled.App/Platforms/Windows/EmCharacterSpacing.cs"
