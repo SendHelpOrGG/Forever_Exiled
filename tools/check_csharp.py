@@ -180,6 +180,114 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     return problems
 
 
+def split_top_level(text: str) -> list[str]:
+    """Split an argument list on its own commas, ignoring nested brackets and strings."""
+    parts: list[str] = []
+    depth = 0
+    quoted = False
+    current: list[str] = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if quoted:
+            current.append(char)
+            if char == "\\" and index + 1 < len(text):
+                current.append(text[index + 1])
+                index += 2
+                continue
+            if char == '"':
+                quoted = False
+            index += 1
+            continue
+        if char == '"':
+            quoted = True
+            current.append(char)
+        elif char in "([{<":
+            depth += 1
+            current.append(char)
+        elif char in ")]}>":
+            # '>' only closes a generic when something opened it; the counter takes care of it
+            if char != ">" or depth > 0:
+                depth = max(0, depth - 1)
+            current.append(char)
+        elif char == "," and depth == 0:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+        index += 1
+    tail = "".join(current)
+    if tail.strip(" \t\r\n"):
+        parts.append(tail)
+    return parts
+
+
+def matching_paren(text: str, open_index: int) -> int:
+    """Index just past the ')' that closes the '(' at open_index, or -1."""
+    depth = 0
+    quoted = False
+    index = open_index
+    while index < len(text):
+        char = text[index]
+        if quoted:
+            if char == "\\":
+                index += 2
+                continue
+            if char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+        index += 1
+    return -1
+
+
+def check_constructor_arity(sources: dict[str, str]) -> list[str]:
+    """`new T(...)` must pass as many arguments as T's constructors accept.
+
+    A new parameter on a constructor is invisible until something calls it: the sources said
+    `new ComboItem(combo, rank, sample, max, showSkills: false, SelectCraftCombo)` and the
+    compiler answered CS1503 at three call sites in two files, one of which the change never
+    touched. Reading the call sites is what a build does; this does a narrow version of it.
+    """
+    constructors: dict[str, tuple[int, float, bool]] = {}
+    for text in sources.values():
+        for match in re.finditer(r"(?m)^\s*(?:public|internal|protected|private)\s+(\w+)\s*\(", text):
+            name = match.group(1)
+            if name in {"if", "for", "while", "switch", "catch", "using", "return", "foreach", "new"}:
+                continue
+            end = matching_paren(text, match.end() - 1)
+            if end < 0:
+                continue
+            params = split_top_level(text[match.end():end - 1])
+            required = sum(1 for param in params if "=" not in param)
+            variadic = any("params " in param for param in params)
+            low, high, has_params = constructors.get(name, (required, len(params), False))
+            constructors[name] = (min(low, required), max(high, len(params)), has_params or variadic)
+
+    problems: list[str] = []
+    for name, (low, high, variadic) in sorted(constructors.items()):
+        for text_path, text in sources.items():
+            for match in re.finditer(rf"\bnew\s+{re.escape(name)}\s*\(", text):
+                end = matching_paren(text, match.end() - 1)
+                if end < 0:
+                    continue
+                count = len(split_top_level(text[match.end():end - 1]))
+                if count < low or (not variadic and count > high):
+                    row = text[:match.start()].count("\n") + 1
+                    expected = f"{low}" if low == high else f"{low}-{high}"
+                    problems.append(
+                        f"{text_path}:{row}: `new {name}(...)` passes {count} argument(s) but "
+                        f"{name} takes {expected} (CS1503/CS1729) - a signature changed and this call "
+                        f"did not follow")
+    return problems
+
+
 def main() -> int:
     parser = Parser(LANGUAGE)
     files = sorted(p for p in ROOT.rglob("*.cs") if "/obj/" not in str(p) and "/bin/" not in str(p))
@@ -327,7 +435,10 @@ def main() -> int:
             for (row, col), kind, snippet in problems[:6]:
                 text = snippet.decode("utf-8", "replace").replace("\n", "\\n")
                 print(f"  {row + 1}:{col + 1}  {kind}  {text}")
-    semantic = semantic_pass({str(path.relative_to(ROOT)): path.read_text(encoding="utf-8") for path in files})
+    sources = {str(path.relative_to(ROOT)): path.read_text(encoding="utf-8") for path in files}
+    semantic = semantic_pass(sources) + check_constructor_arity(
+        {name: text for name, text in sources.items()
+         if (name.replace("\\", "/").startswith("src/") or "/src/" in name.replace("\\", "/"))})
     for problem in semantic:
         print("  " + problem)
 

@@ -324,6 +324,8 @@ public sealed class MetaAnalyzer
 
         public string TopBuildClass { get; private set; } = string.Empty;
 
+        public int TopBuildLevel { get; private set; }
+
         public void Add(CharacterSnapshot build, ClusterJewel jewel)
         {
             BuildCount++;
@@ -335,6 +337,7 @@ public sealed class MetaAnalyzer
                 TopBuildName = build.Name;
                 TopBuildAccount = build.Account;
                 TopBuildClass = build.ClassName;
+                TopBuildLevel = build.Level;
             }
 
             var passives = jewel.Passives.HasValue
@@ -372,6 +375,7 @@ public sealed class MetaAnalyzer
                 TopBuildName = TopBuildName,
                 TopBuildAccount = TopBuildAccount,
                 TopBuildClass = TopBuildClass,
+                TopBuildLevel = TopBuildLevel,
                 GrantType = _grants.Count > 0 ? _grants.MaxBy(kv => kv.Value).Key : _sample.GrantType,
                 PassivesLabel = _passives.Count > 0 ? _passives.MaxBy(kv => kv.Value).Key : "unknown passives",
                 EffectPercent = _effects.Count > 0 ? _effects.MaxBy(kv => kv.Value).Key : 0,

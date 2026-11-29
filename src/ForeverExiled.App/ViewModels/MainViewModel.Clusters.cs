@@ -196,24 +196,10 @@ public partial class MainViewModel
 
         var maxBuilds = combos.Count > 0 ? combos.Max(c => c.BuildCount) : 0;
         var rank = 1;
-
-        // the combination knows the top build's class but not its level, and the study's
-        // character chip reads "SLAYER · LVL 97" — so look the build up in the skill's sample
-        var levels = (skill?.Stat.TopBuilds ?? new List<BuildRef>())
-            .Where(build => build.Name.Length > 0)
-            .GroupBy(build => build.Name, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.First().Level, StringComparer.OrdinalIgnoreCase);
-
         var cards = combos
             .Take(10)
             .Select(combo => new ComboItem(
-                combo,
-                rank++,
-                profile?.SampledBuilds ?? 0,
-                maxBuilds,
-                showSkills: false,
-                levels.TryGetValue(combo.TopBuildName, out var level) ? level : 0,
-                SelectCraftCombo))
+                combo, rank++, profile?.SampledBuilds ?? 0, maxBuilds, showSkills: false, SelectCraftCombo))
             .ToList();
 
         // one assignment, so the stack lays out once rather than once per card

@@ -143,6 +143,12 @@ public sealed class ClusterCombo
 
     public string TopBuildName { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The character level of that build. The study's character chip prints it ("SLAYER · LVL 97"),
+    /// and the combination is the only thing the card knows, so the level travels with it.
+    /// </summary>
+    public int TopBuildLevel { get; set; }
+
     public string TopBuildAccount { get; set; } = string.Empty;
 
     public string TopBuildClass { get; set; } = string.Empty;

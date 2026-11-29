@@ -277,7 +277,7 @@ public sealed partial class SkillCardItem : ObservableObject
 /// <summary>A ranked cluster-jewel combination card.</summary>
 public sealed partial class ComboItem : ObservableObject
 {
-    public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, int topBuildLevel = 0, Action<ComboItem>? onSelected = null)
+    public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, Action<ComboItem>? onSelected = null)
     {
         Combo = combo;
         Rank = rank;
@@ -296,13 +296,13 @@ public sealed partial class ComboItem : ObservableObject
         TopBuildClassText = combo.TopBuildClass;
         TopBuildClassImage = Palette.ImageForAscendancy(combo.TopBuildClass);
 
-        // The study's character chip reads "class · lvl N" in caps. The class lives on the
-        // combination; the level lives on the build, so the caller hands it over. Uppercased
-        // here because the app has no text-transform and the face is the caps one.
+        // The study's character chip reads "class · lvl N" in caps. Uppercased here because the
+        // app has no text-transform and the face is the caps one. Both halves come from the
+        // combination: that is the only object the card and the meta list share.
         TopBuildMeta = combo.TopBuildClass.Length == 0
             ? string.Empty
-            : topBuildLevel > 0
-                ? combo.TopBuildClass.ToUpperInvariant() + " · LVL " + topBuildLevel
+            : combo.TopBuildLevel > 0
+                ? combo.TopBuildClass.ToUpperInvariant() + " · LVL " + combo.TopBuildLevel
                 : combo.TopBuildClass.ToUpperInvariant();
         SkillsText = showSkills ? string.Join("  ·  ", combo.Skills) : string.Empty;
         ShowSkills = showSkills && combo.Skills.Count > 0;

@@ -289,6 +289,12 @@ rather than emptied when nothing is picked. `tools/check_xaml.py` fails on the o
 on a row that stopped repeating over `SelectedSkillClassChips`, on a chip whose name is conditional, and
 on a tooltip that lost the words "of this skill's builds".
 
+Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
+landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
+now counts: for every constructor the tree declares it records the argument range (defaults widen the
+floor, `params` removes the ceiling) and checks every `new T(...)` against it, so a signature that moves
+without its call sites is a named file and line rather than a build round trip.
+
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the
