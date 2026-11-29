@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ForeverExiled.Core.Analysis;
 
@@ -62,19 +64,51 @@ public static class GemTags
         using var stream = assembly.GetManifestResourceStream(ResourceName);
         if (stream is null)
         {
+            Debug.WriteLine($"[tags] {ResourceName} is not in the build - every gem will show no tags");
             return new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         }
 
         using var reader = new StreamReader(stream);
-        var document = JsonSerializer.Deserialize<Document>(reader.ReadToEnd());
+        Document? document;
+        try
+        {
+            document = JsonSerializer.Deserialize<Document>(reader.ReadToEnd(), Options);
+        }
+        catch (JsonException ex)
+        {
+            Debug.WriteLine($"[tags] {ResourceName} could not be read: {ex.Message}");
+            document = null;
+        }
 
-        return document?.Gems is { Count: > 0 } gems
-            ? new Dictionary<string, string[]>(gems, StringComparer.OrdinalIgnoreCase)
-            : new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        if (document?.Gems is not { Count: > 0 } gems)
+        {
+            // the failure that shipped once: the file was there, the property was not bound, and
+            // every gem quietly lost its tags. Say so rather than rendering an empty line.
+            Debug.WriteLine($"[tags] {ResourceName} parsed to no gems - the byline will show the " +
+                            "damage type alone");
+            return new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        Debug.WriteLine($"[tags] {gems.Count} gems loaded from {ResourceName}");
+        return new Dictionary<string, string[]>(gems, StringComparer.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// The resource is camelCase (`gems`, `_source`) and the property is PascalCase, and
+    /// <see cref="JsonSerializer"/> matches property names case-sensitively by default: without
+    /// this the file deserialized to an empty dictionary and no gem had tags. The attribute on the
+    /// property does the work; this is the same promise for anything else in the file.
+    /// </summary>
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
 
     private sealed class Document
     {
+        [JsonPropertyName("gems")]
         public Dictionary<string, string[]> Gems { get; set; } = new();
     }
 }

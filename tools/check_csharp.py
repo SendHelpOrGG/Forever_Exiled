@@ -259,6 +259,29 @@ def main() -> int:
                 row = text[:match.start()].count("\n")
                 problems.append(((row, 0), message, match.group(0).encode("utf-8")))
 
+        # System.Text.Json matches property names case-sensitively by default, so a camelCase file
+        # whose class says "Gems" deserializes to an empty object and says nothing. Every call here
+        # has to pass options (or carry [JsonPropertyName]); this was a real defect: the gem-tag
+        # table loaded as zero gems and every gem lost its tags with no error anywhere.
+        for match in re.finditer(r"JsonSerializer\.Deserialize<[^<>]*(?:<[^<>]*>[^<>]*)*>\(", text):
+            tail = text[match.end():match.end() + 200]
+            depth, comma, index = 1, False, 0
+            for index, char in enumerate(tail):
+                if char in "([{":
+                    depth += 1
+                elif char in ")]}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                elif char == "," and depth == 1:
+                    comma = True
+            if not comma:
+                row = text[:match.start()].count("\n")
+                problems.append(((row, 0),
+                                 "JsonSerializer.Deserialize without JsonSerializerOptions - the "
+                                 "defaults are case-sensitive, so a camelCase file binds to nothing "
+                                 "and fails silently", b""))
+
         # the SDK imports Microsoft.Maui.Controls globally too, so importing the WinUI control
         # namespace puts Button/Label/Border/... in two of them (CS0104). Alias what you touch.
         if "/ForeverExiled.App/" in str(path).replace("\\", "/") and re.search(

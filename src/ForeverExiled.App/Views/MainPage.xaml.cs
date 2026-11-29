@@ -2,6 +2,7 @@ using System.ComponentModel;
 using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
+using ForeverExiled.Core.Analysis;
 
 namespace ForeverExiled.App.Views;
 
@@ -105,6 +106,14 @@ public partial class MainPage : ContentPage
         // a font that did not reach the build renders in the system face without a word of
         // complaint; ask once, and let the footer say what the pixels cannot
         _viewModel.FontNote = await FontProbe.VerifyAsync();
+
+        // the gem-tag table is embedded data read by name: if it did not load, every byline quietly
+        // loses its tags. That happened once - the JSON is camelCase and the deserializer was not -
+        // so the footer says when the table is empty instead of letting the line look merely short.
+        if (GemTags.Count == 0 && _viewModel.StatusMessage.Length == 0)
+        {
+            _viewModel.StatusMessage = "gem tags missing";
+        }
     }
 
     /// <summary>
