@@ -73,7 +73,8 @@ public sealed class ClusterJewelCard : ContentView
     {
         if (Card is not { } card)
         {
-            Content = null;
+            // ContentView.Content is annotated non-null; a card with nothing to show holds null
+            Content = null!;
             return;
         }
 

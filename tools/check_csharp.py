@@ -39,6 +39,10 @@ LANDMINES: list[tuple[str, str]] = [
      "MergedDictionaries is an ICollection — Insert() does not exist, use Add() (CS1501)"),
     (r"\bDisplayAlert\s*\(", "DisplayAlert was renamed in .NET 10 — use DisplayAlertAsync (CS0618)"),
     (r"\bDisplayActionSheet\s*\(", "DisplayActionSheet was renamed in .NET 10 — use DisplayActionSheetAsync (CS0618)"),
+    (r"\.Shadow\s*=\s*null\s*;",
+     "VisualElement.Shadow is annotated non-null — restore the shadow that was saved (CS8625)"),
+    (r"\bContent\s*=\s*null\s*;",
+     "ContentView.Content is annotated non-null — use null! and say why (CS8625)"),
     (r"\bApplication\.Current\.MainPage\b", "Application.MainPage is obsolete — resolve the window's page (CS0618)"),
 ]
 
@@ -84,6 +88,13 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             observable.add(field[0].upper() + field[1:])
         for match in re.finditer(r"partial void On(\w+)Changed\s*\(", text):
             handlers.setdefault(match.group(1), []).append(path)
+
+    # GestureRecognizers is a View member. A behaviour over VisualElement cannot reach it, and the
+    # compiler says so in one line that is easy to read as "missing using".
+    for path, text in sources.items():
+        if "Behavior<VisualElement>" in text and "GestureRecognizers" in text:
+            problems.append(f"{path}: a Behavior<VisualElement> reaches for GestureRecognizers, which "
+                            f"lives on View — declare Behavior<View> (CS1061)")
 
     for name, owners in handlers.items():
         if len(owners) > 1:

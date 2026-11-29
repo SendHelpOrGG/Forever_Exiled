@@ -20,7 +20,7 @@ namespace ForeverExiled.App.Behaviors;
 /// Everything is written as a dynamic resource, including the restore, so a palette change while the
 /// pointer is resting on something does not leave that one element on the old colours.
 /// </summary>
-public sealed class HoverBehavior : Behavior<VisualElement>
+public sealed class HoverBehavior : Behavior<View>
 {
     /// <summary>Palette key for the background while hovered. Empty leaves the background alone.</summary>
     public string TintKey { get; set; } = string.Empty;
@@ -59,22 +59,26 @@ public sealed class HoverBehavior : Behavior<VisualElement>
 
     public double GlowOffsetY { get; set; } = 18;
 
-    private VisualElement? _view;
+    private View? _view;
     private PointerGestureRecognizer? _pointer;
     private bool _hovered;
 
-    protected override void OnAttachedTo(VisualElement bindable)
+    /// <summary>The shadow the element already owned, put back on the way out.</summary>
+    private Shadow? _restingShadow;
+
+    protected override void OnAttachedTo(View bindable)
     {
         base.OnAttachedTo(bindable);
 
         _view = bindable;
+        _restingShadow = bindable.Shadow;
         _pointer = new PointerGestureRecognizer();
         _pointer.PointerEntered += OnEntered;
         _pointer.PointerExited += OnLeft;
         bindable.GestureRecognizers.Add(_pointer);
     }
 
-    protected override void OnDetachingFrom(VisualElement bindable)
+    protected override void OnDetachingFrom(View bindable)
     {
         base.OnDetachingFrom(bindable);
 
@@ -183,7 +187,9 @@ public sealed class HoverBehavior : Behavior<VisualElement>
 
         if (GlowKey.Length > 0)
         {
-            view.Shadow = null;
+            // Shadow is annotated non-null but a view with no shadow holds null; the null-forgiving
+            // operator is what the annotation and the property's actual default disagree about.
+            view.Shadow = _restingShadow!;
         }
 
         if (LiftX != 0 || LiftY != 0)
