@@ -157,6 +157,10 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                         f"loads nothing and every gem loses its tags")
     if not (ROOT / tags_file).exists():
         problems.append(f"{tags_file}: missing - run python3 tools/build_gem_tags.py")
+    if byline in sources and "ToUpperInvariant()" in sources[byline]:
+        problems.append(f"{byline}: uppercases something on the byline path - the study's byline is "
+                        f"sentence case (\"Cold damage · Cold · Spell · Duration\"), and all-caps "
+                        f"makes the damage word read as a leftover tag")
     if byline in sources and "GemTags.Line(" not in sources[byline]:
         problems.append(f"{byline}: never asks GemTags for the selected gem's tags - the byline "
                         f"would fall back to something other than the gem's own line")

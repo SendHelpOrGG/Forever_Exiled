@@ -358,7 +358,8 @@ nothing left. "Finished" now means "every build it tracks has been read", not "a
 
 **The byline under a skill's name is the gem's tags.** The study draws
 `${damage} damage · ${tags}` there — "Cold damage · Cold · Spell · Channelling · AoE · Duration ·
-Projectile · Orb" for Winter Orb — and for a while the app put the sample counts in that slot
+Projectile · Orb" for Winter Orb, in sentence case: the damage word is a phrase, not a section
+label, and uppercasing it made it read as a stray tag from the line this one replaced — and for a while the app put the sample counts in that slot
 instead, which read as a caption about the analysis where the design has a property of the gem. The
 tags are data: a keyword rule would give Winter Orb its damage type and its area and never reach
 Channelling, Duration, Projectile or Orb, and one plausible-but-wrong tag is worse than an empty

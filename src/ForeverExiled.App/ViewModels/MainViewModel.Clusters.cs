@@ -118,15 +118,18 @@ public partial class MainViewModel
         SelectedSkillBuilds = skill.BuildsText;
         SelectedSkillAverageDps = DpsFormatter.Format(skill.Stat.AverageDps);
         SelectedSkillPeakDps = DpsFormatter.Format(skill.Stat.PeakDps);
-        SelectedSkillDamageType = skill.Stat.DamageType.ToUpperInvariant();
         SelectedSkillAccent = skill.AccentColor;
         SelectedSkillTags = GemTags.Line(skill.Name);
 
-        // the byline is the study's: the damage type, then the gem's tags. A gem the table does not
+        // The byline is the study's, and so is its case: "Cold damage · Cold · Spell · Duration"
+        // (designs.js: `${D.skill.damage} damage · ${tags.join(' · ')}`). It is sentence case there,
+        // not the all-caps of a section label — the app uppercased it, which made the damage word
+        // read as a stray tag left over from the line this one replaced. A gem the table does not
         // know shows the damage type alone rather than an empty tail.
+        var damage = skill.Stat.DamageType;
         SelectedSkillSubLine = SelectedSkillTags.Length > 0
-            ? $"{SelectedSkillDamageType} damage · {SelectedSkillTags}"
-            : $"{SelectedSkillDamageType} damage";
+            ? $"{damage} damage · {SelectedSkillTags}"
+            : $"{damage} damage";
 
         var profile = _analysis.FindProfile(skill.Name);
 
@@ -162,7 +165,6 @@ public partial class MainViewModel
         SelectedSkillBuilds = string.Empty;
         SelectedSkillAverageDps = "–";
         SelectedSkillPeakDps = "–";
-        SelectedSkillDamageType = string.Empty;
         SelectedSkillSampleText = string.Empty;
         SelectedSkillTags = string.Empty;
         SelectedSkillSubLine = string.Empty;

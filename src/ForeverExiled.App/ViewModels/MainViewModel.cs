@@ -295,9 +295,6 @@ public partial class MainViewModel : ObservableObject
     private string _selectedSkillPeakDps = string.Empty;
 
     [ObservableProperty]
-    private string _selectedSkillDamageType = string.Empty;
-
-    [ObservableProperty]
     private string _selectedSkillSampleText = string.Empty;
 
     /// <summary>
