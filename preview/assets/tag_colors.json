@@ -1,9 +1,10 @@
 {
   "source": "hand-picked palette for the mod tags in notable_weights.json; the vocabulary is the leaf tags the site shows, not the composite \"X_damage\"/\"resource\" tags mod-tag queries use",
-  "note": "Colour groups follow the tag families the game uses to gate cluster notables: warm reds for damage, one hue per element, blues for mana/energy shield, greens for resistances, speed and poison. A tag colour is decoration only - it never changes an odds number.",
+  "note": "Colour groups follow the tag families the game uses to gate cluster notables: warm reds for damage, one hue per element, blues for mana/energy shield, greens for resistances, speed and poison. A tag colour is decoration only - it never changes an odds number. area/trap/mine/warcry/totem are the mechanics the nine notables without mod tags are about (see DERIVED_TAGS in tools/build_notable_weights.py); the game names them for other mods, never for a cluster notable.",
   "default": "#8888ff",
   "tags": {
     "ailment": "#d9a35c",
+    "area": "#6fb6c9",
     "armour": "#b9ae97",
     "attack": "#e3a167",
     "attribute": "#d6c67f",
@@ -27,11 +28,15 @@
     "life": "#e2574e",
     "lightning": "#ecd15f",
     "mana": "#4fa8dd",
+    "mine": "#b3a8d8",
     "minion": "#b09ae6",
     "physical": "#d3b795",
     "poison": "#9ac84e",
     "power_charge": "#94b0f5",
     "resistance": "#9cc069",
-    "speed": "#5ed3a6"
+    "speed": "#5ed3a6",
+    "totem": "#a8c08a",
+    "trap": "#93b8d6",
+    "warcry": "#e0a26b"
   }
 }

@@ -11,6 +11,7 @@ Writes src/ForeverExiled.App/Theming/NotableWeights.g.cs.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -34,6 +35,7 @@ def cs_array(values: list[str]) -> str:
 
 
 def main() -> int:
+    check = "--check" in sys.argv[1:]
     data = json.loads(SRC.read_text(encoding="utf-8"))
     categories = data["categories"]
     notables = data["notables"]
@@ -326,7 +328,16 @@ def main() -> int:
     lines.append("}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    text = "\n".join(lines) + "\n"
+    if check:
+        if OUT.read_text(encoding="utf-8") != text:
+            print(f"{OUT.relative_to(ROOT)}: out of date - run python3 tools/sync_notable_weights.py")
+            return 1
+        tagged = sum(1 for entry in notables.values() if entry.get("tags"))
+        print(f"  notable weights: {len(notables)} notables, {tagged} with tags, app and preview in sync")
+        return 0
+
+    OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.1f} KiB)")
     print(f"  pools={len(categories)} grants={len(grants)} notables={len(notables)}")
     return 0

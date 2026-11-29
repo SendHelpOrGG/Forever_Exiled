@@ -151,6 +151,18 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('the chip\'s hover states the same share the data holds',
     !topClass || chipTip.includes(fmtPct(topClass.percent)), chipTip);
 
+  /* every notable the app prices has to carry tags: nine of them have an empty modTags in the game's
+     own export, and for them the card drew no chip row at all - see DERIVED_TAGS in
+     tools/build_notable_weights.py */
+  const untagged = Object.values(weights.notables || {}).filter((n) => !(n.tags || []).length);
+  check('every notable in the weight table carries at least one tag', untagged.length === 0,
+    untagged.map((n) => n.name).join(', '));
+
+  const malice = (weights.notables || {})['overwhelming malice'];
+  check('the notable that had no tags now has the ones its text names',
+    !!malice && malice.tags.join(' ') === 'critical chaos damage',
+    malice ? malice.tags.join(' ') : 'missing');
+
   /* the item text's markup must never reach a title: poe.ninja started sending a notable as
      "[affliction_notable_ancestral_echo]Ancestral Echo" and the id rode into every combination */
   const cardTitles = qa('.a-list .a-card').map((card) => card.textContent).join(' ');

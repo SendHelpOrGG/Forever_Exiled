@@ -72,6 +72,51 @@ def parse_numbers(raw: str) -> list[int]:
     return [int(v.strip()) for v in raw.split(",") if v.strip()]
 
 
+# Nine of the 291 cluster notables have `modTags = { }` in the game's own export: the mod carries
+# no tags, so the jewel card drew no chip row under it while every notable around it had one — a
+# hole that reads as a rendering fault. The tags below are read off each notable's stat text (the
+# reason is quoted beside it) and are used only where the game's data is empty; `tagsFrom` in the
+# JSON says so, so nothing pretends these are the game's own tags. Five of them name a mechanic the
+# game uses elsewhere but never as a cluster mod tag: area, trap, mine, warcry, totem.
+DERIVED_TAGS: dict[str, tuple[list[str], str]] = {
+    "arcane heroism": (["caster", "speed", "mana"],
+                       "Arcane Surge is cast speed and mana regeneration, gained on a hit"),
+    "assert dominance": (["area"], "25% increased Area of Effect"),
+    "expendability": (["trap", "mine"], "a chance to throw up to 1 additional Trap or Mine"),
+    "haunting shout": (["warcry"], "Enemies Taunted by your Warcries are Intimidated"),
+    "heraldry": (["aura", "elemental", "resistance"],
+                 "Herald of Ice/Ash/Thunder; exposure lowers the matching resistance"),
+    "master of fire": (["fire", "resistance"], "Nearby Enemies have Fire Exposure"),
+    "overwhelming malice": (["critical", "chaos", "damage"],
+                            "Unholy Might on Critical Strike; physical damage becomes chaos"),
+    "seal mender": (["caster", "speed"], "Unleash seals, which are gained faster"),
+    "sleepless sentries": (["totem", "speed"], "totem duration, and Onslaught when a totem is summoned"),
+}
+
+
+def apply_derived_tags(notables: dict[str, dict]) -> list[str]:
+    """Fill the notables the game leaves untagged, and refuse to ship one with no tags at all."""
+    applied: list[str] = []
+    for key, (tags, why) in DERIVED_TAGS.items():
+        entry = notables.get(key)
+        if entry is None:
+            raise SystemExit(f"derived tags: no notable named {key!r} in the mod data - drop the entry")
+        if entry["tags"]:
+            print(f"  derived tags: {entry['name']} now carries the game's own tags; drop the override")
+            continue
+        entry["tags"] = list(tags)
+        entry["tagsFrom"] = "text"
+        entry["tagsWhy"] = why
+        applied.append(entry["name"])
+
+    untagged = sorted(n["name"] for n in notables.values() if not n["tags"])
+    if untagged:
+        raise SystemExit(
+            "notables with no tags: " + ", ".join(untagged)
+            + " - add a read-off-the-text entry to DERIVED_TAGS")
+    return applied
+
+
 def build_notables(path: Path) -> tuple[dict, dict, dict]:
     """Every cluster mod that rolls from a base pool: notables plus the small-passive grants.
 
@@ -262,6 +307,9 @@ def main() -> int:
     jewels_path = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/ClusterJewels.lua")
 
     notables, tag_totals, pool_meta, pool_levels, generic_levels = build_notables(mods_path)
+    if not notables:
+        raise SystemExit(f"{mods_path}: no cluster notables found - is this ModJewelCluster.lua?")
+    derived = apply_derived_tags(notables)
     categories, grants = build_categories(
         jewels_path, notables, tag_totals, pool_meta, pool_levels, generic_levels)
 
@@ -283,6 +331,8 @@ def main() -> int:
 
     raw_tags = sum(1 for n in notables.values() for w in n["weights"].values())
     print(f"notables: {len(notables)}  categories: {len(categories)}  grants: {len(grants)}  weighted tags: {raw_tags}")
+    print(f"tags: {sum(len(n['tags']) for n in notables.values())} across {len(notables)} notables, "
+          f"{len(derived)} derived from their text: {', '.join(derived)}")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KiB)")
 
     sample = ["sadist", "cooked alive", "eye to eye", "repeater"]

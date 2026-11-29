@@ -20,6 +20,7 @@ public static class TagColors
     private static readonly Dictionary<string, string> HexByTag = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ailment"] = "#d9a35c",
+        ["area"] = "#6fb6c9",
         ["armour"] = "#b9ae97",
         ["attack"] = "#e3a167",
         ["attribute"] = "#d6c67f",
@@ -43,12 +44,16 @@ public static class TagColors
         ["life"] = "#e2574e",
         ["lightning"] = "#ecd15f",
         ["mana"] = "#4fa8dd",
+        ["mine"] = "#b3a8d8",
         ["minion"] = "#b09ae6",
         ["physical"] = "#d3b795",
         ["poison"] = "#9ac84e",
         ["power_charge"] = "#94b0f5",
         ["resistance"] = "#9cc069",
-        ["speed"] = "#5ed3a6"
+        ["speed"] = "#5ed3a6",
+        ["totem"] = "#a8c08a",
+        ["trap"] = "#93b8d6",
+        ["warcry"] = "#e0a26b"
     };
 
     /// <summary>The tag's palette entry, or <see cref="Default"/> when it has none.</summary>

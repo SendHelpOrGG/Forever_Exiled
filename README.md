@@ -481,6 +481,19 @@ lives in `preview/assets/tag_colors.json` and is mirrored into `Theming/TagColor
 `tools/sync_tag_colors.py`, so the app and the preview paint a tag the same way. Colour is
 decoration: no odds or cost number ever reads it.
 
+Nine of the 291 notables carry `modTags = { }` in the game's own export — the mod genuinely has no
+tags — so the card drew no chip row under them while every notable beside them had one, which reads
+as a rendering fault. `DERIVED_TAGS` in `tools/build_notable_weights.py` names those nine, the tags
+each one's stat text actually supports, and the words they come from; the JSON marks them
+`"tagsFrom": "text"` so nothing pretends they are the game's own, and the generator refuses to write a
+table with an untagged notable. Overwhelming Malice reads *critical, chaos, damage* (Unholy Might on a
+critical strike, physical converted to chaos); Assert Dominance reads *area* (25% increased Area of
+Effect). Five of the tags that fall out of that — area, trap, mine, warcry, totem — are mechanics the
+game names for other mods and never for a cluster notable, so they join the colour table with hues of
+their own. `tools/sync_notable_weights.py --check` and `tools/sync_tag_colors.py --check` fail when the
+C# mirror drifts from the JSON, and `tools/preview_smoke_test.js` fails if any notable in the shipped
+table is left without tags.
+
 The ladder's column headers sort it: click a column to order by it, click it again to flip the
 direction, and a caret names the column in force. Rank keeps showing each build's real ladder
 position, so sorting by DPS does not renumber the league - it reorders the view of it.

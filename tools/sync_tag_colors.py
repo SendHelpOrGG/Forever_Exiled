@@ -12,6 +12,7 @@ Generated, do not edit by hand.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,7 +66,8 @@ __ENTRIES__
 '''
 
 
-def main() -> None:
+def main() -> int:
+    check = '--check' in sys.argv[1:]
     data = json.loads(SOURCE.read_text(encoding='utf-8'))
     tags = data.get('tags') or {}
     if not tags:
@@ -80,9 +82,17 @@ def main() -> None:
 
     text = HEADER.replace('__DEFAULT__', data.get('default', '#8888ff')) \
         .replace('__ENTRIES__', '\n'.join(entries))
+    if check:
+        if TARGET.read_text(encoding='utf-8') != text:
+            print(f'{TARGET.relative_to(ROOT)}: out of date - run python3 tools/sync_tag_colors.py')
+            return 1
+        print(f'  tag colours: {len(tags)} tags, app and preview in sync')
+        return 0
+
     TARGET.write_text(text, encoding='utf-8')
     print(f'  tags={len(tags)} -> {TARGET.relative_to(ROOT)} ({TARGET.stat().st_size / 1024:.1f} KiB)')
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
