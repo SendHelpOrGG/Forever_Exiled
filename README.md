@@ -367,7 +367,7 @@ roll is modelled as two prefixes + two suffixes, widening to three when a combin
 three of a type, rather than the full affix distribution.
 
 Those tokens live in one place per surface: `preview/styles.css` (`:root`) for the browser
-preview and `src/ForeverExiled.App/Themes/Colors.xaml` for the app; the app fonts are Segoe UI
+preview and `src/ForeverExiled.App/Theming/ThemeCatalog.cs` for the app; the app fonts are Segoe UI
 with Segoe UI Semibold for headings, matching what the site renders as on Windows.
 
 #### Artwork

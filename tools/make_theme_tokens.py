@@ -39,7 +39,7 @@ ATRIUM = dict(
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
     value = value.strip().lstrip("#")
-    if len(value) == 8:            # #AARRGGBB, as Colors.xaml writes its glass
+    if len(value) == 8:            # #AARRGGBB, as the study writes its tints
         value = value[2:]
     return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
 

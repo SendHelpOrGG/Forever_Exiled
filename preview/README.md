@@ -263,7 +263,7 @@ node tools/preview_smoke_test.js     # 28/28 checks passed
 | File | Purpose |
 |---|---|
 | `index.html` | App shell, four screens, icon sprite |
-| `styles.css` | Design tokens copied from `Themes/Colors.xaml` + `Themes/Styles.xaml` |
+| `styles.css` | Design tokens copied from the app's palette + `Themes/Styles.xaml` |
 | `app.js` | Aggregation port of `MetaAnalyzer`/`DpsFormatter` + rendering |
 | `data/demo-snapshot.json` | Copy of the synthetic snapshot embedded in `ForeverExiled.Core` |
 | `data/live-snapshot.json` | Optional real crawl; overrides the demo when present |
