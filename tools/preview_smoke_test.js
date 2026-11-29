@@ -136,10 +136,19 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     .filter(({ src }) => !src || !fs.existsSync(path.join(root, src.replace(/^\.?\//, ''))));
   check('every class name resolves to a portrait on disk', deadPortraits.length === 0,
     deadPortraits.map((row) => `${row.name} → ${row.src || '<none>'}`).join(' · '));
-  check('an ascendancy newer than the art wears its class\'s portrait',
-    window.FE_MODEL.ascIcon('Reliquarian') === window.FE_MODEL.ascIcon('Scion') &&
-    window.FE_MODEL.ascIcon('Luminary') === window.FE_MODEL.ascIcon('Scion'),
-    `Reliquarian → ${window.FE_MODEL.ascIcon('Reliquarian')} · Scion → ${window.FE_MODEL.ascIcon('Scion')}`);
+  /* the two ascendancies that arrived after the art drop have plates of their own: the game paints
+     them with their own faces, not the Scion's, so a chip showing the Scion's is the wrong picture */
+  check('the two newest ascendancies wear their own faces',
+    ['Reliquarian', 'Luminary'].every((name) =>
+      window.FE_MODEL.ascIcon(name) && window.FE_MODEL.ascIcon(name) !== window.FE_MODEL.ascIcon('Scion')),
+    ['Reliquarian', 'Luminary'].map((n) => `${n} → ${window.FE_MODEL.ascIcon(n)}`).join(' · '));
+
+  /* and the fallback still has to work for the class the next league invents */
+  window.FE_MODEL.BASE_CLASS.__probe = 'scion';
+  const probe = window.FE_MODEL.ascIcon('__probe');
+  delete window.FE_MODEL.BASE_CLASS.__probe;
+  check('a class newer than the art still falls back to its base class',
+    probe === window.FE_MODEL.ascIcon('Scion'), `__probe → ${probe || '<none>'}`);
 
   /* the shares are shares of this skill's builds, so they add up to 100 rather than to the slice of
      the skill we happen to have sampled: dividing a ladder page by the skill's league-wide count is

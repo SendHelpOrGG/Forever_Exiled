@@ -312,12 +312,13 @@ instead of 12. The app is not tight — its list scrolls — so the guard is a p
 A class name the build has no portrait for used to lose its face entirely — Reliquarian (3.28) and
 Luminary (3.29) are Scion's, added after the last art drop, and their chips showed a name with no icon
 at all. `Palette.BaseClasses` (mirrored as `BASE_CLASS` in `preview/model.js`) knows which class every
-ascendancy descends from, so an ascendancy newer than the art falls back to its class's portrait while
+ascendancy descends from, so a name the build has no plate for falls back to its class's portrait while
 the label still names the ascendancy; a name in neither table still prints its text, because only the
-portrait is conditional. For those two the fallback is the honest answer, not a patch over a missing
-file: the game paints Reliquarian and Luminary with the Scion's portrait rather than a plate of their
-own, and poe.ninja's own class row shows the same Scion face for both. So the repo ships 27 plates and
-invents none — `tools/check_ascendancy_art.py` fails if the two name lists disagree, if a listed name
+portrait is conditional. That fallback is a safety net, not a solution, and it was the wrong answer for
+these two for a while: drawing them by hand was worse, and calling the Scion's face their portrait was
+worse still — the game gives each of them its own. Both now ship the game's own art (see *Artwork*
+below), so every ascendancy in the map has a face of its own and the fallback waits for whatever the
+next league adds. `tools/check_ascendancy_art.py` fails if the two name lists disagree, if a listed name
 has no file in either folder, if the sizes stop matching, if a fallback names a class with no portrait,
 or if a portrait sits in either folder that no ascendancy or class claims.
 
@@ -633,14 +634,15 @@ exactly like the game's own inventory icons:
   [PoE-Gems](https://github.com/MuffinsBeGreat/PoE-Gems) — 507 gems, shipped at two sizes;
 * cluster jewel icons (`preview/assets/cluster_*.png`, `Resources/Images/cluster_*.png`) come
   from [ExileCraft](https://github.com/jmduea/ExileCraft) (MIT);
-* ascendancy and class portraits (`preview/assets/asc/`, `Resources/Images/asc_*.png`) come from
-  [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0) — 27 plates,
-  every one of them the game's own art, none drawn or generated for this project. PoB's `ascendants`
-  folder still stops at Warden, so Reliquarian and Luminary have no plate of their own; the game paints
-  them with the Scion's portrait, and that is what the chips show through the fallback table above. If
-  GGG ships separate plates for them later, add `asc_reliquarian.png` / `asc_luminary.png` (128x128)
-  and `preview/assets/asc/reliquarian.jpg` / `luminary.jpg` and list the names in `AscendancyArt` /
-  `ASC_ART`; the fallback gives way to real files with no other change.
+* ascendancy and class portraits (`preview/assets/asc/`, `Resources/Images/asc_*.png`) — 29 plates,
+  every one of them the game's own art, none drawn or generated for this project. Twenty-seven come
+  from [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0), whose
+  `ascendants` folder stops at Warden. The two that arrived after it — Reliquarian (3.28) and Luminary
+  (3.29) — come from the game's own 2D art (`Art/2DArt/UIImages/Common/IconStrDexInt_Reliquarian` and
+  `_Luminary`) as mirrored by [pobarchives](https://pobarchives.com)' cache of it: each was cropped
+  square around the face and scaled to the chip's 128px (the app) and 141px (the preview), which is
+  four to five times the 23-26px the chips draw them at. They are those ascendancies' faces, not the
+  Scion's and not a stand-in — the Ascendant's plate is a different picture.
 
 The art itself belongs to Grinding Gear Games and is used here the way poe.ninja uses it, as
 identification for a free, non-commercial fan tool. Replace or drop it if that is a problem for

@@ -405,7 +405,7 @@ function isSynthetic() {
 }
 
 const ASC_ART = {
-  ascendant: 'ascendant',
+  ascendant: 'ascendant', reliquarian: 'reliquarian', luminary: 'luminary',
   assassin: 'assassin', berserker: 'berserker', champion: 'champion',
   chieftain: 'chieftain', deadeye: 'deadeye', elementalist: 'elementalist', gladiator: 'gladiator',
   guardian: 'guardian', hierophant: 'hierophant', inquisitor: 'inquisitor', juggernaut: 'juggernaut',
@@ -416,8 +416,9 @@ const ASC_ART = {
 };
 
 /* Which class each ascendancy descends from — the fallback for one newer than the art this build
-   ships. Reliquarian and Luminary are Scion's, and the game paints them with the Scion's portrait;
-   Palette.BaseClassOf in the app is the same table. */
+   ships. Every ascendancy here has a plate today (Reliquarian and Luminary, Scion's, arrived without
+   one), so this is for whatever the next league adds; Palette.BaseClassOf in the app is the same
+   table. */
 const BASE_CLASS = {
   juggernaut: 'marauder', berserker: 'marauder', chieftain: 'marauder',
   deadeye: 'ranger', raider: 'ranger', pathfinder: 'ranger', warden: 'ranger',

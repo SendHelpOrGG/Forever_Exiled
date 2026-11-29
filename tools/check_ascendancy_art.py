@@ -4,13 +4,13 @@
 The chips under a skill's title show a class portrait. The lists of names live in two files —
 `Theming/Palette.cs` for the app and `preview/model.js` for the 8080 preview — and the art lives in
 two folders, `Resources/Images/asc_<name>.png` (128x128, the app) and `preview/assets/asc/<name>.jpg`
-(152x152, the preview). A league can hand back an ascendancy newer than the build: Reliquarian (3.28)
-and Luminary (3.29) are Scion's, and their chips showed a name with no portrait at all because
-neither folder had the file. The game paints those two with the Scion's portrait rather than a plate
-of their own, so they resolve through the fallback table rather than through art of their own — no
-picture is invented for them. This fails when the two lists disagree, when a listed name has no art,
-when the art has the wrong size, when a fallback names a class with no art, or when art sits in the
-folder without a name to claim it.
+(141-152 square, the preview). A league can hand back an ascendancy newer than the build: Reliquarian
+(3.28) and Luminary (3.29) are Scion's, and their chips showed a name with no portrait at all because
+neither folder had the file. Both have plates of their own now — the game's own faces for them, not a
+stand-in, and not the Scion's either — and the fallback table stays for whatever the next league adds.
+This fails when the two lists disagree, when a listed name has no art, when the art has the wrong
+size, when a fallback names a class with no art, or when art sits in the folder without a name to
+claim it.
 
     python3 tools/check_ascendancy_art.py
 """
