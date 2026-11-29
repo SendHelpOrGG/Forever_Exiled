@@ -146,6 +146,19 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             if '}#{' not in sources[mapping]:
                 problems.append(f"{mapping}: never builds the 'file#family' form unpackaged Windows "
                                 f"resolves (the ms-appx URI does not load there)")
+
+    # MAUI's Windows CharacterSpacing conversion assumes a 16px em (pt * 0.0624), so a stylesheet's
+    # em value has to be applied on the platform control instead of passed through the property
+    tracking = "src/ForeverExiled.App/Platforms/Windows/EmCharacterSpacing.cs"
+    if entry in sources and "CharacterSpacing" in "".join(sources.values()):
+        if "EmCharacterSpacing.Register()" not in sources[entry]:
+            problems.append(f"{entry}: never calls Platforms.Windows.EmCharacterSpacing.Register() — "
+                            f"every tracking value is 2-3x too tight (MAUI converts for a 16px em)")
+        if tracking not in sources:
+            problems.append(f"{tracking}: missing — it is what applies letter-spacing as em")
+        elif "* 1000" not in sources[tracking]:
+            problems.append(f"{tracking}: no em-to-thousandths conversion — the platform unit is "
+                            f"1/1000 em")
     return problems
 
 

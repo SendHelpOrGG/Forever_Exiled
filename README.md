@@ -227,9 +227,21 @@ asking a 700 face for Bold is a request to embolden outlines that are already bo
 too-heavy type the app used to show on the wordmark and the size chips, while a 400 face wearing the
 same attribute was faux-bolded into something the stylesheet never asked for. `tools/patch_font_weights.py`
 makes the files tell the truth as well (`usWeightClass` 400 / 600 / 700 instead of 400 three times),
-and `tools/check_xaml.py` refuses any `FontAttributes` in the app's XAML. Sizes and tracking are the stylesheet's numbers rather than approximations:
-a 46px title tracked -1.84 (its -.04em), 40px tabular stats at -.8, 26px card percentages, and the
-letterspaced caps at 2.2 / 1.9 / 1.76 / 1.17 — their .22 / .2 / .16 / .13 em at each size. The only
+and `tools/check_xaml.py` refuses any `FontAttributes` in the app's XAML.
+
+Tracking is the stylesheet's numbers in the stylesheet's unit — `.22em` on the kicker, `-.04em` on the
+title, `.16em` on the stat labels — because a size-dependent quantity stated in pixels is a bug that
+survives every other kind of review. It did not start out that way: the app carried the em value
+converted to pixels at each style's own size (-1.84 for the 46px title), which is the same number
+until something converts it. MAUI's Windows handler does: `CharacterSpacingExtensions.ToEm` is
+`(int)(pt * 0.0624 * 1000)`, a coefficient of 1/16 that assumes every label sits at a 16px em and
+never consults the font size. The title arrived at -.115em instead of -.04 — 5.28px of pinch per gap
+where the study has 1.84, nearly three times too tight, and it read as "the letters are too close"
+while size, face and weight were all exactly right. Measuring the rendered title's ink width over its
+cap height gave 17.06; the same string in Inter SemiBold at -.04em gives 21.32, at -.115em 17.71.
+So `Platforms/Windows/EmCharacterSpacing.Register()` overwrites the platform value with the em value
+in thousandths, which is the platform's own unit, and `tools/check_xaml.py` now refuses any
+`CharacterSpacing` past one em as the pixel value it would have to be. The only
 non-Inter face in the app is Segoe MDL2 Assets for the single gear glyph the study draws as SVG.
 
 Path of Exile's own colours are still used where they carry meaning (mod text in magic blue,

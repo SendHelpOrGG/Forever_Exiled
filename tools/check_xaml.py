@@ -346,6 +346,23 @@ def check_fonts() -> None:
             fail(f"Resources/Fonts/{file}: says its family is \"{declared}\", but the app asks for "
                  f"\"{alias}\" — the platform matches the name after the #, so nothing would render")
 
+    # letter-spacing is stated in em, as the stylesheet states it, and applied as em by
+    # Platforms/Windows/EmCharacterSpacing.cs. A pixel value here is the same mistake that made the
+    # 46px title 2.9x too tight, so anything past a whole em is a pixel value that slipped back in
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'CharacterSpacing="([^"{]*)"|Property="CharacterSpacing" Value="([^"{]*)"',
+                                 text):
+            try:
+                value = abs(float(match.group(1) or match.group(2)))
+            except ValueError:
+                continue
+            if value > 1:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: CharacterSpacing {match.group(1) or match.group(2)} — tracking is "
+                     f"in em (the study says -.04em, not -1.84px); MAUI's Windows conversion assumes "
+                     f"a 16px em, so a pixel value comes out 2-3x too tight")
+
     # weight is the family, never the family plus FontAttributes: the bundled faces are single-style
     # families, so an attribute on top of one of them is a request to embolden it a second time
     for path in APP.rglob("*.xaml"):
