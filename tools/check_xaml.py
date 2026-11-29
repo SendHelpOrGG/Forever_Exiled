@@ -281,6 +281,28 @@ def check_fonts() -> None:
         fail("ForeverExiled.App.csproj: no <MauiFont Include=\"Resources/Fonts/*\" />, so no font "
              "file reaches the app and every label renders in the system face")
 
+    # a face must declare the weight it was drawn at, or the platform decides the family has no bold
+    # and synthesises one on top of bold outlines (see tools/patch_font_weights.py)
+    import struct
+
+    for file, weight in (("Inter.ttf", 400), ("InterSemiBold.ttf", 600), ("InterBold.ttf", 700)):
+        data = (APP / "Resources" / "Fonts" / file).read_bytes()
+        count = struct.unpack(">H", data[4:6])[0]
+        os2 = next((struct.unpack(">I", data[12 + 16 * i + 8:12 + 16 * i + 12])[0]
+                    for i in range(count)
+                    if data[12 + 16 * i:12 + 16 * i + 4] == b"OS/2"), None)
+        declared = struct.unpack(">H", data[os2 + 4:os2 + 6])[0] if os2 else 400
+        if declared != weight:
+            fail(f"Resources/Fonts/{file}: declares weight {declared}, should declare {weight} "
+                 f"(run python3 tools/patch_font_weights.py)")
+
+    # weight is the family, never the family plus FontAttributes: the bundled faces are single-style
+    # families, so an attribute on top of one of them is a request to embolden it a second time
+    for path in APP.rglob("*.xaml"):
+        if re.search(r'FontAttributes\s*=', path.read_text(encoding="utf-8")):
+            fail(f"{path.relative_to(ROOT)}: FontAttributes — pick the weight by FontFamily "
+                 f"(Inter / InterSemiBold / InterBold)")
+
     for path in APP.rglob("*.xaml"):
         text = path.read_text(encoding="utf-8")
         used = set(re.findall(r'FontFamily="([^"]+)"', text))
@@ -291,6 +313,44 @@ def check_fonts() -> None:
             if family not in ALLOWED_FAMILIES:
                 fail(f"{path.relative_to(ROOT)}: FontFamily '{family}' is not one of the app's "
                      f"faces ({', '.join(sorted(ALLOWED_FAMILIES))})")
+
+
+PLATES = ("plate_clusters.jpg", "plate_watchers.jpg", "plate_rare.jpg",
+          "plate_flasks.jpg", "plate_economy.jpg", "plate_settings.jpg")
+
+
+def check_style_setters() -> None:
+    """A style may set a property once.
+
+    Two setters for the same property is a parse error in the app but a silent one in a text diff —
+    and the way it happens is exactly how it happened here: an attribute converted to a family setter
+    next to the family setter that was already there.
+    """
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for style in re.finditer(r"<Style [^>]*>.*?</Style>", text, re.S):
+            body = style.group(0).split("<Style.Triggers>")[0]
+            properties = re.findall(r'<Setter Property="([^"]+)"', body)
+            for prop in {item for item in properties if properties.count(item) > 1}:
+                key = re.search(r'x:Key="([^"]+)"', style.group(0))
+                fail(f"{path.relative_to(ROOT)}: style '{key.group(1) if key else 'implicit'}' sets "
+                     f"{prop} more than once")
+
+
+def check_plates() -> None:
+    """The frame keeps one painting per destination and fades between them.
+
+    A single Image whose Source is re-pointed has nothing to draw for a frame while the new file
+    decodes — the background blinks at the end of every tab change. The study keeps all six loaded
+    and only moves opacity, and so must the app: one <Image> per plate, its Source a literal.
+    """
+    text = (APP / "Views" / "MainPage.xaml").read_text(encoding="utf-8")
+    for plate in PLATES:
+        if f'Source="{plate}"' not in text:
+            fail(f"Views/MainPage.xaml: no <Image Source=\"{plate}\" /> — every plate must be a "
+                 f"layer of its own, or the frame blinks while a re-pointed image decodes")
+        if not (APP / "Resources" / "Images" / plate).exists():
+            fail(f"Resources/Images/{plate} is missing")
 
 
 def check_code_behind() -> None:
@@ -331,6 +391,8 @@ def main() -> int:
 
     check_code_behind()
     check_fonts()
+    check_plates()
+    check_style_setters()
     check_style_targets()
     check_custom_prefixes(properties, commands, keys)
 

@@ -110,6 +110,9 @@ public static partial class ThemeCatalog
         "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush",
         "PoeMagicBrush", "PoeMagicTintBrush", "PoeMagicDimBrush",
         "SurfaceGlassBrush", "SurfaceGlassAltBrush",
+        // the brush twin of `Clear`: a stroke that has to exist (so a hover can put the study's ring
+        // on without the pill changing size) and has to paint nothing at rest
+        "ClearBrush",
     };
 
     public static readonly string[] GradientKeys =
@@ -255,6 +258,7 @@ public static partial class ThemeCatalog
         // so a hover can put back "no fill" without reaching for the string "Transparent",
         // which is not a palette key and would resolve to nothing
         Put(dict, "Clear", Colors.Transparent);
+        Put(dict, "ClearBrush", new SolidColorBrush(Colors.Transparent));
 
         Put(dict, "Veil55", bg.WithAlpha(0.55f));
         Put(dict, "Veil70", bg.WithAlpha(0.70f));

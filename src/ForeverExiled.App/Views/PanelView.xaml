@@ -73,11 +73,11 @@
                 </Border>
 
                 <!-- ========================= the skill picker ========================= -->
-                <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="Start" Margin="0,2,0,0"
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,2,0,0"
                     BindableLayout.ItemsSource="{Binding PickSkills}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource APick}" Margin="0,0,6,0">
+                            <Border Style="{StaticResource APick}" Margin="0,0,6,6">
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />

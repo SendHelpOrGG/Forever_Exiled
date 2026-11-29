@@ -152,15 +152,25 @@ vertical scrim — so the chrome above the cards is the same material as the roo
 plates are graded offline by `tools/make_plate_grading.py` with the study's own filter chain
 (grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
 
+SYNC is a `Border`, not a `Button`, and that is deliberate: a Windows button brings its own border,
+grey hover wash, pressed tint, focus rectangle and minimum size, and the study's pill has none of
+them. A Border takes the gradient, the 999px radius, the accent ink and the accent glow exactly, a
+tap gesture gives the click back, and the busy state steps the whole pill back to 45% rather than
+turning it into a grey system control.
+
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
 the inspector; tabs and size chips fill with a translucent white; skill picks lift a pixel; notable
 rows, routes and the footer runs step up to the text colour; the gear turns 60 degrees.
 
 Movement is the stylesheet's, not an approximation of it. Changing destination **cross-fades the
-plate**: the arriving painting fades in over 450ms on a cubic-in-out curve above the one it replaces
-and then takes its place underneath, so the room changes rather than a picture being swapped
-(`MainPage.xaml.cs`). A combination's bar **grows** out from its left edge over 0.9s on a cubic curve
+plate** over 450ms on a cubic-in-out curve, so the room changes rather than a picture being swapped.
+It is six layers, not one — a painting per destination, all of them loaded once by the frame and
+never re-pointed, with only opacity moving between them, which is exactly what the study's
+`.a-photo img[data-plate]` stack does. (Driving one `Image` and swapping its `Source` is what makes
+a background blink at the end of a tab change: for a frame the decoder has nothing to draw, and it
+picks the worst moment to say so. `tools/check_xaml.py` fails if a plate stops being a layer of its
+own.) A combination's bar **grows** out from its left edge over 0.9s on a cubic curve
 from a zero length — 0.7s for the notable rows, 0.6s for the selected one — so the numbers read as
 being measured rather than as already settled (`Behaviors/GrowInBehavior.cs`). The gear in the bar
 turns a quarter of a second rather than snapping, because a DataTrigger can ask for 60 degrees but
@@ -186,7 +196,12 @@ hoping it is installed. Shipping is the part that goes wrong quietly: a `.ttf` i
 is a file on disk until the project names it, and a registration pointing at an unsent file leaves
 every label in Segoe UI with no error anywhere — so the csproj carries
 `<MauiFont Include="Resources/Fonts/*" />` and `tools/check_xaml.py` fails if either that item or one
-of the three registrations goes missing. Sizes and tracking are the stylesheet's numbers rather than approximations:
+of the three registrations goes missing. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so
+asking a 700 face for Bold is a request to embolden outlines that are already bold — the smeared,
+too-heavy type the app used to show on the wordmark and the size chips, while a 400 face wearing the
+same attribute was faux-bolded into something the stylesheet never asked for. `tools/patch_font_weights.py`
+makes the files tell the truth as well (`usWeightClass` 400 / 600 / 700 instead of 400 three times),
+and `tools/check_xaml.py` refuses any `FontAttributes` in the app's XAML. Sizes and tracking are the stylesheet's numbers rather than approximations:
 a 46px title tracked -1.84 (its -.04em), 40px tabular stats at -.8, 26px card percentages, and the
 letterspaced caps at 2.2 / 1.9 / 1.76 / 1.17 — their .22 / .2 / .16 / .13 em at each size. The only
 non-Inter face in the app is Segoe MDL2 Assets for the single gear glyph the study draws as SVG.
@@ -211,9 +226,10 @@ the chips read `ALL 41 · LARGE 12 · MEDIUM 19 · SMALL 10` with the counts of 
 list, ALL folds the three sizes together in the order the sampled builds rank them, and the heading
 under it follows the chip — "All cluster sizes" or "Medium combinations" — rather than claiming a
 size the list does not hold. The row never wraps: four chips are the whole vocabulary, and a filter
-that reflows on a narrower window is a filter that moves under the pointer. The skill picker is one
-row of eight for the same reason — the chosen gem first, then the seven next most used — because a
-row long enough to push the lit pick off its own edge is a row you have to hunt in.
+that reflows on a narrower window is a filter that moves under the pointer. The skill picker is every gem, wrapped under the panel
+and laid out in the study's tiles — a 34px rounded square with 26px of art fitted inside it, never
+cropped, the chosen one first. It wraps rather than running off the panel or stopping at eight: it is
+the only way to reach another skill, so a shorter row would be a shorter app.
 
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings

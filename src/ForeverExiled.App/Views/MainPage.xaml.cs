@@ -27,16 +27,28 @@ public partial class MainPage : ContentPage
 
     private double _cardHeight = 380;
 
-    /// <summary>Counts plate changes, so a fade overtaken by a newer one cannot settle the layers.</summary>
-    private int _plateEpoch;
+    /// <summary>The six paintings, keyed by the file the view model names.</summary>
+    private readonly Dictionary<string, Image> _plates;
+
+    /// <summary>The stylesheet's .45s plate transition.</summary>
+    private const uint FadeMilliseconds = 450;
 
     public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
 
-        // the study's cross-fade: the arriving painting fades in over the outgoing one in 450ms
-        PlateBack.Source = _viewModel.ActivePlate;
+        // one painting per destination, all six loaded by the frame and never re-pointed
+        _plates = new Dictionary<string, Image>(StringComparer.Ordinal)
+        {
+            ["plate_clusters.jpg"] = PlateClusters,
+            ["plate_watchers.jpg"] = PlateWatchers,
+            ["plate_rare.jpg"] = PlateRare,
+            ["plate_flasks.jpg"] = PlateFlasks,
+            ["plate_economy.jpg"] = PlateEconomy,
+            ["plate_settings.jpg"] = PlateSettings,
+        };
+
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
@@ -51,23 +63,29 @@ public partial class MainPage : ContentPage
     /// <summary>Cross-fades the frame's plate to the destination now chosen.</summary>
     private async void CrossFadePlate()
     {
-        var epoch = ++_plateEpoch;
-        var source = _viewModel.ActivePlate;
+        var chosen = _viewModel.ActivePlate;
 
-        PlateFront.Source = source;
-        PlateFront.Opacity = 0;
-        await PlateFront.FadeToAsync(1, 450, Easing.CubicInOut);
-
-        if (epoch != _plateEpoch)
+        // every painting is driven to its own opacity rather than a pair being faded: a second tab
+        // change during a fade then corrects the layer the first one left half-way, instead of
+        // leaving two plates sharing the room
+        var running = new List<Task>(_plates.Count);
+        foreach (var (name, plate) in _plates)
         {
-            // a second change arrived during the fade and owns the layers now; it will settle them
-            return;
+            running.Add(plate.FadeToAsync(
+                string.Equals(name, chosen, StringComparison.Ordinal) ? 1 : 0,
+                FadeMilliseconds,
+                Easing.CubicInOut));
         }
 
-        // the arriving plate becomes the resting one, so the next change fades from it
-        PlateBack.Source = source;
-        PlateFront.Source = null;
-        PlateFront.Opacity = 0;
+        try
+        {
+            await Task.WhenAll(running);
+        }
+        catch (Exception)
+        {
+            // a frame torn down mid-fade simply stops animating; the opacities it reached are the
+            // ones it was heading for
+        }
     }
 
     protected override async void OnAppearing()

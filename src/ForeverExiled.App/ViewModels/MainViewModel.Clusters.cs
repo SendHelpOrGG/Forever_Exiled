@@ -59,14 +59,16 @@ public partial class MainViewModel
                      ?? filtered.FirstOrDefault(c => c.IsSelected)
                      ?? filtered.FirstOrDefault();
 
-        // one row of eight, the selected gem first, so the pick that is lit is never off the row
+        // every gem, the chosen one first: the picker is the only way to another skill, so it cannot
+        // be a top-eight. The row wraps under the panel the way it always did; the tiles and the art
+        // inside them are the study's (34px tile, 26px fit art), which is what fixed the cropping.
         var picks = new List<SkillCardItem>();
         if (target is not null)
         {
             picks.Add(target);
         }
 
-        picks.AddRange(filtered.Where(card => !ReferenceMatches(card, target)).Take(Math.Max(0, 7)));
+        picks.AddRange(filtered.Where(card => !ReferenceMatches(card, target)));
         PickSkills = picks;
 
         if (target is not null)

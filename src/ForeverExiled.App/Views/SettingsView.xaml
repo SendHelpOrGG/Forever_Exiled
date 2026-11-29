@@ -40,7 +40,7 @@
                         </DataTrigger>
                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                             <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-                            <Setter Property="FontAttributes" Value="Bold" />
+                            <Setter Property="FontFamily" Value="InterSemiBold" />
                         </DataTrigger>
                     </Label.Triggers>
                 </Label>
@@ -66,7 +66,7 @@
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="False">
                                 <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="FontFamily" Value="InterSemiBold" />
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
@@ -82,7 +82,7 @@
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="True">
                                 <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                                <Setter Property="FontAttributes" Value="Bold" />
+                                <Setter Property="FontFamily" Value="InterSemiBold" />
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
@@ -132,8 +132,9 @@
                                 <Border WidthRequest="6" HeightRequest="6" StrokeThickness="0"
                                         BackgroundColor="{Binding DataSourceColor}"
                                         StrokeShape="RoundRectangle 3" VerticalOptions="Center" />
-                                <Label Text="{Binding DataSourceText}" FontSize="10" CharacterSpacing="1.4"
-                                       FontAttributes="Bold" TextColor="{Binding DataSourceColor}" VerticalOptions="Center" />
+                                <Label Text="{Binding DataSourceText}" FontFamily="InterSemiBold"
+                                       FontSize="10" CharacterSpacing="1.4"
+                                       TextColor="{Binding DataSourceColor}" VerticalOptions="Center" />
                             </HorizontalStackLayout>
                         </Grid>
                     </VerticalStackLayout>

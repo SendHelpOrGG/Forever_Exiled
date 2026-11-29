@@ -81,9 +81,10 @@
     <!-- ============================== the top bar ============================== -->
 
     <Style x:Key="ABrand" TargetType="Label" BasedOn="{StaticResource AText}">
+        <!-- weight is the family, never the family plus FontAttributes: the bundled faces declare
+             one style each, so asking a 700 face for Bold makes the platform embolden it again -->
         <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CharacterSpacing" Value="2.07" />
     </Style>
 
@@ -110,19 +111,39 @@
     </Style>
 
     <!-- the one filled control in the frame -->
-    <Style x:Key="ASync" TargetType="Button">
+    <!-- SYNC is the one filled control in the frame, and it is a Border rather than a Button on
+         purpose: a Windows Button brings its own chrome — a border, a grey hover wash, a pressed
+         tint, a focus rectangle and a minimum size — that no amount of setter-fighting removes, and
+         the study's pill has none of it. A Border takes the gradient, the pill radius, the accent
+         ink and the glow exactly, and a tap gesture gives back the click. -->
+    <Style x:Key="ASyncPill" TargetType="Border">
+        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="MinimumHeightRequest" Value="34" />
+        <!-- a transparent 1px edge, so the hover can turn the study's 0 0 0 1px ring on without
+             the pill growing by a pixel when it arrives -->
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource ClearBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryGradient}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- busy: the study has no disabled rule, so the pill simply steps back rather than
+                 turning into a grey system button -->
+            <DataTrigger TargetType="Border" Binding="{Binding IsNotBusy}" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ASyncLabel" TargetType="Label" BasedOn="{StaticResource AText}">
         <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-        <Setter Property="Background" Value="{DynamicResource PrimaryGradient}" />
-        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-        <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="Padding" Value="18,9" />
-        <Setter Property="MinimumHeightRequest" Value="34" />
-        <!-- the glow is the palette's accent, not black: it is built by HoverBehavior from the live
-             palette (RestingGlowKey) rather than baked here, where a palette switch could not reach it -->
-        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
     <!-- ============================ size chips ================================= -->
@@ -140,14 +161,15 @@
     </Style>
 
     <Style x:Key="ASizeLabel" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="InterBold" />
+        <!-- .a-size is 600 and its count is 700: two clauses, two families -->
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="9" />
-        <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CharacterSpacing" Value="1.17" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
     <Style x:Key="ASizeCount" TargetType="Label" BasedOn="{StaticResource ASizeLabel}">
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>
 
@@ -392,6 +414,13 @@
         <Setter Property="FontSize" Value="10.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Style.Triggers>
+            <!-- .a-seg.on is 600 and sits on the accent, so its ink is the accent's ink -->
+            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="FontFamily" Value="InterSemiBold" />
+                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- the settings page's own header and the two underline tabs under it -->
@@ -412,6 +441,13 @@
         <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Style.Triggers>
+            <!-- .a-subtab.on carries font-weight 600; the chosen pane is the heavier one -->
+            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="FontFamily" Value="InterSemiBold" />
+                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- one palette tile: five swatch chips, the name, what the palette is -->
