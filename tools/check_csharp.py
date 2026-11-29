@@ -232,6 +232,16 @@ def main() -> int:
                 row = text[:match.start()].count("\n")
                 problems.append(((row, 0), message, match.group(0).encode("utf-8")))
 
+        # the SDK imports Microsoft.Maui.Controls globally too, so importing the WinUI control
+        # namespace puts Button/Label/Border/... in two of them (CS0104). Alias what you touch.
+        if "/ForeverExiled.App/" in str(path).replace("\\", "/") and re.search(
+                r"^\s*using\s+Microsoft\.UI\.Xaml\.Controls\s*;", text, re.M):
+            row = text[:re.search(r"^\s*using\s+Microsoft\.UI\.Xaml\.Controls\s*;", text, re.M).start()].count("\n")
+            problems.append(((row, 0),
+                             "`using Microsoft.UI.Xaml.Controls;` makes Button/Label/Border ambiguous "
+                             "with Microsoft.Maui.Controls (CS0104) — alias the platform types",
+                             b""))
+
         # the MAUI SDK imports Microsoft.Maui.Graphics globally, so a bare `Font` in the app is
         # ambiguous with Microsoft.Maui.Font (CS0104) — name it, or alias it
         if "/ForeverExiled.App/" in str(path).replace("\\", "/"):

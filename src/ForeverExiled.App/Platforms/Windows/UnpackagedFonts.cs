@@ -1,8 +1,12 @@
 using Microsoft.Maui;
 using Microsoft.Maui.Handlers;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
+
+// the SDK imports Microsoft.Maui.Controls globally as well, so a platform control named by its
+// bare type is ambiguous (CS0104: Button is the one that bites). Aliases, not another using.
+using WinButton = Microsoft.UI.Xaml.Controls.Button;
+using WinTextBlock = Microsoft.UI.Xaml.Controls.TextBlock;
 
 namespace ForeverExiled.App.Platforms.Windows;
 
@@ -60,7 +64,7 @@ internal static class UnpackagedFonts
         ButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
         {
             // IButton itself carries no font: ITextButton is the shape with text in it
-            if (handler.PlatformView is Button button
+            if (handler.PlatformView is WinButton button
                 && view is ITextButton text
                 && TryResolve(text.Font, out var family))
             {
@@ -71,7 +75,7 @@ internal static class UnpackagedFonts
 
     private static void ApplyLabelFamily(ILabelHandler handler, ILabel view)
     {
-        if (handler.PlatformView is TextBlock block && TryResolve(view.Font, out var family))
+        if (handler.PlatformView is WinTextBlock block && TryResolve(view.Font, out var family))
         {
             block.FontFamily = family;
             ApplyRuns(block, family);
@@ -83,7 +87,7 @@ internal static class UnpackagedFonts
     /// that names one of the app's faces gets the bare form too; one that names nothing follows the
     /// label.
     /// </summary>
-    private static void ApplyRuns(TextBlock block, FontFamily family)
+    private static void ApplyRuns(WinTextBlock block, FontFamily family)
     {
         var inlines = block.Inlines;
         if (inlines is null || inlines.Count == 0)
