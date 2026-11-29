@@ -405,7 +405,8 @@ function isSynthetic() {
 }
 
 const ASC_ART = {
-  ascendant: 'ascendant', assassin: 'assassin', berserker: 'berserker', champion: 'champion',
+  ascendant: 'ascendant', reliquarian: 'reliquarian', luminary: 'luminary',
+  assassin: 'assassin', berserker: 'berserker', champion: 'champion',
   chieftain: 'chieftain', deadeye: 'deadeye', elementalist: 'elementalist', gladiator: 'gladiator',
   guardian: 'guardian', hierophant: 'hierophant', inquisitor: 'inquisitor', juggernaut: 'juggernaut',
   necromancer: 'necromancer', occultist: 'occultist', pathfinder: 'pathfinder', raider: 'raider',
@@ -414,9 +415,24 @@ const ASC_ART = {
   templar: 'templar', witch: 'witch',
 };
 
+/* Which class each ascendancy descends from — the fallback for one newer than the art this build
+   ships. Reliquarian and Luminary are Scion's; Palette.BaseClassOf in the app is the same table. */
+const BASE_CLASS = {
+  juggernaut: 'marauder', berserker: 'marauder', chieftain: 'marauder',
+  deadeye: 'ranger', raider: 'ranger', pathfinder: 'ranger', warden: 'ranger',
+  necromancer: 'witch', occultist: 'witch', elementalist: 'witch',
+  slayer: 'duelist', gladiator: 'duelist', champion: 'duelist',
+  assassin: 'shadow', saboteur: 'shadow', trickster: 'shadow',
+  inquisitor: 'templar', hierophant: 'templar', guardian: 'templar',
+  ascendant: 'scion', reliquarian: 'scion', luminary: 'scion',
+};
+
 function ascIcon(name) {
   const key = String(name || '').trim().toLowerCase();
-  return ASC_ART[key] ? `assets/asc/${ASC_ART[key]}.jpg` : '';
+  if (!key) return '';
+  if (ASC_ART[key]) return `assets/asc/${ASC_ART[key]}.jpg`;
+  const base = BASE_CLASS[key];
+  return base && ASC_ART[base] ? `assets/asc/${ASC_ART[base]}.jpg` : '';
 }
 
 function ascImg(name, extra = '') {

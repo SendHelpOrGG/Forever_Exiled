@@ -475,6 +475,143 @@ def check_custom_prefixes(properties: set[str], commands: set[str], keys: set[st
                 fail(f"{xaml.relative_to(ROOT)}: prefix '{prefix}' -> namespace '{namespace}' has no types in the tree")
 
 
+def css_rule(stylesheets: list[Path], selector: str) -> str:
+    """The declaration block for one selector, first match wins across the sheets."""
+    for sheet in stylesheets:
+        if not sheet.exists():
+            continue
+        text = sheet.read_text(encoding="utf-8")
+        match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", text)
+        if match:
+            return match.group(1)
+    return ""
+
+
+def css_px(block: str, prop: str) -> float | None:
+    match = re.search(rf"(?<![\w-]){prop}:\s*([\d.]+)px", block)
+    return float(match.group(1)) if match else None
+
+
+def css_padding(block: str) -> list[float] | None:
+    match = re.search(r"(?<![\w-])padding:\s*([^;]+);", block)
+    if not match:
+        return None
+    values = [float(v) for v in re.findall(r"([\d.]+)px", match.group(1))]
+    if len(values) == 2:
+        return [values[0], values[1], values[0], values[1]]
+    return values
+
+
+def xaml_padding(block: str) -> list[float] | None:
+    """A Thickness in CSS order (top, right, bottom, left).
+
+    MAUI's Thickness(a, b) is horizontal then vertical, and its four-value form is left, top, right,
+    bottom — the stylesheet reads top, right, bottom, left. Translating here is what lets the two be
+    compared at all.
+    """
+    match = (re.search(r'Padding="([^"]+)"', block)
+             or re.search(r'<Setter Property="Padding" Value="([^"]+)"', block))
+    if not match:
+        return None
+    values = [float(v) for v in match.group(1).split(",")]
+    if len(values) == 1:
+        return [values[0]] * 4
+    if len(values) == 2:
+        horizontal, vertical = values
+        return [vertical, horizontal, vertical, horizontal]
+    if len(values) == 4:
+        left, top, right, bottom = values
+        return [top, right, bottom, left]
+    return values
+
+
+def check_header_chips() -> None:
+    """The pills in the skill header must state the study's numbers, not numbers of their own.
+
+    The two rows were measured a size too small — 9px text in a 5/9 pill — and the app followed the
+    study into that. They are now 11px/7,12, and this keeps the pair in step: the stylesheet is the
+    measurement, the XAML is the copy, and a change to one without the other is the drift this
+    catches.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    theme = APP / "Themes" / "Atrium.xaml"
+    view = APP / "Views" / "ClusterView.xaml"
+    if not theme.exists() or not view.exists():
+        return
+
+    theme_text = theme.read_text(encoding="utf-8")
+    view_text = view.read_text(encoding="utf-8")
+
+    def compare(name: str, css_value: float | None, xaml_value: float | None, where: str) -> None:
+        if css_value is None or xaml_value is None:
+            return
+        if abs(css_value - xaml_value) > 0.01:
+            fail(f"{where}: {name} is {xaml_value:g} but the study's stylesheet says {css_value:g}")
+
+    # ---- the size chips (ALL / LARGE / MEDIUM / SMALL)
+    size_block = css_rule(sheets, ".m-atrium .a-size")
+    compare("the size chip's text",
+            css_px(size_block, "font-size"),
+            _style_setter(theme_text, "ASizeLabel", "FontSize"),
+            "Themes/Atrium.xaml ASizeLabel")
+    chip_style = re.search(r'<Style x:Key="ASizeChip".*?</Style>', theme_text, re.S)
+    compare("the size chip's vertical padding",
+            (css_padding(size_block) or [None])[0],
+            (xaml_padding(chip_style.group(0)) or [None])[0] if chip_style else None,
+            "Themes/Atrium.xaml ASizeChip")
+    compare("the size chip's horizontal padding",
+            (css_padding(size_block) or [None, None])[1],
+            (xaml_padding(chip_style.group(0)) or [None, None])[1] if chip_style else None,
+            "Themes/Atrium.xaml ASizeChip")
+
+    # ---- the character chip and the class chips
+    char_block = css_rule(sheets, ".m-atrium .a-char")
+    char_name = re.search(r'<Label Text="\{Binding PickedCombo\.TopBuildText\}".*?/>', view_text, re.S)
+    if char_name:
+        match = re.search(r'FontSize="([\d.]+)"', char_name.group(0))
+        compare("the character chip's name",
+                css_px(css_rule(sheets, ".m-atrium .a-char b"), "font-size"),
+                float(match.group(1)) if match else None,
+                "ClusterView.xaml the character chip")
+    char_border = re.search(r'<Border Padding="([^"]+)"[^>]*IsVisible="\{Binding HasPickedCombo\}"', view_text, re.S)
+    if char_border:
+        compare("the character chip's vertical padding",
+                (css_padding(char_block) or [None])[0],
+                xaml_padding(char_border.group(0))[0],
+                "ClusterView.xaml the character chip")
+
+    cls_block = css_rule(sheets, ".m-atrium .a-cls")
+    cls_label = re.search(r'<Label Text="\{Binding Text\}".*?/>', view_text, re.S)
+    if cls_label:
+        match = re.search(r'FontSize="([\d.]+)"', cls_label.group(0))
+        compare("the class chip's text",
+                css_px(cls_block, "font-size"),
+                float(match.group(1)) if match else None,
+                "ClusterView.xaml the class chip")
+    cls_border = re.search(r'<Border Padding="([^"]+)"[^>]*ToolTipProperties\.Text="\{Binding Tooltip\}"', view_text, re.S)
+    if cls_border:
+        paddings = xaml_padding(cls_border.group(0))
+        css_pads = css_padding(cls_block)
+        if paddings and css_pads:
+            for index in range(min(len(paddings), len(css_pads))):
+                compare(f"the class chip's padding[{index}]", css_pads[index], paddings[index],
+                        "ClusterView.xaml the class chip")
+    portrait = re.search(r'WidthRequest="([\d.]+)" HeightRequest="([\d.]+)"[^>]*IsVisible="\{Binding HasImage\}"', view_text, re.S)
+    if portrait:
+        compare("the class portrait's size",
+                css_px(css_rule(sheets, ".m-atrium .a-cls img"), "width"),
+                float(portrait.group(1)),
+                "ClusterView.xaml the class chip")
+
+
+def _style_setter(text: str, key: str, prop: str) -> float | None:
+    style = re.search(rf'<Style x:Key="{re.escape(key)}".*?</Style>', text, re.S)
+    if not style:
+        return None
+    setter = re.search(rf'<Setter Property="{re.escape(prop)}" Value="([\d.]+)"', style.group(0))
+    return float(setter.group(1)) if setter else None
+
+
 def check_class_chips() -> None:
     """The row under the skill title is one chip per class, each with its share in the hover.
 
@@ -537,6 +674,7 @@ def main() -> int:
     check_style_setters()
     check_style_targets()
     check_class_chips()
+    check_header_chips()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

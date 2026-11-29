@@ -289,6 +289,23 @@ rather than emptied when nothing is picked. `tools/check_xaml.py` fails on the o
 on a row that stopped repeating over `SelectedSkillClassChips`, on a chip whose name is conditional, and
 on a tooltip that lost the words "of this skill's builds".
 
+The two pill rows in that header were measured a size too small — `.a-size` at 9px in a 5/9 pill and
+`.a-cls` at 11px in a 21px portrait read as hairlines beside a 46px title — so the study now states 11px
+in a 7/12 pill, the character chip 16px over an 11px caps line, and the class chips 13px over a 26px
+portrait, with the row's spacing up to 8/12. The app carries the same numbers (`ASizeChip`,
+`ASizeLabel`, and the title row in `ClusterView.xaml`), `tools/check_xaml.py` compares them against
+`designs.css` so the two cannot drift, and `tools/designs_check.js` derives the meta row's height from
+those rules instead of the 34px constant it used to assert against.
+
+A class name the build has no portrait for used to lose its face entirely — Reliquarian (3.28) and
+Luminary (3.29) are Scion's, added after the last art drop, and their chips showed a name with no icon
+at all. `Palette.BaseClasses` (mirrored as `BASE_CLASS` in `preview/model.js`) knows which class every
+ascendancy descends from, so an ascendancy newer than the art falls back to its class's portrait while
+the label still names the ascendancy; a name in neither table still prints its text, because only the
+portrait is conditional. `tools/check_ascendancy_art.py` fails if the two name lists disagree, if a
+listed name has no file in either folder, if the sizes stop matching, or if the two fallback tables
+disagree.
+
 Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
 landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
 now counts: for every constructor the tree declares it records the argument range (defaults widen the
@@ -589,7 +606,10 @@ exactly like the game's own inventory icons:
 * cluster jewel icons (`preview/assets/cluster_*.png`, `Resources/Images/cluster_*.png`) come
   from [ExileCraft](https://github.com/jmduea/ExileCraft) (MIT);
 * ascendancy and class portraits (`preview/assets/asc/`, `Resources/Images/asc_*.png`) come from
-  [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0).
+  [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0) — with one
+  exception: `reliquarian` and `luminary` are drawn for this project, because PoB's `ascendants`
+  folder still stops at Warden and the game's own plates for 3.28/3.29 are not reachable from here.
+  Replace those two files when the real art is available; nothing else depends on them.
 
 The art itself belongs to Grinding Gear Games and is used here the way poe.ninja uses it, as
 identification for a free, non-commercial fan tool. Replace or drop it if that is a problem for

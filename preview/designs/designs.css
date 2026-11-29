@@ -374,20 +374,20 @@ img { display: block; }
 /* size switcher, character nickname, class icons, uniques switch */
 .m-atrium .a-headline { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .m-atrium .a-sizes { display: flex; gap: 4px; }
-.m-atrium .a-size { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+.m-atrium .a-size { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
 .m-atrium .a-size b { font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
 .m-atrium .a-size:hover { border-color: var(--accent); color: var(--text); }
 .m-atrium .a-size.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .m-atrium .a-size.on b { color: var(--accent-ink); opacity: .7; }
 .m-atrium .a-size.dim { opacity: .45; }
 .m-atrium .a-titlebody { min-width: 0; }
-.m-atrium .a-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.m-atrium .a-char { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .04); }
-.m-atrium .a-char b { font-size: 13px; }
-.m-atrium .a-char em { font-style: normal; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
-.m-atrium .a-classrow { display: flex; align-items: center; gap: 6px; }
-.m-atrium .a-cls { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); padding: 3px 11px 3px 3px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
-.m-atrium .a-cls img { width: 21px; height: 21px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, .18); }
+.m-atrium .a-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.m-atrium .a-char { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 15px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .04); }
+.m-atrium .a-char b { font-size: 16px; }
+.m-atrium .a-char em { font-style: normal; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.m-atrium .a-classrow { display: flex; align-items: center; gap: 8px; }
+.m-atrium .a-cls { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding: 4px 13px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+.m-atrium .a-cls img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, .18); }
 .m-atrium .a-cls:hover { border-color: var(--accent); color: var(--text); }
 .m-atrium .a-cardright { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .m-atrium .a-cardchar { font-style: normal; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }

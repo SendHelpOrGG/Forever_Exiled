@@ -674,10 +674,18 @@ const cardH = cardPad * 2 + 2
   + 7 + 6;
 const rows = section('crimson').querySelectorAll('[data-combo]').length;
 const listH = rows * cardH + (rows - 1) * cssNum('.m-atrium .a-list', 'gap', 6);
+/* the meta row is as tall as the taller of its two pills, measured rather than guessed: the
+   character chip's name and the class chip's portrait decide it */
+const metaH = Math.max(
+  boxNums('.m-atrium .a-char', 'padding', [7, 15])[0] * 2
+    + cssNum('.m-atrium .a-char b', 'font-size', 16) * 1.45,
+  boxNums('.m-atrium .a-cls', 'padding', [4, 13, 4, 4])[0] * 2
+    + cssNum('.m-atrium .a-cls img', 'height', 26),
+);
 const heroH = 24
   + cssNum('.m-atrium .a-titlerow h1', 'font-size', 46) * 0.95
   + cssNum('.m-atrium .a-sub', 'font-size', 12.5) * 1.5 + 4
-  + cssNum('.m-atrium .a-meta', 'margin-top', 8) + 34
+  + cssNum('.m-atrium .a-meta', 'margin-top', 10) + metaH
   + cssNum('.m-atrium .a-stats', 'margin-top', 12)
   + cssNum('.m-atrium .a-stats .stat em', 'font-size', 11) * 1.35
   + cssNum('.m-atrium .a-stats .num', 'font-size', 40) * 1.25;

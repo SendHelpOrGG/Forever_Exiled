@@ -94,8 +94,8 @@
                 <!-- The study's meta row: the character running the picked combination, then one
                      chip per class that plays the skill, best share first. Both are pills and the
                      hover carries the sentence the visible line is too short for. -->
-                <controls:WrapPanel Margin="0,8,0,0" RowSpacing="6" ColumnSpacing="6">
-                    <Border Padding="12,5" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
+                <controls:WrapPanel Margin="0,10,0,0" RowSpacing="8" ColumnSpacing="12">
+                    <Border Padding="15,7" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
                         BackgroundColor="{DynamicResource HoverFill}" IsVisible="{Binding HasPickedCombo}"
                         HorizontalOptions="Start" VerticalOptions="Center"
                         ToolTipProperties.Text="the build running this combination">
@@ -103,19 +103,19 @@
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
                         <HorizontalStackLayout Spacing="8">
-                            <!-- the study's <b>: 13px in the semi-bold face, which is a family here -->
+                            <!-- the study's <b>: 16px in the semi-bold face, which is a family here -->
                             <Label Text="{Binding PickedCombo.TopBuildText}" Style="{StaticResource AText}"
-                                FontFamily="InterSemiBold" FontSize="13" VerticalOptions="Center" />
+                                FontFamily="InterSemiBold" FontSize="16" VerticalOptions="Center" />
                             <Label Text="{Binding PickedCombo.TopBuildMeta}" Style="{StaticResource AChar}"
-                                HorizontalTextAlignment="Start" VerticalOptions="Center" />
+                                FontSize="11" HorizontalTextAlignment="Start" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
 
-                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Start" VerticalOptions="Center"
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Start" VerticalOptions="Center"
                         BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Padding="3,3,11,3" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                <Border Padding="4,4,13,4" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
                                     BackgroundColor="{DynamicResource GhostFill}" VerticalOptions="Center"
                                     ToolTipProperties.Text="{Binding Tooltip}">
                                     <Border.StrokeShape>
@@ -127,8 +127,8 @@
                                         <behaviors:HoverBehavior StrokeKey="AccentBrush"
                                             RestingStrokeKey="BorderBrush" />
                                     </Border.Behaviors>
-                                    <HorizontalStackLayout Spacing="6">
-                                        <Border WidthRequest="21" HeightRequest="21" Padding="0" StrokeThickness="1"
+                                    <HorizontalStackLayout Spacing="7">
+                                        <Border WidthRequest="26" HeightRequest="26" Padding="0" StrokeThickness="1"
                                             Stroke="{DynamicResource BorderStrongBrush}"
                                             IsVisible="{Binding HasImage}">
                                             <Border.StrokeShape>
@@ -138,7 +138,7 @@
                                         </Border>
                                         <!-- the name is always printed: a class without a portrait must not
                                              leave an empty pill behind -->
-                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="11"
+                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="13"
                                             TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center">
                                             <Label.Behaviors>
                                                 <behaviors:HoverBehavior TextKey="TextPrimary"
