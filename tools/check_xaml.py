@@ -475,6 +475,53 @@ def check_custom_prefixes(properties: set[str], commands: set[str], keys: set[st
                 fail(f"{xaml.relative_to(ROOT)}: prefix '{prefix}' -> namespace '{namespace}' has no types in the tree")
 
 
+def check_class_chips() -> None:
+    """The row under the skill title is one chip per class, each with its share in the hover.
+
+    It used to be a single pill fed by one class string and one portrait. With the top class
+    missing its art the pill rendered empty — a blank circle in a rounded box — and the classes
+    behind it were simply absent. The study draws up to three chips, each labelled with its class
+    and each explaining itself on hover ("Slayer · 34% of this skill's builds"), and this rule
+    keeps the app on that shape.
+    """
+    view = APP / "Views" / "ClusterView.xaml"
+    if not view.exists():
+        return
+
+    text = view.read_text(encoding="utf-8")
+
+    for legacy in ("SelectedSkillClasses", "SelectedSkillClassImage", "HasSelectedSkillClassImage"):
+        if legacy in text:
+            fail(f"ClusterView.xaml: binds '{legacy}' — the title row is one chip per class "
+                 f"(SelectedSkillClassChips), not one pill made from the top class")
+
+    if 'BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}"' not in text:
+        fail("ClusterView.xaml: the title row no longer repeats over SelectedSkillClassChips, so "
+             "only one class can ever appear beside the skill")
+
+    if 'ToolTipProperties.Text="{Binding Tooltip}"' not in text:
+        fail("ClusterView.xaml: the class chip lost its hover — the study's chip explains its "
+             "share there ('Juggernaut · 66% of this skill's builds')")
+
+    # a chip with no portrait must still print its class: the label is not conditional
+    for label in re.finditer(r'<Label Text="\{Binding Text\}"[^>]*>', text):
+        if "IsVisible" in label.group(0):
+            fail("ClusterView.xaml: the class chip's name is hidden when the portrait is missing — "
+                 "that is the empty pill again; keep the name, hide only the image")
+
+    items = APP / "ViewModels" / "DisplayItems.cs"
+    if items.exists() and "of this skill's builds" not in items.read_text(encoding="utf-8"):
+        fail("DisplayItems.cs: SkillClassChip no longer says \"of this skill's builds\" in its "
+             "tooltip, so the percentage reads as a share of something unnamed")
+
+    study = ROOT / "preview" / "atrium.js"
+    if study.exists():
+        script = study.read_text(encoding="utf-8")
+        if "(skill.classes || []).slice(0, 3)" not in script:
+            fail("preview/atrium.js: the preview stopped capping the class chips at three, so the "
+                 "app and the study no longer draw the same row")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -489,6 +536,7 @@ def main() -> int:
     check_plates()
     check_style_setters()
     check_style_targets()
+    check_class_chips()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

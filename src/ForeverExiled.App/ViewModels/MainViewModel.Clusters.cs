@@ -109,9 +109,12 @@ public partial class MainViewModel
 
         SelectedSkill = skill;
         SelectedSkillName = skill.Name;
-        SelectedSkillClasses = skill.ClassText;
-        SelectedSkillClassImage = skill.ClassImage;
-        HasSelectedSkillClassImage = skill.HasClassImage;
+        // up to three classes, ordered by the share of this skill's builds each one takes
+        SelectedSkillClassChips = skill.Stat.Classes
+            .Where(share => share.Name.Length > 0)
+            .Take(3)
+            .Select(share => new SkillClassChip(share))
+            .ToList();
         SelectedSkillGemImage = skill.GemImage;
         HasSelectedSkillGemImage = skill.HasGemImage;
         SelectedSkillPopularity = skill.PopText;
@@ -156,9 +159,7 @@ public partial class MainViewModel
     {
         SelectedSkill = null;
         SelectedSkillName = "No match";
-        SelectedSkillClasses = string.Empty;
-        SelectedSkillClassImage = string.Empty;
-        HasSelectedSkillClassImage = false;
+        SelectedSkillClassChips = Array.Empty<SkillClassChip>();
         SelectedSkillGemImage = string.Empty;
         HasSelectedSkillGemImage = false;
         SelectedSkillPopularity = "–";
@@ -195,10 +196,24 @@ public partial class MainViewModel
 
         var maxBuilds = combos.Count > 0 ? combos.Max(c => c.BuildCount) : 0;
         var rank = 1;
+
+        // the combination knows the top build's class but not its level, and the study's
+        // character chip reads "SLAYER · LVL 97" — so look the build up in the skill's sample
+        var levels = (skill?.Stat.TopBuilds ?? new List<BuildRef>())
+            .Where(build => build.Name.Length > 0)
+            .GroupBy(build => build.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First().Level, StringComparer.OrdinalIgnoreCase);
+
         var cards = combos
             .Take(10)
             .Select(combo => new ComboItem(
-                combo, rank++, profile?.SampledBuilds ?? 0, maxBuilds, showSkills: false, SelectCraftCombo))
+                combo,
+                rank++,
+                profile?.SampledBuilds ?? 0,
+                maxBuilds,
+                showSkills: false,
+                levels.TryGetValue(combo.TopBuildName, out var level) ? level : 0,
+                SelectCraftCombo))
             .ToList();
 
         // one assignment, so the stack lays out once rather than once per card
@@ -309,6 +324,15 @@ public partial class MainViewModel
     /// </summary>
     [ObservableProperty]
     private ComboItem? _pickedCombo;
+
+    /// <summary>
+    /// Whether the title row can name a character. The study only prints the chip when a
+    /// combination is being shown, and an absent character must leave the row without a chip
+    /// rather than with an empty pill.
+    /// </summary>
+    public bool HasPickedCombo => PickedCombo is not null;
+
+    partial void OnPickedComboChanged(ComboItem? value) => OnPropertyChanged(nameof(HasPickedCombo));
 
     /// <summary>Voices and Megalomaniac — the uniques, kept apart from the rollable combinations.</summary>
     public ObservableCollection<ComboItem> UniqueCombos { get; } = new();

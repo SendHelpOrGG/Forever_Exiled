@@ -10,6 +10,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
+    xmlns:controls="clr-namespace:ForeverExiled.App.Views.Controls"
     x:Class="ForeverExiled.App.Views.ClusterView">
 
     <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
@@ -90,39 +91,66 @@
                 <Label Text="{Binding SelectedSkillSubLine}" Style="{StaticResource ASub}"
                     LineBreakMode="WordWrap" />
 
-                <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
-                    <!-- the character running the top build -->
+                <!-- The study's meta row: the character running the picked combination, then one
+                     chip per class that plays the skill, best share first. Both are pills and the
+                     hover carries the sentence the visible line is too short for. -->
+                <controls:WrapPanel Margin="0,8,0,0" RowSpacing="6" ColumnSpacing="6">
                     <Border Padding="12,5" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
-                        BackgroundColor="{DynamicResource AccentTint}" IsVisible="{Binding HasTopBuild}"
-                        VerticalOptions="Center">
+                        BackgroundColor="{DynamicResource HoverFill}" IsVisible="{Binding HasPickedCombo}"
+                        HorizontalOptions="Start" VerticalOptions="Center"
+                        ToolTipProperties.Text="the build running this combination">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
                         <HorizontalStackLayout Spacing="8">
-                            <Label Text="{Binding TopBuildText}" Style="{StaticResource AText}" FontSize="13" VerticalOptions="Center" />
-                            <Label Text="{Binding BuildsText}" Style="{StaticResource AChar}" VerticalOptions="Center" />
+                            <!-- the study's <b>: 13px in the semi-bold face, which is a family here -->
+                            <Label Text="{Binding PickedCombo.TopBuildText}" Style="{StaticResource AText}"
+                                FontFamily="InterSemiBold" FontSize="13" VerticalOptions="Center" />
+                            <Label Text="{Binding PickedCombo.TopBuildMeta}" Style="{StaticResource AChar}"
+                                HorizontalTextAlignment="Start" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
 
-                    <!-- its class, with the portrait art the app already ships -->
-                    <Border Padding="3,3,11,3" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
-                        BackgroundColor="{DynamicResource GlassHi}" IsVisible="{Binding HasSelectedSkillClassImage}"
-                        VerticalOptions="Center">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="999" />
-                        </Border.StrokeShape>
-                        <HorizontalStackLayout Spacing="6">
-                            <Border WidthRequest="21" HeightRequest="21" Padding="0" StrokeThickness="0">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="999" />
-                                </Border.StrokeShape>
-                                <Image Source="{Binding SelectedSkillClassImage}" Aspect="AspectFill" />
-                            </Border>
-                            <Label Text="{Binding SelectedSkillClasses}" Style="{StaticResource AText}"
-                                FontSize="11" TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-                </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Start" VerticalOptions="Center"
+                        BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="3,3,11,3" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                    BackgroundColor="{DynamicResource GhostFill}" VerticalOptions="Center"
+                                    ToolTipProperties.Text="{Binding Tooltip}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="999" />
+                                    </Border.StrokeShape>
+                                    <Border.Behaviors>
+                                        <!-- a stroke key is a brush; the text brightening needs the
+                                             behaviour on the label itself (Apply only touches a Label) -->
+                                        <behaviors:HoverBehavior StrokeKey="AccentBrush"
+                                            RestingStrokeKey="BorderBrush" />
+                                    </Border.Behaviors>
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Border WidthRequest="21" HeightRequest="21" Padding="0" StrokeThickness="1"
+                                            Stroke="{DynamicResource BorderStrongBrush}"
+                                            IsVisible="{Binding HasImage}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="999" />
+                                            </Border.StrokeShape>
+                                            <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                        </Border>
+                                        <!-- the name is always printed: a class without a portrait must not
+                                             leave an empty pill behind -->
+                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="11"
+                                            TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center">
+                                            <Label.Behaviors>
+                                                <behaviors:HoverBehavior TextKey="TextPrimary"
+                                                    RestingTextKey="TextSecondary" />
+                                            </Label.Behaviors>
+                                        </Label>
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </controls:WrapPanel>
             </VerticalStackLayout>
         </Grid>
 

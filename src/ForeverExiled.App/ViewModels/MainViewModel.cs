@@ -267,14 +267,18 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _selectedSkillName = "Select a skill";
 
+    /// <summary>
+    /// One chip per class that plays the selected skill, best first (the study prints three).
+    /// This used to be a single string plus one portrait, which is how the row came to show one
+    /// chip made of the top class and a blank pill whenever that class had no portrait.
+    /// </summary>
     [ObservableProperty]
-    private string _selectedSkillClasses = string.Empty;
+    private IReadOnlyList<SkillClassChip> _selectedSkillClassChips = Array.Empty<SkillClassChip>();
 
-    [ObservableProperty]
-    private string _selectedSkillClassImage = string.Empty;
+    public bool HasSelectedSkillClassChips => SelectedSkillClassChips.Count > 0;
 
-    [ObservableProperty]
-    private bool _hasSelectedSkillClassImage;
+    partial void OnSelectedSkillClassChipsChanged(IReadOnlyList<SkillClassChip> value) =>
+        OnPropertyChanged(nameof(HasSelectedSkillClassChips));
 
     [ObservableProperty]
     private string _selectedSkillGemImage = string.Empty;

@@ -278,6 +278,17 @@ the available width and unconstrained height, breaks the line when the next chil
 arranges every child at the size it asked for; its own height is the sum of the lines it produced.
 `tools/check_xaml.py` fails if a wrapped `FlexLayout` reappears in the panel.
 
+The row under the skill title is one chip per class that plays the skill, best share first, capped at
+three as the study caps it. It used to be one pill fed by a single class string and a single portrait,
+which is how it came to render an empty rounded box beside `Slayer · 5%`: the top class had no art, the
+image went missing, and the classes behind it were never drawn at all. Each chip now always prints its
+class — only the portrait is conditional — and the hover carries the figure that makes the percentage
+mean something, `Slayer · 34% of this skill's builds` (the study's `.a-cls` `title`). The character chip
+beside them is the picked combination's own build, `SLAYER · LVL 97` in the caps face, and it is hidden
+rather than emptied when nothing is picked. `tools/check_xaml.py` fails on the old single-class bindings,
+on a row that stopped repeating over `SelectedSkillClassChips`, on a chip whose name is conditional, and
+on a tooltip that lost the words "of this skill's builds".
+
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the

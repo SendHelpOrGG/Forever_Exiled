@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
@@ -276,7 +277,7 @@ public sealed partial class SkillCardItem : ObservableObject
 /// <summary>A ranked cluster-jewel combination card.</summary>
 public sealed partial class ComboItem : ObservableObject
 {
-    public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, Action<ComboItem>? onSelected = null)
+    public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, int topBuildLevel = 0, Action<ComboItem>? onSelected = null)
     {
         Combo = combo;
         Rank = rank;
@@ -294,6 +295,15 @@ public sealed partial class ComboItem : ObservableObject
         TopBuildText = combo.TopBuildName;
         TopBuildClassText = combo.TopBuildClass;
         TopBuildClassImage = Palette.ImageForAscendancy(combo.TopBuildClass);
+
+        // The study's character chip reads "class · lvl N" in caps. The class lives on the
+        // combination; the level lives on the build, so the caller hands it over. Uppercased
+        // here because the app has no text-transform and the face is the caps one.
+        TopBuildMeta = combo.TopBuildClass.Length == 0
+            ? string.Empty
+            : topBuildLevel > 0
+                ? combo.TopBuildClass.ToUpperInvariant() + " · LVL " + topBuildLevel
+                : combo.TopBuildClass.ToUpperInvariant();
         SkillsText = showSkills ? string.Join("  ·  ", combo.Skills) : string.Empty;
         ShowSkills = showSkills && combo.Skills.Count > 0;
         BarPercent = maxBuildCount > 0 ? combo.BuildCount * 100d / maxBuildCount : 0;
@@ -390,6 +400,9 @@ public sealed partial class ComboItem : ObservableObject
     public string TopBuildClassImage { get; }
 
     public bool HasTopBuildClassImage => TopBuildClassImage.Length > 0;
+
+    /// <summary>"SLAYER · LVL 97" — the faint caps line beside the character's name.</summary>
+    public string TopBuildMeta { get; }
 
     public string SkillsText { get; }
 
@@ -651,4 +664,40 @@ public sealed partial class ThemeOptionItem : ObservableObject
 
     [RelayCommand]
     private void Leave() => IsHovered = false;
+}
+
+/// <summary>
+/// One ascendancy's share of a skill's builds — a chip in the row under the skill title.
+/// The study prints up to three, best first, and the hover carries the sentence that makes
+/// the percentage mean something ("Slayer · 34% of this skill's builds").
+/// </summary>
+public sealed class SkillClassChip
+{
+    public SkillClassChip(ClassShare share)
+    {
+        Name = share.Name;
+        Image = Palette.ImageForAscendancy(share.Name);
+        // the preview's rule, exactly: a whole number from ten up, one decimal below it
+        // (`pctText` in preview/atrium.js), so the hover cannot say 8% in one app and 8.0% in the other
+        PercentText = (share.Percent >= 10
+            ? share.Percent.ToString("0", CultureInfo.InvariantCulture)
+            : share.Percent.ToString("0.0", CultureInfo.InvariantCulture)) + "%";
+        Tooltip = Name + " · " + PercentText + " of this skill's builds";
+    }
+
+    public string Name { get; }
+
+    public string Image { get; }
+
+    public bool HasImage => Image.Length > 0;
+
+    public string PercentText { get; }
+
+    public string Tooltip { get; }
+
+    /// <summary>
+    /// What the chip prints: the class alone, as the study does (designs.css `.a-cls`). The share
+    /// belongs in the hover, where it has room for the sentence that explains it.
+    /// </summary>
+    public string Text => Name;
 }
