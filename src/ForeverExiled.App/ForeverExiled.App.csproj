@@ -32,14 +32,26 @@
     <MauiImage Include="Resources/Images/*" />
 
     <!-- The study's face. A .ttf sitting in Resources/Fonts is *not* bundled on its own: without these
-         items, ConfigureFonts binds an alias to a file that never reaches the package, the Windows
-         font registrar throws, MAUI swallows it, and every label quietly falls back to the system
-         face. Named one by one rather than globbed, because the three faces *are* the app's three
-         weights — a glob that matches nothing is exactly the failure this is guarding against, and
-         the tooling checks that every .ttf in the folder is an item here. -->
+         items, ConfigureFonts binds an alias to a file that never reaches the app, the Windows font
+         registrar throws, MAUI swallows it, and every label quietly falls back to the system face.
+         Named one by one rather than globbed, because the three faces *are* the app's three weights —
+         a glob that matches nothing is exactly the failure this is guarding against, and the tooling
+         checks that every .ttf in the folder is an item here. -->
     <MauiFont Include="Resources/Fonts/Inter.ttf" />
     <MauiFont Include="Resources/Fonts/InterSemiBold.ttf" />
     <MauiFont Include="Resources/Fonts/InterBold.ttf" />
+
+    <!-- ...and the copy that an unpackaged app actually needs.
+         The SDK's font target hands the fonts to the Windows build as ContentWithTargetPath with
+         CopyToPublishDirectory only, at the root of the app. That fills an MSIX package, and it fills
+         `dotnet publish` — but it does not put anything in the *build output*, and this app is
+         unpackaged (`WindowsPackageType=None`), so it runs from the build output. The registrar then
+         finds no file at any of its four locations, logs a warning nobody reads, and the whole UI is
+         drawn in Segoe UI. Copying them beside the executable is the first place it looks. -->
+    <Content Include="Resources/Fonts/*.ttf">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

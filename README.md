@@ -197,8 +197,13 @@ is a file on disk until the project names it, and a registration pointing at an 
 every label in Segoe UI with no error anywhere — on Windows the font registrar throws
 `FileNotFoundException`, MAUI logs it and moves on, and the UI is merely *almost* right in a
 narrower face. So each face is its own `<MauiFont>` item rather than a glob (a glob that matches
-nothing is the failure being guarded against), `tools/check_xaml.py` fails if any `.ttf` in the
-folder is not an item or any registration is missing, and the app no longer relies on the eye:
+nothing is the failure being guarded against), and a second item copies the same three files beside
+the executable — because the SDK's font target puts them at the root with
+`CopyToPublishDirectory` only, which fills a package and fills `dotnet publish` but leaves the
+**build output** empty, and this app is unpackaged (`WindowsPackageType=None`) and runs from there.
+That one detail is why the fonts survived several passes of "the item is definitely there": it was.
+`tools/check_xaml.py` fails if any `.ttf` in the folder is not an item, if the output copy goes
+missing, or if a registration disappears — and the app no longer relies on the eye:
 `Diagnostics/FontProbe` asks the app package for the font at the four locations MAUI's Windows
 registrar searches, and if none of them has it the footer says **"Inter not in build"** and the
 Output window says where it looked. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so

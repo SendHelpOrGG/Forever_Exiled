@@ -291,6 +291,12 @@ def check_fonts() -> None:
             fail(f"ForeverExiled.App.csproj: Resources/Fonts/{font.name} is not a <MauiFont> item — "
                  f"a font in the folder is not a font in the build")
 
+    # and on unpackaged Windows the font has to be beside the executable, not only in the publish
+    # output: the SDK's own font target fills a package, and this app is not one
+    if not re.search(r'<Content Include="Resources/Fonts/\*\.ttf">\s*\n\s*<TargetPath>', project):
+        fail("ForeverExiled.App.csproj: the fonts are not copied to the build output — an unpackaged "
+             "app runs from there, so MAUI finds no font file and everything renders in the system face")
+
     # a face must declare the weight it was drawn at, or the platform decides the family has no bold
     # and synthesises one on top of bold outlines (see tools/patch_font_weights.py)
     import struct
