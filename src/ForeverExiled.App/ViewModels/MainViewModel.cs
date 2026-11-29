@@ -23,7 +23,6 @@ public partial class MainViewModel : ObservableObject
     private readonly SnapshotStore _store;
     private readonly AppSettings _settings;
     private List<SkillCardItem> _allSkillCards = new();
-    private List<BuildItem> _allLadderItems = new();
 
     private SnapshotDocument _snapshot = new();
     private MetaAnalysis _analysis = new();
@@ -59,7 +58,6 @@ public partial class MainViewModel : ObservableObject
         ToolNavItems = new ObservableCollection<NavItem>
         {
             new(string.Empty, "cluster_medium.png", "Cluster Jewels", AppTab.ClusterJewels, SelectTab),
-            new(string.Empty, string.Empty, "Ladder", AppTab.Ladder, SelectTab),
         };
 
         // the screens that do not exist yet still open, onto a page that says what will live there
@@ -73,7 +71,7 @@ public partial class MainViewModel : ObservableObject
 
         SettingsNavItems = new ObservableCollection<NavItem>
         {
-            new("\uE713", string.Empty, "Settings", AppTab.Settings, SelectTab),
+            new("\uE713", string.Empty, "Settings", AppTab.Settings, SelectTab) { HasSeparator = true },
         };
 
         // the bar across the top of the frame: every destination, in the order the study draws them,
@@ -412,7 +410,6 @@ public partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsClusterJewelsActive));
         OnPropertyChanged(nameof(IsSettingsActive));
-        OnPropertyChanged(nameof(IsLadderActive));
         OnPropertyChanged(nameof(IsPlannedTabActive));
         OnPropertyChanged(nameof(ActivePlate));
         ApplyShellCopy();
@@ -429,6 +426,7 @@ public partial class MainViewModel : ObservableObject
         if (tab == AppTab.Settings)
         {
             RefreshSettingsSurface();
+            BeginSettingsDraft();
         }
     }
 
@@ -653,7 +651,6 @@ public partial class MainViewModel : ObservableObject
 
         RebuildSkillRail(previousName);
         RebuildMetaView();
-        RebuildLadderView();
         UpdateHeader();
         RefreshSettingsSurface();
     }

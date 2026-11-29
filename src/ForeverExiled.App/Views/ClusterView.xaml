@@ -9,7 +9,7 @@
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:controls="clr-namespace:ForeverExiled.App.Views.Controls"
+             xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
              x:Class="ForeverExiled.App.Views.ClusterView">
 
     <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
@@ -30,8 +30,13 @@
                         <Border Style="{StaticResource ASizeChip}" Margin="4,0,0,0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
+                                <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                                                          PointerExitedCommand="{Binding LeaveCommand}" />
                             </Border.GestureRecognizers>
                             <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
                                     <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
@@ -41,6 +46,9 @@
                             <HorizontalStackLayout Spacing="5">
                                 <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
                                     <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                        </DataTrigger>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                             <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
                                         </DataTrigger>
@@ -149,14 +157,23 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ACard}">
+                            <Border.Behaviors>
+                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="26" GlowOffsetY="18" LiftX="2" />
+                            </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
                                 <PointerGestureRecognizer PointerEntered="OnJewelPointerEntered"
                                                           PointerMoved="OnJewelPointerMoved"
-                                                          PointerExited="OnJewelPointerExited" />
+                                                          PointerExited="OnJewelPointerExited"
+                                                          PointerEnteredCommand="{Binding HoverRowCommand}"
+                                                          PointerExitedCommand="{Binding LeaveRowCommand}" />
                             </Border.GestureRecognizers>
 
                             <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource GlassOn}" />
+                                </DataTrigger>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsCrafted}" Value="True">
                                     <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                                     <Setter Property="BackgroundColor" Value="{DynamicResource GlassOn}" />
@@ -164,7 +181,15 @@
                             </Border.Triggers>
 
                             <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="16">
-                                <Image Style="{StaticResource ACardArt}" Source="{Binding SizeImage}" />
+                                <Border WidthRequest="54" HeightRequest="54" Padding="4" StrokeThickness="1"
+                                        Stroke="{DynamicResource BorderStrongBrush}"
+                                        BackgroundColor="{DynamicResource SwitchTrack}"
+                                        VerticalOptions="Center">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8" />
+                                    </Border.StrokeShape>
+                                    <Image Source="{Binding SizeImage}" Aspect="AspectFit" />
+                                </Border>
 
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding Label}" Style="{StaticResource ACardTitle}" />
@@ -209,15 +234,6 @@
             </VerticalStackLayout>
         </Grid>
 
-        <!-- the hover card: one floating jewel card, positioned under the pointer -->
-        <Border x:Name="ItemCardHost" Grid.RowSpan="4" ZIndex="90"
-                InputTransparent="True" StrokeThickness="0" BackgroundColor="Transparent"
-                HorizontalOptions="Start" VerticalOptions="Start"
-                TranslationX="{Binding ItemCardX}"
-                TranslationY="{Binding ItemCardY}"
-                IsVisible="{Binding IsItemCardVisible}">
-            <controls:ClusterJewelCard Card="{Binding ItemCard}" />
-        </Border>
     </Grid>
 
 </ContentView>

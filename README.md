@@ -38,18 +38,12 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   of the sample, the most common enchant type line, passive count, small-passive effect
   roll, weighted average DPS and the highest-DPS build using it.
 
-**Ladder**
-- The Ladder tab lists **every build the app is using**: the characters it has read (`sampled`,
-  with their cluster counts) and the top-DPS ladder rows it picked to sample (`top-DPS pick`),
-  highest DPS first, filterable by name, class or skill. It is the answer to "which builds are
-  behind these numbers", and each row has an icon button that opens that character's page on
-  poe.ninja.
-- Every sampled (or ladder-listed) character with class, main skill, DPS and how many
-  cluster jewels they run; filterable.
-
 **Settings**
-- League selection, sample depth per skill, popularity floor, request pacing.
-- Cache size, data-folder shortcuts, CSV export, "sample every tracked skill".
+- A page of its own in the study's shape: General and Themes as underline tabs, then three cards
+  side by side — the ladder (league, snapshot, request pacing, source), sampling (builds per skill,
+  popularity floor, grading, unique cluster jewels), and this device (palette, cache, data folder,
+  CSV export). Every control writes through as you touch it; Save keeps the page, Cancel puts the
+  settings back as they were when it opened.
 
 Everything is **cached locally and resumable**: characters already fetched are never
 fetched twice, so re-running an analysis gets faster and pressing Cancel never loses work.
@@ -145,17 +139,23 @@ synthetic demo snapshot and carries an unmissable banner saying so; drop a real 
 
 ### Shell and tabs
 
-The app is one window with a 214 px sidebar on the left; everything that used to be a top tab bar
-now lives there. **Cluster Jewels** is a single destination holding the three cluster screens as
-panes — LAB / META / LADDER pills sit above them, and the panes no longer repeat their own titles,
-so the old triple header collapses to one 40 px strip. The top bar keeps only the crumb
-(`Cluster Jewels / Lab`), the league and source chips, and SYNC.
+One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
+hairline, the gear, and one filled SYNC — five destinations, not six: the study has no ladder
+screen, and the ladder is a column of numbers behind the cluster-jewel analysis rather than a page
+of its own. **Clusters** is the working screen; **Watcher's Eyes**, **Rare Items**, **Flasks** and
+**Economy** open onto a line that says what will live there, over their own plate.
 
-Four more destinations are already listed for the features that come next — **Watcher's Eyes**,
-**Rare Items**, **Flasks**, **Economy** — each marked `SOON`. They open, and each says in one line
-what will live there: an empty screen that explains itself, not a dead row. Settings is pinned to
-the foot of the sidebar. Sidebar icons are SVG line art (`Resources/Images/nav_*.svg`, served as
-PNGs through `MauiImage`), matched by the same shapes inline in the browser preview.
+The bar has no background of its own. The plate stack runs the full height of the window — the
+graded painting, the palette's accent washed into it, the notable and modifier hues giving it a
+temperature, a halo, the field that is solid behind the words and thins to the right, and the
+vertical scrim — so the chrome above the cards is the same material as the room behind them. The
+plates are graded offline by `tools/make_plate_grading.py` with the study's own filter chain
+(grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
+
+Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
+brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
+the inspector; tabs and size chips fill with a translucent white; skill picks lift a pixel; notable
+rows, routes and the footer runs step up to the text colour; the gear turns 60 degrees.
 
 ### Visual language
 
@@ -188,8 +188,8 @@ The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the foote
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the
 combinations as full-width cards with the jewel tooltip on hover) and `Views/PanelView.xaml` (the
 selected combination, the skill picker, the notables ranking, the unique cluster jewels behind a
-switch, the three crafting routes, the totals). Settings is a page of its own with two subtabs,
-General and Themes — the second one is the palette picker. The four destinations still being built
+switch, the three crafting routes, the totals). Settings is a page of its own — General and Themes as underline tabs, three cards of rows, and the
+study's two buttons at the foot; the second tab is the palette picker. The four destinations still being built
 answer their tab, swap their plate and say, in one line, what will live there.
 Class art is never a thumbnail inside a line of text: it gets the same tile footprint as the
 skill gem it sits next to (40px in the rail, 30px in the ladder table, 78px in the skill
@@ -209,8 +209,9 @@ gradients the depth pass is built on. So a hue change cannot leave a card, a bar
 old palette — there is nowhere for one to be left.
 
 Switching is live. The XAML layer names no colour: every colour and brush it asks for is a
-`DynamicResource`, and `Theming/ThemeManager` swaps the palette dictionary at index 0 of the
-application's merged dictionaries. The window repaints in place — no view is rebuilt, no selection
+`DynamicResource`, and `Theming/ThemeManager` swaps the one palette dictionary in the
+application's merged dictionaries — the palette is the only owner of those keys, so the merge order
+never decides a colour. The window repaints in place — no view is rebuilt, no selection
 is lost, no flicker — and the choice is written to `settings.json` next to the other preferences,
 so the app opens in it next time. The saved palette is installed in `App`'s constructor, before the
 first page exists, which is why there is no flash of the default green on launch.
@@ -239,7 +240,7 @@ SYNC; the settings pill says so.
 
 The badge counts builds **inside that set and nothing else**. The snapshot keeps every character
 ever read, so a deeper run from an earlier session can leave characters behind that have dropped out
-of a skill's ranked builds; they stay on disk and in the Ladder tab, but they are not samples of the
+of a skill's ranked builds; they stay on disk and in the snapshot's ladder rows, but they are not samples of the
 skill any more. Counting them produced a numerator larger than its own denominator - "52 of 40" - and
 they no longer inflate the combination percentages either. The invariant, tested in both the Core
 analysis and the preview: `SampledBuilds <= TrackedBuilds`, always.
@@ -557,7 +558,7 @@ ForeverExiled.sln
 │  └─ Resources/demo-snapshot.json   bundled offline sample (embedded resource)
 ├─ src/ForeverExiled.App             net10.0-windows10.0.19041.0 (MAUI / WinUI 3)
 │  ├─ ViewModels/MainViewModel.*.cs  one screen VM, split by screen
-│  ├─ Views/                         MainPage shell + Meta / Cluster Lab / Ladder / Settings
+│  ├─ Views/                         MainPage shell + ClusterView / PanelView / SettingsView
 │  ├─ Themes/                        Colours + styles (dark, gold-accented)
 │  └─ Converters, Theming/Palette.cs
 ├─ tests/ForeverExiled.Core.Tests    xunit: wire format, dictionaries, jewels, aggregation

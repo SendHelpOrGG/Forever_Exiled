@@ -140,7 +140,7 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
             match = re.fullmatch(r"\{DynamicResource\s+([^}]+)\}", value.strip())
             if match is not None:
                 key = match.group(1).strip()
-                is_brush_key = key.endswith("Brush") or key.endswith(("Gradient", "Wash", "Scrim", "Note", "Mod"))
+                is_brush_key = key in BRUSHES
                 if target in brush_properties and not is_brush_key:
                     fail(f"{relative}: a Setter hands {target} the colour '{key}' — use {key}Brush")
                 if target.endswith("Color") and key.endswith("Brush"):
@@ -152,7 +152,7 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
             if match is None:
                 continue
             key = match.group(1).strip()
-            is_brush_key = key.endswith("Brush") or key.endswith("Gradient") or key in {"PlateWash", "PlateNote", "PlateMod", "PlateScrim", "Scrim", "GlassHi", "GlassOn", "GlassSel"}
+            is_brush_key = key in BRUSHES
             if attribute_name in brush_properties and not is_brush_key:
                 fail(f"{relative}:{tag} {attribute_name} is a Brush but '{key}' is a colour — "
                      f"use {key}Brush or a gradient")
@@ -201,6 +201,19 @@ def property_target(first: str) -> str | None:
     if not name or not re.match(r"^[A-Za-z_]\w*$", name):
         return None
     return name
+
+
+# filled in main(): every brush key the palette can hand a Brush property
+BRUSHES: set[str] = set()
+
+
+def collect_gradient_keys() -> set[str]:
+    """The palette's brush keys, read from the catalogue rather than kept in a second list here."""
+    text = (APP / "Theming" / "ThemeCatalog.cs").read_text(encoding="utf-8")
+    keys: set[str] = set()
+    for block in re.findall(r"(?:GradientKeys|BrushKeys)\s*=\s*\{(.*?)\};", text, re.S):
+        keys.update(re.findall(r'"([^"]+)"', block))
+    return keys
 
 
 def collect_style_targets() -> dict[str, str]:
@@ -270,7 +283,9 @@ def check_custom_prefixes(properties: set[str], commands: set[str], keys: set[st
 
 
 def main() -> int:
+    global BRUSHES
     properties, commands = collect_csharp_symbols()
+    BRUSHES = collect_gradient_keys()
     keys = collect_resources() | collect_theme_keys()
 
     for path in sorted(APP.rglob("*.xaml")):

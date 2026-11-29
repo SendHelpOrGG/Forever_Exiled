@@ -97,6 +97,7 @@ public static partial class ThemeCatalog
         "Success", "Warning", "Danger",
         "SurfaceGlass", "SurfaceGlassAlt", "StrokeHighlight", "Scrim",
         "GlassHi", "GlassOn", "GlassSel", "Halo", "Glow", "Track",
+        "TabFill", "HoverFill", "GhostFill", "SwitchTrack", "Clear",
         "Veil55", "Veil70", "Veil86", "Veil95",
     };
 
@@ -114,7 +115,7 @@ public static partial class ThemeCatalog
     {
         "CardGradient", "PanelGradient", "PageGradient", "ButtonGradient",
         "PrimaryGradient", "SidebarGradient", "HeaderGradient", "AccentGradient",
-        "PlateWash", "PlateNote", "PlateMod", "PlateScrim",
+        "PlateWash", "PlateNote", "PlateMod", "PlateSide", "PlateHalo", "PlateScrim",
     };
 
     /// <summary>The whole palette as resources, ready to merge into the application.</summary>
@@ -206,6 +207,17 @@ public static partial class ThemeCatalog
         Put(dict, "Halo", accent.WithAlpha(0.18f));
         Put(dict, "Glow", accent.WithAlpha(0.95f));
         Put(dict, "Track", Colors.White.WithAlpha(0.10f));
+        // the three translucent whites the study's chrome is built on: a pill that is chosen, a
+        // pill or row under the pointer, and a chip that is simply there
+        Put(dict, "TabFill", Colors.White.WithAlpha(0.06f));
+        Put(dict, "HoverFill", Colors.White.WithAlpha(0.05f));
+        Put(dict, "GhostFill", Colors.White.WithAlpha(0.03f));
+        Put(dict, "SwitchTrack", Colors.Black.WithAlpha(0.55f));
+
+        // so a hover can put back "no fill" without reaching for the string "Transparent",
+        // which is not a palette key and would resolve to nothing
+        Put(dict, "Clear", Colors.Transparent);
+
         Put(dict, "Veil55", bg.WithAlpha(0.55f));
         Put(dict, "Veil70", bg.WithAlpha(0.70f));
         Put(dict, "Veil86", bg.WithAlpha(0.86f));
@@ -310,11 +322,32 @@ public static partial class ThemeCatalog
             },
         });
 
+        // .a-shade's linear-gradient(100deg): the field is solid behind the words, then thins to the
+        // right so the plate is visible where nothing is written
+        Put(dict, "PlateSide", Gradient(
+            new Point(0, 0), new Point(0.86, 0.52),
+            (bg, 0f),
+            (bg, 0.26f),
+            (bg.WithAlpha(0.55f), 0.60f),
+            (bg.WithAlpha(0.86f), 1f)));
+
+        // the halo the shade throws into the top right, under the bar
+        Put(dict, "PlateHalo", new RadialGradientBrush
+        {
+            Center = new Point(0.78, 0.20),
+            Radius = 0.62,
+            GradientStops =
+            {
+                new GradientStop(accent.WithAlpha(0.18f), 0f),
+                new GradientStop(accent.WithAlpha(0f), 1f),
+            },
+        });
+
         Put(dict, "PlateScrim", Gradient(
             new Point(0.5, 0), new Point(0.5, 1),
-            (bg.WithAlpha(0.55f), 0f),
-            (bg.WithAlpha(0.80f), 0.55f),
-            (bg.WithAlpha(0.97f), 1f)));
+            (Colors.Black.WithAlpha(0.08f), 0f),
+            (Colors.Black.WithAlpha(0.14f), 0.55f),
+            (bg.WithAlpha(0.98f), 1f)));
 
         Put(dict, "AccentGradient", Gradient(
             new Point(0, 0), new Point(1, 1),

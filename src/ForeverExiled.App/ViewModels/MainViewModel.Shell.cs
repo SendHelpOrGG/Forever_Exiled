@@ -60,8 +60,6 @@ public partial class MainViewModel
 
     public bool IsSettingsActive => ActiveTab == AppTab.Settings;
 
-    public bool IsLadderActive => ActiveTab == AppTab.Ladder;
-
     /// <summary>
     /// The footer's left run: what the snapshot holds, in the study's phrasing — builds, characters,
     /// jewels, combinations. Refreshed whenever the analysis is republished.
@@ -152,7 +150,6 @@ public partial class MainViewModel
 
     private void UpdateCrumb() => ActiveCrumb = ActiveTab switch
     {
-        AppTab.Ladder => "Ladder",
         AppTab.ClusterJewels => $"Cluster Jewels / {ActivePane}",
         AppTab.Settings => "Settings",
         _ => PlannedCopy.TryGetValue(ActiveTab, out var planned) ? planned.Title : "Cluster Jewels",

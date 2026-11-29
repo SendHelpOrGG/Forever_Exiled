@@ -5,29 +5,29 @@ using Microsoft.Maui.Layouts;
 namespace ForeverExiled.App.Views.Controls;
 
 /// <summary>
-/// The cluster jewel card. Built in code rather than XAML because every line comes from
-/// <see cref="JewelCard"/> with its own colour and weight, and a flat list is far easier to
-/// reason about than a nest of nested bindable layouts.
+/// The jewel card the study hangs off a hovered combination: a name over the base type in the
+/// palette's accent, the item's own lines — item level, passives, the notable's modifier and the
+/// notables themselves — and the jewel's art at the foot.
+///
+/// It is built in code because every line arrives as <see cref="JewelLine"/> with its own kind, and
+/// a flat list is far easier to follow than a nest of bindable layouts. Every colour is set as a
+/// dynamic resource rather than a value, so the card is still the palette's a moment after the theme
+/// changes under it.
 /// </summary>
 public sealed class ClusterJewelCard : ContentView
 {
+    /// <summary>The study's tooltip width.</summary>
+    public const double CardWidth = 316;
+
     public static readonly BindableProperty CardProperty = BindableProperty.Create(
         nameof(Card),
         typeof(JewelCard),
         typeof(ClusterJewelCard),
         propertyChanged: (bindable, _, _) => ((ClusterJewelCard)bindable).Rebuild());
 
-    private static readonly Color BandTop = Color.FromArgb("#7C6B33");
-    private static readonly Color BandMiddle = Color.FromArgb("#4A3F1D");
-    private static readonly Color BandBottom = Color.FromArgb("#2A2412");
-    private static readonly Color CardBackground = Color.FromArgb("#08090A");
-    private static readonly Color CardStroke = Color.FromArgb("#8D8B76");
-    private static readonly Color DividerColor = Color.FromArgb("#4B4A40");
-
     public ClusterJewelCard()
     {
-        // wide enough that a notable's modifier lines wrap at most once, as on the site
-        WidthRequest = 348;
+        WidthRequest = CardWidth;
         InputTransparent = true;
     }
 
@@ -37,7 +37,131 @@ public sealed class ClusterJewelCard : ContentView
         set => SetValue(CardProperty, value);
     }
 
-    /// <summary>The mod tags a notable is gated by, as the same coloured chips the tables use.</summary>
+    /// <summary>Which palette key a line of the item card is printed in.</summary>
+    private static string KeyFor(JewelLineKind kind) => kind switch
+    {
+        JewelLineKind.Notable => "Note",
+        JewelLineKind.Modifier => "Mod",
+        JewelLineKind.Corrupt => "Danger",
+        JewelLineKind.Fractured => "TextMuted",
+        JewelLineKind.Faint => "TextMuted",
+        _ => "TextSecondary",
+    };
+
+    private static Label Line(string text, string key, double size, FontAttributes attributes = FontAttributes.None)
+    {
+        var label = new Label
+        {
+            Text = text,
+            FontSize = size,
+            FontAttributes = attributes,
+            HorizontalTextAlignment = TextAlignment.Center,
+            LineBreakMode = LineBreakMode.WordWrap,
+        };
+
+        label.SetDynamicResource(Label.TextColorProperty, key);
+        return label;
+    }
+
+    private static BoxView Hairline(double top, double bottom) => new()
+    {
+        HeightRequest = 1,
+        Margin = new Thickness(0, top, 0, bottom),
+    };
+
+    private void Rebuild()
+    {
+        if (Card is not { } card)
+        {
+            Content = null;
+            return;
+        }
+
+        // ---- the head: name over the base type, on the selected-glass step the study gives it
+        var head = new VerticalStackLayout
+        {
+            Padding = new Thickness(12, 9, 12, 8),
+            Spacing = 2,
+        };
+
+        head.SetDynamicResource(BackgroundColorProperty, "GlassSel");
+        head.Add(Line(card.BaseType.ToUpperInvariant(), "TextSecondary", 10.5, FontAttributes.Bold));
+
+        var headRule = Hairline(6, 0);
+        headRule.SetDynamicResource(BoxView.ColorProperty, "BorderStrong");
+        head.Add(headRule);
+
+        if (card.HasName)
+        {
+            // the name sits above the base type in the study's header, so it goes in first
+            head.Children.Insert(0, Line(card.Name, "AccentSoft", 16.5, FontAttributes.Bold));
+        }
+
+        // ---- the body: the item's own lines, each in the colour its kind earns
+        var body = new VerticalStackLayout
+        {
+            Padding = new Thickness(14, 9, 14, 0),
+            Spacing = 3,
+        };
+
+        foreach (var line in card.Lines)
+        {
+            if (line.ShowDivider)
+            {
+                var rule = Hairline(4, 3);
+                rule.SetDynamicResource(BoxView.ColorProperty, "Border");
+                body.Add(rule);
+                continue;
+            }
+
+            if (line.IsTags)
+            {
+                body.Add(BuildTags(line.Chips));
+                continue;
+            }
+
+            body.Add(Line(line.Text, KeyFor(line.Kind), 11.5));
+        }
+
+        if (card.HasIcon)
+        {
+            body.Add(new Image
+            {
+                Source = card.IconSource,
+                WidthRequest = 40,
+                HeightRequest = 40,
+                Aspect = Aspect.AspectFit,
+                HorizontalOptions = LayoutOptions.Center,
+                Margin = new Thickness(0, 8, 0, 10),
+            });
+        }
+
+        var shell = new VerticalStackLayout { Spacing = 0, Padding = new Thickness(0, 0, 0, 6) };
+        shell.Add(head);
+        shell.Add(body);
+
+        var frame = new Border
+        {
+            BackgroundColor = Color.FromArgb("#08070C"),
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            Padding = 0,
+            Shadow = new Shadow
+            {
+                Brush = new SolidColorBrush(Colors.Black),
+                Offset = new Point(0, 44),
+                Radius = 90,
+                Opacity = 0.55f,
+            },
+            Content = shell,
+        };
+
+        frame.SetDynamicResource(Border.StrokeProperty, "AccentBrush");
+
+        Content = frame;
+    }
+
+    /// <summary>The mod tags a notable is gated by, kept as the chips the tables already use.</summary>
     private static FlexLayout BuildTags(IReadOnlyList<TagChipItem> chips)
     {
         var row = new FlexLayout
@@ -45,7 +169,7 @@ public sealed class ClusterJewelCard : ContentView
             Direction = FlexDirection.Row,
             Wrap = FlexWrap.Wrap,
             JustifyContent = FlexJustify.Center,
-            Margin = new Thickness(0, 3, 0, 4),
+            Margin = new Thickness(0, 4, 0, 3),
         };
 
         foreach (var chip in chips)
@@ -62,144 +186,12 @@ public sealed class ClusterJewelCard : ContentView
                 {
                     Text = chip.Label,
                     TextColor = chip.TextColor,
-                    FontSize = 11.5,
-                    FontFamily = "Segoe UI",
+                    FontSize = 11,
+                    VerticalOptions = LayoutOptions.Center,
                 },
             });
         }
 
         return row;
-    }
-
-    private void Rebuild()
-    {
-        if (Card is not { } card)
-        {
-            Content = null;
-            return;
-        }
-
-        var body = new VerticalStackLayout { Spacing = 0, Padding = new Thickness(12, 8, 12, 9) };
-
-        foreach (var line in card.Lines)
-        {
-            if (line.ShowDivider)
-            {
-                body.Add(new BoxView
-                {
-                    HeightRequest = 1,
-                    Color = DividerColor,
-                    Margin = new Thickness(0, 6),
-                });
-                continue;
-            }
-
-            if (line.IsTags)
-            {
-                body.Add(BuildTags(line.Chips));
-                continue;
-            }
-
-            body.Add(new Label
-            {
-                Text = line.Text,
-                TextColor = line.TextColor,
-                FontSize = line.FontSize,
-                FontAttributes = line.Attributes,
-                FontFamily = "Palatino Linotype",
-                HorizontalTextAlignment = TextAlignment.Center,
-                LineBreakMode = LineBreakMode.WordWrap,
-            });
-        }
-
-        if (card.HasIcon)
-        {
-            body.Add(new BoxView { HeightRequest = 1, Color = DividerColor, Margin = new Thickness(0, 8, 0, 4) });
-            body.Add(new Image
-            {
-                Source = card.IconSource,
-                WidthRequest = 34,
-                HeightRequest = 34,
-                Aspect = Aspect.AspectFit,
-                HorizontalOptions = LayoutOptions.Center,
-                Margin = new Thickness(0, 3, 0, 0),
-            });
-        }
-
-        var band = new Grid { Padding = new Thickness(8, 7, 8, 9) };
-        band.Background = new LinearGradientBrush(
-            new GradientStopCollection
-            {
-                new GradientStop(BandTop, 0f),
-                new GradientStop(BandMiddle, 0.46f),
-                new GradientStop(BandBottom, 1f),
-            },
-            new Point(0, 0),
-            new Point(0, 1));
-
-        if (card.HasIcon)
-        {
-            var frame = new Border
-            {
-                Stroke = Color.FromArgb("#5C5643D8"),
-                StrokeThickness = 1,
-                BackgroundColor = Color.FromArgb("#6B000000"),
-                WidthRequest = 34,
-                HeightRequest = 34,
-                StrokeShape = new RoundRectangle { CornerRadius = 17 },
-                HorizontalOptions = LayoutOptions.Start,
-                VerticalOptions = LayoutOptions.Center,
-                Padding = 3,
-                Content = new Image { Source = card.IconSource, Aspect = Aspect.AspectFit },
-            };
-
-            band.Add(frame);
-        }
-
-        var titles = new VerticalStackLayout
-        {
-            Spacing = 1,
-            HorizontalOptions = LayoutOptions.Center,
-            VerticalOptions = LayoutOptions.Center,
-        };
-
-        if (card.HasName)
-        {
-            titles.Add(new Label
-            {
-                Text = card.Name,
-                TextColor = card.NameColor,
-                FontSize = 18.5,
-                FontAttributes = FontAttributes.Bold,
-                FontFamily = "Palatino Linotype",
-                HorizontalTextAlignment = TextAlignment.Center,
-            });
-        }
-
-        titles.Add(new Label
-        {
-            Text = card.BaseType,
-            TextColor = card.HasName ? Color.FromArgb("#F0EADD") : card.NameColor,
-            FontSize = 15.5,
-            FontAttributes = FontAttributes.Bold,
-            FontFamily = "Palatino Linotype",
-            HorizontalTextAlignment = TextAlignment.Center,
-        });
-
-        band.Add(titles);
-
-        var shell = new VerticalStackLayout { Spacing = 0 };
-        shell.Add(band);
-        shell.Add(body);
-
-        Content = new Border
-        {
-            BackgroundColor = CardBackground,
-            Stroke = CardStroke,
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 2 },
-            Padding = 0,
-            Content = shell,
-        };
     }
 }

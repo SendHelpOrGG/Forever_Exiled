@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text;
 using Microsoft.Maui.ApplicationModel;
@@ -45,6 +46,98 @@ public partial class MainViewModel
     /// <summary>Settings has two panes: the stored options, and the palette picker.</summary>
     [ObservableProperty]
     private bool _themesPaneActive;
+
+    /// <summary>The leagues the ladder card offers, as segments — the same names the picker used.</summary>
+    public ObservableCollection<PillItem> LeaguePills { get; } = new();
+
+    /// <summary>
+    /// What the settings were when the page was opened. Save keeps the edits, Cancel puts this back:
+    /// the page writes every change straight through (a theme has to apply to be judged), so undo is
+    /// the only way to keep the two buttons honest.
+    /// </summary>
+    private AppSettings? _settingsDraft;
+
+    private void BeginSettingsDraft() => _settingsDraft = _settings.Clone();
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        _store.SaveSettings(_settings);
+        _settingsDraft = null;
+        StatusMessage = "Settings saved.";
+        SelectTab(AppTab.ClusterJewels);
+    }
+
+    [RelayCommand]
+    private void CancelSettings()
+    {
+        if (_settingsDraft is not null)
+        {
+            RestoreSettings(_settingsDraft);
+            _settingsDraft = null;
+        }
+
+        StatusMessage = "Settings left as they were.";
+        SelectTab(AppTab.ClusterJewels);
+    }
+
+    /// <summary>Puts a snapshot of the settings back, and re-applies everything that reads them.</summary>
+    private void RestoreSettings(AppSettings draft)
+    {
+        _settings.LeagueUrl = draft.LeagueUrl;
+        _settings.MinPopularityPercent = draft.MinPopularityPercent;
+        _settings.MaxSkills = draft.MaxSkills;
+        _settings.GradeEverySkill = draft.GradeEverySkill;
+        _settings.PreferCharacterPages = draft.PreferCharacterPages;
+        _settings.ShowUniqueJewels = draft.ShowUniqueJewels;
+        _settings.SampleDepth = draft.SampleDepth;
+        _settings.PacingSeconds = draft.PacingSeconds;
+        _settings.Theme = draft.Theme;
+
+        _store.SaveSettings(_settings);
+
+        var pace = TimeSpan.FromSeconds(Math.Clamp(_settings.PacingSeconds, 2, 60));
+        _sync.Client.Pacer.Interval = pace;
+        _sync.Client.Pacer.Floor = pace;
+
+        ShowUniqueJewels = _settings.ShowUniqueJewels;
+        ThemeManager.Apply(_settings.Theme);
+        RefreshSettingsSurface();
+        Publish();
+    }
+
+    /// <summary>Fills the ladder card's segments from whatever league list the index holds.</summary>
+    private void RebuildLeaguePills()
+    {
+        var wanted = LeagueNames.Take(3).ToArray();
+        var current = string.Join("|", LeaguePills.Select(pill => pill.Key));
+
+        if (current == string.Join("|", wanted))
+        {
+            foreach (var pill in LeaguePills)
+            {
+                pill.IsSelected = string.Equals(pill.Key, SelectedLeagueName, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return;
+        }
+
+        LeaguePills.Clear();
+        foreach (var name in wanted)
+        {
+            LeaguePills.Add(new PillItem(name, Short(name), string.Empty, SelectLeaguePill));
+        }
+
+        foreach (var pill in LeaguePills)
+        {
+            pill.IsSelected = string.Equals(pill.Key, SelectedLeagueName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static string Short(string name) =>
+            name.Length <= 10 ? name.ToUpperInvariant() : name[..9].ToUpperInvariant() + "\u2026";
+    }
+
+    private void SelectLeaguePill(PillItem pill) => SelectedLeagueName = pill.Key;
 
     [RelayCommand]
     private void ShowGeneralPane() => ThemesPaneActive = false;
@@ -124,6 +217,8 @@ public partial class MainViewModel
         {
             pill.IsSelected = pill.Key == popularityKey;
         }
+
+        RebuildLeaguePills();
 
         RefreshThemeSelection();
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());

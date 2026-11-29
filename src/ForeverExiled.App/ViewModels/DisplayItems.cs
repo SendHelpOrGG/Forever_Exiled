@@ -15,7 +15,6 @@ namespace ForeverExiled.App.ViewModels;
 public enum AppTab
 {
     ClusterJewels,
-    Ladder,
     WatchersEyes,
     RareItems,
     Flasks,
@@ -59,12 +58,28 @@ public sealed partial class NavItem : ObservableObject
 
     public bool HasBadge => Badge.Length > 0;
 
+    /// <summary>True for the one pill the study sets off from the rest with a hairline — Settings.</summary>
+    public bool HasSeparator { get; set; }
+
     public AppTab Tab { get; }
 
     public RelayCommand Command { get; }
 
     [ObservableProperty]
     private bool _isSelected;
+
+    /// <summary>
+    /// The pointer, as state rather than as a behaviour: a pill that answers the pointer has to move
+    /// its label as well as its fill, and two triggers on one element need an order they can agree on.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void Hover() => IsHovered = true;
+
+    [RelayCommand]
+    private void Leave() => IsHovered = false;
 }
 
 /// <summary>Generic segmented-control pill (cluster size, sort mode, sample depth...).</summary>
@@ -93,6 +108,15 @@ public sealed partial class PillItem : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCount))]
     private string _countText = string.Empty;
+
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void Hover() => IsHovered = true;
+
+    [RelayCommand]
+    private void Leave() => IsHovered = false;
 
     public bool HasCount => CountText.Length > 0;
 
@@ -300,9 +324,25 @@ public sealed partial class ComboItem : ObservableObject
         Tags = TagChipItem.ForNotables(combo.Notables);
 
         Command = new RelayCommand(() => onSelected?.Invoke(this));
+
+        // (hover state is declared below, on the class)
     }
 
     public ClusterCombo Combo { get; }
+
+    /// <summary>
+    /// True while the pointer is over this row. The hover lives here rather than in a behaviour
+    /// because the crafted row has a look of its own: two triggers on one Border need an order, and
+    /// a behaviour restoring a colour on the way out would win over the selection.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void HoverRow() => IsHovered = true;
+
+    [RelayCommand]
+    private void LeaveRow() => IsHovered = false;
 
     /// <summary>True for Voices and Megalomaniac: uniques, not rollable combinations.</summary>
     public bool IsUnique { get; }
@@ -603,4 +643,13 @@ public sealed partial class ThemeOptionItem : ObservableObject
     public Color StrokeColor => IsSelected ? Accent : RestingStroke;
 
     public double StrokeWidth => IsSelected ? 1.6 : 1;
+
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void Hover() => IsHovered = true;
+
+    [RelayCommand]
+    private void Leave() => IsHovered = false;
 }

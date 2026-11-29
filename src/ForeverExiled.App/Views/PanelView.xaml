@@ -9,6 +9,8 @@
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ForeverExiled.App.Views.Controls"
+             xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
              x:Class="ForeverExiled.App.Views.PanelView">
 
     <Border Style="{StaticResource APanel}" Padding="12">
@@ -17,6 +19,9 @@
 
                 <!-- ====================== the selected combination ====================== -->
                 <Border Style="{StaticResource ASelectedCard}">
+                    <Border.Behaviors>
+                        <behaviors:HoverBehavior StrokeKey="AccentBrush" RestingStrokeKey="BorderStrongBrush" />
+                    </Border.Behaviors>
                     <VerticalStackLayout Spacing="3">
                         <Label Text="SELECTED COMBINATION" Style="{StaticResource ACap}" />
                         <Label Text="{Binding PickedCombo.Label}"
@@ -70,6 +75,11 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource APick}" Margin="0,0,6,6">
+                                <Border.Behaviors>
+                                    <behaviors:HoverBehavior StrokeKey="AccentBrush"
+                                                             RestingStrokeKey="BorderBrush"
+                                                             LiftY="-1" />
+                                </Border.Behaviors>
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Command}" />
                                 </Border.GestureRecognizers>
@@ -89,7 +99,11 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="*,54,40" ColumnSpacing="8">
-                                <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center" />
+                                <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
+                                    <Label.Behaviors>
+                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
+                                    </Label.Behaviors>
+                                </Label>
 
                                 <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
                                     <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
@@ -107,7 +121,11 @@
                                 </Grid>
 
                                 <Label Grid.Column="2" Text="{Binding SecondaryText}" Style="{StaticResource ANotPct}"
-                                       VerticalOptions="Center" />
+                                       VerticalOptions="Center">
+                                    <Label.Behaviors>
+                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
+                                    </Label.Behaviors>
+                                </Label>
                             </Grid>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
@@ -118,14 +136,11 @@
                 <!-- ======================= unique cluster jewels ====================== -->
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="UNIQUE CLUSTER JEWELS" Style="{StaticResource ACap}" VerticalOptions="Center" />
-                    <Switch Grid.Column="1"
-                            IsToggled="{Binding ShowUniqueJewels}"
-                            OnColor="{DynamicResource Accent}"
-                            ThumbColor="{DynamicResource AccentInk}"
-                            Scale="0.78"
-                            HorizontalOptions="End"
-                            VerticalOptions="Center"
-                            ToolTipProperties.Text="{Binding UniquesCaption}" />
+                    <controls:ToggleSwitch Grid.Column="1"
+                                           IsOn="{Binding ShowUniqueJewels, Mode=TwoWay}"
+                                           HorizontalOptions="End"
+                                           VerticalOptions="Center"
+                                           ToolTipProperties.Text="{Binding UniquesCaption}" />
                 </Grid>
 
                 <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
@@ -139,6 +154,9 @@
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="999" />
                                 </Border.StrokeShape>
+                                <Border.Behaviors>
+                                    <behaviors:HoverBehavior StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush" />
+                                </Border.Behaviors>
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Command}" />
                                 </Border.GestureRecognizers>
@@ -157,7 +175,11 @@
                 <Label Text="CRAFTING — 3 ROUTES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
                 <Label Text="{Binding CraftTargetText}" Style="{StaticResource AText}"
                        FontSize="13" FontFamily="Segoe UI Semibold" TextColor="{DynamicResource AccentSoft}"
-                       LineBreakMode="TailTruncation" />
+                       LineBreakMode="TailTruncation">
+                    <Label.Behaviors>
+                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
+                    </Label.Behaviors>
+                </Label>
 
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding CraftRoutes}">
                     <BindableLayout.ItemTemplate>

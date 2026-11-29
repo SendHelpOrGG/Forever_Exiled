@@ -3,75 +3,49 @@ using ForeverExiled.App.ViewModels;
 namespace ForeverExiled.App.Views;
 
 /// <summary>
-/// The cluster screen's main column. Its only code is the hover card: the jewel under the pointer
-/// opens as a floating item card, placed against the column's own edges so it never runs off.
+/// The cluster screen's main column.
+///
+/// Its only code is the hover: the pointer over a combination asks the frame to hang the jewel card
+/// beside that row. The frame is what positions it, because the card belongs over the inspector and
+/// this view cannot draw outside its own column.
 /// </summary>
 public partial class ClusterView : ContentView
 {
-    private const double CardOffsetX = 18;
-    private const double CardOffsetY = 14;
-    private const double CardWidth = 348;
-    private const double CardHeightFallback = 380;
-
-    /// <summary>Which jewel the card is currently built for, and how tall that card measured.</summary>
-    private ComboItem? _hovered;
-
-    private double _cardHeight;
-
     public ClusterView() => InitializeComponent();
 
     private void OnJewelPointerEntered(object? sender, PointerEventArgs e) => ShowCard(sender, e);
 
     private void OnJewelPointerMoved(object? sender, PointerEventArgs e) => ShowCard(sender, e);
 
-    private void OnJewelPointerExited(object? sender, PointerEventArgs e)
-    {
-        _hovered = null;
-        (BindingContext as MainViewModel)?.HideItemCard();
-    }
+    private void OnJewelPointerExited(object? sender, PointerEventArgs e) => FindPage()?.HideJewelCard();
 
     private void ShowCard(object? sender, PointerEventArgs e)
     {
-        if (sender is not View { BindingContext: ComboItem item } || BindingContext is not MainViewModel viewModel)
+        var page = FindPage();
+        if (page is null || sender is not View row || row.BindingContext is not ComboItem item)
         {
             return;
         }
 
-        if (e.GetPosition(ClusterRoot) is not { } point)
+        if (e.GetPosition(page) is not { } inPage || e.GetPosition(row) is not { } inRow)
         {
-            viewModel.HideItemCard();
+            page.HideJewelCard();
             return;
         }
 
-        // only a new jewel needs the card rebuilt and re-measured; moving within a row must not
-        // rebuild it
-        if (!ReferenceEquals(item, _hovered))
-        {
-            _hovered = item;
-            viewModel.ShowItemCard(item.ItemCard, 0, 0);
-            _cardHeight = MeasureCard();
-        }
-
-        var x = ItemCardPlacement.Place(point.X, CardOffsetX, ClusterRoot.Width, CardWidth);
-        var y = ItemCardPlacement.PlaceVertical(point.Y, CardOffsetY, ClusterRoot.Height, _cardHeight);
-        viewModel.MoveItemCard(x, y);
+        // the row's top-left in page coordinates: the pointer, less where it sits inside the row
+        var origin = new Point(inPage.X - inRow.X, inPage.Y - inRow.Y);
+        page.ShowJewelCard(item, origin, row.Width, row.Height);
     }
 
-    /// <summary>
-    /// The card's real height: a jewel with three notables and their descriptions is far taller
-    /// than any fixed guess, and guessing short is what pushed the foot of the card off screen.
-    /// </summary>
-    private double MeasureCard()
+    private MainPage? FindPage()
     {
-        if (ItemCardHost.Content is VisualElement card)
+        Element? element = this;
+        while (element is not null and not MainPage)
         {
-            var measured = card.Measure(CardWidth, double.PositiveInfinity);
-            if (measured.Height > 0)
-            {
-                return measured.Height;
-            }
+            element = element.Parent;
         }
 
-        return CardHeightFallback;
+        return element as MainPage;
     }
 }
