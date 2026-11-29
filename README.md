@@ -302,9 +302,12 @@ Luminary (3.29) are Scion's, added after the last art drop, and their chips show
 at all. `Palette.BaseClasses` (mirrored as `BASE_CLASS` in `preview/model.js`) knows which class every
 ascendancy descends from, so an ascendancy newer than the art falls back to its class's portrait while
 the label still names the ascendancy; a name in neither table still prints its text, because only the
-portrait is conditional. `tools/check_ascendancy_art.py` fails if the two name lists disagree, if a
-listed name has no file in either folder, if the sizes stop matching, or if the two fallback tables
-disagree.
+portrait is conditional. For those two the fallback is the honest answer, not a patch over a missing
+file: the game paints Reliquarian and Luminary with the Scion's portrait rather than a plate of their
+own, and poe.ninja's own class row shows the same Scion face for both. So the repo ships 27 plates and
+invents none — `tools/check_ascendancy_art.py` fails if the two name lists disagree, if a listed name
+has no file in either folder, if the sizes stop matching, if a fallback names a class with no portrait,
+or if a portrait sits in either folder that no ascendancy or class claims.
 
 Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
 landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
@@ -606,10 +609,13 @@ exactly like the game's own inventory icons:
 * cluster jewel icons (`preview/assets/cluster_*.png`, `Resources/Images/cluster_*.png`) come
   from [ExileCraft](https://github.com/jmduea/ExileCraft) (MIT);
 * ascendancy and class portraits (`preview/assets/asc/`, `Resources/Images/asc_*.png`) come from
-  [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0) — with one
-  exception: `reliquarian` and `luminary` are drawn for this project, because PoB's `ascendants`
-  folder still stops at Warden and the game's own plates for 3.28/3.29 are not reachable from here.
-  Replace those two files when the real art is available; nothing else depends on them.
+  [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0) — 27 plates,
+  every one of them the game's own art, none drawn or generated for this project. PoB's `ascendants`
+  folder still stops at Warden, so Reliquarian and Luminary have no plate of their own; the game paints
+  them with the Scion's portrait, and that is what the chips show through the fallback table above. If
+  GGG ships separate plates for them later, add `asc_reliquarian.png` / `asc_luminary.png` (128x128)
+  and `preview/assets/asc/reliquarian.jpg` / `luminary.jpg` and list the names in `AscendancyArt` /
+  `ASC_ART`; the fallback gives way to real files with no other change.
 
 The art itself belongs to Grinding Gear Games and is used here the way poe.ninja uses it, as
 identification for a free, non-commercial fan tool. Replace or drop it if that is a problem for

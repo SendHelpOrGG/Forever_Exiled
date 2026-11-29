@@ -58,7 +58,7 @@ public static class Palette
     /// </summary>
     private static readonly HashSet<string> AscendancyArt = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Ascendant", "Luminary", "Reliquarian", "Assassin", "Berserker", "Champion", "Chieftain",
+        "Ascendant", "Assassin", "Berserker", "Champion", "Chieftain",
         "Deadeye", "Elementalist", "Gladiator", "Guardian", "Hierophant", "Inquisitor",
         "Juggernaut", "Necromancer", "Occultist", "Pathfinder", "Raider", "Saboteur", "Slayer",
         "Trickster", "Warden", "Duelist", "Marauder", "Ranger", "Scion", "Shadow", "Templar",
@@ -68,9 +68,10 @@ public static class Palette
     /// <summary>
     /// Which class each ascendancy descends from. A league can hand back an ascendancy newer than
     /// the portraits this build ships — Reliquarian and Luminary are Scion's, added after Warden —
-    /// and the chip showed a name with no face at all. Falling back to the class art keeps the row
-    /// whole while the label still names the ascendancy; a name missing even here still prints its
-    /// text, because the portrait is the only thing hidden when art is missing.
+    /// and the chip showed a name with no face at all. The game itself paints both of those with the
+    /// Scion's portrait rather than a plate of their own, so the class art is not a stand-in here:
+    /// it is the picture the ascendancy wears. A name missing even here still prints its text,
+    /// because the portrait is the only thing hidden when art is missing.
     /// </summary>
     private static readonly Dictionary<string, string> BaseClasses = new(StringComparer.OrdinalIgnoreCase)
     {

@@ -6,8 +6,11 @@ The chips under a skill's title show a class portrait. The lists of names live i
 two folders, `Resources/Images/asc_<name>.png` (128x128, the app) and `preview/assets/asc/<name>.jpg`
 (152x152, the preview). A league can hand back an ascendancy newer than the build: Reliquarian (3.28)
 and Luminary (3.29) are Scion's, and their chips showed a name with no portrait at all because
-neither folder had the file. This fails when the two lists disagree, when a listed name has no art,
-when the art has the wrong size, or when a known ascendancy is in neither map.
+neither folder had the file. The game paints those two with the Scion's portrait rather than a plate
+of their own, so they resolve through the fallback table rather than through art of their own — no
+picture is invented for them. This fails when the two lists disagree, when a listed name has no art,
+when the art has the wrong size, when a fallback names a class with no art, or when art sits in the
+folder without a name to claim it.
 
     python3 tools/check_ascendancy_art.py
 """
@@ -146,11 +149,25 @@ def main() -> int:
             fail(f"{name}: Palette.BaseClasses says {bases.get(name)!r}, preview BASE_CLASS says "
                  f"{web_bases.get(name)!r}")
 
-    # every ascendancy in the map, and the class it descends from, must resolve to real art
+    # Every ascendancy in the map must resolve to real art: either its own plate or its class's.
+    # Reliquarian and Luminary take the second road on purpose — the game paints them with the
+    # Scion's portrait, so there is no plate of their own to invent.
+    lower = {n.lower() for n in names}
     for name, base in sorted(bases.items()):
-        for candidate in (name, base):
-            if candidate not in {n.lower() for n in names}:
-                fail(f"{candidate}: named by the fallback table but not listed in AscendancyArt")
+        if base not in lower:
+            fail(f"{base}: {name} falls back to this class, but it has no portrait art")
+        if name not in lower and base not in lower:
+            fail(f"{name}: neither the ascendancy nor the class it falls back to has art")
+
+    # art nobody claims is a portrait that was dropped in and forgotten — usually a stand-in that
+    # should have come back out, so say so instead of letting it sit there unused
+    claimed = lower
+    for path in sorted(APP_ART.glob("asc_*.png")):
+        if path.stem[4:].lower() not in claimed:
+            fail(f"{path.relative_to(ROOT)}: no ascendancy or class claims this portrait")
+    for path in sorted(WEB_ART.glob("*.jpg")):
+        if path.stem.lower() not in claimed:
+            fail(f"{path.relative_to(ROOT)}: no ascendancy or class claims this portrait")
 
     if failures:
         print(f"\n{len(failures)} problem(s):")

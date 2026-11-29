@@ -405,7 +405,7 @@ function isSynthetic() {
 }
 
 const ASC_ART = {
-  ascendant: 'ascendant', reliquarian: 'reliquarian', luminary: 'luminary',
+  ascendant: 'ascendant',
   assassin: 'assassin', berserker: 'berserker', champion: 'champion',
   chieftain: 'chieftain', deadeye: 'deadeye', elementalist: 'elementalist', gladiator: 'gladiator',
   guardian: 'guardian', hierophant: 'hierophant', inquisitor: 'inquisitor', juggernaut: 'juggernaut',
@@ -416,7 +416,8 @@ const ASC_ART = {
 };
 
 /* Which class each ascendancy descends from — the fallback for one newer than the art this build
-   ships. Reliquarian and Luminary are Scion's; Palette.BaseClassOf in the app is the same table. */
+   ships. Reliquarian and Luminary are Scion's, and the game paints them with the Scion's portrait;
+   Palette.BaseClassOf in the app is the same table. */
 const BASE_CLASS = {
   juggernaut: 'marauder', berserker: 'marauder', chieftain: 'marauder',
   deadeye: 'ranger', raider: 'ranger', pathfinder: 'ranger', warden: 'ranger',
@@ -1253,4 +1254,9 @@ window.FE_MODEL = {
   repairClassShares,
   repairNotableNames,
   readableName,
+  /* the class-portrait lookup, so the smoke test can prove every name a snapshot can print resolves
+     to a file that was actually shipped */
+  ascIcon,
+  get ASC_ART() { return ASC_ART; },
+  get BASE_CLASS() { return BASE_CLASS; },
 };

@@ -119,6 +119,28 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('the class chips carry the app\'s portrait art', qa('.a-classrow .a-cls').length > 0 &&
     /assets\/asc\/.+\.jpg/.test(q('.a-cls img')?.getAttribute('src') || ''), qa('.a-classrow .a-cls').length + ' classes');
 
+  /* every picture the page asks for has to be on disk: a chip pointing at a plate that was never
+     shipped draws a hole, which is how the two newest ascendancies looked before the fallback table
+     sent them to their class's portrait */
+  const missingArt = [...new Set(qa('img')
+    .map((img) => img.getAttribute('src') || '')
+    .filter((src) => src && !/^(https?:|data:)/.test(src))
+    .filter((src) => !fs.existsSync(path.join(root, src.replace(/^\.?\//, '').split('?')[0]))))];
+  check('every image the page asks for exists on disk', missingArt.length === 0, missingArt.join(' · '));
+
+  /* and every name a snapshot can print has a portrait to name: the six base classes, the ascendancies
+     with art of their own, and the newer ones (Reliquarian, Luminary) that wear their class's plate */
+  const portraits = { ...window.FE_MODEL.BASE_CLASS, ...window.FE_MODEL.ASC_ART };
+  const deadPortraits = Object.keys(portraits)
+    .map((name) => ({ name, src: window.FE_MODEL.ascIcon(name) }))
+    .filter(({ src }) => !src || !fs.existsSync(path.join(root, src.replace(/^\.?\//, ''))));
+  check('every class name resolves to a portrait on disk', deadPortraits.length === 0,
+    deadPortraits.map((row) => `${row.name} → ${row.src || '<none>'}`).join(' · '));
+  check('an ascendancy newer than the art wears its class\'s portrait',
+    window.FE_MODEL.ascIcon('Reliquarian') === window.FE_MODEL.ascIcon('Scion') &&
+    window.FE_MODEL.ascIcon('Luminary') === window.FE_MODEL.ascIcon('Scion'),
+    `Reliquarian → ${window.FE_MODEL.ascIcon('Reliquarian')} · Scion → ${window.FE_MODEL.ascIcon('Scion')}`);
+
   /* the shares are shares of this skill's builds, so they add up to 100 rather than to the slice of
      the skill we happen to have sampled: dividing a ladder page by the skill's league-wide count is
      what made the app print "Slayer · 5%" where the site prints 34% */
