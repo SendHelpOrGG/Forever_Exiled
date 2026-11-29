@@ -34,7 +34,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                                 </DataTrigger>
                             </Border.Triggers>
 
@@ -65,7 +65,7 @@
         <!-- ============================= the title ============================== -->
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
             <Border WidthRequest="56" HeightRequest="56" Padding="5"
-                    Stroke="{DynamicResource BorderStrong}" StrokeThickness="1"
+                    Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
                     BackgroundColor="{DynamicResource SurfaceSunken}"
                     VerticalOptions="Start">
                 <Border.StrokeShape>
@@ -90,7 +90,7 @@
 
                 <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
                     <!-- the character running the top build -->
-                    <Border Padding="12,5" Stroke="{DynamicResource BorderStrong}" StrokeThickness="1"
+                    <Border Padding="12,5" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
                             BackgroundColor="{DynamicResource AccentTint}" IsVisible="{Binding HasTopBuild}"
                             VerticalOptions="Center">
                         <Border.StrokeShape>
@@ -103,7 +103,7 @@
                     </Border>
 
                     <!-- its class, with the portrait art the app already ships -->
-                    <Border Padding="3,3,11,3" Stroke="{DynamicResource Border}" StrokeThickness="1"
+                    <Border Padding="3,3,11,3" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
                             BackgroundColor="{DynamicResource GlassHi}" IsVisible="{Binding HasSelectedSkillClassImage}"
                             VerticalOptions="Center">
                         <Border.StrokeShape>
@@ -158,7 +158,7 @@
 
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsCrafted}" Value="True">
-                                    <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                                     <Setter Property="BackgroundColor" Value="{DynamicResource GlassOn}" />
                                 </DataTrigger>
                             </Border.Triggers>

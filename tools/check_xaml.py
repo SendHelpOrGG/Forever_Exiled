@@ -127,6 +127,38 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
             if len(children) > 1:
                 fail(f"{relative}:{tag} holds {len(children)} children - it accepts exactly one")
 
+    # Stroke and Background are Brushes, BackgroundColor is a Color. Handing a Setter the wrong one
+    # is not a compile error and not a missing key — it is a property that silently stays empty.
+    brush_properties = {"Stroke", "Background"}
+    for element in tree.iter():
+        tag = local_name(element.tag)
+
+        # a Setter carries the property name, not the attribute name
+        if tag == "Setter":
+            target = strip_ns(element.get("Property", ""))
+            value = element.get("Value", "")
+            match = re.fullmatch(r"\{DynamicResource\s+([^}]+)\}", value.strip())
+            if match is not None:
+                key = match.group(1).strip()
+                is_brush_key = key.endswith("Brush") or key.endswith(("Gradient", "Wash", "Scrim", "Note", "Mod"))
+                if target in brush_properties and not is_brush_key:
+                    fail(f"{relative}: a Setter hands {target} the colour '{key}' — use {key}Brush")
+                if target.endswith("Color") and key.endswith("Brush"):
+                    fail(f"{relative}: a Setter hands {target} the brush '{key}' — use the colour key")
+
+        for attribute, value in element.attrib.items():
+            attribute_name = strip_ns(attribute)
+            match = re.fullmatch(r"\{DynamicResource\s+([^}]+)\}", value.strip())
+            if match is None:
+                continue
+            key = match.group(1).strip()
+            is_brush_key = key.endswith("Brush") or key.endswith("Gradient") or key in {"PlateWash", "PlateNote", "PlateMod", "PlateScrim", "Scrim", "GlassHi", "GlassOn", "GlassSel"}
+            if attribute_name in brush_properties and not is_brush_key:
+                fail(f"{relative}:{tag} {attribute_name} is a Brush but '{key}' is a colour — "
+                     f"use {key}Brush or a gradient")
+            if attribute_name.endswith("Color") and key.endswith("Brush"):
+                fail(f"{relative}:{tag} {attribute_name} is a Color and '{key}' is a Brush")
+
     for element in tree.iter():
         tag = local_name(element.tag)
         for attribute, value in element.attrib.items():
@@ -171,6 +203,45 @@ def property_target(first: str) -> str | None:
     return name
 
 
+def collect_style_targets() -> dict[str, str]:
+    """Every keyed style's TargetType — a style worn by the wrong element crashes the page at load."""
+    targets: dict[str, str] = {}
+    for path in APP.rglob("*.xaml"):
+        try:
+            tree = parse(path)
+        except Exception:
+            continue  # check_file already reports the syntax problem
+        for element in tree.iter():
+            if local_name(element.tag) != "Style":
+                continue
+            key = element.get("{http://schemas.microsoft.com/winfx/2009/xaml}Key")
+            if key:
+                targets[key] = element.get("TargetType", "")
+    return targets
+
+
+def check_style_targets() -> None:
+    targets = collect_style_targets()
+    for path in APP.rglob("*.xaml"):
+        try:
+            tree = parse(path)
+        except Exception:
+            continue
+        relative = path.relative_to(ROOT)
+        for element in tree.iter():
+            style = (element.get("Style") or "").strip()
+            match = re.fullmatch(r"\{StaticResource\s+([A-Za-z0-9_]+)\}", style)
+            if match is None:
+                continue
+            key = match.group(1)
+            worn_by = local_name(element.tag)
+            target = targets.get(key)
+            if target is None:
+                fail(f"{relative}: <{worn_by}> wears style '{key}' which is not defined")
+            elif worn_by != target:
+                fail(f"{relative}: <{worn_by}> wears style '{key}' which targets {target}")
+
+
 def check_code_behind() -> None:
     for xaml in list(APP.rglob("*.xaml")):
         text = xaml.read_text(encoding="utf-8")
@@ -206,6 +277,7 @@ def main() -> int:
         check_file(path, keys, properties, commands)
 
     check_code_behind()
+    check_style_targets()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

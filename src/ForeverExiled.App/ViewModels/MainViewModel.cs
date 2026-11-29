@@ -211,8 +211,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
-    partial void OnStatusMessageChanged(string value) => UpdateFooters();
-
     [ObservableProperty]
     private bool _hasStatusMessage;
 
@@ -240,7 +238,13 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsNotBusy => !IsBusy;
 
-    partial void OnStatusMessageChanged(string value) => HasStatusMessage = !string.IsNullOrWhiteSpace(value);
+    partial void OnStatusMessageChanged(string value)
+    {
+        HasStatusMessage = !string.IsNullOrWhiteSpace(value);
+
+        // the footer's right run carries the last thing the app said, so it moves with it
+        UpdateFooters();
+    }
 
     // ------------------------------------------------------------ cluster lab
 

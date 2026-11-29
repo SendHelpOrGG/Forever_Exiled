@@ -30,6 +30,71 @@ def walk(node):
         stack.extend(current.children)
 
 
+TYPE_NODES = {"class_declaration", "record_declaration", "struct_declaration", "interface_declaration"}
+
+
+def type_name(node):
+    name = node.child_by_field_name("name")
+    return name.text.decode("utf-8") if name is not None else None
+
+
+def semantic_pass(sources: dict[str, str]) -> list[str]:
+    """The errors the grammar accepts and the compiler does not.
+
+    Both of these reached a real build once and cost a round trip:
+      * CS0757 — a `partial void OnXChanged` implemented twice. The MVVM Toolkit emits exactly one
+        declaration per [ObservableProperty], so one owner is the whole budget.
+      * CS0246 — a type declared *inside* another type and then used by its bare name elsewhere.
+        Fully qualifying it, or lifting it out, are the only two fixes.
+    """
+    problems: list[str] = []
+    observable: set[str] = set()
+    handlers: dict[str, list[str]] = {}
+    nested: dict[str, tuple[str, str]] = {}
+    top_level: set[str] = set()
+
+    for path, text in sources.items():
+        tree = Parser(LANGUAGE).parse(text.encode("utf-8"))
+        for node in walk(tree.root_node):
+            if node.type not in TYPE_NODES:
+                continue
+            name = type_name(node)
+            container_node = node.parent.parent if node.parent is not None and node.parent.type == "declaration_list" else None
+            if name and container_node is None:
+                top_level.add(name)
+            if name and container_node is not None and container_node.type in TYPE_NODES:
+                container = type_name(container_node)
+                if container:
+                    nested[name] = (container, path)
+        for match in re.finditer(r"\[ObservableProperty\][^;]*?\b_(\w+)\s*[;=]", text, re.S):
+            field = match.group(1)
+            observable.add(field[0].upper() + field[1:])
+        for match in re.finditer(r"partial void On(\w+)Changed\s*\(", text):
+            handlers.setdefault(match.group(1), []).append(path)
+
+    for name, owners in handlers.items():
+        if len(owners) > 1:
+            where = ", ".join(sorted({owner for owner in owners}))
+            problems.append(f"partial void On{name}Changed is implemented {len(owners)} times "
+                            f"(CS0757, one body allowed): {where}")
+        if name not in observable:
+            problems.append(f"partial void On{name}Changed implements a declaration no [ObservableProperty]"
+                            f" generates (CS0751)")
+
+    for name, (container, declared_in) in nested.items():
+        if name in top_level:
+            continue  # another type of that name exists at namespace level; a bare use may bind to it
+        # a member access (`.Token`) is not a type reference — only an unprefixed name is
+        pattern = re.compile(rf"(?<![\w.]){re.escape(name)}\b")
+        for path, text in sources.items():
+            if path == declared_in:
+                continue
+            if pattern.search(text):
+                problems.append(f"{path}: '{name}' is declared inside '{container}' but used bare — "
+                                f"write {container}.{name} (CS0246)")
+    return problems
+
+
 def main() -> int:
     parser = Parser(LANGUAGE)
     files = sorted(p for p in ROOT.rglob("*.cs") if "/obj/" not in str(p) and "/bin/" not in str(p))
@@ -108,8 +173,13 @@ def main() -> int:
             for (row, col), kind, snippet in problems[:6]:
                 text = snippet.decode("utf-8", "replace").replace("\n", "\\n")
                 print(f"  {row + 1}:{col + 1}  {kind}  {text}")
-    print(f"\n{len(files)} files parsed, {failures} with syntax problems")
-    return 1 if failures else 0
+    semantic = semantic_pass({str(path.relative_to(ROOT)): path.read_text(encoding="utf-8") for path in files})
+    for problem in semantic:
+        print("  " + problem)
+
+    print(f"\n{len(files)} files parsed, {failures} with syntax problems, "
+          f"{len(semantic)} semantic problem(s)")
+    return 1 if failures or semantic else 0
 
 
 if __name__ == "__main__":

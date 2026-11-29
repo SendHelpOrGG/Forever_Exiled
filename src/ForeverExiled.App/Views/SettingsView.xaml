@@ -18,7 +18,7 @@
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-                        <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                     </DataTrigger>
                 </Border.Triggers>
                 <Label Text="{Binding Label}" Style="{StaticResource ASegLabel}">
@@ -50,7 +50,7 @@
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding ThemesPaneActive}" Value="False">
                             <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
-                            <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+                            <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <Label Text="General" Style="{StaticResource ATabLabel}">
@@ -69,7 +69,7 @@
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding ThemesPaneActive}" Value="True">
                             <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
-                            <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+                            <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
                         </DataTrigger>
                     </Border.Triggers>
                     <Label Text="Themes" Style="{StaticResource ATabLabel}">
@@ -205,7 +205,7 @@
                                    HorizontalTextAlignment="Start" />
                         </Grid>
 
-                        <Border Padding="10" Stroke="{DynamicResource Border}" StrokeThickness="1"
+                        <Border Padding="10" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
                                 BackgroundColor="{DynamicResource SurfaceSunken}">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="8" />

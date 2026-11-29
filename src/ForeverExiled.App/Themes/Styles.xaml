@@ -191,7 +191,7 @@
         <Setter Property="HeightRequest" Value="50" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Stroke" Value="{DynamicResource BorderSoft}" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderSoftBrush}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceSunken}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 3" />
         <Setter Property="VerticalOptions" Value="Start" />
@@ -203,7 +203,7 @@
         <Setter Property="HeightRequest" Value="50" />
         <Setter Property="Padding" Value="2" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Stroke" Value="{DynamicResource BorderSoft}" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderSoftBrush}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceSunken}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 3" />
         <Setter Property="VerticalOptions" Value="Start" />
@@ -303,7 +303,7 @@
         <Style.Triggers>
             <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
-                <Setter Property="Stroke" Value="{DynamicResource AccentDim}" />
+                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -341,7 +341,7 @@
 
     <Style x:Key="SoonBadge" TargetType="Border">
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="Stroke" Value="{DynamicResource Border}" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="4,1" />
         <Setter Property="VerticalOptions" Value="Center" />
@@ -367,7 +367,7 @@
         <Style.Triggers>
             <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
-                <Setter Property="Stroke" Value="{DynamicResource AccentDim}" />
+                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

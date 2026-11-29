@@ -104,7 +104,7 @@ public static partial class ThemeCatalog
     {
         "BgBrush", "BgDeepBrush", "SurfaceBrush", "SurfaceAltBrush", "SurfaceRaisedBrush",
         "SurfaceSunkenBrush", "BorderBrush", "BorderSoftBrush", "BorderStrongBrush",
-        "AccentBrush", "AccentDeepBrush", "AccentTintBrush",
+        "AccentBrush", "AccentDeepBrush", "AccentDimBrush", "AccentTintBrush",
         "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush",
         "PoeMagicBrush", "PoeMagicTintBrush", "PoeMagicDimBrush",
         "SurfaceGlassBrush", "SurfaceGlassAltBrush",
@@ -223,6 +223,7 @@ public static partial class ThemeCatalog
         Put(dict, "BorderStrongBrush", new SolidColorBrush(line2));
         Put(dict, "AccentBrush", new SolidColorBrush(accent));
         Put(dict, "AccentDeepBrush", new SolidColorBrush(accentLo));
+        Put(dict, "AccentDimBrush", new SolidColorBrush(Mix(panel, accent, 0.42f)));
         Put(dict, "AccentTintBrush", new SolidColorBrush(Mix(bg, accent, 0.12f)));
         Put(dict, "TextPrimaryBrush", new SolidColorBrush(Hex(theme.Text)));
         Put(dict, "TextSecondaryBrush", new SolidColorBrush(muted));

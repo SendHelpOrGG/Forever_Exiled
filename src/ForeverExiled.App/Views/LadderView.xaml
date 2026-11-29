@@ -12,7 +12,7 @@
 
             <Border Grid.Column="1"
                     BackgroundColor="{DynamicResource SurfaceSunken}"
-                    Stroke="{DynamicResource BorderSoft}"
+                    Stroke="{DynamicResource BorderSoftBrush}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 9"
                     Padding="9,2"
