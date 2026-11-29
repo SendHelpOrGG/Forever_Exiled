@@ -82,8 +82,10 @@ public static class ThemeManager
             merged.Remove(_palette);
         }
 
-        // ahead of the styles, so a style's own DynamicResource lookups find this palette first
-        merged.Insert(0, palette);
+        // MergedDictionaries offers Add/Remove/Clear only — and the position does not matter:
+        // the styles and the Atrium kit name colours but never define them, so this palette is the
+        // single owner of every colour key and any order resolves to it.
+        merged.Add(palette);
         _palette = palette;
         Current = theme;
         Changed?.Invoke(typeof(ThemeManager), EventArgs.Empty);

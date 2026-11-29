@@ -230,12 +230,22 @@ def check_plumbing() -> None:
     manager = MANAGER.read_text(encoding="utf-8")
     for needle, why in [
         ("MergedDictionaries", "the palette never reaches the application's resources"),
-        ("Insert(0, palette)", "the palette is not installed ahead of the styles"),
+        ("merged.Add(palette)", "the palette is never merged in (MergedDictionaries is an ICollection: Add only)"),
         ("merged.Remove(_palette)", "a second palette would stack up and never be replaced"),
         ("public static bool Apply(", "no Apply(id) for the picker to call"),
     ]:
         if needle not in manager:
             fail(f"ThemeManager: {why}")
+
+    # merging order only decides precedence when two dictionaries define the same key. The palette
+    # is meant to be the only owner of every colour and brush: if a themed XAML file started
+    # defining one, the app would silently prefer whichever the merge order happened to favour.
+    palette_keys = declared_keys(CATALOG.read_text(encoding="utf-8"))
+    for path in (APP / "Themes").glob("*.xaml"):
+        for key in re.findall(r'x:Key="([A-Za-z0-9_]+)"', path.read_text(encoding="utf-8")):
+            if key in palette_keys:
+                fail(f"Themes/{path.name}: defines '{key}', which the palette also owns — "
+                     f"two owners means the merge order decides the colour")
 
     vm = SETTINGS_VM.read_text(encoding="utf-8")
     for needle, why in [
