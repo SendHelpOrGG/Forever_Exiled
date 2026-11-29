@@ -1600,9 +1600,74 @@ function renderLadder() {
   });
 }
 
+/* ─────────────────────────── appearance ─────────────────────────── */
+
+/* The eleven palettes are generated from the app's own tokens (tools/make_preview_palettes.py
+   writes palettes.css and palettes.js), so this page draws the same swatches the app's Settings
+   page draws, and switching one repaints every rule in styles.css — the browser's version of the
+   app's DynamicResource swap. The choice is kept in localStorage, the way the app keeps it in
+   settings.json. */
+
+const THEME_KEY = 'fe.theme';
+
+function themeList() {
+  return Array.isArray(window.FE_THEMES) ? window.FE_THEMES : [];
+}
+
+function themeById(id) {
+  const list = themeList();
+  return list.find((t) => t.id === id) || list[0] || null;
+}
+
+function savedTheme() {
+  let id = null;
+  try { id = localStorage.getItem(THEME_KEY); } catch (_) { id = null; }
+  return themeById(id) ? id : (themeList()[0] ? themeList()[0].id : 'atrium');
+}
+
+/* Marks the active tile and names it. Kept separate from building the grid so a pick does not
+   re-create the tiles under the pointer: the element you clicked stays the element you clicked. */
+function markTheme() {
+  const active = document.documentElement.dataset.theme || 'atrium';
+  document.querySelectorAll('#themeGrid .theme-tile').forEach((tile) => {
+    const on = tile.dataset.themeId === active;
+    tile.classList.toggle('on', on);
+    tile.setAttribute('aria-pressed', String(on));
+  });
+
+  const current = themeById(active);
+  const name = $('themeName');
+  if (name && current) name.textContent = `${current.label} · ${current.tag}`;
+}
+
+function renderThemes() {
+  const grid = $('themeGrid');
+  if (!grid) return;
+  grid.innerHTML = themeList().map((theme) => `
+    <button type="button" class="theme-tile" data-theme-id="${theme.id}" aria-pressed="false">
+      <span class="theme-swatches">${theme.swatches.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+      <span class="theme-label">${esc(theme.label)}</span>
+      <span class="theme-tag">${esc(theme.tag)}</span>
+    </button>`).join('');
+  markTheme();
+}
+
+function applyTheme(id, announce = false) {
+  const theme = themeById(id);
+  if (!theme) return;
+  document.documentElement.dataset.theme = theme.id;
+  try { localStorage.setItem(THEME_KEY, theme.id); } catch (_) { /* private mode: the page still repaints */ }
+  markTheme();
+  if (announce) {
+    setStatus(`Theme set to ${theme.label}.`);
+    toast(`${theme.label} — ${theme.tag}`);
+  }
+}
+
 /* ─────────────────────────── settings page ─────────────────────────── */
 
 function renderSettings() {
+  renderThemes();
   $('depthVal').textContent = state.settings.depth;
   $('depthRange').value = state.settings.depth;
   $('floorVal').textContent = state.floor.toFixed(1) + '%';
@@ -1766,6 +1831,14 @@ function simulateAnalyze() {
 /* ─────────────────────────── wiring ─────────────────────────── */
 
 function wire() {
+  const themeGrid = $('themeGrid');
+  if (themeGrid) {
+    themeGrid.addEventListener('click', (e) => {
+      const tile = e.target.closest('.theme-tile');
+      if (tile) applyTheme(tile.dataset.themeId, true);
+    });
+  }
+
   document.querySelectorAll('.nav-item').forEach((tile) => {
     tile.addEventListener('click', () => setTab(tile.dataset.tab));
   });
@@ -1975,6 +2048,7 @@ async function boot() {
   state.analysis = analyze(snapshot, state.floor);
   state.selectedSkill = visibleSkills()[0] ? visibleSkills()[0].name : null;
 
+  applyTheme(savedTheme());
   wire();
   setTab('clusters');
   setPane('lab');

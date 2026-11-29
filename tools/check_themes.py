@@ -259,6 +259,70 @@ def check_plumbing() -> None:
             fail(f"SettingsView.xaml: {why}")
 
 
+def check_preview() -> None:
+    """The 8080 preview is the visible copy of the app, so it has to wear the same palettes.
+
+    It is not a screenshot: it is a second implementation, and its colours were spelled out. The
+    palette tool rewrote them into variables; this checks that the rewrite is still complete and
+    that the generated palette blocks are the ones the tool would write today.
+    """
+    sys.path.insert(0, str(ROOT / "tools"))
+    import make_preview_palettes as preview                       # noqa: E402
+
+    built = preview.build()
+    styles = (ROOT / "preview" / "styles.css").read_text(encoding="utf-8")
+    palette_css = (ROOT / "preview" / "palettes.css").read_text(encoding="utf-8")
+    palette_js = (ROOT / "preview" / "palettes.js").read_text(encoding="utf-8")
+
+    if styles != built["styles"]:
+        fail("preview/styles.css has a colour the palette tool would rewrite — "
+             "re-run tools/make_preview_palettes.py")
+    if palette_css != built["css"] or palette_js != built["js"]:
+        fail("preview/palettes.css or palettes.js is out of date — "
+             "re-run tools/make_preview_palettes.py")
+
+    # a chrome colour left as a literal is a rule that will stay green in every theme
+    body = styles[re.search(r":root \{.*?\n\}\n", styles, re.S).end():]
+    leftover = set(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", body))
+    for literal in sorted(leftover):
+        rgb, _ = (preview.to_rgb(literal) if literal.startswith("#")
+                  else ((int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(1)),
+                         int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(2)),
+                         int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(3))), 1.0))
+        if preview.family_of(rgb, preview.anchors(preview.read_tokens()[0])) in ("accent", "gold", "field"):
+            fail(f"preview/styles.css: {literal} is a palette colour still written out — "
+                 "it will not follow the theme")
+
+    tokens = preview.read_tokens()
+    for palette in tokens[1:]:
+        if f'html[data-theme="{palette["Id"]}"] {{' not in palette_css:
+            fail(f"preview/palettes.css has no block for {palette['Id']}")
+        if f'"{palette["Id"]}"' not in palette_js:
+            fail(f"preview/palettes.js does not list {palette['Id']}")
+        block = re.search(rf'html\[data-theme="{palette["Id"]}"\] \{{(.*?)\n\}}', palette_css, re.S)
+        if block and f"--ink: {palette['AccentInk']};" not in block.group(1):
+            fail(f"preview/palettes.css: {palette['Id']} does not take the palette's ink "
+                 "for type on an accent fill")
+
+    html = (ROOT / "preview" / "index.html").read_text(encoding="utf-8")
+    for needle, why in [
+        ('href="palettes.css"', "the preview never loads the palettes"),
+        ('src="palettes.js"', "the preview never loads the palette list"),
+        ('id="themeGrid"', "the preview has no appearance picker"),
+    ]:
+        if needle not in html:
+            fail(f"preview/index.html: {why}")
+
+    js = (ROOT / "preview" / "app.js").read_text(encoding="utf-8")
+    for needle, why in [
+        ("document.documentElement.dataset.theme", "the preview never switches its palette"),
+        ("localStorage", "the preview never remembers the choice"),
+        ("applyTheme(savedTheme())", "the preview does not open in the remembered palette"),
+    ]:
+        if needle not in js:
+            fail(f"preview/app.js: {why}")
+
+
 def check_generated_in_sync() -> None:
     """The token table is generated: if it has drifted from the study, the app and the study disagree."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -285,6 +349,7 @@ def main() -> int:
     check_csharp_colours()
     check_plumbing()
     check_generated_in_sync()
+    check_preview()
 
     if failures:
         print(f"{len(failures)} problem(s):")

@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="palettes.css">
 </head>
 <body>
 
@@ -294,6 +295,18 @@
       <div class="settings-grid">
 
         <div class="card">
+          <div class="panel-head">
+            <span class="section-title">Appearance</span>
+            <span class="cap" id="themeName">Atrium</span>
+          </div>
+          <div class="panel-body">
+            <div class="theme-note">One layout, eleven palettes. The whole page changes with it — chrome,
+              values, bars, status — and the choice is remembered the way the app remembers it.</div>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
           <div class="panel-head"><span class="section-title">Data source</span></div>
           <div class="panel-body">
             <div class="setting-row">
@@ -380,7 +393,7 @@
               builds site uses. Popularity is the share of the ladder running a skill; DPS is
               poe.ninja's weighted value. Combinations are counted once per build and measured
               against the sampled builds, never the whole ladder.
-              <strong style="color:#ecc98d">The snapshot loaded here is synthetic</strong> — its
+              <strong class="gold-note">The snapshot loaded here is synthetic</strong> — its
               shares, DPS and character names are generated to demonstrate the analysis.
             </p>
             <div class="action-row">
@@ -424,6 +437,7 @@
 
 <div class="toasts" id="toasts"></div>
 
+<script src="palettes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -208,7 +208,10 @@ recolouring it would cost the reader a signal they already know.
 
 The token table is generated — `tools/make_theme_tokens.py` reads the study's `designs.css` and
 writes `Theming/ThemeTokens.g.cs` — so the palettes the app ships and the palettes the study shows
-cannot drift apart. `tools/check_themes.py` holds the rest: that every declared key is built and
+cannot drift apart. The browser preview on 8080 wears them too, picked in the same place:
+`tools/make_preview_palettes.py` turns the preview's colour literals into variables and generates
+`preview/palettes.css`, one block per palette, so the page you can look at is the page the app
+draws. `tools/check_themes.py` holds the rest: that every declared key is built and
 every built key declared (a declared-but-unbuilt key is a control that paints transparent), that
 type, muted type, the accent and dark ink on an accent fill clear their contrast floors in all
 eleven, that the palettes are genuinely eleven different looks, that no view reaches for a palette
@@ -591,6 +594,8 @@ python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths
                                   # names and image references against the C#
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen
                                   # colours, and that switching them is actually wired up
+                                  # — in the MAUI app and in the browser preview
+node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
 ```
 

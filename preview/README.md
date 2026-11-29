@@ -33,7 +33,7 @@ live there — a row that does nothing when clicked reads as a bug.
 | `1` Cluster Jewels → Meta | league tiles · most popular combinations (tap a row to price it) · right rail: most used notables, **Crafting** |
 | `1` Cluster Jewels → Ladder | searchable character table |
 | `2`–`5` Watcher's Eyes · Rare Items · Flasks · Economy | empty — the screens are not built yet, and say so |
-| `6` Settings | data source, thresholds, cache |
+| `6` Settings | appearance, data source, thresholds, cache |
 
 Both cluster screens carry a **Crafting** card: pick a combination on either and the card prices
 it, and the row you picked stays highlighted.
@@ -255,15 +255,36 @@ floor and the busy overlay — then asserts that each one rendered real numbers:
 
 ```bash
 npm install jsdom                    # anywhere on NODE_PATH
-node tools/preview_smoke_test.js     # 28/28 checks passed
+node tools/preview_smoke_test.js     # 123/123 checks passed
 ```
+
+## Palettes
+
+The preview wears the same eleven palettes the app does, picked in **Settings → Appearance**:
+the app's green, then crimson, violet, azure, cyan, noir, neon, ember, rose gold, honey, steel.
+Click a swatch and every rule in `styles.css` repaints; the choice is kept in `localStorage`, the
+way the app keeps it in `settings.json`.
+
+It gets them without a second copy of the design. `tools/make_preview_palettes.py` rewrites each
+chrome and accent colour in `styles.css` into a variable named after the colour it replaces
+(`#1a242d` → `var(--c-1a242d)`), then emits one block per palette in `palettes.css`. Atrium's
+block *is* those literals, so the green preview is exactly what it always was; the other ten
+re-express each colour by keeping its lightness and taking the hue of the new palette's field,
+text, gold or accent. Re-run the tool after editing `styles.css`; `tools/check_themes.py` fails
+if it was not re-run.
+
+Two families are not themed, on purpose: white and black overlays (they are structure, not
+colour) and PoE's own language — rarity colours, damage types, the item frame — which means the
+same thing in every theme.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | App shell, four screens, icon sprite |
-| `styles.css` | Design tokens copied from the app's palette + `Themes/Styles.xaml` |
+| `styles.css` | Layout + geometry; every chrome and accent colour is `var(--c-<original hex>)` |
+| `palettes.css` | **Generated**: the eleven palettes, one `html[data-theme]` block each |
+| `palettes.js` | **Generated**: the palette list the appearance picker draws |
 | `app.js` | Aggregation port of `MetaAnalyzer`/`DpsFormatter` + rendering |
 | `data/demo-snapshot.json` | Copy of the synthetic snapshot embedded in `ForeverExiled.Core` |
 | `data/live-snapshot.json` | Optional real crawl; overrides the demo when present |
@@ -271,7 +292,8 @@ node tools/preview_smoke_test.js     # 28/28 checks passed
 | `serve.py` | Dependency-free static server (binds `0.0.0.0`) |
 
 This folder is a design aid, not part of the shipped application and not referenced by
-`ForeverExiled.sln`. If the C# models change, `app.js` needs the same edit.
+`ForeverExiled.sln`. If the C# models change, `app.js` needs the same edit; if the palettes
+change, `tools/make_theme_tokens.py` and `tools/make_preview_palettes.py` both need re-running.
 
 ## Assets
 

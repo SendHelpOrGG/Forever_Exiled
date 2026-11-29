@@ -29,8 +29,11 @@ const virtualConsole = new VirtualConsole();
 virtualConsole.on('jsdomError', (e) => errors.push('jsdomError: ' + e.message));
 virtualConsole.on('error', (...args) => errors.push('console.error: ' + args.join(' ')));
 
-const html = read('index.html').replace('<script src="app.js"></script>', '');
-const dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole, pretendToBeVisual: true });
+const html = read('index.html')
+  .replace('<script src="app.js"></script>', '')
+  .replace('<script src="palettes.js"></script>', '');
+// a real origin, so localStorage behaves as it does in a browser (opaque origins throw)
+const dom = new JSDOM(html, { url: 'http://localhost/preview/', runScripts: 'outside-only', virtualConsole, pretendToBeVisual: true });
 const { window } = dom;
 const { document } = window;
 
@@ -52,6 +55,7 @@ window.fetch = (url) => Promise.resolve({
     return snapshot;
   },
 });
+window.eval(read('palettes.js'));   // generated: the eleven palettes the picker lists
 window.eval(read('app.js'));
 
 const q = (s) => document.querySelector(s);
@@ -519,6 +523,42 @@ setTimeout(async () => {
   click(qa('.nav-item').find((t) => t.dataset.tab === 'settings'));
   check('settings is a sidebar destination, not a cluster pane', q('#view-clusters').hidden && !q('#view-settings').hidden);
   check('settings defaults', txt('#floorVal') === '1.0%', txt('#floorHint'));
+
+  /* ── appearance: the same eleven palettes the app ships ── */
+  const tiles = qa('#themeGrid .theme-tile');
+  check('the appearance picker lists all eleven palettes', tiles.length === 11, tiles.length + ' tiles');
+  check('each tile paints its own five colours',
+    qa('#themeGrid .theme-tile .theme-swatches i').length === 55,
+    qa('#themeGrid .theme-tile .theme-swatches i').length + ' swatches');
+  check('the app green is first and is what a fresh page wears',
+    tiles[0] && tiles[0].dataset.themeId === 'atrium' &&
+    document.documentElement.dataset.theme === 'atrium' && tiles[0].classList.contains('on'),
+    document.documentElement.dataset.theme);
+  check('the picker names the active palette', txt('#themeName').includes('Atrium'), txt('#themeName'));
+
+  const honey = tiles.find((t) => t.dataset.themeId === 'honey');
+  click(honey);
+  check('picking a palette repaints the page', document.documentElement.dataset.theme === 'honey',
+    document.documentElement.dataset.theme);
+  check('picking a palette marks it and unmarks the old one',
+    honey.classList.contains('on') && !tiles[0].classList.contains('on'));
+  check('the choice is remembered', window.localStorage.getItem('fe.theme') === 'honey',
+    String(window.localStorage.getItem('fe.theme')));
+  check('the picker names the new palette', txt('#themeName').includes('Honey'), txt('#themeName'));
+  click(tiles[0]);
+  check('and switching back works', document.documentElement.dataset.theme === 'atrium' &&
+    tiles[0].classList.contains('on'));
+
+  const paletteCss = read('palettes.css');
+  for (const id of ['atrium', 'crimson', 'violet', 'azure', 'cyan', 'noir', 'neon', 'ember', 'rose', 'honey', 'steel']) {
+    if (!paletteCss.includes(`html[data-theme="${id}"]`) && id !== 'atrium') {
+      check(`palettes.css defines ${id}`, false);
+    }
+  }
+  check('palettes.css carries every palette', (paletteCss.match(/^html\[data-theme="[a-z]+"\] \{$/gm) || []).length === 10,
+    (paletteCss.match(/^html\[data-theme="[a-z]+"\] \{$/gm) || []).length + ' blocks');
+  check('palettes.css drives the stylesheet through variables',
+    /--c-[0-9a-f]{6}: #/.test(paletteCss) && /var\(--c-/.test(read('styles.css')));
   type(q('#floorRange'), '6');
   check('popularity floor re-runs the analysis', txt('#floorHint').includes('of 18') && !txt('#floorHint').includes('18 of 18'),
     txt('#floorHint'));
