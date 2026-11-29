@@ -3,14 +3,14 @@
     The cluster screen's main column, from the study on 8081: a kicker and the size chips on one
     line, the skill's own title row (gem, name, what it deals, the character running it, its class),
     the three numbers, then the combinations stacked top-down as full-width cards.
-
+    
     Hover a card and the cluster jewel tooltip flies out — the same card the site draws, name, base,
     item level and notables — because the jewel is the thing the row is about.
--->
+    -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
-             x:Class="ForeverExiled.App.Views.ClusterView">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
+    x:Class="ForeverExiled.App.Views.ClusterView">
 
     <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
 
@@ -20,18 +20,18 @@
                 <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
                 <Label Text="CLUSTER JEWELS" Style="{StaticResource AKicker}" VerticalOptions="Center" />
                 <Label Text="{Binding ComboHeaderText}" Style="{StaticResource AKicker}"
-                       TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                    TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <FlexLayout Grid.Column="2" Direction="Row" Wrap="Wrap" JustifyContent="End" AlignItems="Center"
-                        BindableLayout.ItemsSource="{Binding SizePills}">
+            <FlexLayout Grid.Column="2" Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
+                BindableLayout.ItemsSource="{Binding SizePills}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ASizeChip}" Margin="4,0,0,0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
                                 <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
-                                                          PointerExitedCommand="{Binding LeaveCommand}" />
+                                    PointerExitedCommand="{Binding LeaveCommand}" />
                             </Border.GestureRecognizers>
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
@@ -55,7 +55,7 @@
                                     </Label.Triggers>
                                 </Label>
                                 <Label Text="{Binding CountText}" Style="{StaticResource ASizeCount}"
-                                       IsVisible="{Binding HasCount}" VerticalOptions="Center">
+                                    IsVisible="{Binding HasCount}" VerticalOptions="Center">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                             <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
@@ -73,15 +73,15 @@
         <!-- ============================= the title ============================== -->
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
             <Border WidthRequest="56" HeightRequest="56" Padding="5"
-                    Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
-                    BackgroundColor="{DynamicResource SurfaceSunken}"
-                    VerticalOptions="Start">
+                Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
+                BackgroundColor="{DynamicResource SurfaceSunken}"
+                VerticalOptions="Start">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="12" />
                 </Border.StrokeShape>
                 <Image Source="{Binding SelectedSkillGemImage}"
-                       Aspect="AspectFit"
-                       IsVisible="{Binding HasSelectedSkillGemImage}" />
+                    Aspect="AspectFit"
+                    IsVisible="{Binding HasSelectedSkillGemImage}" />
             </Border>
 
             <VerticalStackLayout Grid.Column="1" Spacing="2">
@@ -99,8 +99,8 @@
                 <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
                     <!-- the character running the top build -->
                     <Border Padding="12,5" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
-                            BackgroundColor="{DynamicResource AccentTint}" IsVisible="{Binding HasTopBuild}"
-                            VerticalOptions="Center">
+                        BackgroundColor="{DynamicResource AccentTint}" IsVisible="{Binding HasTopBuild}"
+                        VerticalOptions="Center">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
@@ -112,8 +112,8 @@
 
                     <!-- its class, with the portrait art the app already ships -->
                     <Border Padding="3,3,11,3" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
-                            BackgroundColor="{DynamicResource GlassHi}" IsVisible="{Binding HasSelectedSkillClassImage}"
-                            VerticalOptions="Center">
+                        BackgroundColor="{DynamicResource GlassHi}" IsVisible="{Binding HasSelectedSkillClassImage}"
+                        VerticalOptions="Center">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
@@ -125,7 +125,7 @@
                                 <Image Source="{Binding SelectedSkillClassImage}" Aspect="AspectFill" />
                             </Border>
                             <Label Text="{Binding SelectedSkillClasses}" Style="{StaticResource AText}"
-                                   FontSize="11" TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+                                FontSize="11" TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
                 </HorizontalStackLayout>
@@ -153,7 +153,7 @@
         <!-- ========================= the combination list ======================= -->
         <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="6" Padding="0,2,0,8"
-                                 BindableLayout.ItemsSource="{Binding Combos}">
+                BindableLayout.ItemsSource="{Binding Combos}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ACard}">
@@ -163,10 +163,10 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
                                 <PointerGestureRecognizer PointerEntered="OnJewelPointerEntered"
-                                                          PointerMoved="OnJewelPointerMoved"
-                                                          PointerExited="OnJewelPointerExited"
-                                                          PointerEnteredCommand="{Binding HoverRowCommand}"
-                                                          PointerExitedCommand="{Binding LeaveRowCommand}" />
+                                    PointerMoved="OnJewelPointerMoved"
+                                    PointerExited="OnJewelPointerExited"
+                                    PointerEnteredCommand="{Binding HoverRowCommand}"
+                                    PointerExitedCommand="{Binding LeaveRowCommand}" />
                             </Border.GestureRecognizers>
 
                             <Border.Triggers>
@@ -182,9 +182,9 @@
 
                             <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="16">
                                 <Border WidthRequest="54" HeightRequest="54" Padding="4" StrokeThickness="1"
-                                        Stroke="{DynamicResource BorderStrongBrush}"
-                                        BackgroundColor="{DynamicResource SwitchTrack}"
-                                        VerticalOptions="Center">
+                                    Stroke="{DynamicResource BorderStrongBrush}"
+                                    BackgroundColor="{DynamicResource SwitchTrack}"
+                                    VerticalOptions="Center">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="8" />
                                     </Border.StrokeShape>
@@ -194,7 +194,7 @@
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding Label}" Style="{StaticResource ACardTitle}" />
                                     <Label Text="{Binding ModLine}" Style="{StaticResource AMod}"
-                                           IsVisible="{Binding HasModLine}" />
+                                        IsVisible="{Binding HasModLine}" />
                                     <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
 
                                     <Grid HeightRequest="3" Margin="0,5,0,0">
@@ -203,9 +203,12 @@
                                                 <RoundRectangle CornerRadius="2" />
                                             </Border.StrokeShape>
                                         </Border>
-                                        <Border BackgroundColor="{DynamicResource AccentSoft}" StrokeThickness="0"
-                                                HorizontalOptions="Start"
-                                                WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=620}">
+                                        <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
+                                            HorizontalOptions="Start"
+                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=620}">
+                                            <Border.Behaviors>
+                                                <behaviors:GrowInBehavior Duration="900" />
+                                            </Border.Behaviors>
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="2" />
                                             </Border.StrokeShape>
@@ -214,7 +217,7 @@
                                 </VerticalStackLayout>
 
                                 <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center"
-                                                     HorizontalOptions="End" MinimumWidthRequest="86">
+                                    HorizontalOptions="End" MinimumWidthRequest="86">
                                     <Label Text="{Binding PercentText}" Style="{StaticResource APct}" />
                                     <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
                                 </VerticalStackLayout>
@@ -229,7 +232,7 @@
         <Grid Grid.Row="3" IsVisible="{Binding ShowComboEmptyState}" InputTransparent="True">
             <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
                 <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource AEmptyTitle}"
-                       HorizontalTextAlignment="Center" />
+                    HorizontalTextAlignment="Center" />
                 <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource AEmptySub}" />
             </VerticalStackLayout>
         </Grid>

@@ -92,6 +92,7 @@ public static partial class ThemeCatalog
         "Accent", "AccentSoft", "AccentDeep", "AccentDim", "AccentTint", "AccentInk",
         "AccentEdge", "AccentShadow",
         "Gold", "GoldSoft", "Note", "Mod", "Info",
+        "Kicker", "StatPrimary", "StatSecondary", "Percent", "Highlight", "TipTitle", "SelectedStroke",
         "Cold", "Fire", "Lightning", "Chaos", "Physical", "Minion",
         "PoeRare", "PoeMagic", "PoeMagicDim", "PoeMagicTint", "PoeUnique", "PoeGem",
         "Success", "Warning", "Danger",
@@ -105,7 +106,7 @@ public static partial class ThemeCatalog
     {
         "BgBrush", "BgDeepBrush", "SurfaceBrush", "SurfaceAltBrush", "SurfaceRaisedBrush",
         "SurfaceSunkenBrush", "BorderBrush", "BorderSoftBrush", "BorderStrongBrush",
-        "AccentBrush", "AccentDeepBrush", "AccentDimBrush", "AccentTintBrush",
+        "AccentBrush", "AccentDeepBrush", "AccentDimBrush", "AccentTintBrush", "SelectedStrokeBrush",
         "TextPrimaryBrush", "TextSecondaryBrush", "TextMutedBrush",
         "PoeMagicBrush", "PoeMagicTintBrush", "PoeMagicDimBrush",
         "SurfaceGlassBrush", "SurfaceGlassAltBrush",
@@ -115,6 +116,7 @@ public static partial class ThemeCatalog
     {
         "CardGradient", "PanelGradient", "PageGradient", "ButtonGradient",
         "PrimaryGradient", "SidebarGradient", "HeaderGradient", "AccentGradient",
+        "MeterGradient", "NotableMeterGradient",
         "PlateWash", "PlateNote", "PlateMod", "PlateSide", "PlateHalo", "PlateScrim",
     };
 
@@ -169,9 +171,45 @@ public static partial class ThemeCatalog
         Put(dict, "AccentEdge", accentSoft.WithAlpha(0.40f));
         Put(dict, "AccentShadow", accent);
 
+        // ---- what the study paints with gold, palette by palette
+        //
+        // The study does not use one rule for all eleven: crimson, violet, noir and steel put their gold
+        // on the numbers, percentages and craft targets, while cyan, neon, ember, rose and honey keep
+        // their accent there and use gold only for the crafting action. Those choices are read out of
+        // the stylesheet into the token table (GoldKicker … GoldSelected), so this is where they land —
+        // noir keeps its gold on the values instead of coming out entirely grey.
+        var goldSoft = Hex(theme.GoldSoft);
+        var text = Hex(theme.Text);
+        var note = Hex(theme.Note);
+        var kicker = theme.GoldKicker ? gold : accentSoft;
+        var statPrimary = theme.GoldValues ? gold : accentSoft;
+        var statSecondary = theme.GoldValues ? goldSoft : text;
+        var percent = theme.GoldPercent ? gold : accentSoft;
+        var highlight = theme.GoldHighlight ? gold : accentSoft;
+        var tipTitle = theme.GoldTipHead ? gold : accentSoft;
+        var selected = theme.GoldSelected ? gold : accent;
+
+        Put(dict, "Kicker", kicker);
+        Put(dict, "StatPrimary", statPrimary);
+        Put(dict, "StatSecondary", statSecondary);
+        Put(dict, "Percent", percent);
+        Put(dict, "Highlight", highlight);
+        Put(dict, "TipTitle", tipTitle);
+        Put(dict, "SelectedStroke", selected);
+        Put(dict, "SelectedStrokeBrush", new SolidColorBrush(selected));
+
+        // the meters the study fills with a gradient: gold into gold-soft where the palette asks for it,
+        // the accent or the notable colour otherwise
+        Put(dict, "MeterGradient", theme.GoldBars
+            ? Gradient(new Point(0, 0.5), new Point(1, 0.5), (gold, 0f), (goldSoft, 1f))
+            : Gradient(new Point(0, 0.5), new Point(1, 0.5), (accent, 0f), (accentSoft, 1f)));
+        Put(dict, "NotableMeterGradient", theme.GoldBars
+            ? Gradient(new Point(0, 0.5), new Point(1, 0.5), (gold, 0f), (goldSoft, 1f))
+            : Gradient(new Point(0, 0.5), new Point(1, 0.5), (note, 0f), (accentSoft, 1f)));
+
         // ---- the secondaries: gold for what the eye should land on, note/mod for the two features
         Put(dict, "Gold", gold);
-        Put(dict, "GoldSoft", Hex(theme.GoldSoft));
+        Put(dict, "GoldSoft", goldSoft);
         Put(dict, "Note", Hex(theme.Note));
         Put(dict, "Mod", Hex(theme.Mod));
         Put(dict, "Info", Hex(theme.Mod));

@@ -38,6 +38,9 @@ public partial class MainViewModel
         ApplySkillFilter(preferredName);
     }
 
+    private static bool ReferenceMatches(SkillCardItem card, SkillCardItem? other) =>
+        other is not null && ReferenceEquals(card, other);
+
     private void ApplySkillFilter(string? preferredName)
     {
         var query = (SearchText ?? string.Empty).Trim();
@@ -55,6 +58,16 @@ public partial class MainViewModel
         var target = filtered.FirstOrDefault(c => string.Equals(c.Name, preferredName, StringComparison.OrdinalIgnoreCase))
                      ?? filtered.FirstOrDefault(c => c.IsSelected)
                      ?? filtered.FirstOrDefault();
+
+        // one row of eight, the selected gem first, so the pick that is lit is never off the row
+        var picks = new List<SkillCardItem>();
+        if (target is not null)
+        {
+            picks.Add(target);
+        }
+
+        picks.AddRange(filtered.Where(card => !ReferenceMatches(card, target)).Take(Math.Max(0, 7)));
+        PickSkills = picks;
 
         if (target is not null)
         {
@@ -155,7 +168,13 @@ public partial class MainViewModel
     {
         var skill = SelectedSkill;
         var profile = skill is null ? null : _analysis.FindProfile(skill.Stat.Name);
-        var combos = (profile?.ForSize(CurrentSize) ?? new List<ClusterCombo>())
+        var combos = (ShowAllSizes && profile is not null
+                ? profile.ForSize(ClusterSize.Large)
+                    .Concat(profile.ForSize(ClusterSize.Medium))
+                    .Concat(profile.ForSize(ClusterSize.Small))
+                    .OrderByDescending(combo => combo.BuildCount)
+                    .ToList()
+                : profile?.ForSize(CurrentSize) ?? new List<ClusterCombo>())
             .Where(combo => ShowUniqueJewels || !combo.IsUnique)
             .ToList();
 
@@ -184,9 +203,10 @@ public partial class MainViewModel
         HasCombos = cards.Count > 0;
         ShowComboEmptyState = !HasCombos;
 
-        var sizeLabel = CurrentSize.ToLabel();
+        var sizeLabel = ShowAllSizes ? "All" : CurrentSize.ToLabel();
+        var sizeWord = ShowAllSizes ? "cluster sizes" : "combinations";
         ComboHeaderText = HasCombos
-            ? $"{sizeLabel} combinations"
+            ? $"{sizeLabel} {sizeWord}"
             : $"{sizeLabel} clusters";
 
         ComboHintText = skill is null
@@ -226,6 +246,17 @@ public partial class MainViewModel
     {
         foreach (var pill in SizePills)
         {
+            if (pill.Key == "All")
+            {
+                var all = profile is null
+                    ? 0
+                    : Enum.GetValues<ClusterSize>()
+                        .Sum(size => profile.ForSize(size).Count(combo => ShowUniqueJewels || !combo.IsUnique));
+                pill.CountText = all > 0 ? all.ToString() : string.Empty;
+                pill.IsSelected = ShowAllSizes;
+                continue;
+            }
+
             if (!Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
             {
                 continue;
@@ -233,7 +264,7 @@ public partial class MainViewModel
 
             var count = profile?.ForSize(size).Count(combo => ShowUniqueJewels || !combo.IsUnique) ?? 0;
             pill.CountText = count > 0 ? count.ToString() : string.Empty;
-            pill.IsSelected = size == CurrentSize;
+            pill.IsSelected = !ShowAllSizes && size == CurrentSize;
         }
     }
 
@@ -365,12 +396,17 @@ public partial class MainViewModel
 
     private void SelectSizePill(PillItem pill)
     {
-        if (!Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
+        ShowAllSizes = pill.Key == "All";
+        if (!ShowAllSizes && !Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
         {
             return;
         }
 
-        CurrentSize = size;
+        if (!ShowAllSizes)
+        {
+            CurrentSize = Enum.Parse<ClusterSize>(pill.Key, ignoreCase: true);
+        }
+
         foreach (var item in SizePills)
         {
             item.IsSelected = string.Equals(item.Key, pill.Key, StringComparison.Ordinal);

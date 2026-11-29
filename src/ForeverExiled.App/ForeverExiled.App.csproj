@@ -30,6 +30,12 @@
     <MauiIcon Include="Resources/AppIcon/appicon.png" />
     <MauiSplashScreen Include="Resources/AppIcon/appicon.png" Color="#080A0E" BaseSize="192,192" />
     <MauiImage Include="Resources/Images/*" />
+
+    <!-- The study's face. A .ttf sitting in Resources/Fonts is *not* bundled on its own: without this
+         item, ConfigureFonts binds an alias to a file that never ships and every label silently
+         falls back to Segoe UI. This one line is the difference between the app's type and the
+         system's. -->
+    <MauiFont Include="Resources/Fonts/*" />
   </ItemGroup>
 
   <ItemGroup>

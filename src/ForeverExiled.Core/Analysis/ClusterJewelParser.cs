@@ -31,6 +31,37 @@ public static class ClusterJewelParser
         @"^1\s+Added\s+Passive\s+Skill\s+is\s+(?<name>.+)$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    /// <summary>
+    /// PoE's advanced item text wraps a notable as <c>[affliction_notable_eye_to_eye|Eye to Eye]</c> — the
+    /// internal id, a pipe, then the name shown in game. Copied straight off the item, that token reached
+    /// the screens as a combination title. This takes the readable half, and falls back to the id with its
+    /// underscores opened out when the text carries no name at all.
+    /// </summary>
+    internal static string ReadableName(string raw)
+    {
+        var name = (raw ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            return name;
+        }
+
+        // [id|Name] / [Name] / [id|Name|...]: the last pipe-separated part is what the game prints
+        if (name.StartsWith('[') && name.EndsWith(']'))
+        {
+            name = name[1..^1];
+            var parts = name.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            name = parts.Length > 0 ? parts[^1] : name;
+        }
+
+        if (name.Contains('_') && !name.Contains(' '))
+        {
+            // no display name was carried: "affliction_notable_eye_to_eye" → "Affliction Notable Eye To Eye"
+            name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('_', ' '));
+        }
+
+        return name.Trim();
+    }
+
     private static readonly Regex EffectRegex = new(
         @"^Added\s+Small\s+Passive\s+Skills?\s+have\s+(?<value>\d+)%\s+increased\s+Effect$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -123,7 +154,7 @@ public static class ClusterJewelParser
                 var notable = NotableRegex.Match(line);
                 if (notable.Success)
                 {
-                    var notableName = notable.Groups["name"].Value.Trim();
+                    var notableName = ReadableName(notable.Groups["name"].Value);
                     if (notableName.Equals("a Jewel Socket", StringComparison.OrdinalIgnoreCase) ||
                         notableName.Contains("Jewel Socket", StringComparison.OrdinalIgnoreCase))
                     {

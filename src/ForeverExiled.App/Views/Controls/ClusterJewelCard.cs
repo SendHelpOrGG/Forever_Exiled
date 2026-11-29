@@ -95,7 +95,8 @@ public sealed class ClusterJewelCard : ContentView
         if (card.HasName)
         {
             // the name sits above the base type in the study's header, so it goes in first
-            head.Children.Insert(0, Line(card.Name, "AccentSoft", 16.5, FontAttributes.Bold));
+            // noir prints the jewel's name in its gold where the other palettes use the accent
+            head.Children.Insert(0, Line(card.Name, "TipTitle", 16.5, FontAttributes.Bold));
         }
 
         // ---- the body: the item's own lines, each in the colour its kind earns

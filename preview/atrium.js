@@ -271,7 +271,10 @@ function mainHtml() {
 }
 
 function picksHtml() {
-  const skills = visibleSkills().slice(0, 10);
+  // one row of eight, the chosen gem first: the pick that is lit is never off the row
+  const all = visibleSkills();
+  const target = all.find((sk) => sk.name === state.selectedSkill) || all[0];
+  const skills = target ? [target, ...all.filter((sk) => sk !== target).slice(0, 7)] : [];
   return `<div class="a-picks">${skills.map((sk) => `
     <button class="a-pick${sk.name === state.selectedSkill ? ' on' : ''}" data-pick="${esc(sk.name)}"
             title="${esc(sk.name)} — ${countText(sk.buildCount)} builds" aria-label="${esc(sk.name)}">

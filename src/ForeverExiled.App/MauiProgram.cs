@@ -23,9 +23,9 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("Inter-Regular.ttf", "Inter");
-                fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
-                fonts.AddFont("Inter-Bold.ttf", "InterBold");
+                fonts.AddFont("Inter.ttf", "Inter");
+                fonts.AddFont("InterSemiBold.ttf", "InterSemiBold");
+                fonts.AddFont("InterBold.ttf", "InterBold");
             });
 
 #if DEBUG

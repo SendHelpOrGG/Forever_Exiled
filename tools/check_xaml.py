@@ -262,13 +262,24 @@ ALLOWED_FAMILIES = {"Inter", "InterSemiBold", "InterBold", "Segoe MDL2 Assets"}
 
 def check_fonts() -> None:
     program = (APP / "MauiProgram.cs").read_text(encoding="utf-8")
-    for alias, file in (("Inter", "Inter-Regular.ttf"),
-                        ("InterSemiBold", "Inter-SemiBold.ttf"),
-                        ("InterBold", "Inter-Bold.ttf")):
+    # the file name matters: MAUI Windows falls back to the file's PostScript name when Win2D cannot
+    # read the family out of it, so a file called "Inter-SemiBold.ttf" would resolve as "Inter SemiBold"
+    # and the label would silently fall back to the system face
+    for alias, file in (("Inter", "Inter.ttf"),
+                        ("InterSemiBold", "InterSemiBold.ttf"),
+                        ("InterBold", "InterBold.ttf")):
         if f'fonts.AddFont("{file}", "{alias}")' not in program:
             fail(f"MauiProgram: '{file}' is not registered as '{alias}'")
         if not (APP / "Resources" / "Fonts" / file).exists():
             fail(f"Resources/Fonts: {file} is missing")
+
+    # registering a font is only half of it: the file has to be an item the build ships, or the
+    # registration points at nothing and the platform falls back without saying so. The SDK does not
+    # glob Resources/Fonts by itself, so the csproj must name them.
+    project = (APP / "ForeverExiled.App.csproj").read_text(encoding="utf-8")
+    if not re.search(r'<MauiFont\s+Include="Resources/Fonts/\*"', project):
+        fail("ForeverExiled.App.csproj: no <MauiFont Include=\"Resources/Fonts/*\" />, so no font "
+             "file reaches the app and every label renders in the system face")
 
     for path in APP.rglob("*.xaml"):
         text = path.read_text(encoding="utf-8")

@@ -24,7 +24,15 @@
 
         <!-- ============================== the plate ============================== -->
         <Grid Grid.Row="0" Grid.RowSpan="3" InputTransparent="True">
-            <Image Source="{Binding ActivePlate}" Aspect="AspectFill" Opacity="0.70" />
+            <!-- Two layers, and the translucency on the container rather than on either painting:
+                 the study cross-fades a new plate in over the old one, and a per-layer alpha would
+                 brighten mid-fade (two half-transparent paintings over each other) and then drop back
+                 when the layers are swapped. One container at .70 keeps the room's light constant and
+                 lets the paintings trade places inside in it. -->
+            <Grid x:Name="PlateLayers" Opacity="0.70">
+                <Image x:Name="PlateBack" Aspect="AspectFill" />
+                <Image x:Name="PlateFront" Aspect="AspectFill" Opacity="0" />
+            </Grid>
             <Grid Background="{DynamicResource PlateWash}" />
             <Grid Background="{DynamicResource PlateNote}" />
             <Grid Background="{DynamicResource PlateMod}" />
@@ -80,6 +88,10 @@
                                            TextColor="{DynamicResource TextSecondary}"
                                            IsVisible="{Binding HasGlyph}"
                                            VerticalOptions="Center">
+                                        <Label.Behaviors>
+                                            <!-- the trigger below asks for 60°; this is what turns it there -->
+                                            <behaviors:RotateOnChangeBehavior Duration="250" />
+                                        </Label.Behaviors>
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
                                                 <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />

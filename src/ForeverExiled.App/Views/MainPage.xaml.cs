@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
 
@@ -26,10 +27,47 @@ public partial class MainPage : ContentPage
 
     private double _cardHeight = 380;
 
+    /// <summary>Counts plate changes, so a fade overtaken by a newer one cannot settle the layers.</summary>
+    private int _plateEpoch;
+
     public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+
+        // the study's cross-fade: the arriving painting fades in over the outgoing one in 450ms
+        PlateBack.Source = _viewModel.ActivePlate;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(MainViewModel.ActivePlate))
+        {
+            CrossFadePlate();
+        }
+    }
+
+    /// <summary>Cross-fades the frame's plate to the destination now chosen.</summary>
+    private async void CrossFadePlate()
+    {
+        var epoch = ++_plateEpoch;
+        var source = _viewModel.ActivePlate;
+
+        PlateFront.Source = source;
+        PlateFront.Opacity = 0;
+        await PlateFront.FadeToAsync(1, 450, Easing.CubicInOut);
+
+        if (epoch != _plateEpoch)
+        {
+            // a second change arrived during the fade and owns the layers now; it will settle them
+            return;
+        }
+
+        // the arriving plate becomes the resting one, so the next change fades from it
+        PlateBack.Source = source;
+        PlateFront.Source = null;
+        PlateFront.Opacity = 0;
     }
 
     protected override async void OnAppearing()

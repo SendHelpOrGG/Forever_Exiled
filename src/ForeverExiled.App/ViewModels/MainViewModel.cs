@@ -90,6 +90,8 @@ public partial class MainViewModel : ObservableObject
 
         SizePills = new ObservableCollection<PillItem>
         {
+            // the study opens the row with an All chip: the four sizes are a filter, not a mode
+            new("All", "ALL", string.Empty, SelectSizePill),
             new("Large", "LARGE", string.Empty, SelectSizePill),
             new("Medium", "MEDIUM", string.Empty, SelectSizePill),
             new("Small", "SMALL", string.Empty, SelectSizePill),
@@ -293,6 +295,17 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private ClusterSize _currentSize = ClusterSize.Medium;
+
+    /// <summary>True while the All chip is the one chosen: the list then folds every size together.</summary>
+    [ObservableProperty]
+    private bool _showAllSizes;
+
+    /// <summary>
+    /// The gem picks in the inspector: the selected skill first, then the next most-tracked ones. The
+    /// study draws one row of eight — the whole rail wrapped onto three rows and clipped the third.
+    /// </summary>
+    [ObservableProperty]
+    private IReadOnlyList<SkillCardItem> _pickSkills = Array.Empty<SkillCardItem>();
 
     [ObservableProperty]
     private string _comboHeaderText = string.Empty;
