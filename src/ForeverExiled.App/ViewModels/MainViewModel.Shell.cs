@@ -79,6 +79,7 @@ public partial class MainViewModel
 
     /// <summary>The footer's right run: the snapshot, and whatever the last action said.</summary>
     public string FooterRightText =>
+        (FontNote.Length > 0 ? FontNote + " · " : string.Empty) +
         (StatusMessage.Length > 0 ? StatusMessage + " · " : string.Empty) +
         (SnapshotText.Length > 0 ? "snapshot " + SnapshotText : "no snapshot loaded");
 

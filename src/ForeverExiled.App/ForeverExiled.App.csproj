@@ -31,11 +31,15 @@
     <MauiSplashScreen Include="Resources/AppIcon/appicon.png" Color="#080A0E" BaseSize="192,192" />
     <MauiImage Include="Resources/Images/*" />
 
-    <!-- The study's face. A .ttf sitting in Resources/Fonts is *not* bundled on its own: without this
-         item, ConfigureFonts binds an alias to a file that never ships and every label silently
-         falls back to Segoe UI. This one line is the difference between the app's type and the
-         system's. -->
-    <MauiFont Include="Resources/Fonts/*" />
+    <!-- The study's face. A .ttf sitting in Resources/Fonts is *not* bundled on its own: without these
+         items, ConfigureFonts binds an alias to a file that never reaches the package, the Windows
+         font registrar throws, MAUI swallows it, and every label quietly falls back to the system
+         face. Named one by one rather than globbed, because the three faces *are* the app's three
+         weights — a glob that matches nothing is exactly the failure this is guarding against, and
+         the tooling checks that every .ttf in the folder is an item here. -->
+    <MauiFont Include="Resources/Fonts/Inter.ttf" />
+    <MauiFont Include="Resources/Fonts/InterSemiBold.ttf" />
+    <MauiFont Include="Resources/Fonts/InterBold.ttf" />
   </ItemGroup>
 
   <ItemGroup>

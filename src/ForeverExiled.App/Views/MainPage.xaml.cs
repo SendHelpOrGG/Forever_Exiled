@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
 
@@ -100,6 +101,10 @@ public partial class MainPage : ContentPage
         {
             _viewModel.StatusMessage = "Startup error: " + ex.Message;
         }
+
+        // a font that did not reach the build renders in the system face without a word of
+        // complaint; ask once, and let the footer say what the pixels cannot
+        _viewModel.FontNote = await FontProbe.VerifyAsync();
     }
 
     /// <summary>

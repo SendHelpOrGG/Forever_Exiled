@@ -194,9 +194,14 @@ font as `"Inter", "Segoe UI", system-ui, -apple-system, sans-serif` and sets wei
 nothing depends on the platform's weight matching, OFL licence in `FONT-LICENSES.txt`) rather than
 hoping it is installed. Shipping is the part that goes wrong quietly: a `.ttf` in `Resources/Fonts`
 is a file on disk until the project names it, and a registration pointing at an unsent file leaves
-every label in Segoe UI with no error anywhere — so the csproj carries
-`<MauiFont Include="Resources/Fonts/*" />` and `tools/check_xaml.py` fails if either that item or one
-of the three registrations goes missing. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so
+every label in Segoe UI with no error anywhere — on Windows the font registrar throws
+`FileNotFoundException`, MAUI logs it and moves on, and the UI is merely *almost* right in a
+narrower face. So each face is its own `<MauiFont>` item rather than a glob (a glob that matches
+nothing is the failure being guarded against), `tools/check_xaml.py` fails if any `.ttf` in the
+folder is not an item or any registration is missing, and the app no longer relies on the eye:
+`Diagnostics/FontProbe` asks the app package for the font at the four locations MAUI's Windows
+registrar searches, and if none of them has it the footer says **"Inter not in build"** and the
+Output window says where it looked. Weight is chosen by family and never by `FontAttributes`: all three faces declare one style each, so
 asking a 700 face for Bold is a request to embolden outlines that are already bold — the smeared,
 too-heavy type the app used to show on the wordmark and the size chips, while a 400 face wearing the
 same attribute was faux-bolded into something the stylesheet never asked for. `tools/patch_font_weights.py`

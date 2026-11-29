@@ -274,12 +274,22 @@ def check_fonts() -> None:
             fail(f"Resources/Fonts: {file} is missing")
 
     # registering a font is only half of it: the file has to be an item the build ships, or the
-    # registration points at nothing and the platform falls back without saying so. The SDK does not
-    # glob Resources/Fonts by itself, so the csproj must name them.
+    # registration points at nothing and the platform falls back without saying so
     project = (APP / "ForeverExiled.App.csproj").read_text(encoding="utf-8")
-    if not re.search(r'<MauiFont\s+Include="Resources/Fonts/\*"', project):
-        fail("ForeverExiled.App.csproj: no <MauiFont Include=\"Resources/Fonts/*\" />, so no font "
-             "file reaches the app and every label renders in the system face")
+    listed = set(re.findall(r'<MauiFont\s+Include="Resources/Fonts/([^"]+)"', project))
+    globbed = bool(re.search(r'<MauiFont\s+Include="Resources/Fonts/\*"', project))
+
+    for _, file in (("Inter", "Inter.ttf"),
+                    ("InterSemiBold", "InterSemiBold.ttf"),
+                    ("InterBold", "InterBold.ttf")):
+        if not globbed and file not in listed:
+            fail(f"ForeverExiled.App.csproj: {file} is not a <MauiFont> item, so it never reaches "
+                 f"the app package and every label renders in the system face")
+
+    for font in sorted((APP / "Resources" / "Fonts").glob("*.ttf")):
+        if not globbed and font.name not in listed:
+            fail(f"ForeverExiled.App.csproj: Resources/Fonts/{font.name} is not a <MauiFont> item — "
+                 f"a font in the folder is not a font in the build")
 
     # a face must declare the weight it was drawn at, or the platform decides the family has no bold
     # and synthesises one on top of bold outlines (see tools/patch_font_weights.py)

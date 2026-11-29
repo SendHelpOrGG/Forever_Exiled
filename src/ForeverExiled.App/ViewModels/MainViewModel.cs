@@ -246,6 +246,16 @@ public partial class MainViewModel : ObservableObject
         UpdateFooters();
     }
 
+    /// <summary>
+    /// Empty unless the app's own typeface failed to reach the build — in which case the footer
+    /// says so, because a font that silently did not ship looks like a design mistake and not like
+    /// a missing file. See <see cref="Diagnostics.FontProbe"/>.
+    /// </summary>
+    [ObservableProperty]
+    private string _fontNote = string.Empty;
+
+    partial void OnFontNoteChanged(string value) => UpdateFooters();
+
     // ------------------------------------------------------------ cluster lab
 
     [ObservableProperty]
