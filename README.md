@@ -216,7 +216,9 @@ font is mapped on its own and would otherwise put the system face back inside th
 
 `tools/check_csharp.py` fails if that registration call disappears, if a `<MauiFont>` alias has no
 entry in the map, or if the map stops building the `file#family` form; `tools/check_xaml.py` fails if
-any `.ttf` in the folder is not an item or the output copy goes missing. And the app no longer relies
+any `.ttf` in the folder is not an item, if the output copy goes missing, or if a face's own family
+name (name ID 1) has drifted from the alias the app asks for — the platform matches the string after
+the `#`, so a rename would load the file and use none of its glyphs. And the app no longer relies
 on the eye: `Diagnostics/FontProbe` reports through the footer — **"Inter not in build"** when a face is
 missing beside the executable, **"Inter not applied"** when the files are there but no view was ever
 given the family — and says nothing when the typeface is live, writing what it found to the Output

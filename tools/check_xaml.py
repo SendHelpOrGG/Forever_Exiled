@@ -260,6 +260,29 @@ def check_style_targets() -> None:
 ALLOWED_FAMILIES = {"Inter", "InterSemiBold", "InterBold", "Segoe MDL2 Assets"}
 
 
+def family_name(data: bytes) -> str | None:
+    """Name ID 1 (the family) out of a TrueType `name` table, or None if it cannot be read."""
+    import struct
+
+    count = struct.unpack(">H", data[4:6])[0]
+    directory = {data[12 + 16 * i:12 + 16 * i + 4]: struct.unpack(">II", data[12 + 16 * i + 8:12 + 16 * i + 16])
+                 for i in range(count)}
+    if b"name" not in directory:
+        return None
+
+    offset, _ = directory[b"name"]
+    _, records, strings = struct.unpack(">HHH", data[offset:offset + 6])
+    found: dict[int, str] = {}
+    for i in range(records):
+        platform, encoding, language, name_id, length, start = struct.unpack(
+            ">HHHHHH", data[offset + 6 + 12 * i:offset + 18 + 12 * i])
+        if name_id != 1:
+            continue
+        raw = data[offset + strings + start:offset + strings + start + length]
+        found.setdefault(platform, raw.decode("utf-16-be" if platform in (0, 3) else "latin-1", "replace"))
+    return found.get(3) or found.get(1) or found.get(0)
+
+
 def check_fonts() -> None:
     program = (APP / "MauiProgram.cs").read_text(encoding="utf-8")
     # the file name matters: MAUI Windows falls back to the file's PostScript name when Win2D cannot
@@ -311,6 +334,17 @@ def check_fonts() -> None:
         if declared != weight:
             fail(f"Resources/Fonts/{file}: declares weight {declared}, should declare {weight} "
                  f"(run python3 tools/patch_font_weights.py)")
+
+    # the family inside the file, which is what Windows resolves "#alias" against: the platform
+    # family is "Inter.ttf#Inter", so the alias, the file stem and name ID 1 have to be the same
+    # string or the file loads and no glyph in it is ever used
+    for alias, file in (("Inter", "Inter.ttf"),
+                        ("InterSemiBold", "InterSemiBold.ttf"),
+                        ("InterBold", "InterBold.ttf")):
+        declared = family_name((APP / "Resources" / "Fonts" / file).read_bytes())
+        if declared is not None and declared != alias:
+            fail(f"Resources/Fonts/{file}: says its family is \"{declared}\", but the app asks for "
+                 f"\"{alias}\" — the platform matches the name after the #, so nothing would render")
 
     # weight is the family, never the family plus FontAttributes: the bundled faces are single-style
     # families, so an attribute on top of one of them is a request to embolden it a second time
