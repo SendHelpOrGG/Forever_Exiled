@@ -83,6 +83,10 @@ const check = (label, ok, detail = '') =>
 
 const state = () => window.FE_MODEL.state;
 
+/* the page's own rule for a share (preview/atrium.js pctText): whole numbers from ten up */
+const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
+
+
 (async () => {
   await wait(90);
 
@@ -114,6 +118,38 @@ const state = () => window.FE_MODEL.state;
     q('.a-sub').getAttribute('title'));
   check('the class chips carry the app\'s portrait art', qa('.a-classrow .a-cls').length > 0 &&
     /assets\/asc\/.+\.jpg/.test(q('.a-cls img')?.getAttribute('src') || ''), qa('.a-classrow .a-cls').length + ' classes');
+
+  /* the shares are shares of this skill's builds, so they add up to 100 rather than to the slice of
+     the skill we happen to have sampled: dividing a ladder page by the skill's league-wide count is
+     what made the app print "Slayer · 5%" where the site prints 34% */
+  const shareSums = state().analysis.skills
+    .map((s) => ({
+      name: s.name,
+      sum: (s.classes || []).reduce((n, c) => n + (c.percent || 0), 0),
+      classes: (s.classes || []).length,
+    }))
+    .filter((row) => row.classes > 1);
+  check('every skill\'s class shares add up to 100', shareSums.every((row) => Math.abs(row.sum - 100) <= 1),
+    shareSums.filter((row) => Math.abs(row.sum - 100) > 1).map((r) => `${r.name} ${r.sum.toFixed(1)}%`).join(' | '));
+
+  const repaired = window.FE_MODEL.repairClassShares({
+    skills: [{
+      name: 'Molten Strike of the Zenith',
+      buildCount: 2000,
+      classes: [
+        { name: 'Juggernaut', count: 66, percent: 3.3 },
+        { name: 'Slayer', count: 34, percent: 1.7 },
+      ],
+    }],
+  }).skills[0].classes;
+  check('a snapshot saved against the league-wide count is repaired to 66/34',
+    Math.round(repaired[0].percent) === 66 && Math.round(repaired[1].percent) === 34,
+    repaired.map((c) => `${c.name} ${c.percent.toFixed(1)}`).join(' · '));
+
+  const chipTip = q('.a-classrow .a-cls').getAttribute('title') || '';
+  const topClass = (skill.classes || [])[0];
+  check('the chip\'s hover states the same share the data holds',
+    !topClass || chipTip.includes(fmtPct(topClass.percent)), chipTip);
 
   const chips = qa('.a-sizes .a-size');
   check('four size chips: all, large, medium, small', chips.length === 4, chips.map((c) => c.dataset.size).join(' · '));

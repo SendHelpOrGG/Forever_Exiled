@@ -295,6 +295,18 @@ now counts: for every constructor the tree declares it records the argument rang
 floor, `params` removes the ceiling) and checks every `new T(...)` against it, so a signature that moves
 without its call sites is a named file and line rather than a build round trip.
 
+A class chip's percentage is a share of the builds we hold for that skill, so the denominator is the
+number of ladder rows that name a class — not the skill's league-wide build count. The latter is what
+shipped, and it read `Slayer · 5%` for a class poe.ninja puts at 34%: the ladder returns a page of
+builds, so every share was divided by a population roughly seven times larger than the sample, and the
+shares could not add up to 100 while the label said "of this skill's builds". `ClassShares.From` does
+the arithmetic in one place and `ClassShares.Repair` re-derives the figures from the counts when a
+snapshot saved by an older build is loaded, so a cached league reads correctly without a re-sync; the
+preview's `repairClassShares` is the same repair, because 8080 draws whatever cache file is dropped
+into `data/`. `tools/check_csharp.py` fails if the shares go back to the league-wide denominator, and
+`tools/preview_smoke_test.js` checks that every skill's shares add up to 100 and that a snapshot saved
+against the league count is repaired to 66/34.
+
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the

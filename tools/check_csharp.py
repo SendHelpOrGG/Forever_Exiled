@@ -165,6 +165,30 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
         problems.append(f"{byline}: never asks GemTags for the selected gem's tags - the byline "
                         f"would fall back to something other than the gem's own line")
 
+    # a class share is a share of the builds we hold for that skill, so the denominator is the rows
+    # we counted, not the skill's league-wide build count. The latter is what the app shipped, and
+    # it read "Slayer · 5%" for a class the site puts at 34%: the ladder hands back a page of builds,
+    # so every share was divided by a population roughly seven times larger than the sample.
+    sync = "src/ForeverExiled.Core/Analysis/SyncService.cs"
+    shares = "src/ForeverExiled.Core/Analysis/ClassShares.cs"
+    if sync in sources:
+        body = sources[sync]
+        if "BuildClassShares(" in body:
+            problems.append(f"{sync}: BuildClassShares is back — class shares divided by the skill's "
+                            f"league-wide build count read 5% where the site reads 34%; use "
+                            f"ClassShares.From(rows)")
+        if "Classes = ClassShares.From(" not in body:
+            problems.append(f"{sync}: the skill's classes are not built by ClassShares.From, so the "
+                            f"chips under the title can disagree with the site's class split")
+    if shares in sources:
+        body = sources[shares]
+        if "classed.Count" not in body:
+            problems.append(f"{shares}: the share denominator is no longer the classed rows — every "
+                            f"percentage is diluted by whatever the count was divided by")
+        if "Repair(" not in body:
+            problems.append(f"{shares}: ClassShares.Repair is gone, so a cached snapshot keeps the "
+                            f"diluted shares it was saved with")
+
     # MAUI's Windows CharacterSpacing conversion assumes a 16px em (pt * 0.0624), so a stylesheet's
     # em value has to be applied on the platform control instead of passed through the property
     tracking = "src/ForeverExiled.App/Platforms/Windows/EmCharacterSpacing.cs"

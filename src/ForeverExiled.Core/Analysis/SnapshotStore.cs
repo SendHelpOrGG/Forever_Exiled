@@ -37,7 +37,17 @@ public sealed class SnapshotStore
         try
         {
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<SnapshotDocument>(json, JsonOptions);
+            var document = JsonSerializer.Deserialize<SnapshotDocument>(json, JsonOptions);
+
+            // snapshots written before the class shares were measured against the sample carry
+            // percentages diluted by the league-wide build count; the counts are intact, so a
+            // cached league does not have to be re-synced to read 66% instead of 5%
+            if (document is not null)
+            {
+                ClassShares.Repair(document);
+            }
+
+            return document;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {

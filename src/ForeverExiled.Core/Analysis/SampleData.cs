@@ -39,6 +39,10 @@ public static class SampleData
         var document = JsonSerializer.Deserialize<SnapshotDocument>(json, SnapshotStore.JsonOptions)
                        ?? new SnapshotDocument();
         document.Source = SnapshotDocument.SourceSample;
+        // the sample ships in the repo and is read by the app and by the 8080 preview, so it is
+        // repaired here for the same reason a cached league is: shares measured against the
+        // skill's league-wide count do not add up to 100
+        ClassShares.Repair(document);
         _cached = document;
         return _cached;
     }

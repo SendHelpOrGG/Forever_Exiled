@@ -340,10 +340,10 @@ public sealed class SyncService
                 PeakDps = dpsValues.Count > 0 ? dpsValues[0] : 0,
                 MedianDps = Median(dpsValues),
                 DamageType = DamageTypes.Classify(candidate.Name),
-                // class shares over the rows we actually have: a skill whose DPS column came
-                // back empty still has builds, with classes, and showing "–" for them hid
-                // information that was right there
-                Classes = BuildClassShares(orderable, buildCount),
+                // class shares over the rows we actually have, not over the skill's league-wide
+                // build count: those rows are a page of the skill, and dividing them by the whole
+                // population made "Slayer · 5%" out of a class the site shows at 34%
+                Classes = ClassShares.From(orderable),
                 // The tracked set is exactly the depth chosen in Settings: 20 there means twenty
                 // builds per skill here. A fixed 40 ignored that number and produced a card that
                 // said "x of 40" beside a setting that said 20.
@@ -615,30 +615,6 @@ public sealed class SyncService
             .GroupBy(r => r.MainSkill, StringComparer.OrdinalIgnoreCase)
             .Select(g => (Name: g.First().MainSkill, Count: g.Count()))
             .OrderByDescending(t => t.Count)
-            .ToList();
-    }
-
-    private static List<ClassShare> BuildClassShares(List<BuildRef> rows, int buildCount)
-    {
-        var total = rows.Count(r => r.ClassName.Length > 0);
-        if (total == 0)
-        {
-            return new List<ClassShare>();
-        }
-
-        var denominator = buildCount > 0 ? Math.Max(buildCount, total) : total;
-
-        return rows
-            .Where(r => r.ClassName.Length > 0)
-            .GroupBy(r => r.ClassName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => new ClassShare
-            {
-                Name = g.First().ClassName,
-                Count = g.Count(),
-                Percent = g.Count() * 100.0 / denominator,
-            })
-            .OrderByDescending(c => c.Count)
-            .Take(6)
             .ToList();
     }
 

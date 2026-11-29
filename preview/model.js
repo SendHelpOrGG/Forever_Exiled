@@ -1131,6 +1131,24 @@ function selectCombo(index) {
   if (index >= 0 && index < (state.combos || []).length) state.selectedCombo = index;
 }
 
+/** Shares measured against a skill's league-wide build count do not add up to 100: the ladder gives
+ *  a page of builds, so dividing that page by the whole population turned a 34% class into 5%.
+ *  Snapshots written by an older build carry those figures, and the counts were never diluted, so
+ *  the shares are rebuilt from them — the same repair ClassShares.Repair does in the app, because
+ *  the preview draws whatever cache file is dropped into data/ and must not disagree with it. */
+function repairClassShares(snapshot) {
+  for (const skill of (snapshot && snapshot.skills) || []) {
+    const classes = (skill.classes || []).filter((c) => c && c.count > 0);
+    if (!classes.length) continue;
+    const total = classes.reduce((n, c) => n + c.count, 0);
+    if (!total) continue;
+    skill.classes = classes
+      .map((c) => ({ ...c, percent: (c.count * 100) / total }))
+      .sort((a, b) => b.count - a.count || b.percent - a.percent);
+  }
+  return snapshot;
+}
+
 /* ─────────────────────────── load ─────────────────────────── */
 
 /* A real crawl can be dropped in as data/live-snapshot.json (the app's cache file); the bundled demo
@@ -1145,6 +1163,8 @@ async function loadSnapshot() {
     if (!response.ok) throw new Error(`data/demo-snapshot.json — HTTP ${response.status}`);
     snapshot = await response.json();
   }
+
+  repairClassShares(snapshot);
 
   await Promise.all([loadGemIndex(), loadNotableText(), loadNotableWeights(), loadTagColors(), loadCurrencyCosts()]);
 
@@ -1162,4 +1182,5 @@ async function loadSnapshot() {
 window.FE_MODEL = {
   get state() { return state; },
   get SIZES() { return SIZES; },
+  repairClassShares,
 };
