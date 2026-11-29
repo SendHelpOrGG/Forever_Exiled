@@ -1,0 +1,767 @@
+/* ============================================================
+   Forever Exiled — the preview's screens
+
+   The app on 8081 was rebuilt from the study; this page is the same rebuild, in the same markup, on
+   the same data the shipped app aggregates. designs.css is the study's own stylesheet, linked rather
+   than copied, so the frame here cannot drift from the frame it was drawn in: the bar, the plate, the
+   headline, the cards, the inspector and the settings page are all the study's classes driven by real
+   values instead of D.
+
+   What the preview can do that the study's mock cannot: every number is computed from the bundled
+   snapshot, the size chips re-aggregate, the picks re-scope, the palette is worn and remembered, and
+   every settings control changes something. Nothing here talks to the network — the app does the crawl.
+   ============================================================ */
+
+'use strict';
+
+const TABS = ['clusters', 'watchers', 'rare', 'flasks', 'economy'];
+
+const TAB_LABEL = {
+  clusters: 'Cluster Jewels',
+  watchers: "Watcher's Eyes",
+  rare: 'Rare Items',
+  flasks: 'Flasks',
+  economy: 'Economy',
+};
+
+/* the four pages the study leaves blank and the app marks SOON, in the app's words */
+const SOON = {
+  watchers: {
+    kicker: 'WATCHER\u2019S EYES',
+    title: 'Watcher\u2019s Eyes',
+    body: 'Which auras the ladder\u2019s jewels are watching, and which modifiers they actually pay for.',
+  },
+  rare: {
+    kicker: 'RARE ITEMS',
+    title: 'Rare Items',
+    body: 'The rare gear around the clusters: bases, influenced mods, and what the ladder is wearing.',
+  },
+  flasks: {
+    kicker: 'FLASKS',
+    title: 'Flasks',
+    body: 'Flask lineups per build — which suffixes are assumed, and which are being crafted for.',
+  },
+  economy: {
+    kicker: 'ECONOMY',
+    title: 'Economy',
+    body: 'Currency costs for the crafting routes the advisor recommends, tracked across the league.',
+  },
+};
+
+const PLATE = {
+  clusters: 'assets/plates/app/plate_clusters.jpg',
+  watchers: 'assets/plates/app/plate_watchers.jpg',
+  rare: 'assets/plates/app/plate_rare.jpg',
+  flasks: 'assets/plates/app/plate_flasks.jpg',
+  economy: 'assets/plates/app/plate_economy.jpg',
+  settings: 'assets/plates/app/plate_settings.jpg',
+};
+
+/* ─────────────────────────── small helpers ─────────────────────────── */
+
+const pctText = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
+
+/** The app formats DPS with DpsFormatter; the Numbers setting asks for the other reading. */
+function dpsText(v) {
+  return state.fullNumbers
+    ? Math.round(v || 0).toLocaleString('en-US')
+    : trimNum(v || 0);
+}
+
+function countText(v) {
+  return state.fullNumbers ? Number(v || 0).toLocaleString('en-US') : fmtQty(v || 0);
+}
+
+function activeCombo() {
+  return selectedCombo() || null;
+}
+
+function combosFor(size) {
+  const profile = selectedProfile();
+  if (!profile) return [];
+  if (size === 'All') {
+    return [...profile.Large, ...profile.Medium, ...profile.Small]
+      .sort((a, b) => b.buildCount - a.buildCount || b.percentOfBuilds - a.percentOfBuilds);
+  }
+  return (profile[size] || []).slice();
+}
+
+/** Everything the combinations list shows: the size, the uniques switch, the iLvl floor. */
+function listCombos() {
+  let combos = combosFor(state.size);
+  if (!state.showUniques) combos = combos.filter((c) => !isUniqueCombo(c));
+  if (!state.includeLowItemLevel) {
+    combos = combos.filter((c) => (c.representative.itemLevel || 0) >= 68);
+  }
+  state.combos = combos;
+  if (state.selectedCombo >= combos.length) state.selectedCombo = 0;
+  return combos;
+}
+
+const sizeLabel = (size) => (size === 'All' ? 'All' : size);
+
+/* ─────────────────────────── the frame ─────────────────────────── */
+
+function photoHtml() {
+  return Object.entries(PLATE)
+    .map(([tab, src]) => `<img data-plate="${tab}" src="${src}" alt="">`)
+    .join('');
+}
+
+function tabsHtml() {
+  return TABS.map((tab) => `
+    <a class="a-tab${state.tab === tab ? ' on' : ''}" data-tab="${tab}"
+       aria-current="${state.tab === tab ? 'page' : 'false'}">${TAB_LABEL[tab]}</a>`).join('');
+}
+
+function barHtml() {
+  return `
+  <header class="a-bar">
+    <span class="a-brand"><img src="assets/logo.png" alt="">forever exiled</span>
+    <nav class="a-tabs">${tabsHtml()}<span class="a-navsep"></span>
+      <a class="a-tab-set${state.tab === 'settings' ? ' on' : ''}" data-tab="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"></circle>
+          <circle cx="12" cy="12" r="7.6" stroke-dasharray="2.4 4.1"></circle>
+          <path d="M12 1.9v2.4M12 19.7v2.4M3.1 12h2.4M18.5 12h2.4"></path></svg>
+        <span>Settings</span></a>
+    </nav>
+    <div class="a-barright">
+      <button class="a-sync" data-sync${state.syncing ? ' disabled' : ''}>
+        ${state.syncing ? 'Sampling…' : 'Sync ladder'}</button>
+    </div>
+  </header>`;
+}
+
+/* ─────────────────────────── the cluster screen ─────────────────────────── */
+
+function sizeChipsHtml() {
+  const profile = selectedProfile();
+  const chips = ['All', ...SIZES].map((size) => {
+    const n = profile ? combosFor(size).length : 0;
+    const on = state.size === size ? ' on' : '';
+    const dim = n ? '' : ' dim';
+    return `<button class="a-size${on}${dim}" data-size="${size}" title="${size} cluster combinations">
+      <span>${sizeLabel(size)}</span><b>${n}</b></button>`;
+  }).join('');
+  return `<div class="a-sizes" role="group" aria-label="Cluster size">${chips}</div>`;
+}
+
+function kickerHtml() {
+  const profile = selectedProfile();
+  const combos = listCombos();
+  const level = state.size === 'All' ? 'every size' : `${state.size.toLowerCase()} clusters`;
+  const n = combos.length;
+  return `<p class="a-kicker">Cluster Jewels · ${level} · ${n} combination${n === 1 ? '' : 's'}${
+    profile ? ` · ${profile.sampledBuilds} sampled build${profile.sampledBuilds === 1 ? '' : 's'}` : ''}</p>`;
+}
+
+function titleHtml() {
+  const skill = selectedSkillStat();
+  if (!skill) return '';
+  const combo = activeCombo();
+  const gem = gemIcon(skill.name);
+  const classes = (skill.classes || []).slice(0, 3).map((c) => {
+    const art = ascIcon(c.name);
+    return `<span class="a-cls" title="${esc(c.name)} · ${pctText(c.percent)} of this skill's builds">
+      ${art ? `<img src="${art}" alt="${esc(c.name)}">` : ''}${esc(c.name)}</span>`;
+  }).join('');
+  const char = combo
+    ? `<span class="a-char" title="the build running this combination">
+         <b>${esc(combo.topBuildName || '—')}</b>
+         <em>${combo.topBuildClass ? esc(combo.topBuildClass) : 'unknown class'} · lvl ${
+           (skill.topBuilds || []).find((b) => b.name === combo.topBuildName)?.level || '—'}</em></span>`
+    : '';
+  return `
+  <div class="a-titlerow">
+    ${gem ? `<img class="a-gem" src="${gem}" alt="">` : ''}
+    <div class="a-titlebody">
+      <h1>${esc(skill.name)}</h1>
+      <p class="a-sub">${esc(skill.damageType || 'Unknown')} damage · ${countText(skill.buildCount)} build${
+        skill.buildCount === 1 ? '' : 's'} on the ladder · ${pctText(skill.popularityPercent)} popularity</p>
+      <div class="a-meta">${char}${classes ? `<span class="a-classrow">${classes}</span>` : ''}</div>
+    </div>
+  </div>`;
+}
+
+function statsHtml() {
+  const combo = activeCombo();
+  const skill = selectedSkillStat();
+  if (!skill) return '';
+  const average = combo ? combo.averageDps : skill.averageDps;
+  const peak = combo ? combo.peakDps : skill.peakDps;
+  const builds = combo ? combo.buildCount : skill.buildCount;
+  return `
+  <div class="a-stats">
+    <div class="stat"><em>AVERAGE DPS</em><b class="num">${dpsText(average)}</b></div>
+    <div class="stat"><em>PEAK DPS</em><b class="val">${dpsText(peak)}</b></div>
+    <div class="stat"><em>BUILDS</em><b class="val">${countText(builds)}</b></div>
+  </div>`;
+}
+
+/** The jewel, written the way the item card writes it — name, base, level, passives, mods, notables. */
+function tipInner(combo) {
+  const jewel = combo.representative || {};
+  const name = jewel.itemName || jewel.baseType || `${jewel.size} Cluster Jewel`;
+  const mods = [];
+  if (jewel.grantType) mods.push(jewel.grantType);
+  if (jewel.effectPercent > 0) mods.push(`${jewel.effectPercent}% increased Effect`);
+  return `
+    <span class="a-tiphead"><b>${esc(name)}</b><em>${esc(jewel.baseType || `${jewel.size} Cluster Jewel`)}</em></span>
+    <span class="a-tipbody">
+      <span class="a-tipline">Item Level: ${jewel.itemLevel || '—'}</span>
+      <span class="a-tipline">Adds ${jewel.passives != null ? jewel.passives : '—'} Passive Skills${
+        jewel.fractured ? ' (fractured)' : ''}${jewel.corrupted ? ' (corrupted)' : ''}</span>
+      ${jewel.jewelSockets ? `<span class="a-tipline">${jewel.jewelSockets} Jewel Socket${
+        jewel.jewelSockets > 1 ? 's' : ''}</span>` : ''}
+      <span class="a-tipmods">${mods.map((m) => `<i>${esc(m)}</i>`).join('')}</span>
+      <span class="a-tipnotes">${(jewel.notables || []).map((n) => `<i>${esc(n)}</i>`).join('')}</span>
+      <img class="a-tipjewel" src="${SIZE_IMG[combo.size] || ''}" alt="">
+    </span>`;
+}
+
+function cardHtml(combo, index) {
+  const mods = [];
+  if (combo.grantType) mods.push(`<i class="fx-mod">${esc(combo.grantType)}</i>`);
+  if (combo.effectPercent > 0) mods.push(`<i class="fx-mod">${combo.effectPercent}% increased Effect</i>`);
+  const jewel = combo.representative || {};
+  const gear = [
+    jewel.itemLevel ? `iLvl ${jewel.itemLevel}` : null,
+    esc(combo.passivesLabel),
+    isUniqueCombo(combo) ? 'unique' : null,
+  ].filter(Boolean).join(' · ');
+  return `
+  <button class="a-card${index === state.selectedCombo ? ' on' : ''}" data-combo="${index}"
+          data-label="${esc(combo.label)}" data-cluster-size="${combo.size}">
+    <img class="a-cardart" src="${SIZE_IMG[combo.size] || ''}" alt="">
+    <span class="a-cardbody">
+      <b>${esc(combo.label)}</b>
+      <span class="fx-mods">${mods.join('')}</span>
+      <span class="fx-gear">${gear}</span>
+      <span class="bar" style="--pct:${Math.min(100, Math.round(combo.percentOfBuilds))}%"><i></i></span>
+    </span>
+    <span class="a-cardright">
+      <b class="a-cardpct">${pctText(combo.percentOfBuilds)}</b>
+      <em class="a-cardchar" title="the build running this combination">${esc(combo.topBuildName || '—')}</em>
+    </span>
+  </button>`;
+}
+
+function emptyHtml() {
+  const size = state.size === 'All' ? 'cluster' : `${state.size.toLowerCase()} cluster`;
+  return `
+  <div class="a-empty">
+    <img src="${SIZE_IMG[state.size === 'All' ? 'Medium' : state.size] || SIZE_IMG.Medium}" alt="">
+    <h2>No ${size} combinations${state.showUniques ? '' : ' (uniques hidden)'}</h2>
+    <p>${selectedProfile()
+      ? 'No build in this snapshot runs that size. Switch the size chip, or sync the ladder for a fresher sample.'
+      : 'Pick a skill from the panel to see its combinations.'}</p>
+  </div>`;
+}
+
+function mainHtml() {
+  const combos = state.tab === 'clusters' ? listCombos() : [];
+  return `
+  <section class="a-main">
+    <div class="a-headline">${kickerHtml()}${sizeChipsHtml()}</div>
+    ${titleHtml()}
+    ${statsHtml()}
+    <div class="a-list">${combos.length ? combos.map(cardHtml).join('') : emptyHtml()}</div>
+  </section>`;
+}
+
+function picksHtml() {
+  const skills = visibleSkills().slice(0, 10);
+  return `<div class="a-picks">${skills.map((sk) => `
+    <button class="a-pick${sk.name === state.selectedSkill ? ' on' : ''}" data-pick="${esc(sk.name)}"
+            title="${esc(sk.name)} — ${countText(sk.buildCount)} builds" aria-label="${esc(sk.name)}">
+      <img src="${gemIcon(sk.name)}" alt="">
+    </button>`).join('')}</div>`;
+}
+
+function notablesHtml() {
+  const rows = (state.analysis.global.topNotables || []).slice(0, 7);
+  if (!rows.length) return '';
+  return `
+  <p class="a-cap">Most used notables</p>
+  <div class="a-notlist">${rows.map((n) => `
+    <div class="a-notrow" title="${esc(n.name)} · ${n.size} · ${n.count} build${n.count === 1 ? '' : 's'}">
+      <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(n.percent))}%"></i><b>${pctText(n.percent)}</b>
+    </div>`).join('')}</div>`;
+}
+
+function uniquesHtml() {
+  const combo = activeCombo();
+  const inSize = combosFor(state.size === 'All' ? 'Medium' : 'Medium').filter(isUniqueCombo);
+  const uniques = [...new Set(inSize.map((c) => c.representative.itemName || c.label))].slice(0, 3);
+  const chips = uniques.length
+    ? uniques.map((name) => {
+      const match = inSize.filter((c) => (c.representative.itemName || c.label) === name);
+      const share = match.reduce((n, c) => n + c.percentOfBuilds, 0);
+      return `<span class="fx-un" title="${esc(name)} — ${match.length} combination${
+        match.length === 1 ? '' : 's'}">${esc(name)}<span>${pctText(share)}</span></span>`;
+    }).join('')
+    : `<span class="fx-un" title="no unique cluster jewel in the sample">none sampled</span>`;
+
+  return `
+  <div class="a-caprow">
+    <p class="a-cap">Unique cluster jewels</p>
+    <button class="a-switch${state.showUniques ? ' on' : ''}" data-toggle="uniques"
+            role="switch" aria-checked="${state.showUniques}"
+            aria-label="Show unique cluster jewels"><i></i></button>
+  </div>
+  <span class="a-uniques${state.showUniques ? '' : ' hidden'}">${chips}</span>`;
+}
+
+function craftHtml() {
+  const combo = activeCombo();
+  if (!combo) return '';
+  const { target, routes } = craftRoutes(combo);
+  if (!target) return '';
+  const list = routes.slice(0, 3);
+  const best = list.reduce((min, r) => (min === null || r.chaos < min ? r.chaos : min), null);
+  const rows = list.map((r) => `
+    <div class="fx-route${r.chaos === best ? ' best' : ''}" title="${esc(r.note || r.name)}">
+      <b>${esc(r.name)}</b><span>${fmtQty(r.tries)} ${esc(r.unit || 'tries')}</span><span>${fmtQty(r.chaos)}c</span>
+    </div>`).join('');
+  return `
+  <p class="a-cap">Crafting — ${list.length || 3} routes</p>
+  <b class="a-target" data-craft-combo>${esc(combo.label)}</b>
+  <span class="fx-routes a-routes">${rows || '<div class="fx-route"><b>no route priced</b><span></span><span></span></div>'}</span>
+  <p class="a-note" style="margin:6px 0 0">iLvl ${target.minimumLevel} ${esc(target.label)} · ${
+    target.unavailable.length ? `${target.unavailable.length} notable(s) need a higher base` : 'every notable fits'}</p>`;
+}
+
+function totalsHtml() {
+  const g = state.analysis.global;
+  return `
+  <dl class="a-totals">
+    <dt>Builds</dt><dd>${countText(g.totalBuildsInLeague)}</dd>
+    <dt>Characters</dt><dd>${countText(g.charactersSampled)}</dd>
+    <dt>Jewels</dt><dd>${countText(g.jewelsCatalogued)}</dd>
+  </dl>`;
+}
+
+function panelHtml() {
+  const combo = activeCombo();
+  const skill = selectedSkillStat();
+  if (!combo) {
+    return `<aside class="a-panel">${picksHtml()}
+      <p class="a-cap">Selected combination</p>
+      <p class="a-note">Nothing selected — every card in the list can be picked.</p>
+      ${totalsHtml()}</aside>`;
+  }
+  const jewel = combo.representative || {};
+  const mods = [];
+  if (combo.grantType) mods.push(`<i class="fx-mod">${esc(combo.grantType)}</i>`);
+  if (combo.effectPercent > 0) mods.push(`<i class="fx-mod">${combo.effectPercent}% increased Effect</i>`);
+  const gear = [jewel.itemLevel ? `iLvl ${jewel.itemLevel}` : null, esc(combo.passivesLabel)]
+    .filter(Boolean).join(' · ');
+
+  return `
+  <aside class="a-panel">
+    <div class="a-selected">
+      <p class="a-cap">Selected combination</p>
+      <h2>${esc(combo.label)}</h2>
+      <p class="a-charln">top build · <b>${esc(combo.topBuildName || '—')}</b>${
+        combo.topBuildClass ? ` · ${esc(combo.topBuildClass)}` : ''} · ${countText(combo.buildCount)} ${
+        combo.buildCount === 1 ? 'build' : 'builds'}${skill ? ` · ${pctText(combo.percentOfBuilds)} of ${
+        esc(skill.name)}` : ''}</p>
+      <span class="fx-notables">${(combo.notables || []).map((n) => `<i class="fx-notable">${esc(n)}</i>`).join('')}</span>
+      <span class="fx-mods">${mods.join('')}</span>
+      <span class="a-selgear fx-gear">${gear}</span>
+      <span class="a-selbar"><span class="bar" style="--pct:${Math.min(100, Math.round(combo.percentOfBuilds))}%"><i></i></span></span>
+    </div>
+    ${picksHtml()}
+    ${notablesHtml()}
+    <div class="a-dotrule" aria-hidden="true"></div>
+    ${uniquesHtml()}
+    ${craftHtml()}
+    ${totalsHtml()}
+  </aside>`;
+}
+
+/* ─────────────────────────── the pages the study leaves blank ─────────────────────────── */
+
+function soonHtml(tab) {
+  const page = SOON[tab];
+  return `
+  <section class="a-soon">
+    <p class="a-kicker">${page.kicker}</p>
+    <h1>${page.title}</h1>
+    <p class="a-sub">${page.body}</p>
+    <span class="a-soontag">Coming soon</span>
+  </section>`;
+}
+
+/* ─────────────────────────── settings ─────────────────────────── */
+
+const FLOORS = [
+  { label: '0.5%', value: 0.5 },
+  { label: '1%', value: 1 },
+  { label: '2%', value: 2 },
+];
+
+const REFRESH = [
+  { label: 'Off', value: 0 },
+  { label: '5 min', value: 5 },
+  { label: '15 min', value: 15 },
+  { label: '1 h', value: 60 },
+];
+
+function segHtml(rows, current, key, label) {
+  return `<div class="a-seggroup" role="group" aria-label="${label}">${rows.map((row) => `
+    <button class="a-seg${row.value === current || row.label === current ? ' on' : ''}"
+            data-seg="${key}" data-value="${esc(String(row.value ?? row.label))}">${esc(row.label)}</button>`).join('')}</div>`;
+}
+
+function switchHtml(key, on, label) {
+  return `<button class="a-switch${on ? ' on' : ''}" data-toggle="${key}" role="switch"
+    aria-checked="${on}" aria-label="${esc(label)}"><i></i></button>`;
+}
+
+function generalPaneHtml() {
+  const snap = state.snapshot;
+  const d = state.settings;
+  return `
+  <div class="a-setpane" data-pane="general"${state.subtab === 'general' ? '' : ' hidden'}>
+    <div class="a-setcards">
+      <section class="a-setcard">
+        <h2>Ladder</h2>
+        <div class="a-row"><span>Popularity floor</span>${segHtml(FLOORS, d.floor, 'floor', 'Popularity floor')}</div>
+        <div class="a-row"><span>Snapshot</span><b class="a-val">${esc(snap.snapshotName || snap.snapshotVersion)}</b></div>
+        <div class="a-row"><span>Auto-refresh</span>${segHtml(REFRESH, d.refresh, 'refresh', 'Auto-refresh')}</div>
+        <div class="a-row"><span>Tier depth</span><b class="a-val">${d.depth} builds</b></div>
+        <div class="a-row"><span>Request pacing</span><b class="a-val">${d.pacing} req/s</b></div>
+      </section>
+
+      <section class="a-setcard">
+        <h2>Cluster jewels</h2>
+        <div class="a-row"><span>Show unique cluster jewels</span>${switchHtml('uniques', state.showUniques, 'Show unique cluster jewels')}</div>
+        <div class="a-row"><span>Show item tooltip on hover</span>${switchHtml('tips', state.showTips, 'Show item tooltip on hover')}</div>
+        <div class="a-row"><span>Include jewels under iLvl 68</span>${switchHtml('lowIlvl', state.includeLowItemLevel, 'Include jewels under iLvl 68')}</div>
+        <div class="a-row"><span>Highlight notables in lists</span>${switchHtml('highlight', state.highlightNotables, 'Highlight notables in lists')}</div>
+      </section>
+
+      <section class="a-setcard">
+        <h2>Display</h2>
+        <div class="a-row"><span>Density</span>${segHtml([{ label: 'Comfortable', value: 'comfortable' }, { label: 'Compact', value: 'compact' }], d.density, 'density', 'Density')}</div>
+        <div class="a-row"><span>Numbers</span>${segHtml([{ label: '34.5M', value: false }, { label: '34,532,119', value: true }], state.fullNumbers, 'numbers', 'Number format')}</div>
+        <div class="a-row"><span>Palette</span><b class="a-val">${esc(themeById(state.theme).label)} · ${esc(themeById(state.theme).tag)}</b></div>
+      </section>
+    </div>
+  </div>`;
+}
+
+function themesPaneHtml() {
+  const tiles = themeList().map((theme) => `
+    <button class="a-theme${theme.id === state.theme ? ' on' : ''}" data-theme="${theme.id}"
+            aria-pressed="${theme.id === state.theme}" title="${esc(theme.label)} — ${esc(theme.tag)}">
+      <span class="a-themesw">${theme.swatches.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+      <b>${esc(theme.label)}</b>
+      <em>${esc(theme.tag)}</em>
+    </button>`).join('');
+  return `
+  <div class="a-setpane" data-pane="themes"${state.subtab === 'themes' ? '' : ' hidden'}>
+    <p class="a-sethint">The app's eleven palettes. Pick one and the whole frame changes under it — chrome,
+      values, modifiers and the plate with it. The choice is remembered on this device, the way the app
+      remembers it in settings.json.</p>
+    <div class="a-themes">${tiles}</div>
+  </div>`;
+}
+
+function settingsHtml() {
+  const theme = themeById(state.theme);
+  return `
+  <div class="a-settings" role="tabpanel" aria-label="Settings">
+    <div class="a-sethead">
+      <h1>Settings</h1>
+      <p>Stored on this device. Applies to every snapshot and every page — the same settings the app keeps.</p>
+    </div>
+
+    <div class="a-subtabs" role="tablist" aria-label="Settings sections">
+      <button class="a-subtab${state.subtab === 'general' ? ' on' : ''}" role="tab" data-subtab="general"
+              aria-selected="${state.subtab === 'general'}">General</button>
+      <button class="a-subtab${state.subtab === 'themes' ? ' on' : ''}" role="tab" data-subtab="themes"
+              aria-selected="${state.subtab === 'themes'}">Themes</button>
+    </div>
+
+    ${generalPaneHtml()}
+    ${themesPaneHtml()}
+
+    <div class="a-setfoot">
+      <span class="a-note">${esc(theme.label)} · ${esc(theme.tag)} · preview build, v0.9.4</span>
+      <div class="a-setbtns">
+        <button class="a-btn" data-return>Close</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────── the footer ─────────────────────────── */
+
+function statusHtml() {
+  const g = state.analysis ? state.analysis.global : null;
+  const snap = state.snapshot;
+  const counts = g
+    ? `${countText(g.totalBuildsInLeague)} builds · ${countText(g.charactersSampled)} characters · ${
+      countText(g.jewelsCatalogued)} jewels · ${countText(g.combosFound)} combinations`
+    : 'loading…';
+  const source = snap
+    ? `snapshot ${esc(snap.snapshotName || snap.snapshotVersion)}${isSynthetic() ? ' · synthetic sample' : ''}`
+    : 'no snapshot';
+  return `<span>${counts}</span><span>${source}</span>`;
+}
+
+/* ─────────────────────────── draw ─────────────────────────── */
+
+function frameHtml() {
+  const cls = [
+    'mock', 'm-atrium', `t-${state.theme}`,
+    state.tab === 'settings' ? 'view-settings' : `view-${state.tab}`,
+    state.settings.density === 'compact' ? 'is-compact' : '',
+    state.highlightNotables ? '' : 'no-highlight',
+    state.showTips ? '' : 'no-tip',
+    state.fullNumbers ? 'full-numbers' : '',
+    'lit',
+  ].filter(Boolean).join(' ');
+
+  const body = state.tab === 'clusters'
+    ? `<div class="a-body">${mainHtml()}${panelHtml()}</div>`
+    : state.tab === 'settings' ? '' : `<div class="a-body">${soonHtml(state.tab)}</div>`;
+
+  return { cls, html: `
+  <div class="a-shade"></div>
+  <div class="a-photo" aria-hidden="true">${photoHtml()}<i></i><s></s><b></b></div>
+  ${barHtml()}
+  ${body}
+  ${settingsHtml()}
+  <span class="a-tip a-float" id="aTip" role="tooltip" aria-hidden="true"></span>
+  <footer class="a-status" id="aStatus">${statusHtml()}</footer>` };
+}
+
+/* The jewel card is frame-level, like the app's: it is placed against the frame so the list's own
+   scroll container cannot clip it, and it flips to the card's left rather than leaving the frame. */
+function showTip(index) {
+  if (!state.showTips) return;
+  const mock = qs('#mock');
+  const tip = qs('#aTip');
+  const combos = state.combos || [];
+  const combo = combos[index];
+  const card = qs(`.a-card[data-combo="${index}"]`);
+  if (!mock || !tip || !combo || !card) return;
+
+  tip.innerHTML = tipInner(combo);
+  tip.classList.add('on');
+  tip.setAttribute('aria-hidden', 'false');
+
+  const frame = mock.getBoundingClientRect();
+  const rect = card.getBoundingClientRect();
+  const width = tip.offsetWidth || 316;
+  const height = tip.offsetHeight || 260;
+
+  let left = rect.right - frame.left + 14;
+  if (left + width > frame.width - 12) left = Math.max(12, rect.left - frame.left - width - 14);
+  let top = rect.top - frame.top + rect.height / 2 - height / 2;
+  top = Math.max(12, Math.min(top, frame.height - height - 12));
+
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+
+function hideTip() {
+  const tip = qs('#aTip');
+  if (!tip) return;
+  tip.classList.remove('on');
+  tip.setAttribute('aria-hidden', 'true');
+}
+
+/* bars animate from zero on every draw, the way the study's do */
+function lit() {
+  const mock = qs('#mock');
+  if (!mock) return;
+  mock.classList.remove('lit');
+  void mock.offsetWidth;
+  mock.classList.add('lit');
+}
+
+function draw() {
+  const mock = qs('#mock');
+  if (!mock) return;
+  const { cls, html } = frameHtml();
+  mock.className = cls;
+  mock.dataset.tab = state.tab;
+  mock.innerHTML = html;
+  hideTip();
+  lit();
+  const status = qs('#aStatus');
+  if (status) status.dataset.drawn = '1';
+}
+
+const qs = (selector, root = document) => (root || document).querySelector(selector);
+
+/* ─────────────────────────── interaction ─────────────────────────── */
+
+let refreshTimer = null;
+
+function scheduleRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
+  const minutes = state.settings.refresh;
+  if (!minutes) return;
+  refreshTimer = setInterval(() => resync(true), minutes * 60_000);
+}
+
+async function resync(auto) {
+  if (state.syncing) return;
+  state.syncing = true;
+  draw();
+  await new Promise((r) => setTimeout(r, auto ? 0 : 420));
+  state.analysis = analyze(state.snapshot, state.floor);
+  const keep = state.selectedSkill;
+  state.selectedSkill = state.analysis.skills.some((s) => s.name === keep) ? keep : visibleSkills()[0]?.name || null;
+  state.syncing = false;
+  state.lastSync = new Date();
+  draw();
+}
+
+function setFloor(value) {
+  state.floor = value;
+  state.settings.floor = value;
+  state.analysis = analyze(state.snapshot, state.floor);
+  const keep = state.selectedSkill;
+  state.selectedSkill = state.analysis.skills.some((s) => s.name === keep) ? keep : visibleSkills()[0]?.name || null;
+  state.selectedCombo = 0;
+}
+
+function applyPalette(id) {
+  if (!themeById(id)) return;
+  state.theme = id;
+  rememberTheme(id);
+  draw();
+}
+
+function onClick(event) {
+  const node = event.target.closest('[data-tab],[data-size],[data-pick],[data-combo],[data-subtab],[data-theme],[data-toggle],[data-seg],[data-sync],[data-return]');
+  if (!node) return;
+
+  if (node.dataset.tab) {
+    state.tab = node.dataset.tab;
+    if (state.tab !== 'clusters') state.selectedCombo = 0;
+    draw();
+    return;
+  }
+
+  if (node.dataset.size) {
+    setSize(node.dataset.size);
+    draw();
+    return;
+  }
+
+  if (node.dataset.pick) {
+    selectSkill(node.dataset.pick);
+    draw();
+    return;
+  }
+
+  if (node.dataset.combo != null) {
+    state.selectedCombo = Number(node.dataset.combo);
+    const card = node;
+    const body = card.closest('.a-body');
+    // the list and the panel are one screen: repaint both, keep the pointer where it was
+    const list = qs('.a-list');
+    const scroll = list ? list.scrollTop : 0;
+    draw();
+    const nextList = qs('.a-list');
+    if (nextList) nextList.scrollTop = scroll;
+    void body;
+    return;
+  }
+
+  if (node.dataset.subtab) {
+    state.subtab = node.dataset.subtab;
+    draw();
+    return;
+  }
+
+  if (node.dataset.theme) {
+    applyPalette(node.dataset.theme);
+    return;
+  }
+
+  if (node.dataset.toggle) {
+    const key = node.dataset.toggle;
+    if (key === 'uniques') state.showUniques = !state.showUniques;
+    if (key === 'tips') state.showTips = !state.showTips;
+    if (key === 'lowIlvl') state.includeLowItemLevel = !state.includeLowItemLevel;
+    if (key === 'highlight') state.highlightNotables = !state.highlightNotables;
+    draw();
+    return;
+  }
+
+  if (node.dataset.seg) {
+    const key = node.dataset.seg;
+    const raw = node.dataset.value;
+    if (key === 'floor') setFloor(Number(raw));
+    if (key === 'refresh') { state.settings.refresh = Number(raw); scheduleRefresh(); }
+    if (key === 'density') state.settings.density = raw;
+    if (key === 'numbers') state.fullNumbers = raw === 'true';
+    draw();
+    return;
+  }
+
+  if (node.dataset.sync !== undefined) {
+    resync(false);
+    return;
+  }
+
+  if (node.dataset.return !== undefined) {
+    state.tab = 'clusters';
+    draw();
+  }
+}
+
+function wire() {
+  const mock = qs('#mock');
+  mock.addEventListener('click', onClick);
+  mock.addEventListener('pointerover', (event) => {
+    const card = event.target.closest('.a-card');
+    if (card) showTip(Number(card.dataset.combo));
+  });
+  mock.addEventListener('pointerout', (event) => {
+    const card = event.target.closest('.a-card');
+    if (card && !card.contains(event.relatedTarget)) hideTip();
+  });
+  mock.addEventListener('pointerleave', hideTip);
+
+  // the jewel card answers the pointer without JavaScript: designs.css shows .a-tip on :hover, and
+  // the "show item tooltip" setting removes it a different way — by hiding it in CSS (see atrium.css)
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.tab !== 'clusters') {
+      state.tab = 'clusters';
+      draw();
+    }
+  });
+}
+
+/* ─────────────────────────── boot ─────────────────────────── */
+
+async function boot() {
+  const mock = qs('#mock');
+  mock.innerHTML = '<div class="a-boot">Loading the bundled snapshot…</div>';
+  try {
+    await loadSnapshot();
+  } catch (error) {
+    mock.innerHTML = `<div class="a-boot"><b>Snapshot not loaded</b>
+      <p>${esc(error.message)}</p>
+      <p>Serve this folder over HTTP — browsers block local file reads for security.</p></div>`;
+    return;
+  }
+  state.settings.floor = state.floor;
+  wire();
+  draw();
+  scheduleRefresh();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();

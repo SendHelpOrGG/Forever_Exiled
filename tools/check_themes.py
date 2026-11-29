@@ -270,67 +270,75 @@ def check_plumbing() -> None:
 
 
 def check_preview() -> None:
-    """The 8080 preview is the visible copy of the app, so it has to wear the same palettes.
+    """The 8080 preview is the visible copy of the app, so it has to wear the same eleven palettes.
 
-    It is not a screenshot: it is a second implementation, and its colours were spelled out. The
-    palette tool rewrote them into variables; this checks that the rewrite is still complete and
-    that the generated palette blocks are the ones the tool would write today.
+    It is not a screenshot: it is a second implementation, drawn with the study's own stylesheet. Ten
+    of its palettes come from that stylesheet; the eleventh — the app's green — is generated from
+    ThemeTokens.g.cs by tools/make_preview_palettes.py. This checks the generated pair is current,
+    that the page loads what it claims, and that every palette the app offers can be worn there.
     """
     sys.path.insert(0, str(ROOT / "tools"))
     import make_preview_palettes as preview                       # noqa: E402
 
     built = preview.build()
-    styles = (ROOT / "preview" / "styles.css").read_text(encoding="utf-8")
-    palette_css = (ROOT / "preview" / "palettes.css").read_text(encoding="utf-8")
-    palette_js = (ROOT / "preview" / "palettes.js").read_text(encoding="utf-8")
+    palette_js = (ROOT / "preview" / "palettes.js")
+    atrium_css = (ROOT / "preview" / "atrium.css")
 
-    if styles != built["styles"]:
-        fail("preview/styles.css has a colour the palette tool would rewrite — "
+    if palette_js.read_text(encoding="utf-8") != built["js"]:
+        fail("preview/palettes.js is out of date — re-run tools/make_preview_palettes.py")
+    if atrium_css.read_text(encoding="utf-8") != built["css"]:
+        fail("the generated green palette in preview/atrium.css is out of date — "
              "re-run tools/make_preview_palettes.py")
-    if palette_css != built["css"] or palette_js != built["js"]:
-        fail("preview/palettes.css or palettes.js is out of date — "
-             "re-run tools/make_preview_palettes.py")
-
-    # a chrome colour left as a literal is a rule that will stay green in every theme
-    body = styles[re.search(r":root \{.*?\n\}\n", styles, re.S).end():]
-    leftover = set(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", body))
-    for literal in sorted(leftover):
-        rgb, _ = (preview.to_rgb(literal) if literal.startswith("#")
-                  else ((int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(1)),
-                         int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(2)),
-                         int(re.match(r"rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)", literal).group(3))), 1.0))
-        if preview.family_of(rgb, preview.anchors(preview.read_tokens()[0])) in ("accent", "gold", "field"):
-            fail(f"preview/styles.css: {literal} is a palette colour still written out — "
-                 "it will not follow the theme")
 
     tokens = preview.read_tokens()
-    for palette in tokens[1:]:
-        if f'html[data-theme="{palette["Id"]}"] {{' not in palette_css:
-            fail(f"preview/palettes.css has no block for {palette['Id']}")
-        if f'"{palette["Id"]}"' not in palette_js:
-            fail(f"preview/palettes.js does not list {palette['Id']}")
-        block = re.search(rf'html\[data-theme="{palette["Id"]}"\] \{{(.*?)\n\}}', palette_css, re.S)
-        if block and f"--ink: {palette['AccentInk']};" not in block.group(1):
-            fail(f"preview/palettes.css: {palette['Id']} does not take the palette's ink "
-                 "for type on an accent fill")
+    designs = (ROOT / "preview" / "designs" / "designs.css").read_text(encoding="utf-8")
+    atrium = atrium_css.read_text(encoding="utf-8")
+
+    # the study owns its ten; the app's green must not be smuggled into it
+    study_blocks = len(re.findall(r"^\.m-atrium\.t-[a-z]+ \{$", designs, re.M))
+    if study_blocks != len(tokens) - 1:
+        fail(f"preview/designs/designs.css carries {study_blocks} palettes, the app has {len(tokens) - 1} "
+             "besides its own green — the study is the reference and should not be edited")
+
+    for palette in tokens:
+        selector = rf"\.m-atrium\.t-{palette['Id']} \{{"
+        if not re.search(selector, designs + atrium):
+            fail(f"no .m-atrium.t-{palette['Id']} block for the app's {palette['Label']} palette")
+        if f'"{palette["Id"]}"' not in built["js"]:
+            fail(f"the preview's picker never lists {palette['Id']}")
 
     html = (ROOT / "preview" / "index.html").read_text(encoding="utf-8")
     for needle, why in [
-        ('href="palettes.css"', "the preview never loads the palettes"),
+        ('href="designs/designs.css"', "the preview no longer links the study's own stylesheet"),
+        ('href="atrium.css"', "the preview never loads its window styles or the green palette"),
         ('src="palettes.js"', "the preview never loads the palette list"),
-        ('id="themeGrid"', "the preview has no appearance picker"),
+        ('src="model.js"', "the preview never loads the model"),
+        ('src="atrium.js"', "the preview never loads its screens"),
     ]:
         if needle not in html:
             fail(f"preview/index.html: {why}")
 
-    js = (ROOT / "preview" / "app.js").read_text(encoding="utf-8")
-    for needle, why in [
-        ("document.documentElement.dataset.theme", "the preview never switches its palette"),
-        ("localStorage", "the preview never remembers the choice"),
-        ("applyTheme(savedTheme())", "the preview does not open in the remembered palette"),
+    if re.search(r'src="(app|ui)\.js"', html):
+        fail("preview/index.html: the old generation's script is still being loaded")
+
+    js = (ROOT / "preview" / "atrium.js").read_text(encoding="utf-8")
+    # the palette is remembered by the model (savedTheme/rememberTheme), so read the pair
+    js_and_model = js + (ROOT / "preview" / "model.js").read_text(encoding="utf-8")
+    for needle, why, haystack in [
+        ("t-${state.theme}", "the preview never switches its palette", js),
+        ("localStorage", "the preview never remembers the choice", js_and_model),
+        ("rememberTheme", "a palette pick is not written down", js),
+        ("data-tab=\"${tab}\"", "the bar does not carry its destinations as tabs", js),
     ]:
-        if needle not in js:
-            fail(f"preview/app.js: {why}")
+        if needle not in haystack:
+            fail(f"preview/atrium.js: {why}")
+
+    if re.search(r"'ladder'", js):
+        fail("preview/atrium.js: a Ladder destination survived — the study defines the tab set")
+
+    for tab in ("watchers", "rare", "flasks", "economy"):
+        if f'{tab}:' not in js:
+            fail(f"preview/atrium.js: the {tab} page has no copy")
 
 
 def check_generated_in_sync() -> None:

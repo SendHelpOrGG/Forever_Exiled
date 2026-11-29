@@ -232,10 +232,11 @@ recolouring it would cost the reader a signal they already know.
 
 The token table is generated — `tools/make_theme_tokens.py` reads the study's `designs.css` and
 writes `Theming/ThemeTokens.g.cs` — so the palettes the app ships and the palettes the study shows
-cannot drift apart. The browser preview on 8080 wears them too, picked in the same place:
-`tools/make_preview_palettes.py` turns the preview's colour literals into variables and generates
-`preview/palettes.css`, one block per palette, so the page you can look at is the page the app
-draws. `tools/check_themes.py` holds the rest: that every declared key is built and
+cannot drift apart. The browser preview on 8080 wears them too, picked in the same place, and it is
+drawn with the study's own stylesheet rather than a second implementation of it: ten palettes come
+from `preview/designs/designs.css` unchanged, and the eleventh — the app's green, which the study does
+not carry — is generated out of `ThemeTokens.g.cs` into `preview/atrium.css` by
+`tools/make_preview_palettes.py`, along with the picker's list of tiles. `tools/check_themes.py` holds the rest: that every declared key is built and
 every built key declared (a declared-but-unbuilt key is a control that paints transparent), that
 type, muted type, the accent and dark ink on an accent fill clear their contrast floors in all
 eleven, that the palettes are genuinely eleven different looks, that no view reaches for a palette
@@ -276,8 +277,9 @@ foot. The game's "Place into an allocated ... Jewel Socket" instruction is left 
 seven lines on every jewel and tells a reader of a table nothing. The body is set in a serif face on near-black, every line
 centred, and nothing else: no build counts, no DPS, no odds. The card is 348px wide - a
 notable's modifier lines should wrap at most once - and it is measured before it is placed, so a
-tall jewel flips above the pointer instead of having its last notable cut off by the window edge. The preview positions the card against
-the cursor in `preview/app.js`; the app builds the same card from the same model
+tall jewel flips above the pointer instead of having its last notable cut off by the window edge. The preview places the card against the frame
+in `preview/atrium.js` — right of the row, flipped left near the edge, the same 316px; the app builds
+the same card from the same model
 (`ViewModels/JewelCard.cs` → `Views/Controls/ClusterJewelCard.cs`) and floats it under the pointer.
 The modifier text comes from Path of Building's tree data (`preview/assets/notables.json`, 300
 cluster notables, built by `tools/build_notable_text.py`), including the game's grey reminder text.
@@ -393,9 +395,9 @@ bundled data, so fossil rows assume the fossils neither boost nor block anything
 roll is modelled as two prefixes + two suffixes, widening to three when a combination needs
 three of a type, rather than the full affix distribution.
 
-Those tokens live in one place per surface: `preview/styles.css` (`:root`) for the browser
-preview and `src/ForeverExiled.App/Theming/ThemeCatalog.cs` for the app; the app fonts are Segoe UI
-with Segoe UI Semibold for headings, matching what the site renders as on Windows.
+Those tokens live in one place per surface: `preview/designs/designs.css` (plus the generated green
+in `preview/atrium.css`) for the browser preview, and `src/ForeverExiled.App/Theming/ThemeCatalog.cs`
+for the app. The type is the study's own Inter, bundled with the app in three weights (above).
 
 #### Artwork
 

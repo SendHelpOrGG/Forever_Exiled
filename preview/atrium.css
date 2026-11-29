@@ -1,0 +1,226 @@
+/* ============================================================================
+   ATRIUM, IN A BROWSER WINDOW
+
+   designs.css is the study's own stylesheet and stays that: a 1280×720 sheet, fixed, scaled to its
+   column by the gallery. The app is not a sheet, so this file turns the same DOM into a window —
+   the frame fills the viewport, the combinations list and the inspector scroll, and the jewel card
+   is placed against the frame instead of inside the row it came from.
+
+   It also carries the one thing the study does not: the app's own green. The study's ten palettes
+   begin at crimson; the app ships eleven, and the first of them is the green the app wears until
+   somebody picks another one. Its values are the app's ThemeTokens.g.cs, mapped onto the same
+   variables designs.css reads, so the preview opens on the palette the app opens on.
+   ========================================================================== */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #06080b;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+/* the sheet becomes the window */
+#mock.mock {
+  width: 100%;
+  height: 100dvh;
+  flex: 1 1 auto;
+  min-width: 720px;
+}
+
+/* ── the app's green ─────────────────────────────────────────────────────── */
+/* this block is generated from ThemeTokens.g.cs; run tools/make_preview_palettes.py after a change */
+/* <generated:palette-atrium> */
+/* the app's own palette — the study's ten begin at crimson, so this one is the app's. Values
+   are ThemeTokens.g.cs entry one, mapped onto the variables designs.css reads. */
+.m-atrium.t-atrium {
+  --accent: #3FAE7A; --accent-soft: #4CC38A; --accent-hi: #4CC98E; --accent-lo: #2F8B60; --accent-ink: #F2FFF9;
+  --gold: #D59D40; --gold-soft: #E7C55E;
+  --bg: #0D1319; --panel: #161E27;
+  --glass: rgba(22, 30, 39, 0.72); --glass-hi: rgba(26, 35, 44, 0.55); --glass-on: rgba(38, 49, 61, 0.78); --glass-sel: rgba(38, 49, 61, 0.55);
+  --glow: rgba(63, 174, 122, 0.85); --halo: rgba(63, 174, 122, 0.17);
+  --v55: rgba(13, 19, 25, 0.55); --v70: rgba(13, 19, 25, 0.7); --v86: rgba(13, 19, 25, 0.86); --v95: rgba(13, 19, 25, 0.95);
+  --line: rgba(76, 195, 138, 0.14); --line2: rgba(76, 195, 138, 0.26);
+  --note: #E7C55E; --mod: #8888FF;
+  --text: #E7ECF2; --muted: #A2AEBB; --faint: #6C7A89;
+}
+
+/* the gold lands on values and notables, never on a surface — the ten's contract */
+.m-atrium.t-atrium .a-kicker,
+.m-atrium.t-atrium .a-stats .stat:first-child .num,
+.m-atrium.t-atrium .a-cardpct,
+.m-atrium.t-atrium .a-target,
+.m-atrium.t-atrium .fx-route.best b,
+.m-atrium.t-atrium .a-notrow b { color: var(--gold); }
+.m-atrium.t-atrium .a-stats .val { color: var(--gold-soft); }
+.m-atrium.t-atrium .a-notrow i { background: linear-gradient(90deg, var(--gold), var(--gold-soft)); opacity: .95; }
+.m-atrium.t-atrium .a-card.on { box-shadow: 0 0 0 1px var(--gold), 0 22px 44px -26px var(--glow); }
+.m-atrium.t-atrium .a-gem { border-color: rgba(213, 157, 64, 0.4); }
+/* </generated:palette-atrium> */
+
+/* ── the two columns scroll instead of clipping ──────────────────────────── */
+
+.m-atrium {
+  --scroll: rgba(255, 255, 255, .1);
+}
+
+.m-atrium .a-main { overflow: hidden; }
+.m-atrium .a-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 2px 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+.m-atrium .a-list::-webkit-scrollbar { width: 8px; }
+.m-atrium .a-list::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 999px; }
+.m-atrium .a-list::-webkit-scrollbar-track { background: transparent; }
+
+.m-atrium .a-panel {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+.m-atrium .a-panel::-webkit-scrollbar { width: 8px; }
+.m-atrium .a-panel::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 999px; }
+.m-atrium .a-panel::-webkit-scrollbar-track { background: transparent; }
+.m-atrium .a-panel > .a-totals { margin-top: auto; }
+
+/* the jewel card: the study's card, placed against the frame by atrium.js */
+.m-atrium .a-tip.a-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: auto;
+  right: auto;
+  transform: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s ease, visibility .12s ease;
+}
+.m-atrium .a-tip.a-float.on { opacity: 1; visibility: visible; }
+/* the "show item tooltip on hover" setting is a real switch, so it has a real effect */
+.m-atrium.no-tip .a-tip.a-float { display: none !important; }
+
+/* ── everything the settings page can change ─────────────────────────────── */
+
+/* highlight notables in lists: the switch dims the rose back to the reading colour */
+.m-atrium.no-highlight .fx-notable,
+.m-atrium.no-highlight .a-cardbody b { color: var(--text); }
+.m-atrium.no-highlight .a-notrow span { color: var(--muted); }
+
+/* density: compact drops the modifier lines and tightens the rows, so more of the list fits */
+.m-atrium.is-compact .a-list { gap: 3px; }
+.m-atrium.is-compact .a-card { padding: 5px 13px; }
+.m-atrium.is-compact .a-cardart { width: 40px; height: 40px; }
+.m-atrium.is-compact .a-cardbody .fx-mods { display: none; }
+.m-atrium.is-compact .a-cardbody b { font-size: 13px; }
+.m-atrium.is-compact .a-cardpct { font-size: 21px; }
+
+/* ── the four pages that are still being built ───────────────────────────── */
+
+.m-atrium .a-soon {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-self: center;
+  max-width: 620px;
+  padding: 0 8px 40px;
+}
+.m-atrium .a-soon h1 {
+  margin: 14px 0 0;
+  font-size: 46px;
+  line-height: .95;
+  letter-spacing: -.04em;
+  font-weight: 600;
+}
+.m-atrium .a-soon .a-sub { margin-top: 10px; max-width: 54ch; line-height: 1.6; }
+.m-atrium .a-soontag {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* the empty list: the study has no such state because its mock is never empty */
+.m-atrium .a-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 20px 34px;
+  border-radius: 12px;
+  border: 1px dashed var(--line2);
+  background: var(--glass-hi);
+  text-align: center;
+}
+.m-atrium .a-empty img { width: 54px; height: 54px; object-fit: contain; opacity: .75; }
+.m-atrium .a-empty h2 { margin: 0; font-size: 30px; line-height: 1.05; letter-spacing: -.03em; font-weight: 600; }
+.m-atrium .a-empty p { margin: 0; max-width: 46ch; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* the first paint, before the snapshot is in */
+.m-atrium .a-boot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  padding: 40px;
+}
+.m-atrium .a-boot b { color: var(--text); font-size: 16px; }
+
+/* the palette tiles: chosen is a real state, not a hover */
+.m-atrium .a-theme.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 18px 40px -30px var(--glow);
+}
+.m-atrium .a-theme:hover { border-color: var(--line2); background: var(--glass-on); }
+
+/* the pick rail: the chosen gem is the one being read */
+.m-atrium .a-pick.on { box-shadow: 0 0 0 1px var(--accent), 0 14px 30px -22px var(--glow); }
+
+/* a busy button says so */
+.m-atrium .a-sync[disabled] { opacity: .6; cursor: default; }
+
+/* narrow windows: the inspector moves under the list instead of squeezing it */
+@media (max-width: 1080px) {
+  #mock.mock { min-width: 0; }
+  .m-atrium { grid-template-rows: 64px minmax(0, 1fr) 30px; }
+  .m-atrium .a-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, auto);
+    gap: 14px;
+    padding: 14px 18px;
+    overflow-y: auto;
+  }
+  .m-atrium .a-panel { max-height: 46vh; }
+  .m-atrium .a-list { overflow-y: visible; }
+  .m-atrium .a-bar { gap: 14px; padding: 0 18px; }
+  .m-atrium .a-tabs a { font-size: 12px; padding: 6px 8px; }
+  .m-atrium .a-stats { gap: 26px; }
+  .m-atrium .a-stats .num, .m-atrium .a-stats .val { font-size: 30px; }
+  .m-atrium .a-titlerow h1 { font-size: 34px; }
+  .m-atrium .a-status { padding: 0 18px; }
+  .m-atrium .a-tip.a-float { width: 280px; }
+}

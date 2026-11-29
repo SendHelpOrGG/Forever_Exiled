@@ -2,16 +2,17 @@
 /**
  * Smoke test for the browser preview (preview/).
  *
- * Loads preview/index.html in jsdom, feeds it the bundled snapshot and drives the UI:
- * skill selection, size switch, search, the four tabs, ladder filter/sort, the
- * popularity floor and the busy overlay. Fails loudly if any screen renders nothing.
+ * Loads preview/index.html in jsdom, feeds it the bundled snapshot and drives the app the way a
+ * person would: the tabs, the size chips, the picks, a combination card and its jewel card, every
+ * settings control, the eleven palettes and the sync button. Fails loudly if a screen renders
+ * nothing, a control does nothing, or the console complains.
  *
  *     npm install jsdom          # once, anywhere on the PATH
  *     node tools/preview_smoke_test.js
  *
- * The preview is not the shipped app, but it shares its layout contract and the
- * aggregation rules, so this catches the errors a compiler would in the C# UI layer:
- * missing ids, unbound handlers, empty lists, broken number formatting.
+ * The preview is not the shipped app, but it is drawn with the study's own stylesheet and fed by the
+ * same aggregation rules as MetaAnalyzer.cs, so this catches what a compiler would in the C# UI layer:
+ * missing nodes, dead handlers, empty lists, broken number formatting.
  */
 
 'use strict';
@@ -30,9 +31,10 @@ virtualConsole.on('jsdomError', (e) => errors.push('jsdomError: ' + e.message));
 virtualConsole.on('error', (...args) => errors.push('console.error: ' + args.join(' ')));
 
 const html = read('index.html')
-  .replace('<script src="app.js"></script>', '')
-  .replace('<script src="palettes.js"></script>', '');
-// a real origin, so localStorage behaves as it does in a browser (opaque origins throw)
+  .replace('<script src="palettes.js"></script>', '')
+  .replace('<script src="model.js"></script>', '')
+  .replace('<script src="atrium.js"></script>', '');
+
 const dom = new JSDOM(html, { url: 'http://localhost/preview/', runScripts: 'outside-only', virtualConsole, pretendToBeVisual: true });
 const { window } = dom;
 const { document } = window;
@@ -43,6 +45,7 @@ const notables = JSON.parse(read('assets/notables.json'));
 const weights = JSON.parse(read('assets/notable_weights.json'));
 const costs = JSON.parse(read('assets/currency_costs.json'));
 const tagColors = JSON.parse(read('assets/tag_colors.json'));
+
 window.fetch = (url) => Promise.resolve({
   ok: true,
   json: async () => {
@@ -55,17 +58,20 @@ window.fetch = (url) => Promise.resolve({
     return snapshot;
   },
 });
-window.eval(read('palettes.js'));   // generated: the eleven palettes the picker lists
-window.eval(read('app.js'));
+
+// one program, the way three <script> tags share the page's global scope: jsdom's indirect eval gives
+// each call its own lexical scope, which would hide the model's consts from the views
+window.eval([read('palettes.js'), read('model.js'), read('atrium.js')].join('\n'));
 
 const q = (s) => document.querySelector(s);
 const qa = (s) => [...document.querySelectorAll(s)];
 const txt = (s) => (q(s) ? q(s).textContent.replace(/\s+/g, ' ').trim() : '<missing>');
-const click = (node) => node.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-const type = (node, value) => {
-  node.value = value;
-  node.dispatchEvent(new window.Event('input', { bubbles: true }));
+const click = (node) => {
+  if (!node) throw new Error('click on a missing node');
+  node.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 };
+const hover = (node) => node.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+const unhover = (node) => node.dispatchEvent(new window.Event('pointerout', { bubbles: true }));
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -73,510 +79,254 @@ const results = [];
 const check = (label, ok, detail = '') =>
   results.push(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? '  — ' + detail : ''}`);
 
-setTimeout(async () => {
-  /* ── the snapshot must announce itself as synthetic ── */
-  check('synthetic banner visible', !q('#notice').hidden, txt('#noticeText').slice(0, 60) + '…');
-  check('banner says the data is not the ladder',
-    /Synthetic demo data/i.test(txt('#noticeText')) && /not/i.test(txt('#noticeText')));
-  check('header badge says SYNTHETIC SAMPLE', txt('#sourceTag .src-label').trim() === 'SYNTHETIC SAMPLE',
-    txt('#sourceTag .src-label').trim());
-  check('league labelled as demo', txt('#leagueName').includes('demo'), txt('#leagueName'));
-  check('ladder-builds tile is marked as a demo figure',
-    txt('#metaTiles .tile .sub').includes('demo'), txt('#metaTiles .tile .sub'));
+const state = () => window.FE_MODEL.state;
 
-  /* ── layout guards: the sidebar takes 214px, so fixed columns crush the centre ── */
-  const css = read('styles.css');
-  check('the stage measures its own width, not the window',
-    /\.stage\s*\{[^}]*container-type:\s*inline-size/.test(css),
-    'container queries carry the lab breakpoints');
-  check('the hero wraps instead of crushing its name',
-    /\.hero-card\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
-  check('the lab rails are allowed to shrink',
-    !/\.lab\s*\{[^}]*grid-template-columns:\s*\d+px/.test(css),
-    'fixed pixel rails would leave the centre with nothing');
+(async () => {
+  await wait(90);
 
-  /* ── the shell: a sidebar of destinations, one tab for the cluster jewels ── */
-  const navRows = qa('#sideNav .nav-item').map((n) => n.dataset.tab);
-  check('sidebar lists the cluster tab plus the four planned features',
-    JSON.stringify(navRows) === JSON.stringify(['clusters', 'watchers', 'rare', 'flasks', 'economy']),
-    navRows.join(' · '));
-  check('settings pins to the sidebar footer',
-    !!q('.side-foot .nav-item[data-tab="settings"]'), txt('.side-foot .nav-item'));
-  check('the cluster sub-views are no longer top-level tabs',
-    !qa('.nav-item').some((n) => ['lab', 'meta', 'ladder'].includes(n.dataset.tab)),
-    qa('.nav-item').map((n) => n.dataset.tab).join(' · '));
-  check('the four planned rows are marked as such', qa('.nav-item.planned').length === 4,
-    qa('.nav-item.planned .soon').length + ' badges');
-  check('cluster jewels opens on the lab pane',
-    !q('#view-clusters').hidden && !q('#view-lab').hidden && q('#view-meta').hidden,
-    txt('#crumb'));
-  check('the crumb names tab and pane', /Cluster Jewels/.test(txt('#crumb')) && /Lab/.test(txt('#crumb')),
-    txt('#crumb'));
+  /* ── the shell ─────────────────────────────────────────────────────────── */
+  const mock = q('#mock');
+  check('the frame renders', !!mock && !!q('.a-body'), txt('.a-brand'));
+  check('the frame wears the app\'s own green first', mock.classList.contains('t-atrium'), mock.className);
+  check('the six plate layers are the app\'s graded art', qa('.a-photo img[data-plate]').length === 6,
+    qa('.a-photo img[data-plate]').map((i) => i.getAttribute('src').split('/').pop()).join(' · '));
+  check('the plate shown is the tab', q('.a-photo img[data-plate="clusters"]') && mock.dataset.tab === 'clusters');
 
-  for (const [tab, label, fallback] of [
-    ['watchers', "Watcher's Eyes", 'aura modifiers'],
-    ['rare', 'Rare Items', 'rare gear'],
-    ['flasks', 'Flasks', 'flask lineups'],
-    ['economy', 'Economy', 'Currency'],
-  ]) {
-    click(qa('.nav-item').find((n) => n.dataset.tab === tab));
-    const view = q('#view-' + tab);
-    const empty = view && q('#' + view.id + ' .empty-state');
-    check(`${label} opens an empty view that explains itself`,
-      !!view && !view.hidden && q('#view-clusters').hidden &&
-      !!empty && txt('#' + view.id + ' .empty-title') === label &&
-      txt('#' + view.id + ' .empty-sub').includes(fallback) &&
-      q('#' + view.id + ' .empty-tag').textContent.trim().toLowerCase() === 'planned',
-      view ? txt('#' + view.id + ' .empty-sub').slice(0, 52) + '…' : 'missing');
-  }
+  const tabs = qa('.a-bar .a-tab').map((n) => n.dataset.tab);
+  check('the bar lists the study\'s five destinations',
+    JSON.stringify(tabs) === JSON.stringify(['clusters', 'watchers', 'rare', 'flasks', 'economy']), tabs.join(' · '));
+  check('there is no Ladder tab anywhere in the bar',
+    !tabs.includes('ladder') && !qa('.a-bar nav a').some((a) => /ladder/i.test(a.textContent)),
+    qa('.a-bar nav a').map((a) => a.textContent.trim()).join(' · '));
+  check('settings is the gear at the end of the bar', !!q('.a-bar .a-tab-set[data-tab="settings"]'));
+  check('the bar carries the sync action', !!q('.a-bar .a-sync'), txt('.a-bar .a-sync'));
 
-  click(qa('.nav-item').find((n) => n.dataset.tab === 'clusters'));
+  /* ── the cluster screen ────────────────────────────────────────────────── */
+  const skill = state().analysis.skills.find((s) => s.name === state().selectedSkill);
+  check('the title names the selected skill', txt('.a-titlerow h1') === skill.name, txt('.a-titlerow h1'));
+  check('the gem art is the skill\'s own', (q('.a-gem') || {}).src?.includes('assets/gems/'), (q('.a-gem') || {}).src);
+  check('the sub-line states damage, builds and popularity',
+    /damage · .* builds on the ladder · .*% popularity/.test(txt('.a-sub')), txt('.a-sub'));
+  check('the class chips carry the app\'s portrait art', qa('.a-classrow .a-cls').length > 0 &&
+    /assets\/asc\/.+\.jpg/.test(q('.a-cls img')?.getAttribute('src') || ''), qa('.a-classrow .a-cls').length + ' classes');
 
-  /* ── cluster lab ── */
-  const skills = qa('#skillList .skill');
-  check('skill rail populated', skills.length === snapshot.skills.length, skills.length + ' skills');
-  check('rail sorted by DPS', txt('#skillList .skill .skill-name') === 'Molten Strike of the Zenith',
-    txt('#skillList .skill .skill-name'));
-  const railIcons = qa('#skillList .skill .asc-slot img');
-  check('skill rail shows ascendancy portraits', railIcons.length === skills.length,
-    railIcons.length + ' of ' + skills.length + ' rows');
-  check('ascendancy art exists on disk',
-    railIcons.length > 0 && railIcons.every((img) => fs.existsSync(path.join(root, img.getAttribute('src')))),
-    railIcons.length + ' portraits under assets/asc');
-  check('class art and gem art share a tile size',
-    qa('#skillList .skill .gem-slot').length === qa('#skillList .skill .asc-slot').length,
-    qa('#skillList .skill .gem-slot').length + ' gem tiles · ' + qa('#skillList .skill .asc-slot').length + ' class tiles');
-  check('every class in the snapshot has art',
-    [...new Set(snapshot.skills.flatMap((s) => s.classes.map((c) => c.name.toLowerCase())))].every((name) =>
-      fs.existsSync(path.join(root, 'assets', 'asc', name + '.jpg'))),
-    [...new Set(snapshot.skills.flatMap((s) => s.classes.map((c) => c.name)))].join(', '));
-  check('hero card', txt('#hero .hero-stats').includes('AVG DPS'), txt('#hero .hero-name') + ' · ' + txt('#hero .hero-stats'));
-  check('hero shows the skill gem', !!q('#hero .slot.xl img') &&
-    String(q('#hero .slot.xl img').getAttribute('src')).includes('assets/gems/'),
-    (q('#hero .slot.xl img') || {}).getAttribute ? q('#hero .slot.xl img').getAttribute('src') : 'missing');
-  check('hero shows the ascendancy portrait as a tile', !!q('#hero .slot.portrait img'),
-    (q('#hero .slot.portrait img') || {}).src || 'missing');
-  check('three size pills', qa('#sizePills .pill').length === 3);
+  const chips = qa('.a-sizes .a-size');
+  check('four size chips: all, large, medium, small', chips.length === 4, chips.map((c) => c.dataset.size).join(' · '));
+  check('the chips carry counts', chips.every((c) => /^\d+$/.test(c.querySelector('b').textContent)),
+    chips.map((c) => `${c.dataset.size} ${c.querySelector('b').textContent}`).join(' · '));
+  check('medium is the app\'s default size', chips.find((c) => c.dataset.size === 'Medium').classList.contains('on'),
+    state().size);
 
-  /* ── gem art: the visual anchor of every skill row ── */
-  const railGems = qa('#skillList .skill .gem-slot img');
-  check('skill rail shows gem art', railGems.length === skills.length,
-    railGems.length + ' of ' + skills.length + ' rows');
-  check('gem art files exist on disk',
-    railGems.length > 0 && railGems.every((img) => fs.existsSync(path.join(root, img.getAttribute('src')))),
-    railGems.length + ' icons under assets/gems');
-  check('every demo skill resolves to gem art',
-    snapshot.skills.every((s) => {
-      const slug = String(s.name).toLowerCase().replace(/['\u2019,.]/g, '').replace(/_/g, ' ')
-        .replace(/[^a-z0-9 ]+/g, '').trim().replace(/\s+/g, '_');
-      return gemIndex.slugs.some((candidate) => candidate === slug || candidate.startsWith(slug + '_'));
-    }),
-    snapshot.skills.map((s) => s.name).filter((n) => {
-      const slug = String(n).toLowerCase().replace(/['\u2019,.]/g, '').replace(/_/g, ' ')
-        .replace(/[^a-z0-9 ]+/g, '').trim().replace(/\s+/g, '_');
-      return !gemIndex.slugs.some((candidate) => candidate === slug || candidate.startsWith(slug + '_'));
-    }).join(', ') || 'all 18 mapped');
-  check('the rail shows a peak and an average for every skill',
-    qa('#skillList .skill .skill-dps').length === qa('#skillList .skill').length &&
-      qa('#skillList .skill .skill-avg').length === qa('#skillList .skill').length,
-    qa('#skillList .skill').length + ' skills · ' +
-      (qa('#skillList .skill .skill-avg')[0] || {}).textContent);
-  check('combo cards', qa('#comboList .combo').length > 0,
-    qa('#comboList .combo').length + ' cards · ' + txt('#comboList .combo .combo-pct'));
-  /* ── hover card: the cluster jewel as an item, like the site ── */
-  const jewelTile = q('#comboList .combo-art');
-  jewelTile.dispatchEvent(new window.MouseEvent('mouseenter', { bubbles: false, clientX: 120, clientY: 160 }));
-  const tip = document.querySelector('.item-tip');
-  check('hovering a cluster jewel shows the item card', !!tip && !tip.hidden,
-    tip ? tip.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) : 'missing');
-  check('item card names the jewel base type', !!tip && /Cluster Jewel/.test(tip.textContent));
-  check('item card lists the notables as item mods',
-    !!tip && /1 Added Passive Skill is /.test(tip.textContent),
-    tip ? (tip.textContent.match(/1 Added Passive Skill is [^0-9]+/) || ['none'])[0] : 'missing');
-  check('the card opens with the gold name band',
-    !!tip && qa('.item-tip .tip-head').length === 1 && !!q('.item-tip .tip-base'),
-    txt('.item-tip .tip-titles'));
-  check('the band prints the base type under the name',
-    /Cluster Jewel$/.test(txt('.item-tip .tip-base').trim()),
-    txt('.item-tip .tip-base'));
-  const goldLines = qa('.item-tip .tip-line.gold');
-  check('notable affixes are printed in gold, one per notable',
-    goldLines.length >= 2 && goldLines.every((n) => /^1 Added Passive Skill is \S/.test(n.textContent.trim())),
-    goldLines.map((n) => n.textContent.trim()).join(' | '));
-  const notablesOnCard = qa('.item-tip .tip-notable');
-  check('every notable is then spelled out with its own modifiers',
-    notablesOnCard.length > 0 && qa('.item-tip .tip-line.blue').length > notablesOnCard.length,
-    `${notablesOnCard.length} notable blocks · ${qa('.item-tip .tip-line.blue').length} blue lines`);
-  check('the card ends with the jewel art, no socket instructions',
-    qa('.item-tip .tip-foot img').length === 1 && !/Place into an allocated/.test(tip.textContent),
-    qa('.item-tip .tip-foot img').length + ' art · flavour text: ' +
-      (/Place into an allocated/.test(tip.textContent) ? 'still there' : 'removed'));
-  const tagHues = (nodes) => nodes.map((n) => (n.getAttribute('style') || '').toLowerCase());
-  const cardTags = qa('.item-tip .tip-tags .tagchip');
-  check('each notable carries its coloured mod tags on the card',
-    cardTags.length > 0 && tagHues(cardTags).every((style) => /color:#[0-9a-f]{6}/.test(style)),
-    cardTags.map((n) => n.textContent).join(', '));
-  check('the card draws the hairlines between blocks',
-    qa('.item-tip .tip-sep').length >= 3,
-    qa('.item-tip .tip-sep').length + ' separators');
-  const itemTagNodes = qa('#metaCraftCard .craft-tags .tagchip');
-  const itemHues = tagHues(itemTagNodes);
-  check('mod tags are coloured, not one neutral grey',
-    itemTagNodes.length > 0 && itemHues.every((style) => /color:#[0-9a-f]{6}/.test(style))
-      && new Set(itemHues.map((style) => (/color:#[0-9a-f]{6}/.exec(style) || [])[0])).size > 1,
-    itemTagNodes.map((n) => `${n.textContent}=${(/color:#[0-9a-f]{6}/.exec(n.getAttribute('style')) || [])[0]}`).join(' '));
-  check('each tag uses its own hue from the palette',
-    itemTagNodes.every((n) => {
-      const tag = n.textContent.trim().replace(/ /g, '_').toLowerCase();
-      const expected = tagColors.tags[tag];
-      return !expected || (n.getAttribute('style') || '').toLowerCase().includes(expected);
-    }),
-    itemTagNodes.map((n) => n.textContent).join(', '));
-  // the site lists leaf tags, not the composite ones a mod-tag query uses
-  const compositeTags = ['elemental_damage', 'chaos_damage', 'physical_damage', 'caster_damage', 'resource'];
-  const taggedNotables = Object.values(weights.notables).filter((n) => (n.tags || []).length > 0);
-  check('no notable carries a composite tag the site does not show',
-    taggedNotables.every((n) => n.tags.every((t) => !compositeTags.includes(t))),
-    taggedNotables.filter((n) => n.tags.some((t) => compositeTags.includes(t)))
-      .map((n) => n.name).join(', ') || `${taggedNotables.length} notables clean`);
-  check("Doryani's Lesson shows life, damage and elemental",
-    (weights.notables["doryani's lesson"].tags || []).join(',') === 'life,damage,elemental',
-    (weights.notables["doryani's lesson"].tags || []).join(', '));
+  const stats = qa('.a-stats .stat');
+  check('three numbers: average, peak, builds', stats.length === 3 && /AVERAGE DPS/.test(txt('.a-stats')),
+    stats.map((s) => s.querySelector('em').textContent).join(' · '));
+  check('the three numbers are filled in', stats.every((s) => /[\d]/.test(s.querySelector('.num,.val').textContent)),
+    stats.map((s) => s.querySelector('.num,.val').textContent).join(' · '));
 
-  const dataTags = new Set(Object.values(weights.notables).flatMap((n) => n.tags || []));
-  const unpainted = [...dataTags].filter((tag) => !tagColors.tags[tag]);
-  check('every mod tag in the data has a colour', unpainted.length === 0,
-    unpainted.length ? unpainted.join(', ') : `${dataTags.size} tags painted`);
-  check('item card carries no analysis and no crafting figures',
-    !!tip && !/Share of sample|Average DPS|% of pool|weight|pool ·/.test(tip.textContent),
-    tip ? tip.textContent.replace(/\s+/g, ' ').slice(0, 110) : 'missing');
-  const snapshotNotables = [...new Set(snapshot.characters.flatMap((c) =>
-    (c.clusterJewels || []).flatMap((j) => j.notables || [])))];
-  const undocumented = snapshotNotables.filter((n) => !notables.notables[String(n).toLowerCase()]);
-  check('every notable in the snapshot has its description', undocumented.length === 0,
-    (undocumented.length ? undocumented.join(', ') : snapshotNotables.length + ' notables documented'));
-  jewelTile.dispatchEvent(new window.MouseEvent('mouseleave', { bubbles: false }));
-  check('leaving the jewel hides the item card', !!tip && tip.hidden);
+  const cards = qa('.a-list .a-card');
+  check('the list is full-width combination cards', cards.length > 0, cards.length + ' cards');
+  check('the list matches what the aggregation says',
+    cards.length === state().combos.length, `${cards.length} rendered / ${state().combos.length} aggregated`);
+  check('every card carries a share, a build and a bar', cards.every((c) =>
+    /\d/.test(c.querySelector('.a-cardpct').textContent) &&
+    c.querySelector('.a-cardchar').textContent.trim().length > 0 &&
+    !!c.querySelector('.bar i')));
+  check('the first card is the selected combination', cards[0].classList.contains('on'));
+  check('the card names notables and modifiers',
+    /[A-Za-z]/.test(cards[0].querySelector('.a-cardbody b').textContent) &&
+    cards[0].querySelectorAll('.fx-mod').length > 0,
+    cards[0].querySelector('.a-cardbody b').textContent);
 
-  check('global leader names an anchor build',
-    txt('#globalLeader .leader-anchor').includes('·'),
-    txt('#globalLeader .leader-name') + ' / ' + txt('#globalLeader .leader-anchor'));
-  check('the lab no longer carries the cluster sizes card', !q('#mixCard'),
-    q('#mixCard') ? 'still there' : 'removed');
-  check('the lab still lists combinations for the selected size', qa('#comboList .combo').length > 0,
-    qa('#comboList .combo').length + ' cards · ' + txt('#comboHeader'));
-  check('peak characters', qa('#dpsCard .mini-row').length === 5);
+  /* ── the jewel card ────────────────────────────────────────────────────── */
+  hover(cards[0]);
+  const tip = q('#aTip');
+  check('hovering a card raises its jewel card', !!tip && tip.classList.contains('on'), tip && tip.className);
+  check('the card names the base and the item level',
+    /Cluster Jewel/.test(txt('#aTip .a-tiphead')) && /Item Level: \d+/.test(txt('#aTip')),
+    txt('#aTip .a-tiphead'));
+  check('the card lists the notables it rolls', qa('#aTip .a-tipnotes i').length > 0,
+    qa('#aTip .a-tipnotes i').map((n) => n.textContent).join(', '));
+  check('the card is placed against the frame, not inside the row',
+    tip.style.left !== '' && tip.style.top !== '', `${tip.style.left} / ${tip.style.top}`);
+  unhover(cards[0]);
+  check('leaving the card drops it', !tip.classList.contains('on'));
 
-  /* ── size switch + skill selection ── */
-  click(qa('#sizePills .pill').find((p) => p.textContent.includes('LARGE')));
-  check('size switch to Large', txt('#comboHeader').includes('LARGE'), txt('#comboHeader'));
+  /* ── picking a combination ─────────────────────────────────────────────── */
+  const before = txt('.a-selected h2');
+  click(cards[Math.min(2, cards.length - 1)]);
+  check('picking a card re-selects the combination', txt('.a-selected h2') !== before,
+    `${before} → ${txt('.a-selected h2')}`);
+  check('the panel\'s char line names a build and a share',
+    /top build · .+ · .+ build(s)? · .+/.test(txt('.a-charln')), txt('.a-charln'));
+  check('the panel lists the combination\'s notables', qa('.a-selected .fx-notable').length > 0,
+    qa('.a-selected .fx-notable').map((n) => n.textContent).join(', '));
+  check('the panel shows the jewel\'s level and passives', /iLvl \d+/.test(txt('.a-selgear')), txt('.a-selgear'));
 
-  click(qa('#skillList .skill').find((s) => s.dataset.skill === 'Winter Orb'));
-  check('select Winter Orb', txt('#hero .hero-name') === 'Winter Orb');
-  check('Winter Orb large top combo', txt('#comboList .combo .combo-chips').includes('Blanketed Snow'),
-    txt('#comboList .combo .combo-chips') + ' ' + txt('#comboList .combo .combo-pct'));
+  /* ── the picks ─────────────────────────────────────────────────────────── */
+  const picks = qa('.a-picks .a-pick');
+  check('the pick rail offers the tracked skills', picks.length > 1, picks.length + ' picks');
+  check('the picked gem is marked', picks.filter((p) => p.classList.contains('on')).length === 1);
+  const otherPick = picks.find((p) => !p.classList.contains('on'));
+  click(otherPick);
+  check('picking a gem re-scopes the screen', txt('.a-titlerow h1') === otherPick.dataset.pick,
+    `${otherPick.dataset.pick} → ${txt('.a-titlerow h1')}`);
+  check('and the title\'s gem art follows it',
+    (q('.a-gem') || {}).src?.includes('assets/gems/'), (q('.a-gem') || {}).src);
 
-  // every skill's hero chip must put a number over a set that contains it: the reported bug was
-  // "52 of 40", a numerator drawn from every character ever read and a denominator from the top
-  // builds only, so this walks the whole rail and refuses any rate above 100%
-  const sampleRates = [];
-  for (const row of qa('#skillList .skill')) {
-    click(row);
-    const chip = qa('#hero .hero-chips .chip')
-      .map((c) => c.textContent)
-      .find((text) => /sampled$/.test(text.trim()));
-    const rate = chip && chip.match(/(\d+) of (\d+)/);
-    sampleRates.push({
-      skill: row.dataset.skill,
-      sampled: rate ? Number(rate[1]) : null,
-      tracked: rate ? Number(rate[2]) : null,
-      chip: chip || '(no chip)',
-    });
-  }
-  const broken = sampleRates.filter((r) => r.sampled === null || r.sampled > r.tracked);
-  check('every sample badge sits inside its own tracked set', broken.length === 0,
-    broken.length ? broken.map((r) => `${r.skill}: ${r.chip}`).join(' · ')
-      : sampleRates.map((r) => `${r.sampled}/${r.tracked}`).join(' '));
-  check('the tracked set is the depth in settings, not a fixed forty',
-    sampleRates.every((r) => r.tracked === null || r.tracked <= 40),
-    'tracked: ' + [...new Set(sampleRates.map((r) => r.tracked))].join(', '));
+  /* ── the size chips re-aggregate ───────────────────────────────────────── */
+  click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'Large'));
+  check('the large chip switches the size', state().size === 'Large', state().size);
+  check('the kicker says what is being listed', /large clusters/.test(txt('.a-kicker')), txt('.a-kicker'));
+  check('the list is now large clusters only',
+    state().combos.every((c) => c.size === 'Large'), `${qa('.a-list .a-card').length} cards`);
+  check('the chosen chip is the only one lit',
+    qa('.a-sizes .a-size.on').length === 1 && q('.a-sizes .a-size.on').dataset.size === 'Large');
+  click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'All'));
+  check('the all chip folds every size together', state().size === 'All' && /every size/.test(txt('.a-kicker')),
+    txt('.a-kicker'));
 
-  click(qa('#skillList .skill').find((s) => s.dataset.skill === 'Winter Orb'));
-  click(qa('#sizePills .pill').find((p) => p.textContent.includes('MEDIUM')));
-  const mediumTop = txt('#comboList .combo .combo-chips');
-  check('Winter Orb medium top combo', mediumTop.includes('Eye to Eye') && mediumTop.includes('Repeater'),
-    mediumTop + ' ' + txt('#comboList .combo .combo-pct'));
+  /* ── the panel's other blocks ──────────────────────────────────────────── */
+  check('most used notables are ranked', qa('.a-notrow').length > 0 && qa('.a-notrow b').every((b) => /%/.test(b.textContent)),
+    qa('.a-notrow').length + ' rows');
+  check('the unique switch reflects the state', q('.a-caprow .a-switch')?.getAttribute('aria-checked') === 'true');
+  click(q('.a-caprow .a-switch'));
+  check('switching uniques off hides the chips', q('.a-uniques').classList.contains('hidden'));
+  click(q('.a-caprow .a-switch'));
+  check('and switching them back shows them again', !q('.a-uniques').classList.contains('hidden'),
+    txt('.a-uniques'));
 
-  /* ── crafting: expected tries and currency per route ── */
-  const craftCard = q('#craftCard');
-  const routeRows = qa('#craftCard .craft-route');
-  check('crafting card prices the selected jewel', routeRows.length > 0,
-    txt('#craftCard .craft-target'));
-  check('every route states the number of tries',
-    routeRows.every((r) => /1 in [\d,]+ (tries|cycles)/.test(r.textContent)),
-    routeRows.map((r) => (r.querySelector('.craft-tries') || {}).textContent).join(' | '));
-  check('the alt to regal route counts cycles, not magic rolls',
-    routeRows.filter((r) => /Alt → Regal/.test(r.textContent)).every((r) => /1 in [\d,]+ cycles/.test(r.textContent)),
-    routeRows.map((r) => (r.querySelector('.craft-tries') || {}).textContent).join(' | '));
-  check('alt to regal only appears when a magic jewel can hold all but one target',
-    routeRows.filter((r) => /Alt → Regal/.test(r.textContent))
-      .every((r) => /Scour/.test(r.textContent) && /Transmute/.test(r.textContent)),
-    routeRows.filter((r) => /Alt → Regal/.test(r.textContent)).map((r) => r.textContent.replace(/\s+/g, ' ').slice(0, 80)).join(' | ') || 'no alt to regal route on this combo');
-  check('every route lists the currency it spends',
-    routeRows.every((r) => /\d[\d,]* (Chaos|Alt|Aug|Regal|Reforge|Resonator|Fossil)/.test(r.textContent)),
-    routeRows.map((r) => (r.querySelector('.craft-list') || {}).textContent).join(' | '));
-  const routeCosts = routeRows.map((r) => parseFloat(r.querySelector('.craft-cost b').textContent.replace(/[^\d.]/g, '')));
-  check('routes are ranked cheapest first', routeCosts.every((c, i) => i === 0 || c >= routeCosts[i - 1]),
-    routeCosts.join(' <= '));
-  check('at most the three best routes are shown', routeRows.length <= 3, routeRows.length + ' routes');
+  const routes = qa('.a-routes .fx-route');
+  check('three crafting routes are priced', routes.length === 3, routes.length + ' rows');
+  check('each route states tries and chaos',
+    routes.every((r) => /tries|cycles|sockets|fractures/.test(r.textContent) && /\dc\s*$/.test(r.textContent.trim())),
+    routes.map((r) => r.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+  check('the cheapest route is the one highlighted', qa('.a-routes .fx-route.best').length === 1);
+  check('the craft target is the combination', txt('.a-target') === txt('.a-selected h2'),
+    `${txt('.a-target')} / ${txt('.a-selected h2')}`);
+  check('totals carry builds, characters and jewels', qa('.a-totals dt').length === 3 &&
+    qa('.a-totals dd').every((d) => d.textContent.trim().length > 0),
+    qa('.a-totals dt').map((d, i) => `${d.textContent}=${qa('.a-totals dd')[i].textContent}`).join(' · '));
 
-  const selectedComboLabel = txt('#craftCard .craft-target');
-  const comboNotables = selectedComboLabel.split(' + ');
-  const expectedLevel = comboNotables.reduce((level, name) => {
-    const entry = weights.notables[name.toLowerCase()];
-    return Math.max(level, entry ? entry.level || 1 : 1);
-  }, 1);
-  const statedLevel = /needs iLvl (\d+)/.exec(txt('#craftCard .craft-ilvl'));
-  check('crafting names the minimum item level', !!statedLevel, txt('#craftCard .craft-ilvl'));
-  const craftTags = qa('#craftCard .craft-tags .tagchip');
-  check('crafting card colours the tags the targets are gated by',
-    craftTags.length > 0 && craftTags.every((n) => /color:#[0-9a-f]{6}/.test((n.getAttribute('style') || '').toLowerCase())),
-    craftTags.map((n) => n.textContent).join(', '));
-  check('the minimum item level is the highest notable level',
-    !!statedLevel && Number(statedLevel[1]) === expectedLevel,
-    `stated ${statedLevel ? statedLevel[1] : '?'} · expected ${expectedLevel}`);
+  /* ── the settings page ─────────────────────────────────────────────────── */
+  click(q('.a-tab-set'));
+  check('the settings page takes the frame', mock.classList.contains('view-settings') && !!q('.a-settings'));
+  check('it is the study\'s page: heading, two sections, foot',
+    txt('.a-sethead h1') === 'Settings' && qa('.a-subtab').length === 2 && !!q('.a-setfoot'),
+    qa('.a-subtab').map((s) => s.textContent).join(' · '));
+  check('general has three cards', qa('.a-setcard').length === 3,
+    qa('.a-setcard h2').map((h) => h.textContent).join(' · '));
+  check('every row carries a control', qa('.a-setcard .a-row').every((r) =>
+    r.querySelector('.a-seggroup,.a-switch,.a-val')));
 
-  // every pool carries cumulative weight per item level
-  const levelTables = Object.values(weights.categories).flatMap((c) => Object.values(c.pools || {})
-    .flatMap((slot) => Object.entries(slot.levels || {})));
-  check('pools record their weight per item level', levelTables.length > 0,
-    levelTables.length + ' level tables');
-  check('level tables rise with the item level and end at the pool total',
-    levelTables.every(([, points]) =>
-      points.length > 0 && points.every((p, i) => i === 0 || (p[0] > points[i - 1][0] && p[1] >= points[i - 1][1]))),
-    levelTables.length + ' tables checked');
+  /* the floor seg re-runs the analysis — a real effect, not a label */
+  const skillsBefore = state().analysis.skills.length;
+  click(qa('.a-seg[data-seg="floor"]').find((s) => s.dataset.value === '2'));
+  check('the popularity floor re-aggregates', state().analysis.skills.length < skillsBefore,
+    `${skillsBefore} skills → ${state().analysis.skills.length}`);
 
-  // an iLvl 68 base cannot roll the notables that need 75, so the pool is smaller
-  const gatedPool = Object.values(weights.categories)
-    .flatMap((c) => Object.values(c.pools || {}).map((slot) => ({ slot, cat: c })))
-    .find(({ slot }) => Object.values(slot.levels || {}).some((points) => points[points.length - 1][0] > 70));
-  const gatedPoints = gatedPool && Object.values(gatedPool.slot.levels)[0];
-  check('a lower item level shrinks the pool', !!gatedPoints && gatedPoints.length > 1
-      && gatedPoints[0][1] < gatedPoints[gatedPoints.length - 1][1],
-    gatedPoints ? `${gatedPoints[0][1]} at iLvl ${gatedPoints[0][0]} → ${gatedPoints[gatedPoints.length - 1][1]} at iLvl ${gatedPoints[gatedPoints.length - 1][0]}` : 'missing');
+  /* numbers: the other reading of the same figure */
+  click(q('.a-subtab[data-subtab="general"]'));
+  const compactSeg = qa('.a-seg[data-seg="numbers"]').find((s) => s.dataset.value === 'true');
+  click(compactSeg);
+  click(q('.a-tab[data-tab="clusters"]'));
+  check('the numbers setting re-reads every figure', /,/.test(txt('.a-stats .stat .num')),
+    txt('.a-stats .stat .num'));
+  click(q('.a-tab-set'));
+  click(qa('.a-seg[data-seg="numbers"]').find((s) => s.dataset.value === 'false'));
 
-  // the pool must count the generic small-passive mods, not just the notables: without them
-  // a specific notable looks ~2.4x more likely than craftofexile.com says it is
-  const pooledSlots = Object.values(weights.categories)
-    .flatMap((c) => Object.values(c.pools || {}).map((slot) => ({ slot, cat: c })));
-  const withGenerics = pooledSlots.filter(({ slot }) => Object.values(slot.total.generic || {}).some((w) => w > 0));
-  check('pools include the generic small-passive mods that share the affix slot',
-    withGenerics.length > 0, `${withGenerics.length} of ${pooledSlots.length} pools carry generic weight`);
-  check('the pool total is the tag weight plus the generic weight',
-    pooledSlots.every(({ slot }) => Object.entries(slot.total)
-      .filter(([size, value]) => size !== 'tag' && size !== 'generic' && typeof value === 'number')
-      .every(([size, value]) => value === (slot.total.tag[size] || 0) + (slot.total.generic[size] || 0))),
-    pooledSlots.length + ' pools checked');
-  check('a notable is well under 2% of its own pool at endgame item level',
-    (() => {
-      const sample = weights.categories['affliction_fire_damage_over_time_multiplier'];
-      const points = sample.pools.Prefix.levels.Medium;
-      const total = points[points.length - 1][1];
-      return 137 / total < 0.02 && total > 12000;
-    })(),
-    (() => {
-      const sample = weights.categories['affliction_fire_damage_over_time_multiplier'];
-      const points = sample.pools.Prefix.levels.Medium;
-      return `137 of ${points[points.length - 1][1]} prefix weight = ${(137 / points[points.length - 1][1] * 100).toFixed(2)}%`;
-    })());
+  /* density: a real class, so it has to reach the list */
+  click(qa('.a-seg[data-seg="density"]').find((s) => s.dataset.value === 'compact'));
+  check('density changes the frame, not just the switch', mock.classList.contains('is-compact'));
+  click(qa('.a-seg[data-seg="density"]').find((s) => s.dataset.value === 'comfortable'));
+  check('and comfortable puts it back', !mock.classList.contains('is-compact'));
 
-  const firstTries = parseInt(qa('#craftCard .craft-tries')[0].textContent.replace(/[^\d]/g, ''), 10);
-  const firstChaos = parseFloat(qa('#craftCard .craft-cost b')[0].textContent.replace(/[^\d.]/g, ''));
-  check('cost follows the price table, not a guess',
-    firstChaos > 0 && firstTries > 0 && firstChaos <= firstTries * 100,
-    `${firstTries} tries → ${firstChaos}c`);
+  /* tooltips off is a real switch too */
+  click(qa('.a-switch').find((s) => s.dataset.toggle === 'tips'));
+  check('turning tooltips off marks the frame', mock.classList.contains('no-tip'));
+  click(q('.a-tab[data-tab="clusters"]'));
+  hover(qa('.a-list .a-card')[0]);
+  check('and no jewel card is raised while it is off', !q('#aTip').classList.contains('on'));
+  click(q('.a-tab-set'));
+  click(qa('.a-switch').find((s) => s.dataset.toggle === 'tips'));
 
-  const otherCombo = qa('#comboList .combo')[1];
-  const beforeTarget = txt('#craftCard .craft-target');
-  click(otherCombo);
-  check('selecting another combination re-prices the card',
-    txt('#craftCard .craft-target') !== beforeTarget,
-    beforeTarget + ' → ' + txt('#craftCard .craft-target'));
-  check('the selected combination is highlighted',
-    qa('#comboList .combo.on').length === 1 && q('#comboList .combo.on').dataset.index === '1',
-    qa('#comboList .combo.on').length + ' highlighted');
-  click(qa('#comboList .combo')[0]);
+  /* highlight notables */
+  click(qa('.a-switch').find((s) => s.dataset.toggle === 'highlight'));
+  check('the highlight switch marks the frame', mock.classList.contains('no-highlight'));
+  click(qa('.a-switch').find((s) => s.dataset.toggle === 'highlight'));
 
-  /* ── weights must be complete: every demo jewel rolls a real pool ── */
-  const norm = (t) => String(t).toLowerCase().replace(/[\d.]+%?/g, ' ').replace(/\s+/g, ' ').trim();
-  const poolFor = (j) => {
-    const grant = String(j.grantType || '').trim().toLowerCase();
-    const size = String(j.size || '').toLowerCase();
-    if (!grant) return null;
-    return weights.grants[`${size}|${grant}`] || weights.grants[`any|${grant}`]
-      || weights.grants[`${size}~${norm(grant)}`] || weights.grants[`any~${norm(grant)}`] || null;
-  };
-  const weightOf = (name, tag) => {
-    const entry = weights.notables[String(name).toLowerCase()];
-    return entry && tag ? entry.weights[tag] : undefined;
-  };
-
-  const allJewels = snapshot.characters.flatMap((c) => c.clusterJewels || []);
-  // uniques are fixed items: they roll from no pool, so they are not expected to resolve
-  const pooledJewels = allJewels.filter((j) => j.rarity !== 'unique');
-  const poolMisses = pooledJewels.filter((j) => !poolFor(j));
-  check('every jewel base resolves to a cluster pool', poolMisses.length === 0,
-    poolMisses.length
-      ? poolMisses.slice(0, 3).map((j) => j.size + ' / ' + j.grantType).join(', ')
-      : `${pooledJewels.length} jewels mapped, ${allJewels.length - pooledJewels.length} unique`);
-  const orphans = pooledJewels.flatMap((j) => {
-    const tag = poolFor(j);
-    return (j.notables || []).filter((n) => !weightOf(n, tag)).map((n) => `${n} (${j.grantType})`);
-  });
-  check("every notable is weighted inside its jewel's pool", orphans.length === 0,
-    orphans.length ? orphans.slice(0, 3).join(', ') : 'all weighted');
-  // a handful of legacy bases still exist in the jewel data but have no notables this league,
-  // so only pools that actually have weight are expected to look like the game's ~6000
-  const totals = Object.values(weights.categories).flatMap((c) => Object.values(c.totals)).filter((t) => t > 0);
-  check('pool weights look like the game\'s ~6000 pools',
-    totals.length > 0 && totals.every((t) => t >= 1000 && t <= 8000),
-    totals.length + ' pools, ' + Math.min(...totals) + '–' + Math.max(...totals) + ' weight');
-
-  /* ── search ── */
-  type(q('#skillSearch'), 'cold');
-  check('search filters the rail', qa('#skillList .skill').length > 0 && qa('#skillList .skill').length < skills.length,
-    qa('#skillList .skill').length + ' rows for "cold"');
-  type(q('#skillSearch'), 'zzzz');
-  check('empty search state', txt('#comboList').includes('Nothing matches'));
-  type(q('#skillSearch'), '');
-
-  /* ── meta pane of the Cluster Jewels tab ── */
-  click(qa('#paneNav button').find((b) => b.dataset.pane === 'meta'));
-  check('meta pane switches', !q('#view-meta').hidden && q('#view-lab').hidden
-    && !q('#view-clusters').hidden, txt('#crumb'));
-  check('meta stat tiles', qa('#metaTiles .tile').length === 6, qa('#metaTiles .v').map((e) => e.textContent).join(' / '));
-  check('meta combination list', qa('#metaComboList .meta-combo').length === 12, txt('#metaComboList .mc-title'));
-
-  /* ── the unique cluster jewels: Voices, Megalomaniac ── */
-  const uniquesShown = /Voices|Megalomaniac/.test(txt('#metaComboList'));
-  check('the list carries the unique cluster jewels', uniquesShown,
-    (txt('#metaComboList').match(/(Voices|Megalomaniac)[^A-Za-z]*\(\d+%\)/) || ['missing'])[0]);
-  click(q('#uniquePill'));
-  check('hiding uniques takes them out of the lists',
-    !/Voices|Megalomaniac/.test(txt('#metaComboList')) && !q('#uniquePill').classList.contains('on'),
-    txt('#metaComboList .mc-title'));
-  click(q('#uniquePill'));
-  check('showing uniques puts them back',
-    /Voices|Megalomaniac/.test(txt('#metaComboList')) && q('#uniquePill').classList.contains('on'));
-  // the demo snapshot is synthetic, so the banner is the demo notice - never the
-  // "ladder unreadable" variant that a live snapshot with no rows would show
-  check('demo notice is the synthetic one',
-    !q('#notice').hidden && /Synthetic demo data/.test(txt('#noticeText')));
-
-  check('notables card rows', qa('#notablesCard .notable-row').length === 14);
-  // the card is height-capped and scrolls instead of pushing the page down
-  check('notables card scrolls', qa('#notablesCard .notable-scroll').length === 1);
-  check('notables card capped', /\.notable-scroll\s*\{[^}]*max-height:\s*252px[^}]*overflow-y:\s*auto/.test(read('styles.css')));
-  check('the meta tab drops the DPS cards', !q('#skillLeadersCard') && !q('#topBuildsCard'),
-    'DPS leaders and highest DPS builds removed');
-  check('the meta tab carries the crafting card',
-    q('#metaCraftCard') && qa('#metaCraftCard .craft-route').length > 0,
-    txt('#metaCraftCard .craft-target'));
-  check('the meta crafting card prices the most popular combination',
-    txt('#metaCraftCard .craft-target') === q('#metaComboList .mc-title').textContent,
-    txt('#metaCraftCard .craft-target') + ' vs ' + q('#metaComboList .mc-title').textContent);
-  check('the meta crafting card names the item level it prices',
-    /needs iLvl \d+/.test(txt('#metaCraftCard .craft-ilvl')), txt('#metaCraftCard .craft-ilvl'));
-  const secondCombo = qa('#metaComboList .meta-combo')[2];
-  click(secondCombo);
-  check('tapping a meta combination re-prices the crafting card',
-    txt('#metaCraftCard .craft-target') === secondCombo.querySelector('.mc-title').textContent,
-    txt('#metaCraftCard .craft-target'));
-  check('the priced combination is highlighted in the list',
-    qa('#metaComboList .meta-combo.on').length === 1,
-    qa('#metaComboList .meta-combo.on .mc-title').map((n) => n.textContent).join(', ') || 'none');
-  click(qa('#metaSizeFilter button').find((b) => b.dataset.size === 'Large'));
-  check('meta Large filter', qa('#metaComboList .size-tag').every((e) => e.textContent === 'LARGE'),
-    qa('#metaComboList .meta-combo').length + ' large combinations');
-
-  /* ── ladder pane ── */
-  click(qa('#paneNav button').find((b) => b.dataset.pane === 'ladder'));
-  check('ladder skill cells carry gem art',
-    qa('#ladderBody .trow .skl .gem-slot img').length === qa('#ladderBody .trow').length,
-    qa('#ladderBody .trow .skl .gem-slot img').length + ' gems');
-  check('ladder class cells carry portraits',
-    qa('#ladderBody .trow .cls img.asc').length === qa('#ladderBody .trow').length,
-    qa('#ladderBody .trow .cls img.asc').length + ' portraits');
-  check('ladder rows', qa('#ladderBody .trow').length === snapshot.characters.length,
-    qa('#ladderBody .trow').length + ' rows');
-  type(q('#ladderSearch'), 'occultist');
-  await wait(220); // the search is debounced: typing should not re-render per keystroke
-  check('ladder filter', qa('#ladderBody .trow').length > 0 && qa('#ladderBody .trow').length < snapshot.characters.length,
-    qa('#ladderBody .trow').length + ' rows');
-  type(q('#ladderSearch'), '');
-  await wait(220);
-  click(qa('.th').find((t) => t.dataset.key === 'name'));
-  check('ladder sorting', qa('#ladderBody .trow .nm b')[0].textContent.length > 0,
-    qa('#ladderBody .trow .nm b')[0].textContent);
-
-  /* ── settings + live floor ── */
-  click(qa('.nav-item').find((t) => t.dataset.tab === 'settings'));
-  check('settings is a sidebar destination, not a cluster pane', q('#view-clusters').hidden && !q('#view-settings').hidden);
-  check('settings defaults', txt('#floorVal') === '1.0%', txt('#floorHint'));
-
-  /* ── appearance: the same eleven palettes the app ships ── */
-  const tiles = qa('#themeGrid .theme-tile');
-  check('the appearance picker lists all eleven palettes', tiles.length === 11, tiles.length + ' tiles');
-  check('each tile paints its own five colours',
-    qa('#themeGrid .theme-tile .theme-swatches i').length === 55,
-    qa('#themeGrid .theme-tile .theme-swatches i').length + ' swatches');
-  check('the app green is first and is what a fresh page wears',
-    tiles[0] && tiles[0].dataset.themeId === 'atrium' &&
-    document.documentElement.dataset.theme === 'atrium' && tiles[0].classList.contains('on'),
-    document.documentElement.dataset.theme);
-  check('the picker names the active palette', txt('#themeName').includes('Atrium'), txt('#themeName'));
-
-  const honey = tiles.find((t) => t.dataset.themeId === 'honey');
-  click(honey);
-  check('picking a palette repaints the page', document.documentElement.dataset.theme === 'honey',
-    document.documentElement.dataset.theme);
-  check('picking a palette marks it and unmarks the old one',
-    honey.classList.contains('on') && !tiles[0].classList.contains('on'));
+  /* ── the palettes ──────────────────────────────────────────────────────── */
+  click(q('.a-subtab[data-subtab="themes"]'));
+  const tiles = qa('.a-themes .a-theme');
+  check('the themes pane lists all eleven palettes', tiles.length === 11, tiles.length + ' tiles');
+  check('each tile paints five swatches', tiles.every((t) => t.querySelectorAll('.a-themesw i').length === 5));
+  check('the app\'s green is first and is worn', tiles[0].dataset.theme === 'atrium' &&
+    mock.classList.contains('t-atrium'), tiles[0].dataset.theme);
+  click(tiles.find((t) => t.dataset.theme === 'honey'));
+  check('picking a palette repaints the frame', mock.classList.contains('t-honey'), mock.className);
+  check('the chosen palette is the one marked',
+    qa('.a-themes .a-theme.on').length === 1 && q('.a-themes .a-theme.on').dataset.theme === 'honey',
+    qa('.a-themes .a-theme.on').map((t) => t.dataset.theme).join(' · '));
   check('the choice is remembered', window.localStorage.getItem('fe.theme') === 'honey',
-    String(window.localStorage.getItem('fe.theme')));
-  check('the picker names the new palette', txt('#themeName').includes('Honey'), txt('#themeName'));
-  click(tiles[0]);
-  check('and switching back works', document.documentElement.dataset.theme === 'atrium' &&
-    tiles[0].classList.contains('on'));
+    window.localStorage.getItem('fe.theme'));
+  check('the foot names the palette', /Honey/.test(txt('.a-setfoot')), txt('.a-setfoot'));
+  click(q('.a-themes .a-theme[data-theme="atrium"]'));
+  check('and switching back works', mock.classList.contains('t-atrium') &&
+    q('.a-themes .a-theme.on').dataset.theme === 'atrium');
 
-  const paletteCss = read('palettes.css');
-  for (const id of ['atrium', 'crimson', 'violet', 'azure', 'cyan', 'noir', 'neon', 'ember', 'rose', 'honey', 'steel']) {
-    if (!paletteCss.includes(`html[data-theme="${id}"]`) && id !== 'atrium') {
-      check(`palettes.css defines ${id}`, false);
-    }
+  /* every palette the picker lists has a block in the stylesheet */
+  const designsCss = read('designs/designs.css');
+  const atriumCss = read('atrium.css');
+  const missing = [...new Set(window.FE_THEMES.map((t) => t.id))]
+    .filter((id) => !new RegExp(`\\.m-atrium\\.t-${id}\\b`).test(designsCss + atriumCss));
+  check('every palette the picker offers is defined in the stylesheet', missing.length === 0,
+    missing.join(', ') || '11/11');
+
+  /* ── the four pages that are still being built ─────────────────────────── */
+  for (const tab of ['watchers', 'rare', 'flasks', 'economy']) {
+    click(q(`.a-tab[data-tab="${tab}"]`));
+    check(`${tab} is a real page, not an empty frame`, !!q('.a-soon') && txt('.a-soon h1').length > 2,
+      `${txt('.a-soon h1')} — ${txt('.a-soon .a-sub')}`);
+    check(`${tab} does not wear the cluster numbers`, qa('.a-list .a-card').length === 0);
   }
-  check('palettes.css carries every palette', (paletteCss.match(/^html\[data-theme="[a-z]+"\] \{$/gm) || []).length === 10,
-    (paletteCss.match(/^html\[data-theme="[a-z]+"\] \{$/gm) || []).length + ' blocks');
-  check('palettes.css drives the stylesheet through variables',
-    /--c-[0-9a-f]{6}: #/.test(paletteCss) && /var\(--c-/.test(read('styles.css')));
-  type(q('#floorRange'), '6');
-  check('popularity floor re-runs the analysis', txt('#floorHint').includes('of 18') && !txt('#floorHint').includes('18 of 18'),
-    txt('#floorHint'));
-  check('tiles follow the floor', qa('#metaTiles .v')[1].textContent !== String(snapshot.skills.length),
-    'skills tracked → ' + qa('#metaTiles .v')[1].textContent);
-  type(q('#floorRange'), '1');
+  click(q('.a-tab[data-tab="clusters"]'));
+  check('the cluster screen comes back', qa('.a-list .a-card').length > 0);
 
-  /* ── busy overlay ── */
-  click(qa('.nav-item').find((t) => t.dataset.tab === 'clusters'));
-  click(qa('#paneNav button').find((b) => b.dataset.pane === 'lab'));
-  click(q('#analyzeBtn'));
-  check('analyze shows the busy overlay', !q('#busy').hidden, txt('#busyTitle'));
+  /* ── sync ──────────────────────────────────────────────────────────────── */
+  const sync = q('.a-sync');
+  click(sync);
+  check('sync puts the button in a working state', q('.a-sync').disabled === true);
+  await wait(600);
+  check('sync finishes and re-renders', q('.a-sync').disabled === false && !!q('.a-list .a-card'),
+    qa('.a-list .a-card').length + ' cards');
 
-  console.log(results.join('\n'));
-  console.log('\npage errors: ' + (errors.length ? '\n  ' + errors.join('\n  ') : 'none'));
+  /* ── the footer ────────────────────────────────────────────────────────── */
+  const status = txt('.a-status');
+  check('the footer counts the sample', /builds · .* characters · .* jewels · .* combinations/.test(status), status);
+  check('the footer names the snapshot and calls the sample synthetic', /snapshot .+synthetic sample/.test(status),
+    status);
 
-  const failures = results.filter((line) => line.startsWith('FAIL'));
-  console.log(`\n${results.length - failures.length}/${results.length} checks passed`);
+  /* ── nothing old survived ──────────────────────────────────────────────── */
+  const index = read('index.html');
+  check('the page loads the study\'s stylesheet, not a copy of it', index.includes('designs/designs.css'));
+  check('the page loads three scripts', (index.match(/<script src=/g) || []).length === 3,
+    (index.match(/<script src="[^"]+"/g) || []).join(' '));
+  check('the old generation is gone', !fs.existsSync(path.join(root, 'app.js')) &&
+    !fs.existsSync(path.join(root, 'styles.css')) && !index.includes('side-nav'));
+  check('the plates are the app\'s own graded files',
+    fs.readdirSync(path.join(root, 'assets/plates/app')).length === 6);
 
-  process.exit(failures.length > 0 ? 1 : 0);
-}, 250);
+  /* ── and the console stayed quiet ──────────────────────────────────────── */
+  check('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  /* ── report ────────────────────────────────────────────────────────────── */
+  const failed = results.filter((r) => r.startsWith('FAIL'));
+  for (const line of results.filter((r) => r.startsWith('FAIL'))) console.log(line);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+  if (failed.length) {
+    console.log(`\n${failed.length} failing check(s) — see above`);
+    process.exit(1);
+  }
+})().catch((error) => {
+  console.error('the smoke test itself threw:', error);
+  process.exit(1);
+});
