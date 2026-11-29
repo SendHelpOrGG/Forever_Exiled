@@ -291,13 +291,25 @@ function picksHtml() {
     </button>`).join('')}</div>`;
 }
 
+/* What a notable row says on hover. The row itself is one line: the name, a bar drawn at the share
+   and the share — the study's 54/36px columns leave room for nothing else, and a sentence in the
+   figure's column was clipped mid-word in the app. The sentence lives here, and the app's
+   `LeaderItem.DetailText` is built to the same shape so the two read alike. */
+function notableTitle(n) {
+  const builds = `${n.count} build${n.count === 1 ? '' : 's'}`;
+  const pool = notablePool(n.name, n.size);
+  const weight = pool ? notableWeight(n.name, pool.tag) : null;
+  const tail = pool && weight ? ` · ${pool.label} pool · weight ${Number(weight).toLocaleString('en-US')}` : '';
+  return esc(`${n.name} · ${n.size} · ${builds}${tail}`);
+}
+
 function notablesHtml() {
   const rows = (state.analysis.global.topNotables || []).slice(0, 7);
   if (!rows.length) return '';
   return `
   <p class="a-cap">Most used notables</p>
   <div class="a-notlist">${rows.map((n) => `
-    <div class="a-notrow" title="${esc(n.name)} · ${n.size} · ${n.count} build${n.count === 1 ? '' : 's'}">
+    <div class="a-notrow" title="${notableTitle(n)}">
       <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(n.percent))}%"></i><b>${pctText(n.percent)}</b>
     </div>`).join('')}</div>`;
 }

@@ -107,7 +107,8 @@
                 <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="*,54,40" ColumnSpacing="8">
+                            <Grid ColumnDefinitions="*,54,36" ColumnSpacing="8"
+                                ToolTipProperties.Text="{Binding DetailText}">
                                 <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
                                     <Label.Behaviors>
                                         <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
@@ -132,8 +133,8 @@
                                     </Border>
                                 </Grid>
 
-                                <Label Grid.Column="2" Text="{Binding SecondaryText}" Style="{StaticResource ANotPct}"
-                                    VerticalOptions="Center">
+                                <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
+                                    VerticalOptions="Center" LineBreakMode="NoWrap">
                                     <Label.Behaviors>
                                         <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
                                     </Label.Behaviors>

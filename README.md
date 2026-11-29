@@ -309,6 +309,19 @@ invents none — `tools/check_ascendancy_art.py` fails if the two name lists dis
 has no file in either folder, if the sizes stop matching, if a fallback names a class with no portrait,
 or if a portrait sits in either folder that no ascendancy or class claims.
 
+The notables ranking put a sentence where the study puts a number. `LeaderItem` carried "Dagger pool ·
+weight 240" into the column `designs.css` gives 36px — the one the study fills with the share of builds
+— so every row was clipped mid-word and the panel read as a column of stumps: "Dagger", "Armou",
+"Elemer". The row now states exactly what the study states, name / bar / share, with the bar drawn at
+the same share (`--p` in `designs.js`) instead of scaled to the leader, and the sentence moved to the
+row's tooltip, titled the way the preview titles its rows (name · size · builds) with the pool and its
+weight appended. `tools/check_xaml.py` compares the row's two fixed columns and their gap against
+`.a-notrow` and fails if a longer field is printed in the figure's column or if the tooltip goes
+missing. A share is printed by three surfaces — class chips, this ranking, the unique combos — and by
+the browser preview, so the rule (a whole number from ten up, one decimal below) now lives in one
+place, `DpsFormatter.Share`, with a test apiece for the rounding and for the width of the widest figure
+the column can hold.
+
 Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
 landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
 now counts: for every constructor the tree declares it records the argument range (defaults widen the

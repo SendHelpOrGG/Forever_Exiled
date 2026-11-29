@@ -47,22 +47,31 @@ public partial class MainViewModel
 
         // ---- notables
         TopNotables.Clear();
-        var maxNotable = global.TopNotables.Count > 0 ? global.TopNotables[0].Count : 0;
         // the card scrolls, so it can carry more of the trend without growing
         foreach (var notable in global.TopNotables.Take(14))
         {
             var pool = NotableWeights.BestPoolFor(notable.Name, notable.Size.ToString());
             var weight = NotableWeights.WeightFor(notable.Name, pool);
-            var weightText = weight > 0
-                ? $"{NotableWeights.PoolLabel(pool)} pool · weight {weight:N0}"
-                : DpsFormatter.Percent(notable.Percent) + " of sample";
+            // The row is one line: name, bar, share — the study's 54px/36px columns leave room for
+            // nothing else. The pool a notable rolls from and its weight are a sentence, and in that
+            // 36px column they ran off the card as "Dagger", "Armou", "Elemer", every row clipped
+            // mid-word; the sentence is the row's tooltip now, titled the way the preview titles its
+            // rows (name · size · builds) with the weight appended when the tables know one. The bar
+            // is drawn at the same share (designs.js `--p:${pc}%`): a bar scaled to the leader beside
+            // a figure that is not would be two answers to one question.
+            var share = Math.Clamp(notable.Percent, 0, 100);
+            var builds = notable.Count == 1 ? "1 build" : notable.Count + " builds";
+            var detail = $"{notable.Name} · {notable.Size} · {builds}";
+            if (weight > 0)
+            {
+                detail += $" · {NotableWeights.PoolLabel(pool)} pool · weight {weight:N0}";
+            }
 
             TopNotables.Add(new LeaderItem(
-                string.Empty,
                 notable.Name,
-                notable.Count + " builds",
-                weightText,
-                maxNotable > 0 ? notable.Count * 100d / maxNotable : 0,
+                DpsFormatter.Share(share),
+                detail,
+                share,
                 Palette.ForClusterSize(notable.Size),
                 Palette.ImageForClusterSize(notable.Size)));
         }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
@@ -568,25 +567,27 @@ public sealed class StatCardItem
 /// <summary>A compact ranked row (meta leaders, notable frequency).</summary>
 public sealed class LeaderItem
 {
-    public LeaderItem(string rankText, string name, string primaryText, string secondaryText, double barPercent, Color accent, string image)
+    public LeaderItem(string name, string valueText, string detailText, double barPercent, Color accent, string image)
     {
-        RankText = rankText;
         Name = name;
-        PrimaryText = primaryText;
-        SecondaryText = secondaryText;
+        ValueText = valueText;
+        DetailText = detailText;
         BarPercent = barPercent;
         AccentColor = accent;
         Image = image;
         HasImage = image.Length > 0;
     }
 
-    public string RankText { get; }
-
     public string Name { get; }
 
-    public string PrimaryText { get; }
+    /// <summary>The figure at the end of the row, in the column the study gives the share — a few
+    /// characters wide, so it has to be a number and nothing else.</summary>
+    public string ValueText { get; }
 
-    public string SecondaryText { get; }
+    /// <summary>What would not fit on the line: the builds behind the share, the pool the notable
+    /// rolls from and its weight. It is the row's tooltip rather than a second line, because the
+    /// study draws one line per notable and the panel is 316px wide.</summary>
+    public string DetailText { get; }
 
     public double BarPercent { get; }
 
@@ -677,11 +678,9 @@ public sealed class SkillClassChip
     {
         Name = share.Name;
         Image = Palette.ImageForAscendancy(share.Name);
-        // the preview's rule, exactly: a whole number from ten up, one decimal below it
-        // (`pctText` in preview/atrium.js), so the hover cannot say 8% in one app and 8.0% in the other
-        PercentText = (share.Percent >= 10
-            ? share.Percent.ToString("0", CultureInfo.InvariantCulture)
-            : share.Percent.ToString("0.0", CultureInfo.InvariantCulture)) + "%";
+        // the preview's rule, exactly (`DpsFormatter.Share`), so the hover cannot say 8% in one app
+        // and 8.0% in the other
+        PercentText = DpsFormatter.Share(share.Percent);
         Tooltip = Name + " · " + PercentText + " of this skill's builds";
     }
 

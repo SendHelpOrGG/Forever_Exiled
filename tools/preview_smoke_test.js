@@ -280,6 +280,23 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   /* ── the panel's other blocks ──────────────────────────────────────────── */
   check('most used notables are ranked', qa('.a-notrow').length > 0 && qa('.a-notrow b').every((b) => /%/.test(b.textContent)),
     qa('.a-notrow').length + ' rows');
+
+  /* The row is one line: name, a bar and the share. The pool and weight are a sentence, and in the
+     app a sentence in that 36px column clipped every row mid-word, so it lives on the title here and
+     on `LeaderItem.DetailText` there. The bar is drawn at the share too — a bar scaled to the leader
+     beside a figure that is not would be two answers to one question. */
+  const notableRows = qa('.a-notrow').map((row) => ({
+    title: row.getAttribute('title') || '',
+    figure: row.querySelector('b')?.textContent || '',
+    bar: row.querySelector('i')?.style.getPropertyValue('--p') || '',
+  }));
+  check('a notable row states the share as a figure and the sentence as its title',
+    notableRows.length > 0 && notableRows.every((r) => /^[\d.]+%$/.test(r.figure)
+      && / · .*builds?$| · .*builds? · /.test(r.title)),
+    notableRows.map((r) => `${r.figure} | ${r.title}`).join('  ||  '));
+  check('the bar is drawn at the share it prints',
+    notableRows.every((r) => Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure))),
+    notableRows.map((r) => `${r.bar} vs ${r.figure}`).join(' · '));
   check('the unique switch reflects the state', q('.a-caprow .a-switch')?.getAttribute('aria-checked') === 'true');
   click(q('.a-caprow .a-switch'));
   check('switching uniques off hides the chips', q('.a-uniques').classList.contains('hidden'));

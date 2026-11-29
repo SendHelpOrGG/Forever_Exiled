@@ -659,6 +659,72 @@ def check_class_chips() -> None:
                  "app and the study no longer draw the same row")
 
 
+
+def check_notable_rows() -> None:
+    """The notables ranking is one line per notable, and its last column is a share.
+
+    The app put "Dagger pool · weight 240" where the study puts "12%", in a 40px column: every row
+    was clipped mid-word and the ranking read as a column of stumps ("Dagger", "Armou", "Elemer").
+    The study's numbers are the measurement — 54px for the bar, 36px for the figure, 8px between —
+    so this compares the row against designs.css and refuses to let the sentence come back into a
+    column that cannot hold it. The sentence belongs on the row's tooltip.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    view = APP / "Views" / "PanelView.xaml"
+    if not view.exists():
+        return
+
+    block = css_rule(sheets, ".m-atrium .a-notrow")
+    if not block:
+        return
+    columns = re.search(r"grid-template-columns:\s*([^;]+);", block)
+    gap = css_px(block, "gap")
+    study = [float(v) for v in re.findall(r"([\d.]+)px", columns.group(1))] if columns else []
+
+    text = view.read_text(encoding="utf-8")
+    start = text.find('BindableLayout.ItemsSource="{Binding TopNotables}"')
+    if start < 0:
+        fail("PanelView.xaml: the notables ranking is gone — nothing binds TopNotables")
+        return
+    end = text.find("</VerticalStackLayout>", start)
+    section = text[start:end if end > 0 else len(text)]
+    line = text[:start].count("\n") + 1
+
+    row = re.search(r"<Grid ColumnDefinitions=\"([^\"]+)\"(?: ColumnSpacing=\"([\d.]+)\")?[^>]*>", section)
+    if not row:
+        fail(f"PanelView.xaml:{line}: the notables row is no longer a Grid with stated columns")
+        return
+
+    actual = [part.strip() for part in row.group(1).split(",")]
+    if len(studied := [actual[0]] + actual[1:]) == len(study) + 1:
+        # the name column is the star; the two fixed ones are the study's bar and figure
+        for expected, got, what in zip(study, actual[1:], ("the bar", "the figure")):
+            if abs(expected - float(got.rstrip("px"))) > 0.01:
+                fail(f"PanelView.xaml:{line}: {what} is {got} but the study's `.a-notrow` says "
+                     f"{expected:g}px")
+    else:
+        fail(f"PanelView.xaml:{line}: the notables row states {row.group(1)!r}; the study draws "
+             f"a name, a bar and a figure")
+
+    if gap is not None:
+        stated = float(row.group(2)) if row.group(2) else 0.0
+        if abs(gap - stated) > 0.01:
+            fail(f"PanelView.xaml:{line}: the notables row spaces its columns {stated:g}px apart, "
+                 f"the study {gap:g}px")
+
+    # the figure at the end has to be a figure: a sentence in that column is what overflowed
+    tail = re.search(r'<Label Grid.Column="2"[^>]*Text="\{Binding (\w+)\}', section)
+    if not tail:
+        fail(f"PanelView.xaml:{line}: the notables row has no label in its last column")
+    elif tail.group(1) != "ValueText":
+        fail(f"PanelView.xaml:{line}: the notables row prints {tail.group(1)} in the 36px column — "
+             f"that column holds a share (ValueText); the sentence belongs on the tooltip")
+
+    if 'ToolTipProperties.Text="{Binding DetailText}"' not in section:
+        fail(f"PanelView.xaml:{line}: the notables row carries no DetailText tooltip, so the pool "
+             f"and weight it no longer prints are not reachable at all")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -675,6 +741,7 @@ def main() -> int:
     check_style_targets()
     check_class_chips()
     check_header_chips()
+    check_notable_rows()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

@@ -90,6 +90,24 @@ public static class DpsFormatter
         return value.ToString(decimals <= 0 ? "0" : "0." + new string('#', decimals), CultureInfo.InvariantCulture) + "%";
     }
 
+    /// <summary>
+    /// A share of builds, as both apps print it: a whole number from ten up, one decimal below it.
+    ///
+    /// The rule is the browser preview's (`pctText` in preview/atrium.js), where a 34% class and an
+    /// 8.4% class are both common and only the first wants the rounding. It lives here because three
+    /// places print a share now — the class chips, the notables ranking, the unique combos — and they
+    /// cannot disagree about it.
+    /// </summary>
+    public static string Share(double percent)
+    {
+        if (double.IsNaN(percent) || double.IsInfinity(percent))
+        {
+            return "–";
+        }
+
+        return percent.ToString(percent >= 10 ? "0" : "0.0", CultureInfo.InvariantCulture) + "%";
+    }
+
     public static string Count(int value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
     private static string Trim(double value)
