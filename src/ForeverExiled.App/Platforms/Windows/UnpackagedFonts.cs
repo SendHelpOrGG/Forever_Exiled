@@ -121,7 +121,8 @@ internal static class UnpackagedFonts
         return null;
     }
 
-    private static bool TryResolve(Font font, out FontFamily family)
+    // qualified: the SDK imports Microsoft.Maui.Graphics globally, so a bare Font is ambiguous
+    private static bool TryResolve(Microsoft.Maui.Font font, out FontFamily family)
     {
         family = null!;
 
