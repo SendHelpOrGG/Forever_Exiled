@@ -263,6 +263,17 @@ def main() -> int:
                 row = text[:match.start()].count("\n")
                 problems.append(((row, 0), message, match.group(0).encode("utf-8")))
 
+        # IView has no IsVisible - it is on VisualElement. A layout that walks Layout.Children
+        # (an IList<IView>) and asks the child whether it is visible fails to compile (CS1061);
+        # it has to pattern-match to VisualElement, which every child of a layout is.
+        for loop in re.finditer(r"foreach\s*\(\s*var\s+(\w+)\s+in\s+[^)]*?\.Children\s*\)", text):
+            variable = loop.group(1)
+            if re.search(rf"\b{re.escape(variable)}\s*\.\s*IsVisible\b", text):
+                row = text[:loop.start()].count("\n")
+                problems.append(((row, 0),
+                                 "IView has no IsVisible (CS1061) - it is on VisualElement; match the "
+                                 "child to VisualElement to test it", b""))
+
         # System.Text.Json matches property names case-sensitively by default, so a camelCase file
         # whose class says "Gems" deserializes to an empty object and says nothing. Every call here
         # has to pass options (or carry [JsonPropertyName]); this was a real defect: the gem-tag

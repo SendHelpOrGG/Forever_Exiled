@@ -65,7 +65,7 @@ internal sealed class WrapPanelManager : ILayoutManager
 
         foreach (var child in _panel.Children)
         {
-            if (!child.IsVisible)
+            if (IsHidden(child))
             {
                 continue;
             }
@@ -103,7 +103,7 @@ internal sealed class WrapPanelManager : ILayoutManager
 
         foreach (var child in _panel.Children)
         {
-            if (!child.IsVisible)
+            if (IsHidden(child))
             {
                 continue;
             }
@@ -142,6 +142,14 @@ internal sealed class WrapPanelManager : ILayoutManager
             bounds.Width,
             padding.Top + y + lineHeight + padding.Bottom);
     }
+
+    /// <summary>
+    /// A hidden child takes no space — including the one the rows were broken around.
+    /// <see cref="IView"/> itself has no IsVisible (CS1061); it lives on
+    /// <see cref="VisualElement"/>, which every child of a layout is.
+    /// </summary>
+    private static bool IsHidden(IView child) =>
+        child is VisualElement { IsVisible: false };
 
     private static Size Outer(IView child, Size size)
     {
