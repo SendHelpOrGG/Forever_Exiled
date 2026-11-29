@@ -197,7 +197,7 @@
                                     <Border.Behaviors>
                                         <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                                     </Border.Behaviors>
-                                    <Label Text="CHANGE" Style="{StaticResource ASegLabel}" FontSize="9" CharacterSpacing="1.2" />
+                                    <Label Text="CHANGE" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="1.2" />
                                 </Border>
                             </HorizontalStackLayout>
                         </Grid>
@@ -215,7 +215,7 @@
                                     <Border.Behaviors>
                                         <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                                     </Border.Behaviors>
-                                    <Label Text="CLEAR" Style="{StaticResource ASegLabel}" FontSize="9" CharacterSpacing="1.2" />
+                                    <Label Text="CLEAR" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="1.2" />
                                 </Border>
                             </HorizontalStackLayout>
                         </Grid>
@@ -231,7 +231,7 @@
                                     <Border.Behaviors>
                                         <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                                     </Border.Behaviors>
-                                    <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9" CharacterSpacing="1.2" />
+                                    <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="1.2" />
                                 </Border>
                                 <Border Style="{StaticResource ASeg}" Padding="9,3">
                                     <Border.GestureRecognizers>
@@ -240,7 +240,7 @@
                                     <Border.Behaviors>
                                         <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                                     </Border.Behaviors>
-                                    <Label Text="COPY" Style="{StaticResource ASegLabel}" FontSize="9" CharacterSpacing="1.2" />
+                                    <Label Text="COPY" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="1.2" />
                                 </Border>
                             </HorizontalStackLayout>
                         </Grid>
@@ -255,7 +255,7 @@
                                 <Border.Behaviors>
                                     <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                                 </Border.Behaviors>
-                                <Label Text="CSV" Style="{StaticResource ASegLabel}" FontSize="9" CharacterSpacing="1.2" />
+                                <Label Text="CSV" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="1.2" />
                             </Border>
                         </Grid>
                     </VerticalStackLayout>

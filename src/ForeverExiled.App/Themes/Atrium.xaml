@@ -9,8 +9,12 @@
     inspector panel on the right. This file is that frame's vocabulary as styles — no colour of its
     own beyond the palette's, so every key here repaints when the theme changes.
 
-    Measurements come from preview/designs/designs.css (.m-atrium): 46/42px titles, 26px card
-    percentages, 9.5-11px letterspaced caps, 12-14px radii, 999px pills.
+    Type is the study's own, at its own sizes: Inter (bundled — the study names it first) in the
+    three weights the stylesheet uses (400 / 600 / 700, each registered as its own family so nothing
+    depends on the platform's weight matching). Sizes and tracking are the stylesheet's numbers, not
+    approximations: a 46px title tracked -1.84 (that is -.04em), 40px tabular stats at -.8,
+    letterspaced caps at 2.2 / 1.9 / 1.76 / 1.17 (their .22 / .2 / .16 / .13 em at that size),
+    26px card percentages, 9.5-11.5px small type, 12-14px radii, 999px pills.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
@@ -18,7 +22,7 @@
     <!-- ======================== type: one scale, five jobs ======================== -->
 
     <Style x:Key="AText" TargetType="Label">
-        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="LineBreakMode" Value="NoWrap" />
@@ -26,41 +30,45 @@
 
     <!-- the kicker above the title: 9-10px, so wide it reads as a rule with words in it -->
     <Style x:Key="AKicker" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="10" />
         <Setter Property="CharacterSpacing" Value="2.2" />
         <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
     </Style>
 
     <Style x:Key="ATitle" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
-        <Setter Property="FontSize" Value="42" />
-        <Setter Property="CharacterSpacing" Value="-0.9" />
-        <Setter Property="LineHeight" Value="1.0" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="46" />
+        <Setter Property="CharacterSpacing" Value="-1.84" />
+        <Setter Property="LineHeight" Value="0.95" />
     </Style>
 
     <Style x:Key="ASub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
     <!-- a section label: 9.5px caps, letterspaced, faint -->
     <Style x:Key="ACap" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="9.5" />
         <Setter Property="CharacterSpacing" Value="1.9" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>
 
     <Style x:Key="AStatLabel" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontSize" Value="10.5" />
-        <Setter Property="CharacterSpacing" Value="1.6" />
-        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
-        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="1.76" />
+        <Setter Property="Opacity" Value="0.62" />
     </Style>
 
     <Style x:Key="AStatValue" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
-        <Setter Property="FontSize" Value="38" />
-        <Setter Property="CharacterSpacing" Value="-0.4" />
+        <Setter Property="LineHeight" Value="1.05" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="CharacterSpacing" Value="-0.8" />
     </Style>
 
     <Style x:Key="AStatValueAccent" TargetType="Label" BasedOn="{StaticResource AStatValue}">
@@ -70,9 +78,10 @@
     <!-- ============================== the top bar ============================== -->
 
     <Style x:Key="ABrand" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="CharacterSpacing" Value="1.8" />
+        <Setter Property="CharacterSpacing" Value="2.07" />
     </Style>
 
     <Style x:Key="ATab" TargetType="Border">
@@ -88,6 +97,7 @@
     </Style>
 
     <Style x:Key="ATabLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
@@ -98,7 +108,7 @@
 
     <!-- the one filled control in the frame -->
     <Style x:Key="ASync" TargetType="Button">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
         <Setter Property="Background" Value="{DynamicResource PrimaryGradient}" />
@@ -129,9 +139,10 @@
     </Style>
 
     <Style x:Key="ASizeLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="9" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="CharacterSpacing" Value="1.3" />
+        <Setter Property="CharacterSpacing" Value="1.17" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
@@ -161,45 +172,51 @@
     </Style>
 
     <Style x:Key="ACardTitle" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
 
     <!-- notables carry the palette's notable hue; cluster modifiers its modifier hue. Never the same. -->
     <Style x:Key="ANotable" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="10" />
         <Setter Property="TextColor" Value="{DynamicResource Note}" />
     </Style>
 
     <Style x:Key="ANotableBig" TargetType="Label" BasedOn="{StaticResource ANotable}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 
     <Style x:Key="AMod" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="TextColor" Value="{DynamicResource Mod}" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
 
     <Style x:Key="AModBig" TargetType="Label" BasedOn="{StaticResource AMod}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 
     <Style x:Key="AGear" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="10.5" />
-        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="Opacity" Value="0.65" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
 
     <Style x:Key="APct" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
 
     <Style x:Key="AChar" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="10" />
         <Setter Property="CharacterSpacing" Value="1.0" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
@@ -239,9 +256,9 @@
     </Style>
 
     <Style x:Key="ASelTitle" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="LineHeight" Value="1.25" />
+        <Setter Property="LineHeight" Value="1.3" />
     </Style>
 
     <Style x:Key="APick" TargetType="Border">
@@ -257,41 +274,55 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ACharLine" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="HorizontalTextAlignment" Value="Start" />
+    </Style>
+
     <Style x:Key="ANotName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
 
     <Style x:Key="ANotPct" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
 
     <Style x:Key="ARouteName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="Opacity" Value="0.68" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
 
     <Style x:Key="ARouteBest" TargetType="Label" BasedOn="{StaticResource ARouteName}">
         <Setter Property="TextColor" Value="{DynamicResource Note}" />
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
     </Style>
 
     <Style x:Key="ARouteValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="Opacity" Value="0.68" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
 
     <Style x:Key="ATotalLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>
 
     <Style x:Key="ATotalValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
@@ -311,17 +342,19 @@
     </Style>
 
     <Style x:Key="ASetTitle" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
-        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="13" />
     </Style>
 
     <Style x:Key="ARowLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="ARowValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
@@ -354,6 +387,7 @@
     </Style>
 
     <Style x:Key="ASegLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="10.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
@@ -361,17 +395,20 @@
 
     <!-- the settings page's own header and the two underline tabs under it -->
     <Style x:Key="ASetHead" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="LineHeight" Value="1.05" />
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="30" />
         <Setter Property="CharacterSpacing" Value="-0.9" />
     </Style>
 
     <Style x:Key="ASetSub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
     <Style x:Key="ASubtab" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
@@ -390,22 +427,25 @@
     </Style>
 
     <Style x:Key="AThemeName" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="11.5" />
     </Style>
 
     <Style x:Key="AThemeTag" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="10" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>
 
     <Style x:Key="ANote" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="10" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>
 
     <!-- the two buttons at the foot of Settings: a quiet one and the accented one -->
     <Style x:Key="ABtn" TargetType="Button">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource GhostFill}" />
@@ -417,7 +457,8 @@
     </Style>
 
     <Style x:Key="ABtnPrimary" TargetType="Button" BasedOn="{StaticResource ABtn}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
         <Setter Property="BorderColor" Value="{DynamicResource Accent}" />
@@ -426,26 +467,29 @@
     <!-- ============================ the empty plates =========================== -->
 
     <Style x:Key="AEmptyTitle" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
-        <Setter Property="FontSize" Value="40" />
-        <Setter Property="CharacterSpacing" Value="-0.8" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="CharacterSpacing" Value="-0.9" />
     </Style>
 
     <Style x:Key="AEmptySub" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="LineBreakMode" Value="WordWrap" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="AEmptyTag" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
         <Setter Property="FontSize" Value="9.5" />
-        <Setter Property="CharacterSpacing" Value="2.0" />
+        <Setter Property="CharacterSpacing" Value="1.9" />
         <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
     </Style>
 
     <!-- the footer strip: two runs of 9.5px, one at each end -->
     <Style x:Key="AStatus" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
         <Setter Property="FontSize" Value="9.5" />
         <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
     </Style>

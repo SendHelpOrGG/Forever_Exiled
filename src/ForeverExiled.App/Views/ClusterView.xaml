@@ -228,9 +228,9 @@
         <!-- nothing to list: say why, in the same voice as the rest of the frame -->
         <Grid Grid.Row="3" IsVisible="{Binding ShowComboEmptyState}" InputTransparent="True">
             <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
-                <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource AEmptyTitle}" FontSize="26"
+                <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource AEmptyTitle}"
                        HorizontalTextAlignment="Center" />
-                <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource AEmptySub}" FontSize="13" />
+                <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource AEmptySub}" />
             </VerticalStackLayout>
         </Grid>
 

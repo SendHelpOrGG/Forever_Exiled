@@ -255,6 +255,33 @@ def check_style_targets() -> None:
                 fail(f"{relative}: <{worn_by}> wears style '{key}' which targets {target}")
 
 
+# the app's type is the study's type: Inter in the three weights the stylesheet uses, plus the
+# Windows icon face for the one glyph (the gear) that is drawn as text
+ALLOWED_FAMILIES = {"Inter", "InterSemiBold", "InterBold", "Segoe MDL2 Assets"}
+
+
+def check_fonts() -> None:
+    program = (APP / "MauiProgram.cs").read_text(encoding="utf-8")
+    for alias, file in (("Inter", "Inter-Regular.ttf"),
+                        ("InterSemiBold", "Inter-SemiBold.ttf"),
+                        ("InterBold", "Inter-Bold.ttf")):
+        if f'fonts.AddFont("{file}", "{alias}")' not in program:
+            fail(f"MauiProgram: '{file}' is not registered as '{alias}'")
+        if not (APP / "Resources" / "Fonts" / file).exists():
+            fail(f"Resources/Fonts: {file} is missing")
+
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        used = set(re.findall(r'FontFamily="([^"]+)"', text))
+        used |= set(re.findall(r'Property="FontFamily" Value="([^"]+)"', text))
+        for family in used:
+            if family.startswith("{"):
+                continue  # a dynamic resource, checked with the other keys
+            if family not in ALLOWED_FAMILIES:
+                fail(f"{path.relative_to(ROOT)}: FontFamily '{family}' is not one of the app's "
+                     f"faces ({', '.join(sorted(ALLOWED_FAMILIES))})")
+
+
 def check_code_behind() -> None:
     for xaml in list(APP.rglob("*.xaml")):
         text = xaml.read_text(encoding="utf-8")
@@ -292,6 +319,7 @@ def main() -> int:
         check_file(path, keys, properties, commands)
 
     check_code_behind()
+    check_fonts()
     check_style_targets()
     check_custom_prefixes(properties, commands, keys)
 

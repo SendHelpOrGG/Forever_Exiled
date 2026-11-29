@@ -168,6 +168,15 @@ small, numbers are tabular and set big (38px), cards and panels sit on 12-14px r
 palette's accent appears exactly three times per screen: the selected thing, the primary action,
 and the value the eye should land on.
 
+Type is the study's own, and it is bundled. `preview/designs/designs.css` states its interface
+font as `"Inter", "Segoe UI", system-ui, -apple-system, sans-serif` and sets weights at 400, 600 and
+700; the app ships Inter (`Resources/Fonts`, three weights, each registered as its own family so
+nothing depends on the platform's weight matching, OFL licence in `FONT-LICENSES.txt`) rather than
+hoping it is installed. Sizes and tracking are the stylesheet's numbers rather than approximations:
+a 46px title tracked -1.84 (its -.04em), 40px tabular stats at -.8, 26px card percentages, and the
+letterspaced caps at 2.2 / 1.9 / 1.76 / 1.17 — their .22 / .2 / .16 / .13 em at each size. The only
+non-Inter face in the app is Segoe MDL2 Assets for the single gear glyph the study draws as SVG.
+
 Path of Exile's own colours are still used where they carry meaning (mod text in magic blue,
 unique items in orange), and cluster jewels use tile-framed icons instead of text labels.
 

@@ -28,7 +28,7 @@
                                Style="{StaticResource ASelTitle}"
                                IsVisible="{Binding PickedCombo.Label, Converter={StaticResource HasText}}" />
 
-                        <Label Style="{StaticResource AChar}" HorizontalTextAlignment="Start">
+                        <Label Style="{StaticResource ACharLine}">
                             <Label.FormattedText>
                                 <FormattedString>
                                     <Span Text="top build · " />
@@ -162,7 +162,7 @@
                                 </Border.GestureRecognizers>
                                 <HorizontalStackLayout Spacing="5">
                                     <Label Text="{Binding Label}" Style="{StaticResource AText}" FontSize="10.5"
-                                           TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+                                           Opacity="0.8" VerticalOptions="Center" />
                                     <Label Text="{Binding PercentText}" Style="{StaticResource ANotPct}" FontSize="10.5"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
@@ -174,7 +174,7 @@
                 <!-- ========================== crafting routes ========================= -->
                 <Label Text="CRAFTING — 3 ROUTES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
                 <Label Text="{Binding CraftTargetText}" Style="{StaticResource AText}"
-                       FontSize="13" FontFamily="Segoe UI Semibold" TextColor="{DynamicResource AccentSoft}"
+                       FontSize="13" FontFamily="InterSemiBold" TextColor="{DynamicResource AccentSoft}"
                        LineBreakMode="TailTruncation">
                     <Label.Behaviors>
                         <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
@@ -200,9 +200,9 @@
                                 </Label>
 
                                 <Label Grid.Column="1" Text="{Binding TriesText}" Style="{StaticResource ARouteValue}"
-                                       FontSize="10.5" VerticalOptions="Center" />
+                                       VerticalOptions="Center" />
                                 <Label Grid.Column="2" Text="{Binding ChaosText}" Style="{StaticResource ARouteValue}"
-                                       FontSize="10.5" VerticalOptions="Center" />
+                                       VerticalOptions="Center" />
                             </Grid>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
