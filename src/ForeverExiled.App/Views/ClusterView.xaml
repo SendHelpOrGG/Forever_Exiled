@@ -28,7 +28,7 @@
                 BindableLayout.ItemsSource="{Binding SizePills}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource ASizeChip}" Margin="4,0,0,0">
+                        <Border Style="{StaticResource ASizeChip}" Margin="3.6,0,0,0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
                                 <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
@@ -44,7 +44,7 @@
                                 </DataTrigger>
                             </Border.Triggers>
 
-                            <HorizontalStackLayout Spacing="5">
+                            <HorizontalStackLayout Spacing="4.5">
                                 <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
@@ -94,28 +94,28 @@
                 <!-- The study's meta row: the character running the picked combination, then one
                      chip per class that plays the skill, best share first. Both are pills and the
                      hover carries the sentence the visible line is too short for. -->
-                <controls:WrapPanel Margin="0,10,0,0" RowSpacing="8" ColumnSpacing="12">
-                    <Border Padding="15,7" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
+                <controls:WrapPanel Margin="0,9,0,0" RowSpacing="7.2" ColumnSpacing="10.8">
+                    <Border Padding="13.5,6.3" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
                         BackgroundColor="{DynamicResource HoverFill}" IsVisible="{Binding HasPickedCombo}"
                         HorizontalOptions="Start" VerticalOptions="Center"
                         ToolTipProperties.Text="the build running this combination">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
-                        <HorizontalStackLayout Spacing="8">
-                            <!-- the study's <b>: 16px in the semi-bold face, which is a family here -->
+                        <HorizontalStackLayout Spacing="7.2">
+                            <!-- the study's <b>: 14.4px in the semi-bold face, which is a family here -->
                             <Label Text="{Binding PickedCombo.TopBuildText}" Style="{StaticResource AText}"
-                                FontFamily="InterSemiBold" FontSize="16" VerticalOptions="Center" />
+                                FontFamily="InterSemiBold" FontSize="14.4" VerticalOptions="Center" />
                             <Label Text="{Binding PickedCombo.TopBuildMeta}" Style="{StaticResource AChar}"
-                                FontSize="11" HorizontalTextAlignment="Start" VerticalOptions="Center" />
+                                FontSize="9.9" HorizontalTextAlignment="Start" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
 
-                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Start" VerticalOptions="Center"
+                    <HorizontalStackLayout Spacing="7.2" HorizontalOptions="Start" VerticalOptions="Center"
                         BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Padding="4,4,13,4" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                <Border Padding="3.6,3.6,11.7,3.6" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
                                     BackgroundColor="{DynamicResource GhostFill}" VerticalOptions="Center"
                                     ToolTipProperties.Text="{Binding Tooltip}">
                                     <Border.StrokeShape>
@@ -127,8 +127,8 @@
                                         <behaviors:HoverBehavior StrokeKey="AccentBrush"
                                             RestingStrokeKey="BorderBrush" />
                                     </Border.Behaviors>
-                                    <HorizontalStackLayout Spacing="7">
-                                        <Border WidthRequest="26" HeightRequest="26" Padding="0" StrokeThickness="1"
+                                    <HorizontalStackLayout Spacing="6.3">
+                                        <Border WidthRequest="23.4" HeightRequest="23.4" Padding="0" StrokeThickness="1"
                                             Stroke="{DynamicResource BorderStrongBrush}"
                                             IsVisible="{Binding HasImage}">
                                             <Border.StrokeShape>
@@ -138,7 +138,7 @@
                                         </Border>
                                         <!-- the name is always printed: a class without a portrait must not
                                              leave an empty pill behind -->
-                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="13"
+                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="11.7"
                                             TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center">
                                             <Label.Behaviors>
                                                 <behaviors:HoverBehavior TextKey="TextPrimary"
@@ -203,24 +203,24 @@
                                 </DataTrigger>
                             </Border.Triggers>
 
-                            <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="16">
-                                <Border WidthRequest="54" HeightRequest="54" Padding="4" StrokeThickness="1"
+                            <Grid ColumnDefinitions="59.4,*,Auto" ColumnSpacing="17.6">
+                                <Border WidthRequest="59.4" HeightRequest="59.4" Padding="4.4" StrokeThickness="1"
                                     Stroke="{DynamicResource BorderStrongBrush}"
                                     BackgroundColor="{DynamicResource SwitchTrack}"
                                     VerticalOptions="Center">
                                     <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="8" />
+                                        <RoundRectangle CornerRadius="8.8" />
                                     </Border.StrokeShape>
                                     <Image Source="{Binding SizeImage}" Aspect="AspectFit" />
                                 </Border>
 
-                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Column="1" Spacing="2.2" VerticalOptions="Center">
                                     <Label Text="{Binding Label}" Style="{StaticResource ACardTitle}" />
                                     <Label Text="{Binding ModLine}" Style="{StaticResource AMod}"
                                         IsVisible="{Binding HasModLine}" />
                                     <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
 
-                                    <Grid HeightRequest="3" Margin="0,5,0,0">
+                                    <Grid HeightRequest="3.3" Margin="0,5.5,0,0">
                                         <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="2" />
@@ -228,7 +228,7 @@
                                         </Border>
                                         <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
                                             HorizontalOptions="Start"
-                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=620}">
+                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=682}">
                                             <Border.Behaviors>
                                                 <behaviors:GrowInBehavior Duration="900" />
                                             </Border.Behaviors>
@@ -239,8 +239,8 @@
                                     </Grid>
                                 </VerticalStackLayout>
 
-                                <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center"
-                                    HorizontalOptions="End" MinimumWidthRequest="86">
+                                <VerticalStackLayout Grid.Column="2" Spacing="1.1" VerticalOptions="Center"
+                                    HorizontalOptions="End" MinimumWidthRequest="94.6">
                                     <Label Text="{Binding PercentText}" Style="{StaticResource APct}" />
                                     <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
                                 </VerticalStackLayout>

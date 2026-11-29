@@ -289,13 +289,25 @@ rather than emptied when nothing is picked. `tools/check_xaml.py` fails on the o
 on a row that stopped repeating over `SelectedSkillClassChips`, on a chip whose name is conditional, and
 on a tooltip that lost the words "of this skill's builds".
 
-The two pill rows in that header were measured a size too small — `.a-size` at 9px in a 5/9 pill and
-`.a-cls` at 11px in a 21px portrait read as hairlines beside a 46px title — so the study now states 11px
-in a 7/12 pill, the character chip 16px over an 11px caps line, and the class chips 13px over a 26px
-portrait, with the row's spacing up to 8/12. The app carries the same numbers (`ASizeChip`,
-`ASizeLabel`, and the title row in `ClusterView.xaml`), `tools/check_xaml.py` compares them against
-`designs.css` so the two cannot drift, and `tools/designs_check.js` derives the meta row's height from
-those rules instead of the 34px constant it used to assert against.
+The two pill rows in that header have been measured twice. They shipped a size too small — `.a-size` at
+9px in a 5/9 pill and `.a-cls` at 11px in a 21px portrait read as hairlines beside a 46px title — so
+they went to 11px in a 7/12 pill, 16px over an 11px caps line, 13px over a 26px portrait, spaced 8/12.
+Then they were asked for 10% less, because at that size the two rows crowded the title: the study now
+states 9.9px in a 6.3/10.8 pill, 14.4px over 9.9px caps, 11.7px over a 23.4px portrait, spaced 7.2 and
+9/10.8, and every one of those is the earlier number times 0.9 rather than a fresh guess. The app
+carries the same numbers (`ASizeChip`, `ASizeLabel`, and the title row in `ClusterView.xaml`),
+`tools/check_xaml.py` compares them against `designs.css` so the two cannot drift, and
+`tools/designs_check.js` derives the meta row's height from those rules instead of the 34px constant it
+used to assert against.
+
+The combination cards went the other way: 10% bigger, so 54px art became 59.4, the title 14 became 15.4,
+the share 26 became 28.6, the notables 10 became 11, the padding 15/9 became 16.5/9.9 in a 13.2 radius,
+and the art column 59.4 wide so the picture and the frame around it grow together — a 54px frame around
+a 59.4px picture is a clipped picture, which is one of the things `tools/check_xaml.py` now looks for
+(`check_cards`, next to the chip comparisons, both read out of `.a-card*` and `.a-size`/`.a-cls`). The
+cost is visible in the study rather than the app: at 1280x720 four cards now use 584 of the sheet's
+592px where they used 559, so the mock's spare room is 8px and `tools/designs_check.js` guards 6
+instead of 12. The app is not tight — its list scrolls — so the guard is a property of the study.
 
 A class name the build has no portrait for used to lose its face entirely — Reliquarian (3.28) and
 Luminary (3.29) are Scion's, added after the last art drop, and their chips showed a name with no icon

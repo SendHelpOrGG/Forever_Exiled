@@ -564,6 +564,13 @@ def check_header_chips() -> None:
             (xaml_padding(chip_style.group(0)) or [None, None])[1] if chip_style else None,
             "Themes/Atrium.xaml ASizeChip")
 
+    # the chips are spaced by a left margin in XAML (CSS `gap` on the row), so the two have to agree
+    size_margin = re.search(r'<Border Style="\{StaticResource ASizeChip\}" Margin="([\d.]+)', view_text)
+    compare("the size row's gap",
+            css_px(css_rule(sheets, ".m-atrium .a-sizes"), "gap"),
+            float(size_margin.group(1)) if size_margin else None,
+            "ClusterView.xaml the size chips")
+
     # ---- the character chip and the class chips
     char_block = css_rule(sheets, ".m-atrium .a-char")
     char_name = re.search(r'<Label Text="\{Binding PickedCombo\.TopBuildText\}".*?/>', view_text, re.S)
@@ -725,6 +732,91 @@ def check_notable_rows() -> None:
              f"and weight it no longer prints are not reachable at all")
 
 
+
+def check_cards() -> None:
+    """The combination card's type, art and padding are the study's, and they are what was resized.
+
+    The cards were asked to grow 10%: 54px art became 59.4, the title 14 became 15.4, the share 26
+    became 28.6. The study is where those numbers are written down, so this reads them out of
+    `.a-card*` and refuses an app that grew by a different amount — or grew the art frame and not the
+    image inside it, which is how the 54px border would have clipped a 59.4px picture.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    theme = APP / "Themes" / "Atrium.xaml"
+    view = APP / "Views" / "ClusterView.xaml"
+    if not theme.exists() or not view.exists():
+        return
+
+    theme_text = theme.read_text(encoding="utf-8")
+    view_text = view.read_text(encoding="utf-8")
+
+    def compare(name: str, css_value: float | None, xaml_value: float | None, where: str) -> None:
+        if css_value is None or xaml_value is None:
+            return
+        if abs(css_value - xaml_value) > 0.01:
+            fail(f"{where}: {name} is {xaml_value:g} but the study's stylesheet says {css_value:g}")
+
+    compare("the card art's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width"),
+            _style_setter(theme_text, "ACardArt", "WidthRequest"),
+            "Themes/Atrium.xaml ACardArt")
+    compare("the card title's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardbody b"), "font-size"),
+            _style_setter(theme_text, "ACardTitle", "FontSize"),
+            "Themes/Atrium.xaml ACardTitle")
+    compare("the card share's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardpct"), "font-size"),
+            _style_setter(theme_text, "APct", "FontSize"),
+            "Themes/Atrium.xaml APct")
+
+    for style, selector in (("ANotable", ".m-atrium .a-cardbody .fx-notable"),
+                            ("AMod", ".m-atrium .a-cardbody .fx-mod"),
+                            ("AGear", ".m-atrium .a-cardbody .fx-gear")):
+        compare(f"{style}'s size",
+                css_px(css_rule(sheets, selector), "font-size"),
+                _style_setter(theme_text, style, "FontSize"),
+                f"Themes/Atrium.xaml {style}")
+
+    card = re.search(r'<Style x:Key="ACard".*?</Style>', theme_text, re.S)
+    if card:
+        css_card = css_rule(sheets, ".m-atrium .a-card")
+        css_pads = css_padding(css_card)
+        pads = xaml_padding(card.group(0))
+        if css_pads and pads:
+            for index in range(min(len(css_pads), len(pads))):
+                compare(f"the card's padding[{index}]", css_pads[index], pads[index],
+                        "Themes/Atrium.xaml ACard")
+        radius = re.search(r'CornerRadius="([\d.]+)"', card.group(0))
+        compare("the card's corner radius",
+                css_px(css_card, "border-radius"),
+                float(radius.group(1)) if radius else None,
+                "Themes/Atrium.xaml ACard")
+
+    # The art column and the image inside it have to grow together: a fixed frame around a bigger
+    # picture is a clipped picture. The card's own row is the only Grid whose columns are a stated art
+    # width, a star and an Auto, and the first Border after it is the art frame (the title's gem sits
+    # above the row).
+    grid = re.search(r'<Grid ColumnDefinitions="([\d.]+),\*,Auto" ColumnSpacing="([\d.]+)">', view_text)
+    css_cols = re.search(r"grid-template-columns:\s*([^;]+);", css_rule(sheets, ".m-atrium .a-card"))
+    if css_cols and grid:
+        art = re.search(r"([\d.]+)px", css_cols.group(1))
+        compare("the card's art column", float(art.group(1)) if art else None,
+                float(grid.group(1)), "ClusterView.xaml the combination card")
+        compare("the card's column gap", css_px(css_rule(sheets, ".m-atrium .a-card"), "gap"),
+                float(grid.group(2)), "ClusterView.xaml the combination card")
+    frame = re.search(r'<Border WidthRequest="([\d.]+)" HeightRequest="([\d.]+)" Padding="([\d.]+)"[^>]*>\s*<Border.StrokeShape>\s*<RoundRectangle CornerRadius="([\d.]+)"',
+                      view_text[grid.end():], re.S) if grid else None
+    if frame:
+        compare("the frame around the card art", css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width"),
+                float(frame.group(1)), "ClusterView.xaml the combination card")
+        compare("the frame's corner radius",
+                css_px(css_rule(sheets, ".m-atrium .a-cardart"), "border-radius"),
+                float(frame.group(4)), "ClusterView.xaml the combination card")
+    else:
+        fail("ClusterView.xaml: the combination card's art frame is no longer a sized Border — the "
+             "image inside it would size itself and the card row would jump")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -742,6 +834,7 @@ def main() -> int:
     check_class_chips()
     check_header_chips()
     check_notable_rows()
+    check_cards()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")
