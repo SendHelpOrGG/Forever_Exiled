@@ -1,5 +1,6 @@
 using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Models;
+using Xunit;
 
 namespace ForeverExiled.Core.Tests;
 

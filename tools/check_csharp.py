@@ -105,6 +105,13 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             problems.append(f"partial void On{name}Changed implements a declaration no [ObservableProperty]"
                             f" generates (CS0751)")
 
+    # CS0246, the one that stopped a real build: a test method wearing [Fact] in a file that never
+    # imported Xunit. Every other test file has the using; one did not, and the solution would not
+    # compile for it.
+    for path, text in sources.items():
+        if re.search(r"\[(Fact|Theory|InlineData|MemberData)\b|\bAssert\.", text) and "using Xunit;" not in text:
+            problems.append(f"{path}: uses xunit without `using Xunit;` (CS0246 for Fact/FactAttribute)")
+
     for name, (container, declared_in) in nested.items():
         if name in top_level:
             continue  # another type of that name exists at namespace level; a bare use may bind to it

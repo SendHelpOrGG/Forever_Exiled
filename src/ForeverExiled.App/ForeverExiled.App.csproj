@@ -11,6 +11,13 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
 
+    <!-- XC0022 asks for x:DataType on every binding so bindings can be compiled. The app's bindings
+         live in a shared style vocabulary — one style serves pills, tabs, skill cards, routes and so
+         on — so the context type is deliberately unknown at that level, and the hint has no
+         satisfiable answer there. It is silenced once, here, rather than by sprinkling x:DataType
+         onto every template. -->
+    <NoWarn>$(NoWarn);XC0022</NoWarn>
+
     <!-- Desktop-only, unpackaged: run with `dotnet run`, no MSIX signing required. -->
     <WindowsPackageType>None</WindowsPackageType>
     <UseWinUI>true</UseWinUI>
