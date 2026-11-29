@@ -208,8 +208,14 @@ header), so a row reads as two pictures and a caption.
 
 The look is one layout with eleven palettes behind it: the green the app has always worn, and the
 ten the design study draws — crimson, violet, azure, cyan, noir, neon, ember, rose gold, honey,
-steel. They are picked in **Settings → Themes**, where each swatch shows the palette's own field, panel,
-accent, gold and modifier before you commit to it, and the plate behind the frame is re-lit in it.
+steel. They are picked in **Settings → Themes**, where each tile shows the palette's own seven colours
+before you commit to it — field, panel, chrome, the chrome's light, the notable colour, the modifier
+colour and the gold — and the plate behind the frame is re-lit in it.
+
+Those seven are not typed twice: `tools/make_preview_palettes.py` reads them for the ten out of the
+study's own gallery data, builds the green's in the same roles out of its tokens, and writes both
+`Theming/ThemeSwatches.g.cs` for the app's picker and `preview/palettes.js` for the preview's, so the
+tile you click in the app and the tile you see on 8080 are the same seven colours.
 
 A palette is stated once, as nineteen tokens (field, panel, two line tints, four accent steps, an
 ink for type on the accent, the secondaries, four type levels), and everything else is derived from

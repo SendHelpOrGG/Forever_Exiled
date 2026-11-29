@@ -14,7 +14,10 @@ namespace ForeverExiled.App.Behaviors;
 ///     TintKey / RestingTintKey        the background, hovered and at rest
 ///     StrokeKey / RestingStrokeKey    a Border's stroke, hovered and at rest
 ///     TextKey / RestingTextKey        a Label's text colour, hovered and at rest
-///     GlowKey                         a shadow thrown in the palette's accent
+///     GlowKey / GlowRadius / ...      a shadow thrown in the palette's accent while hovered
+///     RestingGlowKey / ...            the same shadow at rest — the button that glows before you
+///                                     reach it, as the study's sync button does
+///     RingKey / RingWidth             a Button's own border, drawn only under the pointer
 ///     LiftX / LiftY                   the small translation the pointer buys
 ///
 /// Everything is written as a dynamic resource, including the restore, so a palette change while the
@@ -59,19 +62,67 @@ public sealed class HoverBehavior : Behavior<View>
 
     public double GlowOffsetY { get; set; } = 18;
 
+    /// <summary>How strongly the hovered glow reads. The study's button glows at .85 of its accent.</summary>
+    public double GlowOpacity { get; set; } = 0.55;
+
+    /// <summary>Palette key for a shadow the element carries before the pointer arrives.</summary>
+    public string RestingGlowKey { get; set; } = string.Empty;
+
+    /// <summary>Radius of the resting glow. The study's sync button sits on 26px of accent.</summary>
+    public double RestingGlowRadius { get; set; } = 26;
+
+    /// <summary>Downward offset of the resting glow.</summary>
+    public double RestingGlowOffsetY { get; set; } = 10;
+
+    /// <summary>How strongly the resting glow reads.</summary>
+    public double RestingGlowOpacity { get; set; } = 0.9;
+
+    /// <summary>
+    /// Palette key for a Button's own border under the pointer — the study's hover ring, drawn as
+    /// `0 0 0 1px accent-soft` around a filled pill. Empty leaves the border alone.
+    /// </summary>
+    public string RingKey { get; set; } = string.Empty;
+
+    /// <summary>Width of that ring. A Button has one border, so a ring is a border rather than a shadow.</summary>
+    public double RingWidth { get; set; } = 1;
+
     private View? _view;
     private PointerGestureRecognizer? _pointer;
     private bool _hovered;
 
     /// <summary>The shadow the element already owned, put back on the way out.</summary>
-    private Shadow? _restingShadow;
+    private Shadow? _ownedShadow;
+
+    /// <summary>The palette's shadow, worn at rest; null when the element asked for none.</summary>
+    private Shadow? _restingGlow;
+
+    /// <summary>Subscribes the resting glow to palette changes, so it cannot stay on the old accent.</summary>
+    private EventHandler? _paletteChanged;
 
     protected override void OnAttachedTo(View bindable)
     {
         base.OnAttachedTo(bindable);
 
         _view = bindable;
-        _restingShadow = bindable.Shadow;
+        _ownedShadow = bindable.Shadow;
+
+        if (RestingGlowKey.Length > 0)
+        {
+            _restingGlow = BuildShadow(RestingGlowKey, RestingGlowRadius, RestingGlowOffsetY, RestingGlowOpacity);
+            bindable.Shadow = _restingGlow;
+
+            EventHandler paletteChanged = (_, _) =>
+            {
+                _restingGlow = BuildShadow(RestingGlowKey, RestingGlowRadius, RestingGlowOffsetY, RestingGlowOpacity);
+                if (!_hovered && _view is not null)
+                {
+                    _view.Shadow = _restingGlow;
+                }
+            };
+            _paletteChanged = paletteChanged;
+            ThemeManager.Changed += paletteChanged;
+        }
+
         _pointer = new PointerGestureRecognizer();
         _pointer.PointerEntered += OnEntered;
         _pointer.PointerExited += OnLeft;
@@ -95,6 +146,14 @@ public sealed class HoverBehavior : Behavior<View>
             Restore();
         }
 
+        if (_paletteChanged is not null)
+        {
+            ThemeManager.Changed -= _paletteChanged;
+            _paletteChanged = null;
+        }
+
+        _restingGlow = null;
+        _ownedShadow = null;
         _view = null;
     }
 
@@ -141,13 +200,7 @@ public sealed class HoverBehavior : Behavior<View>
 
         if (GlowKey.Length > 0)
         {
-            view.Shadow = new Shadow
-            {
-                Brush = new SolidColorBrush(ThemeColor(GlowKey)),
-                Offset = new Point(0, GlowOffsetY),
-                Radius = (float)GlowRadius,
-                Opacity = 0.55f,
-            };
+            view.Shadow = BuildShadow(GlowKey, GlowRadius, GlowOffsetY, GlowOpacity);
         }
 
         if (LiftX != 0 || LiftY != 0)
@@ -185,11 +238,16 @@ public sealed class HoverBehavior : Behavior<View>
             label.SetDynamicResource(Label.TextColorProperty, RestingTextKey);
         }
 
+        if (RingKey.Length > 0 && view is Button ringed)
+        {
+            ringed.BorderWidth = 0;
+        }
+
         if (GlowKey.Length > 0)
         {
             // Shadow is annotated non-null but a view with no shadow holds null; the null-forgiving
             // operator is what the annotation and the property's actual default disagree about.
-            view.Shadow = _restingShadow!;
+            view.Shadow = (RestingGlowKey.Length > 0 ? _restingGlow : _ownedShadow)!;
         }
 
         if (LiftX != 0 || LiftY != 0)
@@ -213,4 +271,13 @@ public sealed class HoverBehavior : Behavior<View>
     /// resource — so it is the one value read here and then frozen for the life of the hover.
     /// </summary>
     private static Color ThemeColor(string key) => ThemeManager.ColorOf(key);
+
+    /// <summary>One shadow, built from the live palette rather than a colour baked into XAML.</summary>
+    private static Shadow BuildShadow(string key, double radius, double offsetY, double opacity) => new()
+    {
+        Brush = new SolidColorBrush(ThemeColor(key)),
+        Offset = new Point(0, offsetY),
+        Radius = (float)radius,
+        Opacity = (float)opacity,
+    };
 }

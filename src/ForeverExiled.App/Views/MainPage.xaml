@@ -110,12 +110,17 @@
             </HorizontalStackLayout>
 
             <HorizontalStackLayout Grid.Column="2" Spacing="14" VerticalOptions="Center">
-                <Button Text="SYNC"
+                <Button Text="Sync ladder"
                         Style="{StaticResource ASync}"
                         Command="{Binding RefreshCommand}"
                         IsEnabled="{Binding IsNotBusy}">
                     <Button.Behaviors>
-                        <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="14" GlowOffsetY="12" />
+                        <!-- the study's pill glows on its own accent before the pointer arrives, and
+                             takes a one-pixel accent-soft ring plus a deeper glow under it -->
+                        <behaviors:HoverBehavior RestingGlowKey="Glow" RestingGlowRadius="26" RestingGlowOffsetY="10"
+                                                 RestingGlowOpacity="0.9"
+                                                 GlowKey="Glow" GlowRadius="32" GlowOffsetY="14" GlowOpacity="0.92"
+                                                 RingKey="AccentSoft" RingWidth="1" />
                     </Button.Behaviors>
                 </Button>
             </HorizontalStackLayout>

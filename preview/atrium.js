@@ -457,7 +457,7 @@ function themesPaneHtml() {
   const tiles = themeList().map((theme) => `
     <button class="a-theme${theme.id === state.theme ? ' on' : ''}" data-theme="${theme.id}"
             aria-pressed="${theme.id === state.theme}" title="${esc(theme.label)} — ${esc(theme.tag)}">
-      <span class="a-themesw">${theme.swatches.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+      <span class="a-themesw">${theme.swatches.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
       <b>${esc(theme.label)}</b>
       <em>${esc(theme.tag)}</em>
     </button>`).join('');

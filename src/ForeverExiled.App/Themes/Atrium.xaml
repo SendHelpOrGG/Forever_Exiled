@@ -117,11 +117,9 @@
         <Setter Property="CornerRadius" Value="999" />
         <Setter Property="Padding" Value="18,9" />
         <Setter Property="MinimumHeightRequest" Value="34" />
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="#000000" Offset="0,10" Radius="26" Opacity="0.45" />
-            </Setter.Value>
-        </Setter>
+        <!-- the glow is the palette's accent, not black: it is built by HoverBehavior from the live
+             palette (RestingGlowKey) rather than baked here, where a palette switch could not reach it -->
+        <Setter Property="BorderWidth" Value="0" />
     </Style>
 
     <!-- ============================ size chips ================================= -->

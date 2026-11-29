@@ -290,6 +290,10 @@ def check_preview() -> None:
         fail("the generated green palette in preview/atrium.css is out of date — "
              "re-run tools/make_preview_palettes.py")
 
+    swatches_cs = ROOT / "src" / "ForeverExiled.App" / "Theming" / "ThemeSwatches.g.cs"
+    if not swatches_cs.exists() or swatches_cs.read_text(encoding="utf-8") != built["cs"]:
+        fail("Theming/ThemeSwatches.g.cs is out of date — re-run tools/make_preview_palettes.py")
+
     tokens = preview.read_tokens()
     designs = (ROOT / "preview" / "designs" / "designs.css").read_text(encoding="utf-8")
     atrium = atrium_css.read_text(encoding="utf-8")
@@ -299,6 +303,21 @@ def check_preview() -> None:
     if study_blocks != len(tokens) - 1:
         fail(f"preview/designs/designs.css carries {study_blocks} palettes, the app has {len(tokens) - 1} "
              "besides its own green — the study is the reference and should not be edited")
+
+    # a tile shows the palette, not a sample of it: the study gives seven colours, the app draws seven
+    generated = swatches_cs.read_text(encoding="utf-8")
+    for palette in tokens:
+        row = re.search(rf'\["{palette["Id"]}"\] = new\[\] \{{([^}}]*)\}}', generated)
+        if row is None:
+            fail(f"Theming/ThemeSwatches.g.cs has no row for {palette['Id']}")
+        elif len(re.findall(r'"#[0-9A-Fa-f]{3,8}"', row.group(1))) != 7:
+            fail(f"Theming/ThemeSwatches.g.cs: {palette['Id']} does not carry seven swatches")
+
+    tile = (ROOT / "src" / "ForeverExiled.App" / "Views" / "SettingsView.xaml").read_text(encoding="utf-8")
+    if "<BoxView Grid.Column=\"6\"" not in tile:
+        fail("SettingsView.xaml: the palette tile draws fewer than seven swatches")
+    if "ThemeSwatches" not in (ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "DisplayItems.cs").read_text(encoding="utf-8"):
+        fail("DisplayItems.cs: the picker invents its swatches instead of reading the generated table")
 
     for palette in tokens:
         selector = rf"\.m-atrium\.t-{palette['Id']} \{{"

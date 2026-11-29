@@ -290,12 +290,15 @@
                                 </Border.Triggers>
 
                                 <VerticalStackLayout Spacing="8">
-                                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="3" HeightRequest="18">
+                                    <!-- seven: field, panel, chrome, its light, notables, modifiers, gold -->
+                                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="3" HeightRequest="18">
                                         <BoxView Color="{Binding Field0}" CornerRadius="3" />
                                         <BoxView Grid.Column="1" Color="{Binding Field1}" CornerRadius="3" />
                                         <BoxView Grid.Column="2" Color="{Binding Field2}" CornerRadius="3" />
                                         <BoxView Grid.Column="3" Color="{Binding Field3}" CornerRadius="3" />
                                         <BoxView Grid.Column="4" Color="{Binding Field4}" CornerRadius="3" />
+                                        <BoxView Grid.Column="5" Color="{Binding Field5}" CornerRadius="3" />
+                                        <BoxView Grid.Column="6" Color="{Binding Field6}" CornerRadius="3" />
                                     </Grid>
 
                                     <VerticalStackLayout Spacing="1">

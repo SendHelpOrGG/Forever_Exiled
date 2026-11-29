@@ -316,7 +316,7 @@ L.atrium = () => {
       <div class="a-themes">
         ${VARIANTS.map((v) => `
         <button class="a-theme" data-theme="${v.theme}" aria-pressed="false" title="${v.name}">
-          <span class="a-themesw">${v.sw.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+          <span class="a-themesw">${v.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
           <b>${v.name.replace('Atrium \u00b7 ', '')}</b>
           <em>${v.tag}</em>
         </button>`).join('')}

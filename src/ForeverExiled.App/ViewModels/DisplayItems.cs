@@ -600,14 +600,9 @@ public sealed partial class ThemeOptionItem : ObservableObject
         Label = tokens.Label;
         Tag = tokens.Tag;
         Accent = Color.FromArgb(tokens.Accent);
-        FieldColors = new[]
-        {
-            Color.FromArgb(tokens.Bg),
-            Color.FromArgb(tokens.Panel),
-            Color.FromArgb(tokens.Accent),
-            Color.FromArgb(tokens.Gold),
-            Color.FromArgb(tokens.Mod),
-        };
+        // the seven colours the study shows for a palette, generated into ThemeSwatches.g.cs so the
+        // tile here and the tile in the browser preview cannot drift apart
+        FieldColors = ThemeSwatches.Of(tokens.Id).Select(Color.FromArgb).ToArray();
         Command = new RelayCommand(() => onSelected(this));
     }
 
@@ -620,7 +615,7 @@ public sealed partial class ThemeOptionItem : ObservableObject
     /// <summary>The palette's accent, shown as the swatch bar's third chip and as the selected stroke.</summary>
     public Color Accent { get; }
 
-    /// <summary>Field, panel, accent, gold, modifier — the five colours that read as this palette.</summary>
+    /// <summary>Field, panel, chrome, its light, notables, modifiers, gold — the seven a palette reads by.</summary>
     public IReadOnlyList<Color> FieldColors { get; }
 
     public Color Field0 => FieldColors[0];
@@ -632,6 +627,10 @@ public sealed partial class ThemeOptionItem : ObservableObject
     public Color Field3 => FieldColors[3];
 
     public Color Field4 => FieldColors[4];
+
+    public Color Field5 => FieldColors[5];
+
+    public Color Field6 => FieldColors[6];
 
     public RelayCommand Command { get; }
 

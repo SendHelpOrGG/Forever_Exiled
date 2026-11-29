@@ -258,7 +258,9 @@ const state = () => window.FE_MODEL.state;
   click(q('.a-subtab[data-subtab="themes"]'));
   const tiles = qa('.a-themes .a-theme');
   check('the themes pane lists all eleven palettes', tiles.length === 11, tiles.length + ' tiles');
-  check('each tile paints five swatches', tiles.every((t) => t.querySelectorAll('.a-themesw i').length === 5));
+  check('each tile paints every swatch the palette has',
+    tiles.every((t) => t.querySelectorAll('.a-themesw i').length === 7),
+    tiles.map((t) => t.querySelectorAll('.a-themesw i').length).join(','));
   check('the app\'s green is first and is worn', tiles[0].dataset.theme === 'atrium' &&
     mock.classList.contains('t-atrium'), tiles[0].dataset.theme);
   click(tiles.find((t) => t.dataset.theme === 'honey'));
