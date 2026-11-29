@@ -322,6 +322,16 @@ next league adds. `tools/check_ascendancy_art.py` fails if the two name lists di
 has no file in either folder, if the sizes stop matching, if a fallback names a class with no portrait,
 or if a portrait sits in either folder that no ascendancy or class claims.
 
+Then the same row's figure was the wrong colour one hover later. `HoverBehavior` brightens a label to
+the palette's text colour under the pointer and then puts back whatever `RestingTextKey` names — and on
+that label, and on the crafting card's target, the key named was `AccentSoft`, which is not what either
+of them wears (`Percent`, `Highlight`). So the first hover turned the share white and it stayed white
+for the rest of the session, in every row and on every crafting target: the study never does this, since
+`.a-notrow b` is accent-soft in its own rule and only `:hover` moves it. Both now rest on the key their
+own style states, and `tools/check_xaml.py` reads every label that carries a `HoverBehavior`, resolves
+its colour through its own attribute or its style chain, and fails if the restore names a different key
+or none at all.
+
 The notables ranking put a sentence where the study puts a number. `LeaderItem` carried "Dagger pool ·
 weight 240" into the column `designs.css` gives 36px — the one the study fills with the share of builds
 — so every row was clipped mid-word and the panel read as a column of stumps: "Dagger", "Armou",

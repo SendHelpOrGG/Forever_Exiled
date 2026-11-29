@@ -817,6 +817,90 @@ def check_cards() -> None:
              "image inside it would size itself and the card row would jump")
 
 
+
+# ------------------------------------------------------------------ hover text colours
+
+STYLE_BLOCK = re.compile(r'<Style\s+x:Key="(\w+)"([^>]*)>(.*?)</Style>', re.S)
+# a paired <Label ...>...</Label> and not a self-closing <Label ... />, which has no body to search
+LABEL_BLOCK = re.compile(r'<Label\b(?![^>]*/>)([^>]*)>(.*?)</Label>', re.S)
+
+
+def _dynamic_key(value: str | None) -> str | None:
+    """The key inside {DynamicResource X}, or None for a literal colour."""
+    if not value:
+        return None
+    match = re.fullmatch(r"\{DynamicResource\s+(\w+)\}", value.strip())
+    return match.group(1) if match else None
+
+
+def _label_styles() -> dict[str, tuple[str, str]]:
+    """Style key -> (BasedOn key, the palette key its TextColor comes from)."""
+    styles: dict[str, tuple[str, str]] = {}
+    for path in sorted((APP / "Themes").glob("*.xaml")):
+        text = path.read_text(encoding="utf-8")
+        for match in STYLE_BLOCK.finditer(text):
+            key, attrs, body = match.group(1), match.group(2), match.group(3)
+            if 'TargetType="Label"' not in attrs:
+                continue
+            based = re.search(r'BasedOn="\{StaticResource\s+(\w+)\}', attrs)
+            colour = re.search(r'Property="TextColor"\s+Value="\{DynamicResource\s+(\w+)\}', body)
+            styles[key] = (based.group(1) if based else "", colour.group(1) if colour else "")
+    return styles
+
+
+def _own_text_key(attrs: str, styles: dict[str, tuple[str, str]]) -> str | None:
+    """The palette key a Label's text colour comes from: inline first, then its style chain."""
+    inline = re.search(r'TextColor="([^"]+)"', attrs)
+    if inline:
+        key = _dynamic_key(inline.group(1))
+        if key:
+            return key
+    style = re.search(r'Style="\{StaticResource\s+(\w+)\}', attrs)
+    if not style:
+        return None
+    key, seen = style.group(1), set()
+    while key and key not in seen:
+        seen.add(key)
+        based, colour = styles.get(key, ("", ""))
+        if colour:
+            return colour
+        key = based
+    return None
+
+
+def check_hover_text() -> None:
+    """A label that brightens under the pointer has to come back to the colour it wears.
+
+    The restore was written as a guessed key rather than the label's own, so the two figures that
+    matter most in the panel — the notables ranking's share and the crafting card's target — came back
+    as AccentSoft after one hover and stayed white for the rest of the session. The study never does
+    this: `.a-notrow:hover b` brightens to the text colour and `.a-notrow b` is the same accent-soft
+    underneath. Anything with a HoverBehavior therefore has to rest on the key its own style or its
+    own attribute already names, and this says so by file and line.
+    """
+    styles = _label_styles()
+    for path in sorted(APP.rglob("*.xaml")):
+        text = path.read_text(encoding="utf-8")
+        for label in LABEL_BLOCK.finditer(text):
+            attrs, body = label.group(1), label.group(2)
+            hover = re.search(r'<behaviors:HoverBehavior\b([^>]*)/>', body)
+            if not hover or 'TextKey=' not in hover.group(1):
+                continue
+            own = _own_text_key(attrs, styles)
+            if own is None:
+                continue  # a literal colour or an unknown style: nothing to compare against
+            resting = re.search(r'RestingTextKey="(\w+)"', hover.group(1))
+            if not resting:
+                row = text[:label.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: the label brightens under the pointer but states "
+                     f"no RestingTextKey, so it never comes back to {own}")
+                continue
+            if resting.group(1) != own:
+                row = text[:label.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: the label wears {own} and rests on "
+                     f"{resting.group(1)} — after one hover it never returns to its own colour")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -835,6 +919,7 @@ def main() -> int:
     check_header_chips()
     check_notable_rows()
     check_cards()
+    check_hover_text()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

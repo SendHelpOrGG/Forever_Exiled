@@ -136,7 +136,10 @@
                                 <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
                                     VerticalOptions="Center" LineBreakMode="NoWrap">
                                     <Label.Behaviors>
-                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
+                                        <!-- rests on the key the style already asked for (Percent), not on a
+                                             guess: an AccentSoft restore left the figure white forever after the
+                                             first hover, because AccentSoft is not what this label wears -->
+                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Percent" />
                                     </Label.Behaviors>
                                 </Label>
                             </Grid>
@@ -189,7 +192,8 @@
                     FontSize="13" FontFamily="InterSemiBold" TextColor="{DynamicResource Highlight}"
                     LineBreakMode="TailTruncation">
                     <Label.Behaviors>
-                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="AccentSoft" />
+                        <!-- Highlight, the key above: AccentSoft left the target white after a hover -->
+                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Highlight" />
                     </Label.Behaviors>
                 </Label>
 
