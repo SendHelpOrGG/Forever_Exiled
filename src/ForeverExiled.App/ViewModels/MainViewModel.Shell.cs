@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using ForeverExiled.Core.Formatting;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -59,6 +60,47 @@ public partial class MainViewModel
 
     public bool IsSettingsActive => ActiveTab == AppTab.Settings;
 
+    public bool IsLadderActive => ActiveTab == AppTab.Ladder;
+
+    /// <summary>
+    /// The footer's left run: what the snapshot holds, in the study's phrasing — builds, characters,
+    /// jewels, combinations. Refreshed whenever the analysis is republished.
+    /// </summary>
+    public string FooterCountsText
+    {
+        get
+        {
+            var global = _analysis.Global;
+            return string.Join(" · ",
+                DpsFormatter.Count(global.TotalBuildsInLeague) + " builds",
+                DpsFormatter.Count(global.CharactersSampled) + " characters",
+                DpsFormatter.Count(global.JewelsCatalogued) + " jewels",
+                Combos.Count + (Combos.Count == 1 ? " combination" : " combinations"));
+        }
+    }
+
+    /// <summary>The footer's right run: the snapshot, and whatever the last action said.</summary>
+    public string FooterRightText =>
+        (StatusMessage.Length > 0 ? StatusMessage + " · " : string.Empty) +
+        (SnapshotText.Length > 0 ? "snapshot " + SnapshotText : "no snapshot loaded");
+
+    public string TotalBuildsText => DpsFormatter.Count(_analysis.Global.TotalBuildsInLeague);
+
+    public string TotalCharactersText => DpsFormatter.Count(_analysis.Global.CharactersSampled);
+
+    public string TotalJewelsText => DpsFormatter.Count(_analysis.Global.JewelsCatalogued);
+
+    /// <summary>The plate behind the frame: one painting per destination, the same six the study uses.</summary>
+    public string ActivePlate => ActiveTab switch
+    {
+        AppTab.WatchersEyes => "plate_watchers.jpg",
+        AppTab.RareItems => "plate_rare.jpg",
+        AppTab.Flasks => "plate_flasks.jpg",
+        AppTab.Economy => "plate_economy.jpg",
+        AppTab.Settings => "plate_settings.jpg",
+        _ => "plate_clusters.jpg",
+    };
+
     /// <summary>True for any destination whose screen is still a placeholder.</summary>
     public bool IsPlannedTabActive => PlannedCopy.ContainsKey(ActiveTab);
 
@@ -99,8 +141,18 @@ public partial class MainViewModel
         UpdateCrumb();
     }
 
+    private void UpdateFooters()
+    {
+        OnPropertyChanged(nameof(FooterCountsText));
+        OnPropertyChanged(nameof(FooterRightText));
+        OnPropertyChanged(nameof(TotalBuildsText));
+        OnPropertyChanged(nameof(TotalCharactersText));
+        OnPropertyChanged(nameof(TotalJewelsText));
+    }
+
     private void UpdateCrumb() => ActiveCrumb = ActiveTab switch
     {
+        AppTab.Ladder => "Ladder",
         AppTab.ClusterJewels => $"Cluster Jewels / {ActivePane}",
         AppTab.Settings => "Settings",
         _ => PlannedCopy.TryGetValue(ActiveTab, out var planned) ? planned.Title : "Cluster Jewels",

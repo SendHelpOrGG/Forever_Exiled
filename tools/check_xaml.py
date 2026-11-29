@@ -121,7 +121,9 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
     for element in tree.iter():
         tag = local_name(element.tag)
         if tag in single_child:
-            children = [child for child in list(element) if isinstance(child.tag, str)]
+            # a property element (ContentView.Resources, ScrollView.Resources) is not a child
+            children = [child for child in list(element)
+                        if isinstance(child.tag, str) and "." not in local_name(child.tag)]
             if len(children) > 1:
                 fail(f"{relative}:{tag} holds {len(children)} children - it accepts exactly one")
 

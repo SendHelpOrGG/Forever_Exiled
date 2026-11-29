@@ -159,12 +159,17 @@ PNGs through `MauiImage`), matched by the same shapes inline in the browser prev
 
 ### Visual language
 
-The UI deliberately reuses poe.ninja's own look so it feels like part of the site rather than
-a fan tool bolted onto it: slate-grey panels on a near-black background, a single green accent
-for selection and primary actions, a left sidebar of destinations, hairline 1px borders,
-3-4px corner radii, compact 26-32px rows and right-aligned tabular numbers. Path of Exile's
-own rarity colours are used where they carry meaning (mod text in magic blue, unique items in
-orange), and cluster jewels use tile-framed icons instead of text labels.
+The UI is the **Atrium** direction from the design study on 8081 — the app's own look, not
+poe.ninja's: a cinematic cover rather than an admin panel. Full-bleed splash art sits behind
+everything, one painting per destination; a 64px bar carries the wordmark, the destinations as
+pill tabs and one filled SYNC; the screen is a wide main column over one glass inspector panel on
+the right; a 30px footer states the snapshot's counts. Titles are large and letterspaced caps are
+small, numbers are tabular and set big (38px), cards and panels sit on 12-14px radii, and the
+palette's accent appears exactly three times per screen: the selected thing, the primary action,
+and the value the eye should land on.
+
+Path of Exile's own colours are still used where they carry meaning (mod text in magic blue,
+unique items in orange), and cluster jewels use tile-framed icons instead of text labels.
 
 Surfaces are translucent: the page is a lit room (three soft coloured lights over near-black,
 fixed behind the content) and the cards are glass over it - a diagonal gradient at ~70% opacity,
@@ -177,6 +182,15 @@ with `Behaviors/RiseOnLoadBehavior.cs` for the entrance animation.
 
 Every skill, cluster jewel and class is identified by its real in-game artwork rather than a
 label, so the interface reads as pictures with captions rather than text with decorations.
+
+The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
+`Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
+rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the
+combinations as full-width cards with the jewel tooltip on hover) and `Views/PanelView.xaml` (the
+selected combination, the skill picker, the notables ranking, the unique cluster jewels behind a
+switch, the three crafting routes, the totals). Settings is a page of its own with two subtabs,
+General and Themes — the second one is the palette picker. The four destinations still being built
+answer their tab, swap their plate and say, in one line, what will live there.
 Class art is never a thumbnail inside a line of text: it gets the same tile footprint as the
 skill gem it sits next to (40px in the rail, 30px in the ladder table, 78px in the skill
 header), so a row reads as two pictures and a caption.
@@ -185,8 +199,8 @@ header), so a row reads as two pictures and a caption.
 
 The look is one layout with eleven palettes behind it: the green the app has always worn, and the
 ten the design study draws — crimson, violet, azure, cyan, noir, neon, ember, rose gold, honey,
-steel. They are picked in **Settings → Appearance**, where each swatch shows the palette's own
-field, panel, accent, gold and modifier before you commit to it.
+steel. They are picked in **Settings → Themes**, where each swatch shows the palette's own field, panel,
+accent, gold and modifier before you commit to it, and the plate behind the frame is re-lit in it.
 
 A palette is stated once, as nineteen tokens (field, panel, two line tints, four accent steps, an
 ink for type on the accent, the secondaries, four type levels), and everything else is derived from

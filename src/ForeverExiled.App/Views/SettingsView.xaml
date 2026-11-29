@@ -1,242 +1,293 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Settings, from the study on 8081: a page of its own, not a dialog. Two subtabs — the stored
+    options and the palettes — a card per subject, rows that read label-left / control-right, and a
+    foot that names the build. The palette picker lives in the second tab, where the study puts it.
+-->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ForeverExiled.App.Views.SettingsView">
 
-    <ScrollView VerticalScrollBarVisibility="Never">
-        <VerticalStackLayout Padding="14" Spacing="12" MaximumWidthRequest="920" HorizontalOptions="Start">
+    <ContentView.Resources>
+        <!-- one segmented choice: the picked one fills with the accent -->
+        <DataTemplate x:Key="SegPill">
+            <Border Style="{StaticResource ASeg}" Margin="0,0,5,0">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Command}" />
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                        <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{Binding Label}" Style="{StaticResource ASegLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
 
-            <VerticalStackLayout Spacing="2">
-                <Label Text="SETTINGS" Style="{StaticResource H1}" />
-                <Label Text="League, sampling depth and the local cache" Style="{StaticResource Caption}" />
+    <ScrollView VerticalScrollBarVisibility="Never">
+        <VerticalStackLayout Padding="32,16,32,20" Spacing="14" MaximumWidthRequest="980" HorizontalOptions="Fill">
+
+            <VerticalStackLayout Spacing="3">
+                <Label Text="Settings" Style="{StaticResource ATitle}" FontSize="34" />
+                <Label Text="Stored on this device. Applies to every snapshot and every ladder page."
+                       Style="{StaticResource ASub}" />
             </VerticalStackLayout>
 
-            <!-- ========================== Data source ========================== -->
-            <Border Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="DATA SOURCE" Style="{StaticResource Micro}" />
+            <!-- ============================== subtabs ============================== -->
+            <HorizontalStackLayout Spacing="4">
+                <Border Style="{StaticResource ATab}" Padding="14,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ShowGeneralPaneCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding ThemesPaneActive}" Value="False">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                            <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="General" Style="{StaticResource ATabLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="False">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
 
-                    <Grid ColumnDefinitions="150,*" ColumnSpacing="12">
-                        <Label Text="League" Style="{StaticResource Body}" VerticalOptions="Center" />
-                        <Picker Grid.Column="1"
-                                ItemsSource="{Binding LeagueNames}"
-                                SelectedItem="{Binding SelectedLeagueName}"
-                                Title="Select a league"
-                                TextColor="{DynamicResource TextPrimary}"
-                                BackgroundColor="{DynamicResource SurfaceSunken}"
-                                WidthRequest="280"
-                                HorizontalOptions="Start" />
-                    </Grid>
+                <Border Style="{StaticResource ATab}" Padding="14,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ShowThemesPaneCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding ThemesPaneActive}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                            <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="Themes" Style="{StaticResource ATabLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+            </HorizontalStackLayout>
 
-                    <Label Text="{Binding LeaguesText}" Style="{StaticResource Caption}" FontSize="13" />
+            <!-- ============================== General ============================== -->
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
 
-                    <HorizontalStackLayout Spacing="8">
-                        <Button Text="SYNC LADDER"
-                                Style="{StaticResource PrimaryButton}"
-                                Command="{Binding RefreshCommand}"
-                                IsEnabled="{Binding IsNotBusy}" />
-                        <Button Text="RELOAD LEAGUES"
-                                Style="{StaticResource GhostButton}"
-                                Command="{Binding RefreshLeaguesCommand}"
-                                IsEnabled="{Binding IsNotBusy}" />
-                    </HorizontalStackLayout>
+                <!-- ladder -->
+                <Border Style="{StaticResource ASetCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="LADDER" Style="{StaticResource ACap}" />
 
-                    <Label Text="Syncing reads poe.ninja's PoE 1 build ladder: every main skill above the popularity floor, graded by average and peak DPS."
-                           Style="{StaticResource Caption}"
-                           FontSize="13"
-                           LineBreakMode="WordWrap" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- ============================ Sampling ============================ -->
-            <Border Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="14">
-                    <Label Text="SAMPLING" Style="{StaticResource Micro}" />
-
-                    <VerticalStackLayout Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Builds sampled per skill" Style="{StaticResource Body}" />
-                            <Label Grid.Column="1" Text="{Binding SettingsSampleDepthText}" Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="12">
+                            <Label Text="League" Style="{StaticResource ARowLabel}" />
+                            <Picker Grid.Column="1"
+                                    ItemsSource="{Binding LeagueNames}"
+                                    SelectedItem="{Binding SelectedLeagueName}"
+                                    Title="Select a league"
+                                    FontSize="12.5"
+                                    TextColor="{DynamicResource TextPrimary}"
+                                    BackgroundColor="{DynamicResource SurfaceSunken}"
+                                    WidthRequest="280"
+                                    HorizontalOptions="Start" />
                         </Grid>
-                        <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding DepthPills}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource Pill}" Padding="14,6">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Command}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{Binding Label}" Style="{StaticResource PillLabel}" />
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="12">
+                            <Label Text="Snapshot" Style="{StaticResource ARowLabel}" />
+                            <Label Grid.Column="1" Text="{Binding SnapshotText}" Style="{StaticResource ARowValue}"
+                                   HorizontalTextAlignment="Start" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="12">
+                            <Label Text="Source" Style="{StaticResource ARowLabel}" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="7">
+                                <Border WidthRequest="6" HeightRequest="6" StrokeThickness="0"
+                                        BackgroundColor="{Binding DataSourceColor}"
+                                        StrokeShape="RoundRectangle 3" VerticalOptions="Center" />
+                                <Label Text="{Binding DataSourceText}" FontSize="11" CharacterSpacing="1.4"
+                                       FontAttributes="Bold" TextColor="{Binding DataSourceColor}" VerticalOptions="Center" />
+                                <Label Text="{Binding LeaguesText}" Style="{StaticResource AGear}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,2,0,0">
+                            <Button Text="SYNC LADDER" Style="{StaticResource ASync}"
+                                    Command="{Binding RefreshCommand}" IsEnabled="{Binding IsNotBusy}" />
+                            <Button Text="RELOAD LEAGUES" Style="{StaticResource GhostButton}"
+                                    Command="{Binding RefreshLeaguesCommand}" IsEnabled="{Binding IsNotBusy}" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
+                </Border>
 
-                    <VerticalStackLayout Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Skill grading" Style="{StaticResource Body}" />
-                            <Label Grid.Column="1" Text="{Binding SettingsGradingText}" Style="{StaticResource Caption}" />
+                <!-- sampling -->
+                <Border Style="{StaticResource ASetCard}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="SAMPLING" Style="{StaticResource ACap}" />
+
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Builds sampled per skill" Style="{StaticResource ARowLabel}" />
+                                <Label Grid.Column="1" Text="{Binding SettingsSampleDepthText}" Style="{StaticResource AGear}" />
+                            </Grid>
+                            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                                        BindableLayout.ItemsSource="{Binding DepthPills}"
+                                        BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Skill grading" Style="{StaticResource ARowLabel}" />
+                                <Label Grid.Column="1" Text="{Binding SettingsGradingText}" Style="{StaticResource AGear}" />
+                            </Grid>
+                            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                                        BindableLayout.ItemsSource="{Binding GradingPills}"
+                                        BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                            <Label Text="Quick reads the ladder once and ranks each skill on the rows that request returned. Full asks poe.ninja again for every skill: slower, but each skill is ranked on more of its own builds."
+                                   Style="{StaticResource AGear}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Popularity floor" Style="{StaticResource ARowLabel}" />
+                                <Label Grid.Column="1" Text="{Binding SettingsPopularityText}" Style="{StaticResource AGear}" />
+                            </Grid>
+                            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                                        BindableLayout.ItemsSource="{Binding PopularityPills}"
+                                        BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Character request pacing" Style="{StaticResource ARowLabel}" />
+                                <Label Grid.Column="1" Text="{Binding SettingsPacingText}" Style="{StaticResource AGear}" />
+                            </Grid>
+                            <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                                        BindableLayout.ItemsSource="{Binding PacingPills}"
+                                        BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- display -->
+                <Border Style="{StaticResource ASetCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="DISPLAY" Style="{StaticResource ACap}" />
+
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="12">
+                            <Label Text="Unique cluster jewels" Style="{StaticResource ARowLabel}" />
+                            <Switch Grid.Column="1" IsToggled="{Binding ShowUniqueJewels}"
+                                    OnColor="{DynamicResource Accent}" ThumbColor="{DynamicResource AccentInk}"
+                                    Scale="0.78" HorizontalOptions="Start"
+                                    ToolTipProperties.Text="{Binding UniquesCaption}" />
                         </Grid>
-                        <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding GradingPills}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource Pill}" Padding="14,6">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Command}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{Binding Label}" Style="{StaticResource PillLabel}" />
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                        <Label Text="Quick reads the ladder once and ranks each skill on the rows that request returned. Full asks poe.ninja again for every skill: slower, but each skill is ranked on more of its own builds."
-                               Style="{StaticResource Caption}"
-                               FontSize="12.5"
-                               TextColor="{DynamicResource TextMuted}"
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- storage -->
+                <Border Style="{StaticResource ASetCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="LOCAL CACHE" Style="{StaticResource ACap}" />
+
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="12">
+                            <Label Text="Snapshot" Style="{StaticResource ARowLabel}" />
+                            <Label Grid.Column="1" Text="{Binding CacheSizeText}" Style="{StaticResource ARowValue}"
+                                   HorizontalTextAlignment="Start" />
+                        </Grid>
+
+                        <Border Padding="10" Stroke="{DynamicResource Border}" StrokeThickness="1"
+                                BackgroundColor="{DynamicResource SurfaceSunken}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="8" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding DataFolderText}" Style="{StaticResource AGear}"
+                                   LineBreakMode="CharacterWrap" />
+                        </Border>
+
+                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start">
+                            <Button Text="OPEN FOLDER" Style="{StaticResource GhostButton}" Margin="0,0,8,8"
+                                    Command="{Binding OpenDataFolderCommand}" />
+                            <Button Text="COPY PATH" Style="{StaticResource GhostButton}" Margin="0,0,8,8"
+                                    Command="{Binding CopyDataPathCommand}" />
+                            <Button Text="EXPORT CSV" Style="{StaticResource GhostButton}" Margin="0,0,8,8"
+                                    Command="{Binding ExportReportCommand}" />
+                            <Button Text="CLEAR CACHE" Style="{StaticResource GhostButton}" Margin="0,0,8,8"
+                                    Command="{Binding ClearCacheCommand}" />
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- about -->
+                <Border Style="{StaticResource ASetCard}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="ABOUT THE DATA" Style="{StaticResource ACap}" />
+                        <Label Text="Forever Exiled reads poe.ninja's PoE 1 build API directly: the ladder aggregate for popularity and DPS, the per-character sheet for equipped cluster jewels. Requests are paced, cached and resumable. The bundled dataset is a sample and is labelled as such in the header."
+                               Style="{StaticResource AGear}" FontSize="12.5" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource ASetCard}" IsVisible="{Binding HasError}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="LAST ERROR" Style="{StaticResource ACap}" />
+                        <Label Text="{Binding LastError}" Style="{StaticResource AGear}" TextColor="{DynamicResource Danger}"
                                LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
 
-                    <VerticalStackLayout Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Popularity floor" Style="{StaticResource Body}" />
-                            <Label Grid.Column="1" Text="{Binding SettingsPopularityText}" Style="{StaticResource Caption}" />
-                        </Grid>
-                        <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding PopularityPills}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource Pill}" Padding="14,6">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Command}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{Binding Label}" Style="{StaticResource PillLabel}" />
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
+            <!-- ============================== Themes ============================== -->
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding ThemesPaneActive}">
+                <Label Text="The same layout in eleven palettes. Pick one and the whole frame changes under it — chrome, values, modifiers and the plate with it."
+                       Style="{StaticResource ASub}" />
 
-                    <VerticalStackLayout Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Character request pacing" Style="{StaticResource Body}" />
-                            <Label Grid.Column="1" Text="{Binding SettingsPacingText}" Style="{StaticResource Caption}" />
-                        </Grid>
-                        <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding PacingPills}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource Pill}" Padding="14,6">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding Command}" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="{Binding Label}" Style="{StaticResource PillLabel}" />
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                        <Label Text="Ladder and dictionary calls are pooled and fast; per-character calls are the ones poe.ninja throttles, and the penalty grows on repeated hits. Slower pacing is kinder and more reliable."
-                               Style="{StaticResource Caption}"
-                               FontSize="12.5"
-                               LineBreakMode="WordWrap" />
-                    </VerticalStackLayout>
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
+                            BindableLayout.ItemsSource="{Binding ThemeOptions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ThemeTile}"
+                                    Margin="0,0,8,8"
+                                    Stroke="{Binding StrokeColor}"
+                                    StrokeThickness="{Binding StrokeWidth}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="7">
+                                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="3">
+                                        <BoxView Style="{StaticResource ThemeSwatch}" Color="{Binding Field0}" />
+                                        <BoxView Grid.Column="1" Style="{StaticResource ThemeSwatch}" Color="{Binding Field1}" />
+                                        <BoxView Grid.Column="2" Style="{StaticResource ThemeSwatch}" Color="{Binding Field2}" />
+                                        <BoxView Grid.Column="3" Style="{StaticResource ThemeSwatch}" Color="{Binding Field3}" />
+                                        <BoxView Grid.Column="4" Style="{StaticResource ThemeSwatch}" Color="{Binding Field4}" />
+                                    </Grid>
+                                    <Label Text="{Binding Label}" Style="{StaticResource ATabLabel}" FontSize="13"
+                                           TextColor="{DynamicResource TextPrimary}" />
+                                    <Label Text="{Binding Tag}" Style="{StaticResource AGear}" FontSize="11.5" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
 
-                    <Button Text="SAMPLE EVERY TRACKED SKILL"
-                            Style="{StaticResource GhostButton}"
-                            Command="{Binding AnalyzeAllCommand}"
-                            IsEnabled="{Binding IsNotBusy}"
-                            HorizontalOptions="Start" />
-                </VerticalStackLayout>
-            </Border>
+                <Label Text="{Binding SettingsThemeText}" Style="{StaticResource ACap}" />
+            </VerticalStackLayout>
 
-            <!-- ========================== Appearance ========================== -->
-            <Border Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="APPEARANCE" Style="{StaticResource Micro}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{Binding SettingsThemeText}" Style="{StaticResource Caption}" />
-                    </Grid>
-
-                    <Label Text="One layout, eleven palettes. The whole app changes with it — chrome, values, bars, status — and the choice is saved with the rest of the settings."
-                           Style="{StaticResource Caption}"
-                           FontSize="13"
-                           LineBreakMode="WordWrap" />
-
-                    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
-                                BindableLayout.ItemsSource="{Binding ThemeOptions}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource ThemeTile}"
-                                        Margin="0,0,8,8"
-                                        Stroke="{Binding StrokeColor}"
-                                        StrokeThickness="{Binding StrokeWidth}">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding Command}" />
-                                    </Border.GestureRecognizers>
-                                    <VerticalStackLayout Spacing="7">
-                                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="3">
-                                            <BoxView Style="{StaticResource ThemeSwatch}" Color="{Binding Field0}" />
-                                            <BoxView Grid.Column="1" Style="{StaticResource ThemeSwatch}" Color="{Binding Field1}" />
-                                            <BoxView Grid.Column="2" Style="{StaticResource ThemeSwatch}" Color="{Binding Field2}" />
-                                            <BoxView Grid.Column="3" Style="{StaticResource ThemeSwatch}" Color="{Binding Field3}" />
-                                            <BoxView Grid.Column="4" Style="{StaticResource ThemeSwatch}" Color="{Binding Field4}" />
-                                        </Grid>
-                                        <Label Text="{Binding Label}" Style="{StaticResource Title}" />
-                                        <Label Text="{Binding Tag}" Style="{StaticResource Caption}" FontSize="12" />
-                                    </VerticalStackLayout>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </FlexLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- ============================ Storage ============================ -->
-            <Border Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="LOCAL CACHE" Style="{StaticResource Micro}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{Binding CacheSizeText}" Style="{StaticResource Caption}" />
-                    </Grid>
-
-                    <Border Style="{StaticResource CardSunken}" Padding="10">
-                        <Label Text="{Binding DataFolderText}"
-                               Style="{StaticResource Caption}"
-                               FontSize="13"
-                               LineBreakMode="CharacterWrap" />
-                    </Border>
-
-                    <HorizontalStackLayout Spacing="8">
-                        <Button Text="OPEN FOLDER"
-                                Style="{StaticResource GhostButton}"
-                                Command="{Binding OpenDataFolderCommand}" />
-                        <Button Text="COPY PATH"
-                                Style="{StaticResource GhostButton}"
-                                Command="{Binding CopyDataPathCommand}" />
-                        <Button Text="EXPORT CSV"
-                                Style="{StaticResource GhostButton}"
-                                Command="{Binding ExportReportCommand}" />
-                        <Button Text="CLEAR CACHE"
-                                Style="{StaticResource GhostButton}"
-                                Command="{Binding ClearCacheCommand}" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- ============================= About ============================= -->
-            <Border Style="{StaticResource CardSunken}" Padding="14">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="ABOUT THE DATA" Style="{StaticResource Micro}" />
-                    <Label Text="Forever Exiled reads poe.ninja's PoE 1 build API directly: the ladder aggregate for popularity and DPS, the per-character sheet for equipped cluster jewels. Requests are paced, cached and resumable. The bundled dataset is a sample and is labelled as such in the header."
-                           Style="{StaticResource Caption}"
-                           FontSize="13"
-                           LineBreakMode="WordWrap" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource CardSunken}" Padding="12" IsVisible="{Binding HasError}">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="LAST ERROR" Style="{StaticResource Micro}" TextColor="{DynamicResource Danger}" />
-                    <Label Text="{Binding LastError}" Style="{StaticResource Caption}" FontSize="13" TextColor="{DynamicResource Danger}" LineBreakMode="WordWrap" />
-                </VerticalStackLayout>
-            </Border>
+            <!-- ================================ foot =============================== -->
+            <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,4,0,0" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding BuildLabel}" Style="{StaticResource AGear}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="poe.ninja build API · schema v1" Style="{StaticResource AGear}"
+                       VerticalOptions="Center" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 

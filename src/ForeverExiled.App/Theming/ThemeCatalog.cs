@@ -89,12 +89,15 @@ public static partial class ThemeCatalog
         "BgDeep", "Bg", "Surface", "SurfaceAlt", "SurfaceRaised", "SurfaceSunken",
         "Border", "BorderSoft", "BorderStrong",
         "TextPrimary", "TextSecondary", "TextMuted", "TextFaint",
-        "Accent", "AccentDeep", "AccentDim", "AccentTint", "AccentInk", "AccentEdge", "AccentShadow",
+        "Accent", "AccentSoft", "AccentDeep", "AccentDim", "AccentTint", "AccentInk",
+        "AccentEdge", "AccentShadow",
         "Gold", "GoldSoft", "Note", "Mod", "Info",
         "Cold", "Fire", "Lightning", "Chaos", "Physical", "Minion",
         "PoeRare", "PoeMagic", "PoeMagicDim", "PoeMagicTint", "PoeUnique", "PoeGem",
         "Success", "Warning", "Danger",
         "SurfaceGlass", "SurfaceGlassAlt", "StrokeHighlight", "Scrim",
+        "GlassHi", "GlassOn", "GlassSel", "Halo", "Glow", "Track",
+        "Veil55", "Veil70", "Veil86", "Veil95",
     };
 
     public static readonly string[] BrushKeys =
@@ -111,6 +114,7 @@ public static partial class ThemeCatalog
     {
         "CardGradient", "PanelGradient", "PageGradient", "ButtonGradient",
         "PrimaryGradient", "SidebarGradient", "HeaderGradient", "AccentGradient",
+        "PlateWash", "PlateNote", "PlateMod", "PlateScrim",
     };
 
     /// <summary>The whole palette as resources, ready to merge into the application.</summary>
@@ -156,6 +160,7 @@ public static partial class ThemeCatalog
 
         // ---- the accent family
         Put(dict, "Accent", accent);
+        Put(dict, "AccentSoft", accentSoft);
         Put(dict, "AccentDeep", accentLo);
         Put(dict, "AccentDim", Mix(panel, accent, 0.42f));
         Put(dict, "AccentTint", Mix(bg, accent, 0.12f));
@@ -192,6 +197,19 @@ public static partial class ThemeCatalog
         Put(dict, "SurfaceGlassAlt", alt.WithAlpha(0.78f));
         Put(dict, "StrokeHighlight", Colors.White.WithAlpha(0.08f));
         Put(dict, "Scrim", bg.WithAlpha(0.90f));
+
+        // ---- the depth the cinematic frame is built on: the glass steps a selected card sits on,
+        // the halo and glow the accent throws, and the veils the plate is read through
+        Put(dict, "GlassHi", panel.WithAlpha(0.55f));
+        Put(dict, "GlassOn", Mix(panel, accent, 0.10f).WithAlpha(0.78f));
+        Put(dict, "GlassSel", Mix(panel, accent, 0.08f).WithAlpha(0.55f));
+        Put(dict, "Halo", accent.WithAlpha(0.18f));
+        Put(dict, "Glow", accent.WithAlpha(0.95f));
+        Put(dict, "Track", Colors.White.WithAlpha(0.10f));
+        Put(dict, "Veil55", bg.WithAlpha(0.55f));
+        Put(dict, "Veil70", bg.WithAlpha(0.70f));
+        Put(dict, "Veil86", bg.WithAlpha(0.86f));
+        Put(dict, "Veil95", bg.WithAlpha(0.95f));
 
         // ---- brushes
         Put(dict, "BgBrush", new SolidColorBrush(bg));
@@ -254,6 +272,48 @@ public static partial class ThemeCatalog
             new Point(0, 0), new Point(0, 1),
             (panel, 0f),
             (Sink(panel, 0.14f), 1f)));
+
+        Put(dict, "PlateWash", new RadialGradientBrush
+        {
+            Center = new Point(0.52, 0.40),
+            Radius = 0.62,
+            GradientStops =
+            {
+                new GradientStop(accent.WithAlpha(0.30f), 0f),
+                new GradientStop(accent.WithAlpha(0.10f), 0.55f),
+                new GradientStop(accent.WithAlpha(0f), 1f),
+            },
+        });
+
+        // notables upper right, cluster modifiers left — the two hues every palette already holds in
+        // opposition, so the plate reads as lit by the palette rather than merely tinted by it
+        Put(dict, "PlateNote", new RadialGradientBrush
+        {
+            Center = new Point(0.80, 0.30),
+            Radius = 0.55,
+            GradientStops =
+            {
+                new GradientStop(Hex(theme.Note).WithAlpha(0.20f), 0f),
+                new GradientStop(Hex(theme.Note).WithAlpha(0f), 1f),
+            },
+        });
+
+        Put(dict, "PlateMod", new RadialGradientBrush
+        {
+            Center = new Point(0.16, 0.46),
+            Radius = 0.58,
+            GradientStops =
+            {
+                new GradientStop(Hex(theme.Mod).WithAlpha(0.20f), 0f),
+                new GradientStop(Hex(theme.Mod).WithAlpha(0f), 1f),
+            },
+        });
+
+        Put(dict, "PlateScrim", Gradient(
+            new Point(0.5, 0), new Point(0.5, 1),
+            (bg.WithAlpha(0.55f), 0f),
+            (bg.WithAlpha(0.80f), 0.55f),
+            (bg.WithAlpha(0.97f), 1f)));
 
         Put(dict, "AccentGradient", Gradient(
             new Point(0, 0), new Point(1, 1),

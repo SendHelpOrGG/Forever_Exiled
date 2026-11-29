@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Formatting;
@@ -40,6 +41,16 @@ public partial class MainViewModel
                 SelectPopularityPill));
         }
     }
+
+    /// <summary>Settings has two panes: the stored options, and the palette picker.</summary>
+    [ObservableProperty]
+    private bool _themesPaneActive;
+
+    [RelayCommand]
+    private void ShowGeneralPane() => ThemesPaneActive = false;
+
+    [RelayCommand]
+    private void ShowThemesPane() => ThemesPaneActive = true;
 
     private void BuildThemeOptions()
     {

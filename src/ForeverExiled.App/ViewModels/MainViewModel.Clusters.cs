@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
@@ -171,6 +172,12 @@ public partial class MainViewModel
         // one assignment, so the stack lays out once rather than once per card
         Combos = cards;
 
+        UniqueCombos.Clear();
+        foreach (var unique in combos.Where(combo => combo.IsUnique))
+        {
+            UniqueCombos.Add(new ComboItem(unique, 0, profile?.SampledBuilds ?? 0, maxBuilds, false, SelectCraftCombo));
+        }
+
         // the first combination is priced until another one is picked
         SelectCraftCombo(cards.FirstOrDefault());
 
@@ -252,9 +259,20 @@ public partial class MainViewModel
         return routes;
     }
 
+    /// <summary>
+    /// The combination the right-hand panel is about: the one that was clicked, or the top-ranked
+    /// one until something is. The crafting target and the panel always agree, because both read it.
+    /// </summary>
+    [ObservableProperty]
+    private ComboItem? _pickedCombo;
+
+    /// <summary>Voices and Megalomaniac — the uniques, kept apart from the rollable combinations.</summary>
+    public ObservableCollection<ComboItem> UniqueCombos { get; } = new();
+
     private void SelectCraftCombo(ComboItem? item)
     {
         _craftedCombo = item?.Combo;
+        PickedCombo = item;
 
         foreach (var combo in Combos)
         {

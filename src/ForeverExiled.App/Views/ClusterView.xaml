@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    The cluster screen's main column, from the study on 8081: a kicker and the size chips on one
+    line, the skill's own title row (gem, name, what it deals, the character running it, its class),
+    the three numbers, then the combinations stacked top-down as full-width cards.
+
+    Hover a card and the cluster jewel tooltip flies out — the same card the site draws, name, base,
+    item level and notables — because the jewel is the thing the row is about.
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ForeverExiled.App.Views.Controls"
+             x:Class="ForeverExiled.App.Views.ClusterView">
+
+    <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+
+        <!-- ===================== kicker + the size switcher ===================== -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+            <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
+                <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
+                <Label Text="CLUSTER JEWELS" Style="{StaticResource AKicker}" VerticalOptions="Center" />
+                <Label Text="{Binding ComboHeaderText}" Style="{StaticResource AKicker}"
+                       TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <FlexLayout Grid.Column="2" Direction="Row" Wrap="Wrap" JustifyContent="End" AlignItems="Center"
+                        BindableLayout.ItemsSource="{Binding SizePills}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ASizeChip}" Margin="4,0,0,0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Command}" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                                    <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+
+                            <HorizontalStackLayout Spacing="5">
+                                <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding CountText}" Style="{StaticResource ASizeCount}"
+                                       IsVisible="{Binding HasCount}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                                            <Setter Property="Opacity" Value="0.72" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </HorizontalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+        </Grid>
+
+        <!-- ============================= the title ============================== -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <Border WidthRequest="56" HeightRequest="56" Padding="5"
+                    Stroke="{DynamicResource BorderStrong}" StrokeThickness="1"
+                    BackgroundColor="{DynamicResource SurfaceSunken}"
+                    VerticalOptions="Start">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Image Source="{Binding SelectedSkillGemImage}"
+                       Aspect="AspectFit"
+                       IsVisible="{Binding HasSelectedSkillGemImage}" />
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                <Label Text="{Binding SelectedSkillName}" Style="{StaticResource ATitle}" />
+                <Label Style="{StaticResource ASub}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding SelectedSkillDamageType}" />
+                            <Span Text=" damage · " />
+                            <Span Text="{Binding SelectedSkillSampleText}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+
+                <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
+                    <!-- the character running the top build -->
+                    <Border Padding="12,5" Stroke="{DynamicResource BorderStrong}" StrokeThickness="1"
+                            BackgroundColor="{DynamicResource AccentTint}" IsVisible="{Binding HasTopBuild}"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="999" />
+                        </Border.StrokeShape>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{Binding TopBuildText}" Style="{StaticResource AText}" FontSize="13" VerticalOptions="Center" />
+                            <Label Text="{Binding BuildsText}" Style="{StaticResource AChar}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- its class, with the portrait art the app already ships -->
+                    <Border Padding="3,3,11,3" Stroke="{DynamicResource Border}" StrokeThickness="1"
+                            BackgroundColor="{DynamicResource GlassHi}" IsVisible="{Binding HasSelectedSkillClassImage}"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="999" />
+                        </Border.StrokeShape>
+                        <HorizontalStackLayout Spacing="6">
+                            <Border WidthRequest="21" HeightRequest="21" Padding="0" StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="999" />
+                                </Border.StrokeShape>
+                                <Image Source="{Binding SelectedSkillClassImage}" Aspect="AspectFill" />
+                            </Border>
+                            <Label Text="{Binding SelectedSkillClasses}" Style="{StaticResource AText}"
+                                   FontSize="11" TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- ============================= the numbers ============================ -->
+        <HorizontalStackLayout Grid.Row="2" Spacing="38" Margin="0,4,0,0">
+            <VerticalStackLayout Spacing="0">
+                <Label Text="AVERAGE DPS" Style="{StaticResource AStatLabel}" />
+                <Label Text="{Binding SelectedSkillAverageDps}" Style="{StaticResource AStatValueAccent}" />
+            </VerticalStackLayout>
+            <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
+            <VerticalStackLayout Spacing="0">
+                <Label Text="PEAK DPS" Style="{StaticResource AStatLabel}" />
+                <Label Text="{Binding SelectedSkillPeakDps}" Style="{StaticResource AStatValue}" />
+            </VerticalStackLayout>
+            <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
+            <VerticalStackLayout Spacing="0">
+                <Label Text="BUILDS" Style="{StaticResource AStatLabel}" />
+                <Label Text="{Binding SelectedSkillBuilds}" Style="{StaticResource AStatValue}" />
+            </VerticalStackLayout>
+        </HorizontalStackLayout>
+
+        <!-- ========================= the combination list ======================= -->
+        <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Spacing="6" Padding="0,2,0,8"
+                                 BindableLayout.ItemsSource="{Binding Combos}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ACard}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Command}" />
+                                <PointerGestureRecognizer PointerEntered="OnJewelPointerEntered"
+                                                          PointerMoved="OnJewelPointerMoved"
+                                                          PointerExited="OnJewelPointerExited" />
+                            </Border.GestureRecognizers>
+
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCrafted}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource GlassOn}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+
+                            <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="16">
+                                <Image Style="{StaticResource ACardArt}" Source="{Binding SizeImage}" />
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Label}" Style="{StaticResource ACardTitle}" />
+                                    <Label Text="{Binding ModLine}" Style="{StaticResource AMod}"
+                                           IsVisible="{Binding HasModLine}" />
+                                    <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
+
+                                    <Grid HeightRequest="3" Margin="0,5,0,0">
+                                        <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="2" />
+                                            </Border.StrokeShape>
+                                        </Border>
+                                        <Border BackgroundColor="{DynamicResource AccentSoft}" StrokeThickness="0"
+                                                HorizontalOptions="Start"
+                                                WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=620}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="2" />
+                                            </Border.StrokeShape>
+                                        </Border>
+                                    </Grid>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center"
+                                                     HorizontalOptions="End" MinimumWidthRequest="86">
+                                    <Label Text="{Binding PercentText}" Style="{StaticResource APct}" />
+                                    <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- nothing to list: say why, in the same voice as the rest of the frame -->
+        <Grid Grid.Row="3" IsVisible="{Binding ShowComboEmptyState}" InputTransparent="True">
+            <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource AEmptyTitle}" FontSize="26"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource AEmptySub}" FontSize="13" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- the hover card: one floating jewel card, positioned under the pointer -->
+        <Border x:Name="ItemCardHost" Grid.RowSpan="4" ZIndex="90"
+                InputTransparent="True" StrokeThickness="0" BackgroundColor="Transparent"
+                HorizontalOptions="Start" VerticalOptions="Start"
+                TranslationX="{Binding ItemCardX}"
+                TranslationY="{Binding ItemCardY}"
+                IsVisible="{Binding IsItemCardVisible}">
+            <controls:ClusterJewelCard Card="{Binding ItemCard}" />
+        </Border>
+    </Grid>
+
+</ContentView>

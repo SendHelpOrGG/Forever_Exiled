@@ -15,6 +15,7 @@ namespace ForeverExiled.App.ViewModels;
 public enum AppTab
 {
     ClusterJewels,
+    Ladder,
     WatchersEyes,
     RareItems,
     Flasks,
@@ -276,6 +277,20 @@ public sealed partial class ComboItem : ObservableObject
         SizeImage = Palette.ImageForClusterSize(combo.Size);
         SizeLabel = combo.Size.ToLabel();
         IsLeader = rank == 1;
+        IsUnique = combo.IsUnique;
+
+        // the study writes three lines under the name: the cluster's own modifier (azure), the
+        // jewel's gear line (faint), and the bar. These are those lines.
+        ModLine = combo.GrantType.Length > 0 && combo.EffectPercent > 0
+            ? combo.GrantType + " · " + combo.EffectPercent + "% effect"
+            : combo.GrantType.Length > 0 ? combo.GrantType : EffectText;
+        HasModLine = ModLine.Length > 0;
+        GearText = string.Join(" · ", new[]
+        {
+            SizeLabel,
+            combo.PassivesLabel,
+            combo.BuildCount + (combo.BuildCount == 1 ? " build" : " builds"),
+        }.Where(part => part.Length > 0));
         _comboForCard = combo;
 
         Chips = combo.Notables.Count > 0
@@ -288,6 +303,17 @@ public sealed partial class ComboItem : ObservableObject
     }
 
     public ClusterCombo Combo { get; }
+
+    /// <summary>True for Voices and Megalomaniac: uniques, not rollable combinations.</summary>
+    public bool IsUnique { get; }
+
+    /// <summary>The cluster's own modifier line — what the jewel grants — in the modifier hue.</summary>
+    public string ModLine { get; }
+
+    public bool HasModLine { get; }
+
+    /// <summary>"Large · 5 passives · 12 builds" — the jewel's gear line under the modifier.</summary>
+    public string GearText { get; }
 
     public int Rank { get; }
 

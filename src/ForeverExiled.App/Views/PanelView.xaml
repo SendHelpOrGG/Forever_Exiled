@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    The inspector panel from the study on 8081: one glass column carrying the whole cluster-jewel
+    surface — the combination that is selected, the skill picker, the notables ranking, the unique
+    cluster jewels behind a switch, the three crafting routes and the totals.
+
+    Everything above the fold is about one jewel; everything below it is about the league. The
+    panel is the reason the Meta pane no longer needs a screen of its own.
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ForeverExiled.App.Views.PanelView">
+
+    <Border Style="{StaticResource APanel}" Padding="12">
+        <ScrollView VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Spacing="7">
+
+                <!-- ====================== the selected combination ====================== -->
+                <Border Style="{StaticResource ASelectedCard}">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="SELECTED COMBINATION" Style="{StaticResource ACap}" />
+                        <Label Text="{Binding PickedCombo.Label}"
+                               Style="{StaticResource ASelTitle}"
+                               IsVisible="{Binding PickedCombo.Label, Converter={StaticResource HasText}}" />
+
+                        <Label Style="{StaticResource AChar}" HorizontalTextAlignment="Start">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="top build · " />
+                                    <Span Text="{Binding PickedCombo.TopBuildText}" />
+                                    <Span Text=" · " />
+                                    <Span Text="{Binding PickedCombo.BuildsText}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,3,0,0"
+                                    BindableLayout.ItemsSource="{Binding PickedCombo.Chips}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding Label}" Style="{StaticResource ANotableBig}" Margin="0,0,10,0" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <Label Text="{Binding PickedCombo.ModLine}" Style="{StaticResource AModBig}"
+                               IsVisible="{Binding PickedCombo.HasModLine}" />
+                        <Label Text="{Binding PickedCombo.GearText}" Style="{StaticResource AGear}" Margin="0,2,0,0" />
+
+                        <Grid HeightRequest="3" Margin="0,5,0,0">
+                            <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="2" />
+                                </Border.StrokeShape>
+                            </Border>
+                            <Border BackgroundColor="{DynamicResource AccentSoft}" StrokeThickness="0"
+                                    HorizontalOptions="Start"
+                                    WidthRequest="{Binding PickedCombo.BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=300}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="2" />
+                                </Border.StrokeShape>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ========================= the skill picker ========================= -->
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,2,0,0"
+                            BindableLayout.ItemsSource="{Binding Skills}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource APick}" Margin="0,0,6,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                </Border.GestureRecognizers>
+                                <Image Source="{Binding GemImage}"
+                                       WidthRequest="26" HeightRequest="26"
+                                       Aspect="AspectFit"
+                                       IsVisible="{Binding HasGemImage}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- ====================== the notables ranking ======================== -->
+                <Label Text="MOST USED NOTABLES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
+                <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,54,40" ColumnSpacing="8">
+                                <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center" />
+
+                                <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
+                                    <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="2" />
+                                        </Border.StrokeShape>
+                                    </Border>
+                                    <Border BackgroundColor="{DynamicResource Note}" StrokeThickness="0"
+                                            HorizontalOptions="Start"
+                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=54}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="2" />
+                                        </Border.StrokeShape>
+                                    </Border>
+                                </Grid>
+
+                                <Label Grid.Column="2" Text="{Binding SecondaryText}" Style="{StaticResource ANotPct}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" Margin="0,4" />
+
+                <!-- ======================= unique cluster jewels ====================== -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="UNIQUE CLUSTER JEWELS" Style="{StaticResource ACap}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1"
+                            IsToggled="{Binding ShowUniqueJewels}"
+                            OnColor="{DynamicResource Accent}"
+                            ThumbColor="{DynamicResource AccentInk}"
+                            Scale="0.78"
+                            HorizontalOptions="End"
+                            VerticalOptions="Center"
+                            ToolTipProperties.Text="{Binding UniquesCaption}" />
+                </Grid>
+
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
+                            IsVisible="{Binding ShowUniqueJewels}"
+                            BindableLayout.ItemsSource="{Binding UniqueCombos}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="8,2" Margin="0,0,5,5"
+                                    Stroke="{DynamicResource Border}" StrokeThickness="1"
+                                    BackgroundColor="{DynamicResource GlassHi}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="999" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="5">
+                                    <Label Text="{Binding Label}" Style="{StaticResource AText}" FontSize="10.5"
+                                           TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+                                    <Label Text="{Binding PercentText}" Style="{StaticResource ANotPct}" FontSize="10.5"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- ========================== crafting routes ========================= -->
+                <Label Text="CRAFTING — 3 ROUTES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
+                <Label Text="{Binding CraftTargetText}" Style="{StaticResource AText}"
+                       FontSize="13" FontFamily="Segoe UI Semibold" TextColor="{DynamicResource AccentSoft}"
+                       LineBreakMode="TailTruncation" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding CraftRoutes}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,74,64" ColumnSpacing="9" Padding="0,3">
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid" Binding="{Binding IsBest}" Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Grid.Triggers>
+
+                                <Label Text="{Binding Name}" Style="{StaticResource ARouteName}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsBest}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <Label Grid.Column="1" Text="{Binding TriesText}" Style="{StaticResource ARouteValue}"
+                                       FontSize="10.5" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="{Binding ChaosText}" Style="{StaticResource ARouteValue}"
+                                       FontSize="10.5" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- ============================== totals ============================= -->
+                <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,6" />
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+                    <Label Text="Builds" Style="{StaticResource ATotalLabel}" />
+                    <Label Grid.Column="1" Text="{Binding TotalBuildsText}" Style="{StaticResource ATotalValue}" />
+
+                    <Label Grid.Row="1" Text="Characters" Style="{StaticResource ATotalLabel}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding TotalCharactersText}" Style="{StaticResource ATotalValue}" />
+
+                    <Label Grid.Row="2" Text="Jewels" Style="{StaticResource ATotalLabel}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding TotalJewelsText}" Style="{StaticResource ATotalValue}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+
+</ContentView>

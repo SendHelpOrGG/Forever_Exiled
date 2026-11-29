@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    ============================================================================
+    ATRIUM — the app's look, taken from the design study on 8081.
+    ============================================================================
+
+    The study's frame is a cinematic cover: full-bleed plate art behind everything, a top bar of
+    tab pills, big tabular numbers, full-width combination cards over a glass body, and one glass
+    inspector panel on the right. This file is that frame's vocabulary as styles — no colour of its
+    own beyond the palette's, so every key here repaints when the theme changes.
+
+    Measurements come from preview/designs/designs.css (.m-atrium): 46/42px titles, 26px card
+    percentages, 9.5-11px letterspaced caps, 12-14px radii, 999px pills.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ======================== type: one scale, five jobs ======================== -->
+
+    <Style x:Key="AText" TargetType="Label">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <!-- the kicker above the title: 9-10px, so wide it reads as a rule with words in it -->
+    <Style x:Key="AKicker" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="220" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+    </Style>
+
+    <Style x:Key="ATitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="42" />
+        <Setter Property="CharacterSpacing" Value="-90" />
+        <Setter Property="LineHeight" Value="1.0" />
+    </Style>
+
+    <Style x:Key="ASub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <!-- a section label: 9.5px caps, letterspaced, faint -->
+    <Style x:Key="ACap" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="CharacterSpacing" Value="190" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <Style x:Key="AStatLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="CharacterSpacing" Value="160" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="Opacity" Value="0.72" />
+    </Style>
+
+    <Style x:Key="AStatValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="38" />
+        <Setter Property="CharacterSpacing" Value="-40" />
+    </Style>
+
+    <Style x:Key="AStatValueAccent" TargetType="Label" BasedOn="{StaticResource AStatValue}">
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+    </Style>
+
+    <!-- ============================== the top bar ============================== -->
+
+    <Style x:Key="ABrand" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="180" />
+    </Style>
+
+    <Style x:Key="ATab" TargetType="Border">
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ATabLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="ATabLabelOn" TargetType="Label" BasedOn="{StaticResource ATabLabel}">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+    </Style>
+
+    <!-- the one filled control in the frame -->
+    <Style x:Key="ASync" TargetType="Button">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryGradient}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="MinimumHeightRequest" Value="34" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="#000000" Offset="0,10" Radius="26" Opacity="0.45" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ============================ size chips ================================= -->
+
+    <Style x:Key="ASizeChip" TargetType="Border">
+        <Setter Property="Padding" Value="9,5" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource Border}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASizeLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="130" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="ASizeCount" TargetType="Label" BasedOn="{StaticResource ASizeLabel}">
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <!-- ========================== the combination card ========================= -->
+
+    <Style x:Key="ACard" TargetType="Border">
+        <Setter Property="Padding" Value="9,11" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="12" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ACardArt" TargetType="Image">
+        <Setter Property="WidthRequest" Value="54" />
+        <Setter Property="HeightRequest" Value="54" />
+        <Setter Property="Aspect" Value="AspectFit" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ACardTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- notables carry the palette's notable hue; cluster modifiers its modifier hue. Never the same. -->
+    <Style x:Key="ANotable" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+    </Style>
+
+    <Style x:Key="ANotableBig" TargetType="Label" BasedOn="{StaticResource ANotable}">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="AMod" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{DynamicResource Mod}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="AModBig" TargetType="Label" BasedOn="{StaticResource AMod}">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="AGear" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="APct" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="AChar" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="100" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- ============================== the panel ================================ -->
+
+    <Style x:Key="APanel" TargetType="Border">
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceGlass}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="14" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="#000000" Offset="0,30" Radius="60" Opacity="0.42" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASelectedCard" TargetType="Border">
+        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassSel}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="10" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASelTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="1.25" />
+    </Style>
+
+    <Style x:Key="APick" TargetType="Border">
+        <Setter Property="WidthRequest" Value="34" />
+        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource Border}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="7" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ANotName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="ANotPct" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="ARouteName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="ARouteBest" TargetType="Label" BasedOn="{StaticResource ARouteName}">
+        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+    </Style>
+
+    <Style x:Key="ARouteValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="ATotalLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <Style x:Key="ATotalValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- ============================= settings page ============================= -->
+
+    <Style x:Key="ASetCard" TargetType="Border">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource Border}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="12" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASetTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="13.5" />
+    </Style>
+
+    <Style x:Key="ARowLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ARowValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- a segmented choice: one row, the picked one filled with the accent -->
+    <Style x:Key="ASeg" TargetType="Border">
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource Border}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="6" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASegLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <!-- ============================ the empty plates =========================== -->
+
+    <Style x:Key="AEmptyTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="CharacterSpacing" Value="-80" />
+    </Style>
+
+    <Style x:Key="AEmptySub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="AEmptyTag" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="CharacterSpacing" Value="200" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+    </Style>
+
+    <!-- the footer strip: two runs of 9.5px, one at each end -->
+    <Style x:Key="AStatus" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+</ResourceDictionary>

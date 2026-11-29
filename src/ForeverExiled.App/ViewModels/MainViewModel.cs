@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
         ToolNavItems = new ObservableCollection<NavItem>
         {
             new(string.Empty, "cluster_medium.png", "Cluster Jewels", AppTab.ClusterJewels, SelectTab),
+            new(string.Empty, string.Empty, "Ladder", AppTab.Ladder, SelectTab),
         };
 
         // the screens that do not exist yet still open, onto a page that says what will live there
@@ -74,6 +75,10 @@ public partial class MainViewModel : ObservableObject
         {
             new("\uE713", string.Empty, "Settings", AppTab.Settings, SelectTab),
         };
+
+        // the bar across the top of the frame: every destination, in the order the study draws them,
+        // with Settings last. One collection, so the tab row is data rather than six copies of it.
+        TabItems = new ObservableCollection<NavItem>(ToolNavItems.Concat(PlannedNavItems).Concat(SettingsNavItems));
 
         PanePills = new ObservableCollection<PillItem>
         {
@@ -104,6 +109,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Sidebar rows: the one destination that has a screen behind it today.</summary>
+    public ObservableCollection<NavItem> TabItems { get; }
+
     public ObservableCollection<NavItem> ToolNavItems { get; }
 
     /// <summary>Sidebar rows for the features still to be built, marked SOON.</summary>
@@ -203,6 +210,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
+
+    partial void OnStatusMessageChanged(string value) => UpdateFooters();
 
     [ObservableProperty]
     private bool _hasStatusMessage;
@@ -399,7 +408,9 @@ public partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsClusterJewelsActive));
         OnPropertyChanged(nameof(IsSettingsActive));
+        OnPropertyChanged(nameof(IsLadderActive));
         OnPropertyChanged(nameof(IsPlannedTabActive));
+        OnPropertyChanged(nameof(ActivePlate));
         ApplyShellCopy();
     }
 

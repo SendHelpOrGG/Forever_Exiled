@@ -3,11 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ForeverExiled.App.Views.LadderView">
 
-    <Grid Padding="14" RowDefinitions="Auto,*" RowSpacing="12">
+    <Grid Padding="32,18,32,14" RowDefinitions="Auto,*" RowSpacing="12">
 
         <Grid ColumnDefinitions="*,Auto">
             <VerticalStackLayout Spacing="2">
-                <Label Text="{Binding LadderSummary}" Style="{StaticResource Caption}" />
+                <Label Text="{Binding LadderSummary}" Style="{StaticResource AGear}" />
             </VerticalStackLayout>
 
             <Border Grid.Column="1"
@@ -37,53 +37,53 @@
                       BackgroundColor="{DynamicResource SurfaceSunken}">
                     <!-- every column sorts: click to order by it, click again to flip -->
                     <HorizontalStackLayout Spacing="4">
-                        <Label Text="#" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding RankSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="#" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding RankSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Rank" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                        <Label Text="CHARACTER" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding NameSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="CHARACTER" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding NameSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Name" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="2" Spacing="4">
-                        <Label Text="CLASS" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding ClassSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="CLASS" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding ClassSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Class" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="3" Spacing="4">
-                        <Label Text="MAIN SKILL" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding SkillSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="MAIN SKILL" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding SkillSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Skill" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="4" Spacing="4" HorizontalOptions="End">
-                        <Label Text="DPS" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding DpsSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="DPS" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding DpsSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Dps" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="5" Spacing="4" HorizontalOptions="End">
-                        <Label Text="CLUSTERS" Style="{StaticResource Micro}" FontSize="11" VerticalOptions="Center" />
-                        <Label Text="{Binding ClusterSortGlyph}" Style="{StaticResource Micro}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                        <Label Text="CLUSTERS" Style="{StaticResource ACap}" FontSize="11" VerticalOptions="Center" />
+                        <Label Text="{Binding ClusterSortGlyph}" Style="{StaticResource ACap}" FontSize="8" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding SortLadderCommand}" CommandParameter="Cluster" />
                         </HorizontalStackLayout.GestureRecognizers>
                     </HorizontalStackLayout>
-                    <Label Grid.Column="6" Text="&#xE8A7;" Style="{StaticResource Micro}" FontSize="11"
+                    <Label Grid.Column="6" Text="&#xE8A7;" Style="{StaticResource ACap}" FontSize="11"
                            FontFamily="Segoe MDL2 Assets" HorizontalTextAlignment="Center" />
                 </Grid>
 
@@ -100,7 +100,7 @@
                     </CollectionView.ItemsLayout>
                     <CollectionView.EmptyView>
                         <Label Text="No builds match that filter."
-                               Style="{StaticResource Caption}"
+                               Style="{StaticResource AGear}"
                                HorizontalTextAlignment="Center"
                                Margin="0,26" />
                     </CollectionView.EmptyView>
@@ -127,9 +127,9 @@
                                                 BackgroundColor="{Binding AccentColor}"
                                                 StrokeShape="RoundRectangle 3"
                                                 VerticalOptions="Center" />
-                                        <Label Text="{Binding Name}" Style="{StaticResource BodyStrong}" FontSize="15" VerticalOptions="Center" />
+                                        <Label Text="{Binding Name}" Style="{StaticResource ACardTitle}" FontSize="15" VerticalOptions="Center" />
                                         <Label Text="{Binding SourceText}"
-                                               Style="{StaticResource Micro}"
+                                               Style="{StaticResource ACap}"
                                                FontSize="10.5"
                                                TextColor="{DynamicResource TextFaint}"
                                                VerticalOptions="Center" />
@@ -142,7 +142,7 @@
                                                 IsVisible="{Binding HasClassImage}">
                                             <Image Source="{Binding ClassImage}" Aspect="AspectFill" />
                                         </Border>
-                                        <Label Text="{Binding ClassText}" Style="{StaticResource Caption}" FontSize="13.5"
+                                        <Label Text="{Binding ClassText}" Style="{StaticResource AGear}" FontSize="13.5"
                                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                     </HorizontalStackLayout>
                                     <HorizontalStackLayout Grid.Column="3" Spacing="8" VerticalOptions="Center">
@@ -153,7 +153,7 @@
                                                 IsVisible="{Binding HasGemImage}">
                                             <Image Source="{Binding GemImage}" Aspect="AspectFit" />
                                         </Border>
-                                        <Label Text="{Binding SkillText}" Style="{StaticResource Body}" FontSize="14.5"
+                                        <Label Text="{Binding SkillText}" Style="{StaticResource AText}" FontSize="14.5"
                                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                     </HorizontalStackLayout>
                                     <Label Grid.Column="4" Text="{Binding DpsText}"
@@ -163,7 +163,7 @@
                                            HorizontalTextAlignment="End"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="5" Text="{Binding ClusterText}"
-                                           Style="{StaticResource Caption}"
+                                           Style="{StaticResource AGear}"
                                            FontSize="13.5"
                                            HorizontalTextAlignment="End"
                                            VerticalOptions="Center" />
