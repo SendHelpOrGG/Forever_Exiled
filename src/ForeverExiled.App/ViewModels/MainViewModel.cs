@@ -99,6 +99,7 @@ public partial class MainViewModel : ObservableObject
         };
 
         BuildPillCollections();
+        BuildThemeOptions();
         SelectTab(AppTab.ClusterJewels);
     }
 
@@ -150,6 +151,13 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<PillItem> PopularityPills { get; } = new();
 
+    /// <summary>The active palette, written out beside the picker.</summary>
+    [ObservableProperty]
+    private string _settingsThemeText = string.Empty;
+
+    /// <summary>The appearance picker: every palette the app can wear, in the study's order.</summary>
+    public ObservableCollection<ThemeOptionItem> ThemeOptions { get; } = new();
+
     public ObservableCollection<StatCardItem> StatCards { get; } = new();
 
     public ObservableCollection<LeaderItem> TopNotables { get; } = new();
@@ -191,7 +199,7 @@ public partial class MainViewModel : ObservableObject
     private string _lastSyncText = string.Empty;
 
     [ObservableProperty]
-    private Color _dataSourceColor = Color.FromArgb("#E0A24A");
+    private Color _dataSourceColor = Palette.Warning;
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -640,7 +648,8 @@ public partial class MainViewModel : ObservableObject
         LeagueName = _snapshot.LeagueName.Length > 0 ? _snapshot.LeagueName : "Allflame";
         IsSampleData = _snapshot.IsSample;
         DataSourceText = IsSampleData ? "SYNTHETIC SAMPLE" : "LIVE LADDER";
-        DataSourceColor = IsSampleData ? Palette.Warning : Palette.Success;
+        // the badge is chrome, so it takes the palette's gold/its own green rather than a fixed amber
+        DataSourceColor = IsSampleData ? ThemeManager.ColorOf("Warning") : ThemeManager.ColorOf("Success");
 
         // The bundled demo snapshot is generated, not scraped, so it must never be
         // labelled like a real snapshot version.

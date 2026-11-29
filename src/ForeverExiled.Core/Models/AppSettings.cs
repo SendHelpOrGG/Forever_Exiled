@@ -40,6 +40,13 @@ public sealed class AppSettings
     /// <summary>Minimum seconds between poe.ninja requests. Keep this civil.</summary>
     public int PacingSeconds { get; set; } = 5;
 
+    /// <summary>
+    /// Which of the app's palettes to wear — one of the ids in Theming/ThemeCatalog, "atrium" (the
+    /// app's own green) by default. Unknown ids fall back to the default rather than failing: a
+    /// settings file from a build with a palette that no longer exists must still open.
+    /// </summary>
+    public string Theme { get; set; } = "atrium";
+
     public AppSettings Clone() => (AppSettings)MemberwiseClone();
 }
 

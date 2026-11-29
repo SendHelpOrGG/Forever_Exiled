@@ -4,21 +4,16 @@ using ForeverExiled.Core.Models;
 namespace ForeverExiled.App.Theming;
 
 /// <summary>
-/// Mirrors Themes/Colors.xaml for the cases where a colour has to be computed in code
-/// (per-damage-type accents, cluster size accents, alpha ramps).
+/// The app's meaning-bearing colours, for the cases where one has to be computed in code
+/// (per-damage-type accents, cluster-size accents, alpha ramps).
+///
+/// These do not move with the palette: a cold skill is cold in every theme, a large cluster jewel is
+/// gold in every theme, and a failure is red in every theme. Anything that is *chrome* — a surface,
+/// a line, the accent itself — is read from the installed palette instead (ThemeManager.ColorOf),
+/// so it repaints with the theme.
 /// </summary>
 public static class Palette
 {
-    public static readonly Color Bg = Color.FromArgb("#0D1319");
-    public static readonly Color Surface = Color.FromArgb("#161E27");
-    public static readonly Color SurfaceAlt = Color.FromArgb("#1B242E");
-    public static readonly Color SurfaceRaised = Color.FromArgb("#222D38");
-    public static readonly Color Border = Color.FromArgb("#26313D");
-    public static readonly Color TextPrimary = Color.FromArgb("#E7ECF2");
-    public static readonly Color TextSecondary = Color.FromArgb("#A2AEBB");
-    public static readonly Color TextMuted = Color.FromArgb("#6C7A89");
-    public static readonly Color Accent = Color.FromArgb("#3FAE7A");
-    public static readonly Color AccentDeep = Color.FromArgb("#2F8B60");
     public static readonly Color Success = Color.FromArgb("#3FAE7A");
     public static readonly Color Warning = Color.FromArgb("#D59D40");
     public static readonly Color Danger = Color.FromArgb("#E0605E");
@@ -45,7 +40,7 @@ public static class Palette
         ClusterSize.Large => Color.FromArgb("#D59D40"),
         ClusterSize.Medium => Color.FromArgb("#4A90E2"),
         ClusterSize.Small => Color.FromArgb("#A17FE0"),
-        _ => TextMuted,
+        _ => ThemeManager.ColorOf("TextMuted"),
     };
 
     public static string ImageForClusterSize(ClusterSize size) => size switch

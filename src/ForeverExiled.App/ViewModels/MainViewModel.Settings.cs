@@ -4,6 +4,7 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Storage;
 using CommunityToolkit.Mvvm.Input;
+using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
 using ForeverExiled.Core.Net;
@@ -40,6 +41,49 @@ public partial class MainViewModel
         }
     }
 
+    private void BuildThemeOptions()
+    {
+        foreach (var theme in ThemeCatalog.Tokens)
+        {
+            ThemeOptions.Add(new ThemeOptionItem(theme, SelectTheme));
+        }
+
+        RefreshThemeSelection();
+    }
+
+    /// <summary>
+    /// Repaints the app and remembers the choice. The palette is applied first, so the picker's own
+    /// highlight is already in the new accent by the time it is redrawn.
+    /// </summary>
+    private void SelectTheme(ThemeOptionItem theme)
+    {
+        if (!ThemeManager.Apply(theme.Key))
+        {
+            RefreshThemeSelection();
+            return;
+        }
+
+        DataSourceColor = IsSampleData ? ThemeManager.ColorOf("Warning") : ThemeManager.ColorOf("Success");
+
+        // the one place a colour is baked into a view model rather than read by XAML: the meta
+        // table's stat card bars. Cheap to rebuild, and it must not keep the old accent.
+        RebuildMetaView();
+        _settings.Theme = theme.Key;
+        _store.SaveSettings(_settings);
+        RefreshThemeSelection();
+        StatusMessage = $"Theme set to {theme.Label}.";
+    }
+
+    private void RefreshThemeSelection()
+    {
+        foreach (var option in ThemeOptions)
+        {
+            option.IsSelected = option.Key == ThemeManager.Current.Id;
+        }
+
+        SettingsThemeText = ThemeManager.Current.Label + " \u00b7 " + ThemeManager.Current.Tag;
+    }
+
     private void RefreshSettingsSurface()
     {
         SettingsSampleDepthText = _settings.SampleDepth + " builds per skill";
@@ -70,6 +114,7 @@ public partial class MainViewModel
             pill.IsSelected = pill.Key == popularityKey;
         }
 
+        RefreshThemeSelection();
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
         DataFolderText = _store.Root;
 

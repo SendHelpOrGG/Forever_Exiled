@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:views="clr-namespace:ForeverExiled.App.Views"
              x:Class="ForeverExiled.App.Views.MainPage"
-             Background="{StaticResource PageGradient}">
+             Background="{DynamicResource PageGradient}">
 
     <ContentPage.Resources>
         <DataTemplate x:Key="SidebarRowTemplate">
@@ -33,7 +33,7 @@
                         <Label Text="{Binding Badge}"
                                Style="{StaticResource Micro}"
                                FontSize="9"
-                               TextColor="{StaticResource TextFaint}"
+                               TextColor="{DynamicResource TextFaint}"
                                CharacterSpacing="1.2" />
                     </Border>
                 </Grid>
@@ -44,7 +44,7 @@
     <Grid RowDefinitions="52,Auto,*,Auto" ColumnDefinitions="214,*">
 
         <!-- ============================= Sidebar ============================= -->
-        <Grid Grid.Column="0" Grid.Row="0" Grid.RowSpan="4" Background="{StaticResource SidebarGradient}">
+        <Grid Grid.Column="0" Grid.Row="0" Grid.RowSpan="4" Background="{DynamicResource SidebarGradient}">
             <Grid RowDefinitions="52,*,Auto" Padding="10,0,10,10">
 
                 <Grid Grid.Row="0">
@@ -54,10 +54,10 @@
                                FontFamily="Segoe UI Semibold"
                                FontSize="14.5"
                                CharacterSpacing="0"
-                               TextColor="{StaticResource TextPrimary}"
+                               TextColor="{DynamicResource TextPrimary}"
                                VerticalOptions="Center" />
                     </HorizontalStackLayout>
-                    <BoxView HeightRequest="1" Color="{StaticResource Border}" VerticalOptions="End" />
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" VerticalOptions="End" />
                 </Grid>
 
                 <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
@@ -78,27 +78,27 @@
 
                 <!-- settings is a destination, not a feature: it sits at the foot -->
                 <VerticalStackLayout Grid.Row="2" Spacing="8">
-                    <BoxView HeightRequest="1" Color="{StaticResource Border}" />
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
                     <VerticalStackLayout Spacing="2"
                                          BindableLayout.ItemsSource="{Binding SettingsNavItems}"
                                          BindableLayout.ItemTemplate="{StaticResource SidebarRowTemplate}" />
                     <Label Text="{Binding BuildLabel}"
                            Style="{StaticResource Caption}"
                            FontSize="10"
-                           TextColor="{StaticResource TextFaint}"
+                           TextColor="{DynamicResource TextFaint}"
                            Margin="6,0,6,2"
                            LineBreakMode="TailTruncation"
                            ToolTipProperties.Text="Version, sync pipeline revision and build time of this executable" />
                 </VerticalStackLayout>
             </Grid>
 
-            <BoxView WidthRequest="1" Color="{StaticResource Border}" HorizontalOptions="End" />
+            <BoxView WidthRequest="1" Color="{DynamicResource Border}" HorizontalOptions="End" />
         </Grid>
 
         <!-- ============================== Header ============================== -->
         <Grid Grid.Column="1"
               Grid.Row="0"
-              Background="{StaticResource HeaderGradient}"
+              Background="{DynamicResource HeaderGradient}"
               ColumnDefinitions="*,Auto,Auto"
               ColumnSpacing="14"
               Padding="16,0">
@@ -109,8 +109,8 @@
                    VerticalOptions="Center" />
 
             <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center" HorizontalOptions="End">
-                <Border BackgroundColor="{StaticResource SurfaceAlt}"
-                        Stroke="{StaticResource Border}"
+                <Border BackgroundColor="{DynamicResource SurfaceAlt}"
+                        Stroke="{DynamicResource Border}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 3"
                         Padding="8,4">
@@ -122,7 +122,7 @@
                     </HorizontalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{StaticResource SurfaceSunken}"
+                <Border BackgroundColor="{DynamicResource SurfaceSunken}"
                         Stroke="{Binding DataSourceColor}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 3"
@@ -156,8 +156,8 @@
         <Border Grid.Column="1"
                 Grid.Row="1"
                 IsVisible="{Binding HasLadderWarning}"
-                BackgroundColor="{StaticResource SurfaceSunken}"
-                Stroke="{StaticResource Warning}"
+                BackgroundColor="{DynamicResource SurfaceSunken}"
+                Stroke="{DynamicResource Warning}"
                 StrokeThickness="1"
                 StrokeShape="Rectangle"
                 Padding="18,8">
@@ -165,13 +165,13 @@
                 <Label Text="&#xE7BA;"
                        Style="{StaticResource GlyphSmall}"
                        FontSize="13"
-                       TextColor="{StaticResource Warning}"
+                       TextColor="{DynamicResource Warning}"
                        VerticalOptions="Start"
                        Margin="0,2,0,0" />
                 <Label Grid.Column="1"
                        Text="LADDER WARNING"
                        Style="{StaticResource Micro}"
-                       TextColor="{StaticResource Warning}"
+                       TextColor="{DynamicResource Warning}"
                        VerticalOptions="Start"
                        Margin="0,3,0,0" />
                 <Label Grid.Column="2"
@@ -184,7 +184,7 @@
         </Border>
 
         <!-- ============================= Content ============================= -->
-        <Grid Grid.Column="1" Grid.Row="2" BackgroundColor="{StaticResource Bg}">
+        <Grid Grid.Column="1" Grid.Row="2" BackgroundColor="{DynamicResource Bg}">
 
             <!-- Cluster Jewels: the three old tabs, now panes behind one destination -->
             <Grid IsVisible="{Binding IsClusterJewelsActive}" RowDefinitions="40,*">
@@ -207,7 +207,7 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </HorizontalStackLayout>
-                    <BoxView HeightRequest="1" Color="{StaticResource BorderSoft}" VerticalOptions="End" />
+                    <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" VerticalOptions="End" />
                 </Grid>
 
                 <Grid Grid.Row="1">
@@ -228,8 +228,8 @@
                     <Border WidthRequest="64"
                             HeightRequest="64"
                             StrokeShape="RoundRectangle 12"
-                            Background="{StaticResource PanelGradient}"
-                            Stroke="{StaticResource Border}"
+                            Background="{DynamicResource PanelGradient}"
+                            Stroke="{DynamicResource Border}"
                             StrokeThickness="1"
                             HorizontalOptions="Center">
                         <Image Source="{Binding PlannedImage}"
@@ -247,7 +247,7 @@
                     <Label Text="{Binding PlannedSubtitle}"
                            Style="{StaticResource Body}"
                            FontSize="13"
-                           TextColor="{StaticResource TextMuted}"
+                           TextColor="{DynamicResource TextMuted}"
                            HorizontalTextAlignment="Center"
                            LineBreakMode="WordWrap"
                            Margin="0,7,0,0" />
@@ -258,14 +258,14 @@
                         <Label Text="PLANNED"
                                Style="{StaticResource Micro}"
                                FontSize="9.5"
-                               TextColor="{StaticResource TextFaint}"
+                               TextColor="{DynamicResource TextFaint}"
                                CharacterSpacing="1.5" />
                     </Border>
                 </VerticalStackLayout>
             </Grid>
 
             <!-- busy overlay -->
-            <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#E605070A">
+            <Grid IsVisible="{Binding IsBusy}" BackgroundColor="{DynamicResource Scrim}">
                 <Border Style="{StaticResource Card}"
                         WidthRequest="420"
                         HorizontalOptions="Center"
@@ -274,13 +274,13 @@
                     <VerticalStackLayout Spacing="14">
                         <HorizontalStackLayout Spacing="10">
                             <ActivityIndicator IsRunning="{Binding IsBusy}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
-                            <Label Text="{Binding BusyTitle}" Style="{StaticResource H2}" TextColor="{StaticResource Accent}" VerticalOptions="Center" />
+                            <Label Text="{Binding BusyTitle}" Style="{StaticResource H2}" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         <Label Text="{Binding BusyMessage}" Style="{StaticResource Body}" MaxLines="2" LineBreakMode="WordWrap" />
                         <Label Text="{Binding BusyDetail}"
                                Style="{StaticResource Caption}"
                                FontSize="12.5"
-                               TextColor="{StaticResource TextMuted}"
+                               TextColor="{DynamicResource TextMuted}"
                                MaxLines="2"
                                LineBreakMode="TailTruncation"
                                Margin="0,-6,0,0" />
@@ -298,8 +298,8 @@
         </Grid>
 
         <!-- ============================ Status bar =========================== -->
-        <Grid Grid.Column="1" Grid.Row="3" RowDefinitions="1,30" BackgroundColor="{StaticResource Bg}">
-            <BoxView Grid.Row="0" Color="{StaticResource BorderSoft}" />
+        <Grid Grid.Column="1" Grid.Row="3" RowDefinitions="1,30" BackgroundColor="{DynamicResource Bg}">
+            <BoxView Grid.Row="0" Color="{DynamicResource BorderSoft}" />
             <Grid Grid.Row="1" Padding="18,0" ColumnDefinitions="*,Auto">
                 <HorizontalStackLayout Spacing="7" VerticalOptions="Center">
                     <Label Text="&#xE946;" Style="{StaticResource GlyphSmall}" FontSize="10" VerticalOptions="Center" />

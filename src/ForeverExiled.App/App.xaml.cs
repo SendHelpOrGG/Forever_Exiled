@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using ForeverExiled.App.Theming;
 using ForeverExiled.App.Views;
+using ForeverExiled.Core.Analysis;
 
 namespace ForeverExiled.App;
 
@@ -12,6 +14,10 @@ public partial class App : Application
         InitializeComponent();
         _services = services;
         UserAppTheme = AppTheme.Dark;
+
+        // before the window exists, so the first frame is already in the user's palette: the XAML
+        // layer asks for every colour as a DynamicResource, and this is the dictionary it finds
+        ThemeManager.Initialize(this, services.GetRequiredService<SnapshotStore>().LoadSettings().Theme);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

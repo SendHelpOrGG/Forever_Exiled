@@ -20,8 +20,8 @@
                                VerticalOptions="Center" />
                     </Grid>
 
-                    <Border BackgroundColor="{StaticResource SurfaceSunken}"
-                            Stroke="{StaticResource BorderSoft}"
+                    <Border BackgroundColor="{DynamicResource SurfaceSunken}"
+                            Stroke="{DynamicResource BorderSoft}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 9"
                             Padding="9,2">
@@ -50,7 +50,7 @@
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
 
-                <BoxView Grid.Row="1" Color="{StaticResource BorderSoft}" />
+                <BoxView Grid.Row="1" Color="{DynamicResource BorderSoft}" />
 
                 <ScrollView Grid.Row="2" VerticalScrollBarVisibility="Never">
                     <VerticalStackLayout Padding="8,8,8,16" Spacing="2"
@@ -85,7 +85,7 @@
                                             <Label Text="{Binding DpsText}"
                                                    FontFamily="Segoe UI Semibold"
                                                    FontSize="19"
-                                                   TextColor="{StaticResource Accent}"
+                                                   TextColor="{DynamicResource Accent}"
                                                    HorizontalTextAlignment="End" />
                                             <HorizontalStackLayout Spacing="4" HorizontalOptions="End"
                                                                    IsVisible="{Binding HasAverage}">
@@ -109,7 +109,7 @@
 
                                         <Grid Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
                                               HeightRequest="3" Margin="0,7,0,0">
-                                            <Border BackgroundColor="{StaticResource SurfaceRaised}"
+                                            <Border BackgroundColor="{DynamicResource SurfaceRaised}"
                                                     StrokeThickness="0"
                                                     StrokeShape="RoundRectangle 2" />
                                             <Border BackgroundColor="{Binding AccentColor}"
@@ -231,7 +231,7 @@
                             </Border.GestureRecognizers>
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ShowUniqueJewels}" Value="False">
-                                    <Setter Property="BackgroundColor" Value="{StaticResource SurfaceSunken}" />
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceSunken}" />
                                     <Setter Property="Opacity" Value="0.72" />
                                 </DataTrigger>
                             </Border.Triggers>
@@ -282,7 +282,7 @@
                                     <Style TargetType="Border" BasedOn="{StaticResource Card}">
                                         <Style.Triggers>
                                             <DataTrigger TargetType="Border" Binding="{Binding IsCrafted}" Value="True">
-                                                <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -306,7 +306,7 @@
                                         <Label Text="{Binding RankText}"
                                                FontFamily="Segoe UI Semibold"
                                                FontSize="13"
-                                               TextColor="{StaticResource TextFaint}"
+                                               TextColor="{DynamicResource TextFaint}"
                                                HorizontalTextAlignment="Center" />
                                     </VerticalStackLayout>
 
@@ -317,7 +317,7 @@
                                                     <Border Style="{StaticResource ChipAccent}" Margin="0,0,5,5">
                                                         <Label Text="{Binding Label}"
                                                                Style="{StaticResource ChipLabel}"
-                                                               TextColor="{StaticResource TextPrimary}"
+                                                               TextColor="{DynamicResource TextPrimary}"
                                                                FontSize="14.5" />
                                                     </Border>
                                                 </DataTemplate>
@@ -351,14 +351,14 @@
                                             <Label Text="·" Style="{StaticResource Caption}" FontSize="13" VerticalOptions="Center" />
                                             <Label Text="{Binding BuildsText}" Style="{StaticResource Caption}" FontSize="13" VerticalOptions="Center" />
                                             <Border Style="{StaticResource ChipAccent}" Padding="6,1" IsVisible="{Binding HasEffect}">
-                                                <Label Text="{Binding EffectText}" Style="{StaticResource ChipLabel}" FontSize="11.5" TextColor="{StaticResource Accent}" />
+                                                <Label Text="{Binding EffectText}" Style="{StaticResource ChipLabel}" FontSize="11.5" TextColor="{DynamicResource Accent}" />
                                             </Border>
                                         </HorizontalStackLayout>
 
                                         <Label Text="{Binding GrantText}"
                                                Style="{StaticResource Caption}"
                                                FontSize="13"
-                                               TextColor="{StaticResource TextFaint}"
+                                               TextColor="{DynamicResource TextFaint}"
                                                IsVisible="{Binding HasGrant}" />
                                     </VerticalStackLayout>
 
@@ -366,7 +366,7 @@
                                         <Label Text="{Binding PercentText}"
                                                FontFamily="Segoe UI Semibold"
                                                FontSize="26"
-                                               TextColor="{StaticResource Accent}"
+                                               TextColor="{DynamicResource Accent}"
                                                HorizontalTextAlignment="End" />
                                         <Label Text="{Binding PercentCaption}"
                                                Style="{StaticResource Caption}"
@@ -376,7 +376,7 @@
 
                                     <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
                                           HeightRequest="3" Margin="0,10,0,0">
-                                        <Border BackgroundColor="{StaticResource SurfaceRaised}"
+                                        <Border BackgroundColor="{DynamicResource SurfaceRaised}"
                                                 StrokeThickness="0"
                                                 StrokeShape="RoundRectangle 2" />
                                         <Border BackgroundColor="{Binding AccentColor}"
@@ -396,9 +396,9 @@
                                                 IsVisible="{Binding HasTopBuildClassImage}">
                                             <Image Source="{Binding TopBuildClassImage}" Aspect="AspectFill" />
                                         </Border>
-                                        <Label Text="{Binding TopBuildClassText}" Style="{StaticResource Caption}" FontSize="13" TextColor="{StaticResource TextFaint}" VerticalOptions="Center" />
+                                        <Label Text="{Binding TopBuildClassText}" Style="{StaticResource Caption}" FontSize="13" TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
                                         <Label Text="·" Style="{StaticResource Caption}" FontSize="13" VerticalOptions="Center" />
-                                        <Label Text="{Binding AverageDpsText}" Style="{StaticResource Caption}" FontSize="13" TextColor="{StaticResource AccentDeep}" VerticalOptions="Center" />
+                                        <Label Text="{Binding AverageDpsText}" Style="{StaticResource Caption}" FontSize="13" TextColor="{DynamicResource AccentDeep}" VerticalOptions="Center" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </Border>
@@ -435,15 +435,15 @@
                     <VerticalStackLayout Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Text="GLOBAL LEADER" Style="{StaticResource Micro}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="&#xE734;" Style="{StaticResource GlyphSmall}" TextColor="{StaticResource Accent}" FontSize="13" />
+                            <Label Grid.Column="1" Text="&#xE734;" Style="{StaticResource GlyphSmall}" TextColor="{DynamicResource Accent}" FontSize="13" />
                         </Grid>
                         <Label Text="{Binding GlobalLeaderLabel}" Style="{StaticResource BodyStrong}" FontSize="17" LineBreakMode="WordWrap" MaxLines="2" />
                         <HorizontalStackLayout Spacing="8">
-                            <Label Text="{Binding GlobalLeaderValue}" FontFamily="Segoe UI Semibold" FontSize="34" TextColor="{StaticResource Accent}" />
+                            <Label Text="{Binding GlobalLeaderValue}" FontFamily="Segoe UI Semibold" FontSize="34" TextColor="{DynamicResource Accent}" />
                             <Label Text="{Binding GlobalLeaderCaption}" Style="{StaticResource Caption}" VerticalOptions="End" Margin="0,0,0,5" LineBreakMode="WordWrap" MaxLines="2" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout Spacing="5">
-                            <Label Text="&#xE734;" Style="{StaticResource GlyphSmall}" FontSize="11.5" TextColor="{StaticResource AccentDeep}" VerticalOptions="Center" />
+                            <Label Text="&#xE734;" Style="{StaticResource GlyphSmall}" FontSize="11.5" TextColor="{DynamicResource AccentDeep}" VerticalOptions="Center" />
                             <Label Text="{Binding GlobalLeaderBuild}" Style="{StaticResource Caption}" FontSize="12.5" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
@@ -454,7 +454,7 @@
                         <Label Text="COVERAGE" Style="{StaticResource Micro}" />
                         <Label Text="{Binding CoverageText}" Style="{StaticResource Body}" FontSize="15" />
                         <ProgressBar Progress="{Binding CoverageProgress}" />
-                        <BoxView Color="{StaticResource BorderSoft}" Margin="0,2" />
+                        <BoxView Color="{DynamicResource BorderSoft}" Margin="0,2" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                             <VerticalStackLayout Spacing="1">
                                 <Label Text="{Binding SampledBuildsText}" Style="{StaticResource StatValue}" FontSize="22" />
@@ -483,7 +483,7 @@
                                FontSize="14.5" LineBreakMode="TailTruncation" MaxLines="2" />
 
                         <Label Text="{Binding CraftLevelText}" Style="{StaticResource Caption}"
-                               FontSize="12" TextColor="{StaticResource TextMuted}" Margin="0,-4,0,0" />
+                               FontSize="12" TextColor="{DynamicResource TextMuted}" Margin="0,-4,0,0" />
 
                         <FlexLayout Direction="Row" Wrap="Wrap"
                                     BindableLayout.ItemsSource="{Binding CraftTags}"
@@ -521,15 +521,15 @@
                                                        FontSize="14" HorizontalTextAlignment="End" />
                                             </Grid>
                                             <Grid HeightRequest="3">
-                                                <Border BackgroundColor="{StaticResource SurfaceRaised}"
+                                                <Border BackgroundColor="{DynamicResource SurfaceRaised}"
                                                         StrokeThickness="0" StrokeShape="RoundRectangle 2" />
-                                                <Border BackgroundColor="{StaticResource Accent}"
+                                                <Border BackgroundColor="{DynamicResource Accent}"
                                                         StrokeThickness="0" StrokeShape="RoundRectangle 2"
                                                         HorizontalOptions="Start"
                                                         WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=180}" />
                                             </Grid>
                                             <Label Text="{Binding Note}" Style="{StaticResource Caption}" FontSize="11.5"
-                                                   TextColor="{StaticResource TextMuted}" />
+                                                   TextColor="{DynamicResource TextMuted}" />
                                         </VerticalStackLayout>
                                     </Border>
                                 </DataTemplate>
@@ -537,14 +537,14 @@
                         </VerticalStackLayout>
 
                         <Label Text="{Binding CraftPoolText}" Style="{StaticResource Caption}" FontSize="11.5"
-                               TextColor="{StaticResource TextMuted}" LineBreakMode="WordWrap" />
+                               TextColor="{DynamicResource TextMuted}" LineBreakMode="WordWrap" />
 
                         <Label Text="{Binding CraftEndgameText}" Style="{StaticResource Caption}" FontSize="11.5"
-                               TextColor="{StaticResource TextMuted}" LineBreakMode="WordWrap"
+                               TextColor="{DynamicResource TextMuted}" LineBreakMode="WordWrap"
                                Margin="0,-4,0,0" />
 
                         <Label Text="Odds come from the game's spawn weights. Prices are placeholders in Theming/CurrencyPrices.cs."
-                               Style="{StaticResource Caption}" FontSize="11.5" TextColor="{StaticResource TextMuted}"
+                               Style="{StaticResource Caption}" FontSize="11.5" TextColor="{DynamicResource TextMuted}"
                                LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
                 </Border>

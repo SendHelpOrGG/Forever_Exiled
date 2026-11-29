@@ -22,8 +22,8 @@
                                 ItemsSource="{Binding LeagueNames}"
                                 SelectedItem="{Binding SelectedLeagueName}"
                                 Title="Select a league"
-                                TextColor="{StaticResource TextPrimary}"
-                                BackgroundColor="{StaticResource SurfaceSunken}"
+                                TextColor="{DynamicResource TextPrimary}"
+                                BackgroundColor="{DynamicResource SurfaceSunken}"
                                 WidthRequest="280"
                                 HorizontalOptions="Start" />
                     </Grid>
@@ -92,7 +92,7 @@
                         <Label Text="Quick reads the ladder once and ranks each skill on the rows that request returned. Full asks poe.ninja again for every skill: slower, but each skill is ranked on more of its own builds."
                                Style="{StaticResource Caption}"
                                FontSize="12.5"
-                               TextColor="{StaticResource TextMuted}"
+                               TextColor="{DynamicResource TextMuted}"
                                LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
 
@@ -146,6 +146,48 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- ========================== Appearance ========================== -->
+            <Border Style="{StaticResource Card}" Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="APPEARANCE" Style="{StaticResource Micro}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding SettingsThemeText}" Style="{StaticResource Caption}" />
+                    </Grid>
+
+                    <Label Text="One layout, eleven palettes. The whole app changes with it — chrome, values, bars, status — and the choice is saved with the rest of the settings."
+                           Style="{StaticResource Caption}"
+                           FontSize="13"
+                           LineBreakMode="WordWrap" />
+
+                    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
+                                BindableLayout.ItemsSource="{Binding ThemeOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ThemeTile}"
+                                        Margin="0,0,8,8"
+                                        Stroke="{Binding StrokeColor}"
+                                        StrokeThickness="{Binding StrokeWidth}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Command}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="7">
+                                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="3">
+                                            <BoxView Style="{StaticResource ThemeSwatch}" Color="{Binding Field0}" />
+                                            <BoxView Grid.Column="1" Style="{StaticResource ThemeSwatch}" Color="{Binding Field1}" />
+                                            <BoxView Grid.Column="2" Style="{StaticResource ThemeSwatch}" Color="{Binding Field2}" />
+                                            <BoxView Grid.Column="3" Style="{StaticResource ThemeSwatch}" Color="{Binding Field3}" />
+                                            <BoxView Grid.Column="4" Style="{StaticResource ThemeSwatch}" Color="{Binding Field4}" />
+                                        </Grid>
+                                        <Label Text="{Binding Label}" Style="{StaticResource Title}" />
+                                        <Label Text="{Binding Tag}" Style="{StaticResource Caption}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+
             <!-- ============================ Storage ============================ -->
             <Border Style="{StaticResource Card}" Padding="16">
                 <VerticalStackLayout Spacing="12">
@@ -191,8 +233,8 @@
 
             <Border Style="{StaticResource CardSunken}" Padding="12" IsVisible="{Binding HasError}">
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="LAST ERROR" Style="{StaticResource Micro}" TextColor="{StaticResource Danger}" />
-                    <Label Text="{Binding LastError}" Style="{StaticResource Caption}" FontSize="13" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
+                    <Label Text="LAST ERROR" Style="{StaticResource Micro}" TextColor="{DynamicResource Danger}" />
+                    <Label Text="{Binding LastError}" Style="{StaticResource Caption}" FontSize="13" TextColor="{DynamicResource Danger}" LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

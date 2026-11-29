@@ -170,16 +170,50 @@ Surfaces are translucent: the page is a lit room (three soft coloured lights ove
 fixed behind the content) and the cards are glass over it - a diagonal gradient at ~70% opacity,
 a backdrop blur, a 1px highlight along the top edge and a soft drop shadow. Controls are outlined
 objects with their own gradient and a shadow, buttons lift a pixel and brighten on hover, pills
-glow green when selected, and lists rise into place 10px with a short fade. The MAUI themes carry
-the same treatment through `Themes/Colors.xaml` (gradient brushes for cards, panels, page and
-buttons) and `Themes/Styles.xaml` (shadowed gradient cards, outlined gradient buttons), with
-`Behaviors/RiseOnLoadBehavior.cs` for the entrance animation.
+glow green when selected, and lists rise into place 10px with a short fade. The MAUI app carries
+the same treatment through a palette dictionary built in code (gradient brushes for cards, panels,
+page and buttons) and `Themes/Styles.xaml` (shadowed gradient cards, outlined gradient buttons),
+with `Behaviors/RiseOnLoadBehavior.cs` for the entrance animation.
 
 Every skill, cluster jewel and class is identified by its real in-game artwork rather than a
 label, so the interface reads as pictures with captions rather than text with decorations.
 Class art is never a thumbnail inside a line of text: it gets the same tile footprint as the
 skill gem it sits next to (40px in the rail, 30px in the ladder table, 78px in the skill
 header), so a row reads as two pictures and a caption.
+
+### Eleven palettes
+
+The look is one layout with eleven palettes behind it: the green the app has always worn, and the
+ten the design study draws — crimson, violet, azure, cyan, noir, neon, ember, rose gold, honey,
+steel. They are picked in **Settings → Appearance**, where each swatch shows the palette's own
+field, panel, accent, gold and modifier before you commit to it.
+
+A palette is stated once, as nineteen tokens (field, panel, two line tints, four accent steps, an
+ink for type on the accent, the secondaries, four type levels), and everything else is derived from
+it: four surfaces, three line weights, glass, the scrim, the top-edge highlight and the eight
+gradients the depth pass is built on. So a hue change cannot leave a card, a bar or a shadow on the
+old palette — there is nowhere for one to be left.
+
+Switching is live. The XAML layer names no colour: every colour and brush it asks for is a
+`DynamicResource`, and `Theming/ThemeManager` swaps the palette dictionary at index 0 of the
+application's merged dictionaries. The window repaints in place — no view is rebuilt, no selection
+is lost, no flicker — and the choice is written to `settings.json` next to the other preferences,
+so the app opens in it next time. The saved palette is installed in `App`'s constructor, before the
+first page exists, which is why there is no flash of the default green on launch.
+
+Two things do not follow the palette, on purpose. **Meaning** does not move with the theme: a cold
+skill is cold, a rare name is yellow, a large cluster jewel is gold, a failure is red, in all
+eleven. And **PoE's own art** does not: the item tooltip keeps the game's rarity language, because
+recolouring it would cost the reader a signal they already know.
+
+The token table is generated — `tools/make_theme_tokens.py` reads the study's `designs.css` and
+writes `Theming/ThemeTokens.g.cs` — so the palettes the app ships and the palettes the study shows
+cannot drift apart. `tools/check_themes.py` holds the rest: that every declared key is built and
+every built key declared (a declared-but-unbuilt key is a control that paints transparent), that
+type, muted type, the accent and dark ink on an accent fill clear their contrast floors in all
+eleven, that the palettes are genuinely eleven different looks, that no view reaches for a palette
+colour with `StaticResource` (which would keep the old palette after a switch) or hard-codes a
+colour, and that the wiring — settings, startup, picker, active swatch — is connected.
 
 **Builds sampled per skill is the tracked set.** Choose 20 in Settings and SYNC tracks the twenty
 highest-DPS builds of every skill - not a fixed forty - so the badge on the hero card reads
@@ -553,8 +587,10 @@ python3 tools/verify_parsers.py   # executable spec: builds real wire-format pay
                                   # JSON) and asserts decoding, DPS parsing, jewel parsing
                                   # and aggregation match the C# logic
 python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar
-python3 tools/check_xaml.py       # validates XAML: StaticResource keys, binding paths,
-                                  # command names and image references against the C#
+python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths, command
+                                  # names and image references against the C#
+python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen
+                                  # colours, and that switching them is actually wired up
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
 ```
 

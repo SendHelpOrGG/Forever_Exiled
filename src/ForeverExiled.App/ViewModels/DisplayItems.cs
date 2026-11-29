@@ -517,3 +517,64 @@ public sealed class LeaderItem
 
     public bool HasImage { get; }
 }
+
+/// <summary>
+/// One entry in the appearance picker: the palette's name, the phrase the study gives it, and the
+/// first five colours it is built from, which is enough to recognise a palette without applying it.
+/// The stroke follows the selection and, when selected, takes the palette's own accent — so the
+/// active swatch is doing the advertising rather than a separate "selected" colour.
+/// </summary>
+public sealed partial class ThemeOptionItem : ObservableObject
+{
+    private static Color RestingStroke => ThemeCatalog.Hairline;
+
+    public ThemeOptionItem(ThemeTokens tokens, Action<ThemeOptionItem> onSelected)
+    {
+        Key = tokens.Id;
+        Label = tokens.Label;
+        Tag = tokens.Tag;
+        Accent = Color.FromArgb(tokens.Accent);
+        FieldColors = new[]
+        {
+            Color.FromArgb(tokens.Bg),
+            Color.FromArgb(tokens.Panel),
+            Color.FromArgb(tokens.Accent),
+            Color.FromArgb(tokens.Gold),
+            Color.FromArgb(tokens.Mod),
+        };
+        Command = new RelayCommand(() => onSelected(this));
+    }
+
+    public string Key { get; }
+
+    public string Label { get; }
+
+    public string Tag { get; }
+
+    /// <summary>The palette's accent, shown as the swatch bar's third chip and as the selected stroke.</summary>
+    public Color Accent { get; }
+
+    /// <summary>Field, panel, accent, gold, modifier — the five colours that read as this palette.</summary>
+    public IReadOnlyList<Color> FieldColors { get; }
+
+    public Color Field0 => FieldColors[0];
+
+    public Color Field1 => FieldColors[1];
+
+    public Color Field2 => FieldColors[2];
+
+    public Color Field3 => FieldColors[3];
+
+    public Color Field4 => FieldColors[4];
+
+    public RelayCommand Command { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StrokeColor))]
+    [NotifyPropertyChangedFor(nameof(StrokeWidth))]
+    private bool _isSelected;
+
+    public Color StrokeColor => IsSelected ? Accent : RestingStroke;
+
+    public double StrokeWidth => IsSelected ? 1.6 : 1;
+}

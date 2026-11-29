@@ -67,6 +67,22 @@ def collect_csharp_symbols() -> tuple[set[str], set[str]]:
     return properties, commands
 
 
+def collect_theme_keys() -> set[str]:
+    """The palettes are built in C# (Theming/ThemeCatalog.cs), so their keys are not x:Key anywhere:
+    read the three declared lists instead. Missing one here would let a view ask for a colour that
+    no palette defines — a silent transparent control at runtime."""
+    path = APP / "Theming" / "ThemeCatalog.cs"
+    if not path.exists():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    keys: set[str] = set()
+    for name in ("ColorKeys", "BrushKeys", "GradientKeys"):
+        block = re.search(name + r"\s*=\s*\{(.*?)\};", text, re.S)
+        if block:
+            keys.update(re.findall(r'"([A-Za-z]\w*)"', block.group(1)))
+    return keys
+
+
 def collect_resources() -> set[str]:
     keys: set[str] = set()
     for path in APP.rglob("*.xaml"):
@@ -114,10 +130,12 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
         for attribute, value in element.attrib.items():
             attribute_name = strip_ns(attribute)
 
-            # 2. static resources
-            for key in re.findall(r"\{StaticResource\s+([^\}]+)\}", value):
-                if key.strip() not in keys:
-                    fail(f"{relative}:{tag} {attribute_name}: unknown StaticResource '{key.strip()}'")
+            # 2. resources — both kinds. A palette colour is a DynamicResource (so a theme change
+            #    repaints it); a style is a StaticResource. Either way the key has to exist.
+            for kind in ("StaticResource", "DynamicResource"):
+                for key in re.findall(r"\{" + kind + r"\s+([^\}]+)\}", value):
+                    if key.strip() not in keys:
+                        fail(f"{relative}:{tag} {attribute_name}: unknown {kind} '{key.strip()}'")
 
             # 3./4. bindings
             for expression in re.findall(r"\{Binding([^\}]*)\}", value):
@@ -180,7 +198,7 @@ def check_custom_prefixes(properties: set[str], commands: set[str], keys: set[st
 
 def main() -> int:
     properties, commands = collect_csharp_symbols()
-    keys = collect_resources()
+    keys = collect_resources() | collect_theme_keys()
 
     for path in sorted(APP.rglob("*.xaml")):
         check_file(path, keys, properties, commands)
