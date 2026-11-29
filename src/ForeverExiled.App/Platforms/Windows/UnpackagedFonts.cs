@@ -51,14 +51,11 @@ internal static class UnpackagedFonts
     {
         // "Font" is the key MAUI's own handlers use for the family, so appending runs after their
         // mapping — on first layout and on every change after it.
-        LabelHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
-        {
-            if (handler.PlatformView is TextBlock block && TryResolve(view.Font, out var family))
-            {
-                block.FontFamily = family;
-                ApplyRuns(block, family);
-            }
-        });
+        LabelHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), ApplyLabelFamily);
+
+        // text is mapped after font, and a formatted label rebuilds its inlines when it is: mapping
+        // text as well is what keeps the runs' families from reverting to the ones that cannot load
+        LabelHandler.Mapper.AppendToMapping(nameof(ILabel.Text), ApplyLabelFamily);
 
         ButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
         {
@@ -72,6 +69,15 @@ internal static class UnpackagedFonts
         });
     }
 
+    private static void ApplyLabelFamily(ILabelHandler handler, ILabel view)
+    {
+        if (handler.PlatformView is TextBlock block && TryResolve(view.Font, out var family))
+        {
+            block.FontFamily = family;
+            ApplyRuns(block, family);
+        }
+    }
+
     /// <summary>
     /// Spans in a formatted label are mapped one by one, so each run carries its own family. A run
     /// that names one of the app's faces gets the bare form too; one that names nothing follows the
@@ -79,7 +85,8 @@ internal static class UnpackagedFonts
     /// </summary>
     private static void ApplyRuns(TextBlock block, FontFamily family)
     {
-        if (block.Inlines is not { Count: > 0 } inlines)
+        var inlines = block.Inlines;
+        if (inlines is null || inlines.Count == 0)
         {
             return;
         }
@@ -91,14 +98,27 @@ internal static class UnpackagedFonts
                 continue;
             }
 
-            var source = run.FontFamily?.Source ?? string.Empty;
-            var face = FaceByFamily.FirstOrDefault(
-                pair => source.Contains(pair.Value, StringComparison.OrdinalIgnoreCase));
-
-            run.FontFamily = face.Key is not null
-                ? new FontFamily($"{face.Value}#{face.Key}")
-                : family;
+            run.FontFamily = NamedFace(run.FontFamily?.Source) ?? family;
         }
+    }
+
+    /// <summary>The bare form for a family whose source names one of the app's files, if it does.</summary>
+    private static FontFamily? NamedFace(string? source)
+    {
+        if (string.IsNullOrEmpty(source))
+        {
+            return null;
+        }
+
+        foreach (var face in FaceByFamily)
+        {
+            if (source.Contains(face.Value, StringComparison.OrdinalIgnoreCase))
+            {
+                return new FontFamily($"{face.Value}#{face.Key}");
+            }
+        }
+
+        return null;
     }
 
     private static bool TryResolve(Font font, out FontFamily family)
