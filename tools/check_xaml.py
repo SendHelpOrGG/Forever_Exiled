@@ -346,6 +346,15 @@ def check_fonts() -> None:
             fail(f"Resources/Fonts/{file}: says its family is \"{declared}\", but the app asks for "
                  f"\"{alias}\" — the platform matches the name after the #, so nothing would render")
 
+    # the picker must not go back to a wrapped FlexLayout: its lines size themselves from the
+    # container, so the 34px tiles were arranged about 13px tall and drew as arches with no bottom
+    # edge. controls:WrapPanel measures every child and arranges it at that size.
+    panel = APP / "Views" / "PanelView.xaml"
+    if panel.exists() and 'Wrap="Wrap"' in panel.read_text(encoding="utf-8"):
+        fail("PanelView.xaml: a wrapped FlexLayout is back — its line height comes from the "
+             "container, which squashes fixed-size children (the 34px pick tiles rendered 13px "
+             "tall). Use controls:WrapPanel, which arranges each child at its own measured size")
+
     # a wrapped FlexLayout stretches its items across the line's cross axis by default, and MAUI
     # computes that cross size by dividing the container among the lines - so a 34px tile in a
     # three-line wrap was arranged about 13px tall: the stroke showed as an arch with no bottom and

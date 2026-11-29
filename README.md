@@ -269,6 +269,15 @@ and laid out in the study's tiles — a 34px rounded square with 26px of art fit
 cropped, the chosen one first. It wraps rather than running off the panel or stopping at eight: it is
 the only way to reach another skill, so a shorter row would be a shorter app.
 
+The wrapping is `Views/Controls/WrapPanel`, not a `FlexLayout`. A flex line's cross size comes from
+the container rather than from its children, so the 34px tiles were arranged about 13px tall and drew
+as arches with no bottom edge — the stroke was clipped to the box they were actually given, and every
+gem looked chopped. Pinning `AlignItems` and `AlignContent` to `Start` did not change it, which is the
+tell that the flex algorithm, not the alignment, was deciding. `WrapPanel` measures each child with
+the available width and unconstrained height, breaks the line when the next child does not fit, and
+arranges every child at the size it asked for; its own height is the sum of the lines it produced.
+`tools/check_xaml.py` fails if a wrapped `FlexLayout` reappears in the panel.
+
 The frame is four files: `Views/MainPage.xaml` (the plate, the bar and the footer),
 `Themes/Atrium.xaml` (the kit — titles, caps, stat values, chips, cards, the panel, the settings
 rows), `Views/ClusterView.xaml` (kicker, size chips, the skill's title row, the three numbers, the

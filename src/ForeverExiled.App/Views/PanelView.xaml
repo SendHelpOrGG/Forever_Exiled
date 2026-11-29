@@ -39,14 +39,14 @@
                             </Label.FormattedText>
                         </Label>
 
-                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start" Margin="0,3,0,0"
+                        <controls:WrapPanel ColumnSpacing="10" Margin="0,3,0,0"
                             BindableLayout.ItemsSource="{Binding PickedCombo.Chips}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <Label Text="{Binding Label}" Style="{StaticResource ANotableBig}" Margin="0,0,10,0" />
+                                    <Label Text="{Binding Label}" Style="{StaticResource ANotableBig}" />
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
-                        </FlexLayout>
+                        </controls:WrapPanel>
 
                         <Label Text="{Binding PickedCombo.ModLine}" Style="{StaticResource AModBig}"
                             IsVisible="{Binding PickedCombo.HasModLine}" />
@@ -73,11 +73,11 @@
                 </Border>
 
                 <!-- ========================= the skill picker ========================= -->
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start" Margin="0,2,0,0"
+                <controls:WrapPanel RowSpacing="6" ColumnSpacing="6" Margin="0,2,0,0"
                     BindableLayout.ItemsSource="{Binding PickSkills}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource APick}" Margin="0,0,6,6">
+                            <Border Style="{StaticResource APick}">
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
@@ -100,7 +100,7 @@
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
-                </FlexLayout>
+                </controls:WrapPanel>
 
                 <!-- ====================== the notables ranking ======================== -->
                 <Label Text="MOST USED NOTABLES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
@@ -155,12 +155,11 @@
                         ToolTipProperties.Text="{Binding UniquesCaption}" />
                 </Grid>
 
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
-                    AlignContent="Start" IsVisible="{Binding ShowUniqueJewels}"
+                <controls:WrapPanel RowSpacing="5" ColumnSpacing="5" IsVisible="{Binding ShowUniqueJewels}"
                     BindableLayout.ItemsSource="{Binding UniqueCombos}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Border Padding="8,2" Margin="0,0,5,5"
+                            <Border Padding="8,2"
                                 Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
                                 BackgroundColor="{DynamicResource GlassHi}">
                                 <Border.StrokeShape>
@@ -181,7 +180,7 @@
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
-                </FlexLayout>
+                </controls:WrapPanel>
 
                 <!-- ========================== crafting routes ========================= -->
                 <Label Text="CRAFTING — 3 ROUTES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
