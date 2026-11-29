@@ -300,6 +300,21 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _selectedSkillSampleText = string.Empty;
 
+    /// <summary>
+    /// The gem's own tags, in the game's order — Cold · Spell · Channelling · AoE — from the table
+    /// in GemTags. Empty when the table does not know the gem, which is what the line falls back to.
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedSkillTags = string.Empty;
+
+    /// <summary>
+    /// The study's byline: the damage type, then the tags. "LIGHTNING damage · Attack · Melee ·
+    /// Strike · Duration · Lightning · Chaining" — the study draws exactly this line under the
+    /// title, and the sample counts moved to the BUILDS tooltip so the tags could have their place.
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedSkillSubLine = string.Empty;
+
     [ObservableProperty]
     private Color _selectedSkillAccent = Colors.Gray;
 

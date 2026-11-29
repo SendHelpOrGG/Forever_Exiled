@@ -156,6 +156,13 @@ function kickerHtml() {
     profile ? ` · ${profile.sampledBuilds} sampled build${profile.sampledBuilds === 1 ? '' : 's'}` : ''}</p>`;
 }
 
+// A gem's tags, in the game's order, from the table tools/build_gem_tags.py writes for both the app
+// and this preview - so the byline under the title cannot say one thing here and another in the app.
+function tagsOfGem(name) {
+  const table = (typeof window !== 'undefined' && window.GEM_TAGS) || {};
+  return table[name] || [];
+}
+
 function titleHtml() {
   const skill = selectedSkillStat();
   if (!skill) return '';
@@ -177,8 +184,9 @@ function titleHtml() {
     ${gem ? `<img class="a-gem" src="${gem}" alt="">` : ''}
     <div class="a-titlebody">
       <h1>${esc(skill.name)}</h1>
-      <p class="a-sub">${esc(skill.damageType || 'Unknown')} damage · ${countText(skill.buildCount)} build${
-        skill.buildCount === 1 ? '' : 's'} on the ladder · ${pctText(skill.popularityPercent)} popularity</p>
+      <p class="a-sub" title="${esc(`${countText(skill.buildCount)} builds on the ladder · ${
+        pctText(skill.popularityPercent)} popularity`)}">${esc(skill.damageType || 'Unknown')} damage${
+        tagsOfGem(skill.name).length ? ' · ' + tagsOfGem(skill.name).map(esc).join(' · ') : ''}</p>
       <div class="a-meta">${char}${classes ? `<span class="a-classrow">${classes}</span>` : ''}</div>
     </div>
   </div>`;

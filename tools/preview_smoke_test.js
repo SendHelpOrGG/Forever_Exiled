@@ -31,6 +31,7 @@ virtualConsole.on('jsdomError', (e) => errors.push('jsdomError: ' + e.message));
 virtualConsole.on('error', (...args) => errors.push('console.error: ' + args.join(' ')));
 
 const html = read('index.html')
+  .replace('<script src="gem-tags.js"></script>', '')
   .replace('<script src="palettes.js"></script>', '')
   .replace('<script src="model.js"></script>', '')
   .replace('<script src="atrium.js"></script>', '');
@@ -61,7 +62,8 @@ window.fetch = (url) => Promise.resolve({
 
 // one program, the way three <script> tags share the page's global scope: jsdom's indirect eval gives
 // each call its own lexical scope, which would hide the model's consts from the views
-window.eval([read('palettes.js'), read('model.js'), read('atrium.js')].join('\n'));
+window.eval([read('gem-tags.js'), read('palettes.js'), read('model.js'),
+  read('atrium.js')].join('\n'));
 
 const q = (s) => document.querySelector(s);
 const qa = (s) => [...document.querySelectorAll(s)];
@@ -105,8 +107,11 @@ const state = () => window.FE_MODEL.state;
   const skill = state().analysis.skills.find((s) => s.name === state().selectedSkill);
   check('the title names the selected skill', txt('.a-titlerow h1') === skill.name, txt('.a-titlerow h1'));
   check('the gem art is the skill\'s own', (q('.a-gem') || {}).src?.includes('assets/gems/'), (q('.a-gem') || {}).src);
-  check('the sub-line states damage, builds and popularity',
-    /damage · .* builds on the ladder · .*% popularity/.test(txt('.a-sub')), txt('.a-sub'));
+  check('the sub-line states damage and the gem\'s tags',
+    /damage · [A-Z]/.test(txt('.a-sub')) && txt('.a-sub').includes(' · '), txt('.a-sub'));
+  check('the sub-line\'s tooltip keeps the builds and popularity',
+    /builds on the ladder · .*% popularity/.test(q('.a-sub').getAttribute('title') || ''),
+    q('.a-sub').getAttribute('title'));
   check('the class chips carry the app\'s portrait art', qa('.a-classrow .a-cls').length > 0 &&
     /assets\/asc\/.+\.jpg/.test(q('.a-cls img')?.getAttribute('src') || ''), qa('.a-classrow .a-cls').length + ' classes');
 

@@ -147,6 +147,20 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                 problems.append(f"{mapping}: never builds the 'file#family' form unpackaged Windows "
                                 f"resolves (the ms-appx URI does not load there)")
 
+    # the byline under a skill's title is the gem's tags, not a count of builds: the study prints
+    # "${damage} damage · ${tags}" and the app has to print the same thing from the same table
+    core = "src/ForeverExiled.Core/ForeverExiled.Core.csproj"
+    tags_file = "src/ForeverExiled.Core/Resources/gem-tags.json"
+    byline = "src/ForeverExiled.App/ViewModels/MainViewModel.Clusters.cs"
+    if core in sources and 'Resources/gem-tags.json' not in sources[core]:
+        problems.append(f"{core}: Resources/gem-tags.json is not an <EmbeddedResource>, so GemTags "
+                        f"loads nothing and every gem loses its tags")
+    if not (ROOT / tags_file).exists():
+        problems.append(f"{tags_file}: missing - run python3 tools/build_gem_tags.py")
+    if byline in sources and "GemTags.Line(" not in sources[byline]:
+        problems.append(f"{byline}: never asks GemTags for the selected gem's tags - the byline "
+                        f"would fall back to something other than the gem's own line")
+
     # MAUI's Windows CharacterSpacing conversion assumes a 16px em (pt * 0.0624), so a stylesheet's
     # em value has to be applied on the platform control instead of passed through the property
     tracking = "src/ForeverExiled.App/Platforms/Windows/EmCharacterSpacing.cs"

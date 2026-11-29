@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources/demo-snapshot.json" />
+    <EmbeddedResource Include="Resources/gem-tags.json" />
   </ItemGroup>
 
 </Project>

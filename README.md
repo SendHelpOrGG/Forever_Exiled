@@ -356,6 +356,23 @@ Sampling walks *down* a skill's list: a pass reads whichever tracked builds are 
 partial run tops itself up ("12 of 20" → "20 of 20") and stays put only when there is genuinely
 nothing left. "Finished" now means "every build it tracks has been read", not "at least one has".
 
+**The byline under a skill's name is the gem's tags.** The study draws
+`${damage} damage · ${tags}` there — "Cold damage · Cold · Spell · Channelling · AoE · Duration ·
+Projectile · Orb" for Winter Orb — and for a while the app put the sample counts in that slot
+instead, which read as a caption about the analysis where the design has a property of the gem. The
+tags are data: a keyword rule would give Winter Orb its damage type and its area and never reach
+Channelling, Duration, Projectile or Orb, and one plausible-but-wrong tag is worse than an empty
+line. So `tools/build_gem_tags.py` extracts each gem's own `tagString` from PathOfBuilding's
+`src/Data/Gems.lua` — 561 active skill gems, transfigured variants included, support gems dropped —
+and writes it twice, to `src/ForeverExiled.Core/Resources/gem-tags.json` (embedded, read by
+`Core.Analysis.GemTags`) and `preview/gem-tags.js` (read by the 8080 preview), so the app and its
+mirror cannot disagree about a gem. `GemTags` matches by exact name first; a variant newer than the
+table falls back to its base gem rather than to nothing, and a gem the table has never heard of
+shows the damage type alone. The counts that used to sit in the byline moved to the BUILDS stat's
+tooltip, where they qualify the number they are about. `tools/build_gem_tags.py --check` fails if the
+two copies drift, and `tools/check_csharp.py` fails if the resource stops being embedded or the view
+model stops asking for the tags.
+
 Each skill row carries **two** numbers: the peak DPS of its best build (the figure the site's own
 column shows, and what "by DPS" sorts on) and the average across the page of builds beside it. When
 the site publishes nothing for a skill - some Vaal variants are measured under the gem they are

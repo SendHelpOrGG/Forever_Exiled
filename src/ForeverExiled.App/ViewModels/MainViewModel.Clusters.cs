@@ -120,6 +120,13 @@ public partial class MainViewModel
         SelectedSkillPeakDps = DpsFormatter.Format(skill.Stat.PeakDps);
         SelectedSkillDamageType = skill.Stat.DamageType.ToUpperInvariant();
         SelectedSkillAccent = skill.AccentColor;
+        SelectedSkillTags = GemTags.Line(skill.Name);
+
+        // the byline is the study's: the damage type, then the gem's tags. A gem the table does not
+        // know shows the damage type alone rather than an empty tail.
+        SelectedSkillSubLine = SelectedSkillTags.Length > 0
+            ? $"{SelectedSkillDamageType} damage · {SelectedSkillTags}"
+            : $"{SelectedSkillDamageType} damage";
 
         var profile = _analysis.FindProfile(skill.Name);
 
@@ -157,6 +164,8 @@ public partial class MainViewModel
         SelectedSkillPeakDps = "–";
         SelectedSkillDamageType = string.Empty;
         SelectedSkillSampleText = string.Empty;
+        SelectedSkillTags = string.Empty;
+        SelectedSkillSubLine = string.Empty;
         CanAnalyze = false;
         Combos = Array.Empty<ComboItem>();
         SelectCraftCombo(null);

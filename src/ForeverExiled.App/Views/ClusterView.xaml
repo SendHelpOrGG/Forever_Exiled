@@ -86,15 +86,9 @@
 
             <VerticalStackLayout Grid.Column="1" Spacing="2">
                 <Label Text="{Binding SelectedSkillName}" Style="{StaticResource ATitle}" />
-                <Label Style="{StaticResource ASub}">
-                    <Label.FormattedText>
-                        <FormattedString>
-                            <Span Text="{Binding SelectedSkillDamageType}" />
-                            <Span Text=" damage · " />
-                            <Span Text="{Binding SelectedSkillSampleText}" />
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
+                <!-- the damage type, then the gem's own tags, exactly as the study's byline reads -->
+                <Label Text="{Binding SelectedSkillSubLine}" Style="{StaticResource ASub}"
+                    LineBreakMode="WordWrap" />
 
                 <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
                     <!-- the character running the top build -->
@@ -145,7 +139,8 @@
             </VerticalStackLayout>
             <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
             <VerticalStackLayout Spacing="0">
-                <Label Text="BUILDS" Style="{StaticResource AStatLabel}" />
+                <Label Text="BUILDS" Style="{StaticResource AStatLabel}"
+                    ToolTipProperties.Text="{Binding SelectedSkillSampleText}" />
                 <Label Text="{Binding SelectedSkillBuilds}" Style="{StaticResource AStatValue}" />
             </VerticalStackLayout>
         </HorizontalStackLayout>
