@@ -269,7 +269,7 @@
                        Style="{StaticResource ANote}" FontSize="11.5" MaximumWidthRequest="820"
                        LineBreakMode="WordWrap" />
 
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start"
                             Margin="0,14,0,0"
                             BindableLayout.ItemsSource="{Binding ThemeOptions}">
                     <BindableLayout.ItemTemplate>

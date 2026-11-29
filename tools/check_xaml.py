@@ -346,6 +346,25 @@ def check_fonts() -> None:
             fail(f"Resources/Fonts/{file}: says its family is \"{declared}\", but the app asks for "
                  f"\"{alias}\" — the platform matches the name after the #, so nothing would render")
 
+    # a wrapped FlexLayout stretches its items across the line's cross axis by default, and MAUI
+    # computes that cross size by dividing the container among the lines - so a 34px tile in a
+    # three-line wrap was arranged about 13px tall: the stroke showed as an arch with no bottom and
+    # every gem looked chopped. Pinning the cross axis to Start is what CSS does for free.
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"<FlexLayout\b[^>]*?Wrap=\"Wrap\"[^>]*?>", text, re.S):
+            tag = match.group(0)
+            if 'AlignItems="Start"' not in tag:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: wrapped FlexLayout without "
+                     f'AlignItems="Start" — MAUI stretches items to a share of the container, which '
+                     f"squashes fixed-size children (AlignContent=\"Start\" too, for the lines)")
+            if 'AlignContent="Start"' not in tag:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: wrapped FlexLayout without "
+                     f'AlignContent="Start" — the lines get stretched over the container instead of '
+                     f"packing at their own height")
+
     # letter-spacing is stated in em, as the stylesheet states it, and applied as em by
     # Platforms/Windows/EmCharacterSpacing.cs. A pixel value here is the same mistake that made the
     # 46px title 2.9x too tight, so anything past a whole em is a pixel value that slipped back in

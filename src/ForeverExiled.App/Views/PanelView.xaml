@@ -39,7 +39,7 @@
                             </Label.FormattedText>
                         </Label>
 
-                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,3,0,0"
+                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start" Margin="0,3,0,0"
                             BindableLayout.ItemsSource="{Binding PickedCombo.Chips}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
@@ -73,7 +73,7 @@
                 </Border>
 
                 <!-- ========================= the skill picker ========================= -->
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,2,0,0"
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start" Margin="0,2,0,0"
                     BindableLayout.ItemsSource="{Binding PickSkills}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
@@ -94,7 +94,7 @@
                                 </Border.GestureRecognizers>
                                 <Image Source="{Binding GemImage}"
                                     WidthRequest="26" HeightRequest="26"
-                                    Aspect="AspectFit"
+                                    Aspect="AspectFit" Opacity="0.75"
                                     IsVisible="{Binding HasGemImage}"
                                     HorizontalOptions="Center" VerticalOptions="Center" />
                             </Border>
@@ -155,8 +155,8 @@
                         ToolTipProperties.Text="{Binding UniquesCaption}" />
                 </Grid>
 
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start"
-                    IsVisible="{Binding ShowUniqueJewels}"
+                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start"
+                    AlignContent="Start" IsVisible="{Binding ShowUniqueJewels}"
                     BindableLayout.ItemsSource="{Binding UniqueCombos}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
