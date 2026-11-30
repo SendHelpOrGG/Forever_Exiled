@@ -28,7 +28,8 @@ public partial class MainViewModel : ObservableObject
     private SnapshotDocument _snapshot = new();
 
     /// <summary>Which build is running, in the bar beside Settings. Same text as the log's first line.</summary>
-    public string BuildStampText => $"BUILD {BuildInfo.Commit} · {BuildInfo.Built}";
+    public string BuildStampText =>
+        $"BUILD {BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · {BuildInfo.Built}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
