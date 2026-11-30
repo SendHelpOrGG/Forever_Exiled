@@ -115,6 +115,28 @@ public sealed class SnapshotStore
         return path;
     }
 
+    /// <summary>
+    /// Stores a text report beside the raw payloads, for the failures a screenshot cannot explain:
+    /// what a response contained is not visible anywhere else, and a card that quietly falls back to
+    /// the sample is exactly the kind of thing that looks like a bug in the arithmetic.
+    /// </summary>
+    public string SaveDiagnosticText(string name, string text)
+    {
+        var safeName = Sanitize(name);
+        var path = Path.Combine(_root, "diagnostics", $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{safeName}.txt");
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text);
+        }
+        catch (IOException)
+        {
+            return string.Empty;
+        }
+
+        return path;
+    }
+
     public long GetCacheSizeBytes()
     {
         long total = 0;

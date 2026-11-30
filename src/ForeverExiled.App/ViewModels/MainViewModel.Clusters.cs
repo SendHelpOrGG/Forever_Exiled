@@ -200,7 +200,18 @@ public partial class MainViewModel
                 .ReadSkillNotablesAsync(_snapshot, league, card.Name, CancellationToken.None)
                 .ConfigureAwait(true);
 
-            if (filled && string.Equals(SelectedSkill?.Name, card.Name, StringComparison.OrdinalIgnoreCase))
+            if (!filled)
+            {
+                // the card cannot fix this on its own: either the site sent no per-notable counts for
+                // this gem or it sent them in a shape this app does not read yet, and only the response
+                // can say which. What it held is written beside the snapshot as a text report
+                StatusMessage =
+                    $"{card.Name}: poe.ninja sent no notables this app recognises, so the card stays on " +
+                    "the sample. What the response held is in the diagnostics folder.";
+                return;
+            }
+
+            if (string.Equals(SelectedSkill?.Name, card.Name, StringComparison.OrdinalIgnoreCase))
             {
                 RebuildTopNotables();
             }

@@ -2011,9 +2011,63 @@ public static class NotableWeights
         return sizes.ToArray();
     }
 
-    /// <summary>True when the name is a cluster-jewel notable this table knows.</summary>
-    public static bool Knows(string? notable) =>
-        notable is not null && Weights.ContainsKey(notable.Trim());
+    /// <summary>
+    /// True when the name is a cluster-jewel notable this table knows.
+    ///
+    /// A name arrives from two places and they do not agree on spelling: the item text on a character
+    /// page reads "Storm Drinker", while a passive list counted over a ladder may key the same node as
+    /// "storm_drinker", "storm-drinker" or "StormDrinker". Case and separators are noise here, so the
+    /// lookup falls back to a squashed form of both sides - letters and digits only - which is also the
+    /// spelling the card can print without knowing which one arrived.
+    /// </summary>
+    public static bool Knows(string? notable) => Canonical(notable) is not null;
+
+    /// <summary>The table's own spelling of a name, or null when it is not a cluster notable.</summary>
+    public static string? Canonical(string? notable)
+    {
+        if (string.IsNullOrWhiteSpace(notable))
+        {
+            return null;
+        }
+
+        var trimmed = notable.Trim();
+        if (Weights.ContainsKey(trimmed))
+        {
+            return trimmed;
+        }
+
+        var squashed = Squash(trimmed);
+        return squashed.Length > 0 && Squashed.TryGetValue(squashed, out var name) ? name : null;
+    }
+
+    /// <summary>Two names that differ only in case and separators are the same notable.</summary>
+    private static string Squash(string text)
+    {
+        var buffer = new char[text.Length];
+        var length = 0;
+        foreach (var letter in text)
+        {
+            if (char.IsLetterOrDigit(letter))
+            {
+                buffer[length++] = char.ToLowerInvariant(letter);
+            }
+        }
+
+        return new string(buffer, 0, length);
+    }
+
+    private static readonly Lazy<Dictionary<string, string>> SquashedIndex = new(() =>
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var key in Weights.Keys)
+        {
+            map[Squash(key)] = key;
+        }
+
+        return map;
+    });
+
+    private static Dictionary<string, string> Squashed => SquashedIndex.Value;
 
     public static int WeightFor(string? notable, string? tag)
     {

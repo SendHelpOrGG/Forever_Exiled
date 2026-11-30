@@ -107,6 +107,15 @@ character per row to draw it, and neither does this app.
   one request, on the pacer, cached in the snapshot afterwards.
 * The counts carry no size. Which size a notable was rolled on is not part of the aggregate,
   so a surface that has to answer a size chip asks the mod tables (`NotableWeights.SizesFor`).
+* Names inside a passives bucket are not guaranteed to be the item text. The same node can arrive
+  as `Storm Drinker`, `storm_drinker`, `StormDrinker` or `affliction_notable_storm_drinker`, so
+  `LadderNotables.Displayable` reduces all four to the first form and `NotableWeights.Knows`
+  compares case- and separator-insensitively as a second net.
+* When nothing matches, the app writes what the response *did* contain —
+  `diagnostics/<stamp>-ladder-notables-<gem>.txt` (one line per bucket: id, dictionary, entry
+  count, how many were recognised, the first few names) and the raw payload beside it. That file
+  is the only way to tell "the site sent no passives for this query" from "the parser lost the
+  bucket's dictionary", and the card says where to find it.
 
 ## 3. `GET /poe1/api/builds/dictionary/{hash}` → protobuf or NDIC
 

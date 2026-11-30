@@ -55,8 +55,12 @@ public sealed class SyncService
     /// to the sample it happens to hold. The numbers are one search away: the same request the grading
     /// pass makes, on the same pacer, filtered to this gem. It says nothing when the skill already has
     /// them, so calling it on every pick costs one lookup and no request.
+    ///
+    /// The request is pinned to the snapshot's own version when it has one, so the census describes the
+    /// same ladder as the rail beside it rather than today's, and falls back to the league's current
+    /// version only when that one has rotated out from under a stale snapshot.
     /// </summary>
-    /// <returns>True when the skill now has the census; false when the response carried none.</returns>
+    /// <returns>True when the skill now has the census; false when nothing usable came back.</returns>
     public async Task<bool> ReadSkillNotablesAsync(
         SnapshotDocument document,
         LeagueInfo league,
@@ -78,31 +82,111 @@ public sealed class SyncService
             return true;
         }
 
-        var response = await _client.SearchAsync(
-            league,
-            new Dictionary<string, string>(StringComparer.Ordinal) { ["skills"] = skill.Name },
-            cancellationToken).ConfigureAwait(false);
+        var pinned = PinnedToSnapshot(document, league);
+        var response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
 
-        var dictionaries = response.DictionaryHashes.Count > 0
-            ? await _client.GetDictionariesAsync(response, cancellationToken).ConfigureAwait(false)
-            : new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (response is null)
+        {
+            return false;
+        }
 
-        var index = LadderNotables.Read(response, dictionaries, IsClusterNotable);
-        if (!index.HasRows)
+        // a snapshot can outlive the version it was written against, and the site answers an expired
+        // hash with an empty ladder rather than an error; ask again for the league as it stands
+        if (response.Index.Total == 0 && !ReferenceEquals(pinned, league))
         {
             _client.Log?.Invoke(
-                $"ladder notables: nothing in {skill.Name}'s response carried cluster notables, so its " +
-                $"whole-gem ranking stays on the sample. Response: {SearchResponseParser.Describe(response)}");
+                $"ladder notables: version {pinned.Version} returned an empty ladder, asking {league.Version}");
+            pinned = league;
+            response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
+            // "only when the response arrived" matches ReadNotablesResponseAsync: it returns null for
+            // a request that failed rather than for one that answered with nothing
+            if (response is null)
+            {
+                return false;
+            }
+        }
+
+        var index = LadderNotables.Read(response.Index, response.Dictionaries, IsClusterNotable);
+        if (!index.HasRows)
+        {
+            var report = new System.Text.StringBuilder();
+            report.AppendLine($"skill: {skill.Name}");
+            report.AppendLine($"version: {pinned.Version} (snapshot: {document.SnapshotVersion})");
+            report.AppendLine($"total builds: {response.Index.Total}");
+            report.AppendLine(index.Report);
+            var text = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}", report.ToString());
+            var raw = _store.SaveDiagnostic($"ladder-notables-{skill.Name}", response.Raw);
+
+            _client.Log?.Invoke(
+                $"ladder notables: {skill.Name} - nothing in the response was recognised as cluster " +
+                $"notables. Report: {(text.Length > 0 ? text : "(not written)")}" +
+                $"{(raw.Length > 0 ? " · payload: " + raw : string.Empty)}");
             return false;
         }
 
         skill.LadderNotables = index.Rows.ToList();
-        skill.LadderBuilds = response.Total > 0 ? response.Total : skill.BuildCount;
+        skill.LadderBuilds = response.Index.Total > 0 ? response.Index.Total : skill.BuildCount;
         _client.Log?.Invoke(
             $"ladder notables: \"{index.DimensionId}\" gives {skill.Name} {index.Matched} notables over " +
             $"{skill.LadderBuilds} builds");
         _store.SaveSnapshot(document);
         return true;
+    }
+
+    /// <param name="Raw">The bytes, kept so a response nobody recognises can be stored and read.</param>
+    private sealed record NotablesResponse(SearchResponse Index, IReadOnlyDictionary<string, string[]> Dictionaries, byte[] Raw);
+
+    /// <summary>
+    /// The league as the snapshot knew it. An empty version means the snapshot predates the field, in
+    /// which case there is nothing to pin to and the live league is the only answer.
+    /// </summary>
+    private static LeagueInfo PinnedToSnapshot(SnapshotDocument document, LeagueInfo league)
+    {
+        if (string.IsNullOrWhiteSpace(document.SnapshotVersion)
+            || string.Equals(document.SnapshotVersion, league.Version, StringComparison.Ordinal))
+        {
+            return league;
+        }
+
+        return new LeagueInfo
+        {
+            Name = league.Name,
+            Url = league.Url,
+            SnapshotName = string.IsNullOrWhiteSpace(document.SnapshotName) ? league.SnapshotName : document.SnapshotName,
+            Version = document.SnapshotVersion,
+            Type = league.Type,
+            IsChallenge = league.IsChallenge,
+            IsHardcore = league.IsHardcore,
+            IsSsf = league.IsSsf,
+            IsRuthless = league.IsRuthless,
+        };
+    }
+
+    /// <summary>One filtered search for a gem, raw bytes kept beside the parsed view.</summary>
+    private async Task<NotablesResponse?> ReadNotablesResponseAsync(
+        SkillStat skill,
+        LeagueInfo league,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var raw = await _client.SearchRawAsync(
+                league,
+                new Dictionary<string, string>(StringComparer.Ordinal) { ["skills"] = skill.Name },
+                cancellationToken).ConfigureAwait(false);
+
+            var response = SearchResponseParser.Parse(raw);
+            var dictionaries = response.DictionaryHashes.Count > 0
+                ? await _client.GetDictionariesAsync(response, cancellationToken).ConfigureAwait(false)
+                : new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+            return new NotablesResponse(response, dictionaries, raw);
+        }
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
+        {
+            _client.Log?.Invoke($"ladder notables: {skill.Name} on {league.Version} failed - {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>Phase 1 - ladder + popularity + DPS grading.</summary>

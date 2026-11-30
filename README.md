@@ -498,9 +498,20 @@ it always had, and the scope line under it says which bench that is — it alway
 
 An older snapshot has none of these counts at all, and a quick sync never asks per skill, so picking a
 gem whose counts are missing makes one search for it: `SyncService.ReadSkillNotablesAsync` runs the
-same filtered query the grading pass runs, on the same pacer, and writes the answer into the snapshot.
+same filtered query the grading pass runs — pinned to the snapshot's own version, so the census
+describes the same ladder as the rail beside it — and writes the answer into the snapshot.
 Once per gem per run, never for the demo, and never an error banner — the ranking above the card is
-right either way. Until it answers, and whenever the site publishes nothing, the fallback says
+right either way.
+
+If nothing comes back the panel says so in the footer, because a card that silently keeps the sample is
+indistinguishable from broken arithmetic. The response is written beside the snapshot as
+`diagnostics/<stamp>-ladder-notables-<gem>.txt` — every bucket's id, dictionary, entry count, how many
+entries the app recognised and the first few names — with the raw payload next to it. That is what tells
+"the site sent no passives for this query" apart from "the parser lost the bucket's dictionary", and it
+is how the reader gets fixed rather than guessed at. Names are the other half of it: a passives bucket
+may key a node as `storm_drinker` or `affliction_notable_storm_drinker` where the item text says
+"Storm Drinker", so `LadderNotables.Displayable` reduces every spelling to the readable one and
+`NotableWeights.Knows` compares them case- and separator-blind. Until it answers, and whenever the site publishes nothing, the fallback says
 **sampled**: `of the 17 sampled builds wearing a medium cluster jewel` against the ladder card's
 `of the 1,437 builds this gem has on the ladder`. Without that word the same sentence covered a bench
 of seventeen and a bench of fourteen hundred, and the smaller one read as a wrong answer rather than
