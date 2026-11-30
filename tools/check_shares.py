@@ -150,9 +150,12 @@ def main() -> int:
     if 'BuildNotableRows(gemRows, ladderBuilds, "on this gem\'s ladder")' not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the ladder counts are not divided by the gem's own "
              "builds, so the figures would be shares of a bench they were not counted over")
-    if 'AllNotablesScopeText = $"of the {ladderBuilds}' not in meta:
+    # both forms: the snapshot's own ladder, and the live one when the snapshot's version was retired
+    # before anyone clicked the gem
+    if "this gem has on the ladder" not in meta or "this gem has on the live ladder" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem card does not print the bench its "
-             "figures are of")
+             "figures are of, or does not say when they are the live ladder's rather than the "
+             "snapshot's")
     # a snapshot written before the crawler read the census - or one synced in quick mode - has none,
     # so the card must be able to fetch it for the gem on screen instead of asking for a whole re-sync
     if "public async Task<bool> ReadSkillNotablesAsync(" not in (

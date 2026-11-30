@@ -499,7 +499,11 @@ it always had, and the scope line under it says which bench that is — it alway
 An older snapshot has none of these counts at all, and a quick sync never asks per skill, so picking a
 gem whose counts are missing makes one search for it: `SyncService.ReadSkillNotablesAsync` runs the
 same filtered query the grading pass runs — pinned to the snapshot's own version, so the census
-describes the same ladder as the rail beside it — and writes the answer into the snapshot.
+describes the same ladder as the rail beside it — and writes the answer into the snapshot. A version
+poe.ninja has retired answers 404 or an empty ladder, which is most snapshots a day old, so the reader
+falls back to the league the catalogue advertises (or the live league the caller already holds) and
+retries once; the card then prints "of the 1,502 builds this gem has on the live ladder", because the
+rail beside it is still showing the old one's 1,437.
 Once per gem per run, never for the demo, and never an error banner — the ranking above the card is
 right either way.
 

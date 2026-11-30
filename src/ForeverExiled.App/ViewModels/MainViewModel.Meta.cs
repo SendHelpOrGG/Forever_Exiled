@@ -87,7 +87,15 @@ public partial class MainViewModel
                 });
             }
 
-            AllNotablesScopeText = $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the ladder";
+            // when the snapshot's own version has been retired the counts describe the live ladder
+            // instead, and the line has to say so: the rail beside it is showing the old one
+            var onLive = SelectedSkill is { } picked
+                         && picked.Stat.LadderVersion.Length > 0
+                         && _snapshot.SnapshotVersion.Length > 0
+                         && !string.Equals(picked.Stat.LadderVersion, _snapshot.SnapshotVersion, StringComparison.Ordinal);
+            AllNotablesScopeText = onLive
+                ? $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the live ladder"
+                : $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the ladder";
             SyncNotableRows(AllNotables, BuildNotableRows(gemRows, ladderBuilds, "on this gem's ladder"));
         }
         else

@@ -85,27 +85,50 @@ public sealed class SyncService
 
         var pinned = PinnedToSnapshot(document, league);
         _client.Log?.Invoke($"ladder notables: asking for {skill.Name} on {pinned.Version}");
-        var response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
+
+        NotablesResponse? response;
+        try
+        {
+            response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
+        }
+        catch (RateLimitedException ex)
+        {
+            _client.Log?.Invoke($"ladder notables: {skill.Name} paused by poe.ninja - {ex.Message}");
+            return false;
+        }
+
+        // a snapshot outlives the version it was written against, and poe.ninja retires those quickly:
+        // an expired hash answers 404, or an empty ladder. The catalogue is the only thing that knows
+        // which version replaced it, so it is read here rather than left to whoever made the call —
+        // asking again for a league the caller had to guess was how this stayed a fallback card.
+        if (response is null || response.Index.Total == 0)
+        {
+            // the caller may already know the live league - the app reads the catalogue at startup - in
+            // which case the answer is in hand and reading it again would be a request for nothing
+            var live = !string.IsNullOrEmpty(league.Version)
+                       && !string.Equals(league.Version, pinned.Version, StringComparison.Ordinal)
+                ? league
+                : await LiveLeagueForAsync(league, cancellationToken).ConfigureAwait(false);
+            if (live is not null && !string.Equals(live.Version, pinned.Version, StringComparison.Ordinal))
+            {
+                _client.Log?.Invoke(
+                    $"ladder notables: version {pinned.Version} is retired, asking {live.Version}");
+                pinned = live;
+                try
+                {
+                    response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
+                }
+                catch (RateLimitedException ex)
+                {
+                    _client.Log?.Invoke($"ladder notables: {skill.Name} paused by poe.ninja - {ex.Message}");
+                    return false;
+                }
+            }
+        }
 
         if (response is null)
         {
             return false;
-        }
-
-        // a snapshot can outlive the version it was written against, and the site answers an expired
-        // hash with an empty ladder rather than an error; ask again for the league as it stands
-        if (response.Index.Total == 0 && !ReferenceEquals(pinned, league))
-        {
-            _client.Log?.Invoke(
-                $"ladder notables: version {pinned.Version} returned an empty ladder, asking {league.Version}");
-            pinned = league;
-            response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
-            // "only when the response arrived" matches ReadNotablesResponseAsync: it returns null for
-            // a request that failed rather than for one that answered with nothing
-            if (response is null)
-            {
-                return false;
-            }
         }
 
         var index = LadderNotables.Read(response.Index, response.Dictionaries, IsClusterNotable);
@@ -139,11 +162,29 @@ public sealed class SyncService
 
         skill.LadderNotables = index.Rows.ToList();
         skill.LadderBuilds = response.Index.Total > 0 ? response.Index.Total : skill.BuildCount;
+        skill.LadderVersion = pinned.Version;
         _client.Log?.Invoke(
             $"ladder notables: \"{index.DimensionId}\" gives {skill.Name} {index.Matched} notables over " +
             $"{skill.LadderBuilds} builds - {(text.Length > 0 ? text : "report not written")}");
         _store.SaveSnapshot(document);
         return true;
+    }
+
+    /// <summary>The league as poe.ninja advertises it today, matched by url, or null when unreachable.</summary>
+    private async Task<LeagueInfo?> LiveLeagueForAsync(LeagueInfo league, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var index = await _client.GetIndexStateAsync(cancellationToken).ConfigureAwait(false);
+            return index.BuildLeagues.FirstOrDefault(l =>
+                       string.Equals(l.Url, league.Url, StringComparison.OrdinalIgnoreCase))
+                   ?? index.BuildLeagues.FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
+        {
+            _client.Log?.Invoke($"ladder notables: could not read the league catalogue - {ex.Message}");
+            return null;
+        }
     }
 
     /// <param name="Raw">The bytes, kept so a response nobody recognises can be stored and read.</param>
@@ -194,6 +235,12 @@ public sealed class SyncService
                 : new Dictionary<string, string[]>(StringComparer.Ordinal);
 
             return new NotablesResponse(response, dictionaries, raw);
+        }
+        catch (RateLimitedException)
+        {
+            // the one failure that gets worse by asking again: let the caller stop rather than retry
+            // against another version
+            throw;
         }
         catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
         {
@@ -533,6 +580,7 @@ public sealed class SyncService
                 TopBuilds = orderable.Take(Math.Clamp(settings.SampleDepth, 1, 200)).ToList(),
                 LadderNotables = ladderNotables.Rows.ToList(),
                 LadderBuilds = ladderNotables.HasRows ? ladderBuilds : 0,
+                LadderVersion = ladderNotables.HasRows ? league.Version : string.Empty,
             });
         }
 

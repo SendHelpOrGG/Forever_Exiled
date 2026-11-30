@@ -114,6 +114,13 @@ public sealed class SkillStat
     /// <summary>The builds those counts are of — the gem's whole ladder, not the sample.</summary>
     public int LadderBuilds { get; set; }
 
+    /// <summary>
+    /// The snapshot version the counts were taken from. poe.ninja retires a version when it
+    /// re-snapshots, so a stale snapshot's census has to be asked for against the live one instead;
+    /// the panel then says "live ladder" beside figures that describe a newer ladder than the rail.
+    /// </summary>
+    public string LadderVersion { get; set; } = string.Empty;
+
     public bool HasLadderNotables => LadderNotables.Count > 0 && LadderBuilds > 0;
 
     public string TopClass => Classes.Count > 0 ? Classes[0].Name : string.Empty;
