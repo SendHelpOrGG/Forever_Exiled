@@ -12,6 +12,7 @@ and nullable annotations in an auto-generated file without a `#nullable` context
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -615,6 +616,22 @@ def shadowing_problems(root) -> list[tuple[int, str]]:
     return problems
 
 
+def check_build_stamp(text: str) -> str | None:
+    """The checked-in commit has to be HEAD: a stale stamp is worse than none, it names the wrong build."""
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    found = re.search(r'Head\s*=\s*"([^"]*)"', text)
+    if found is None:
+        return "BuildInfo.g.cs has no Head constant — run python3 tools/stamp_build.py"
+    if head and found.group(1) != head:
+        return (f"BuildInfo.g.cs says the build is {found.group(1)}, HEAD is {head} — "
+                f"run python3 tools/stamp_build.py")
+    return None
+
+
 def main() -> int:
     parser = Parser(LANGUAGE)
     files = sorted(p for p in ROOT.rglob("*.cs") if "/obj/" not in str(p) and "/bin/" not in str(p))
@@ -629,6 +646,10 @@ def main() -> int:
             elif node.is_missing:
                 problems.append((node.start_point, f"missing {node.type}", b""))
         text = source.decode("utf-8", "replace")
+        if path.name == "BuildInfo.g.cs":
+            stamp_ok = check_build_stamp(text)
+            if stamp_ok is not None:
+                problems.append(((0, 0), stamp_ok, b""))
         for row, message in shadowing_problems(tree.root_node):
             problems.append(((row - 1, 0), message, b""))
         for match in re.finditer(r"new\[\]\s*\{\s*\}", text):

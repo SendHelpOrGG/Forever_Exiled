@@ -21,16 +21,26 @@ internal static class BuildStamp
 
     private static string Read()
     {
+        // the build's own metadata first, which is right on a machine where the target could run git
         foreach (var attribute in typeof(BuildStamp).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
         {
-            if (string.Equals(attribute.Key, "GitHead", StringComparison.Ordinal)
-                && !string.IsNullOrWhiteSpace(attribute.Value))
+            if (!string.Equals(attribute.Key, "GitHead", StringComparison.Ordinal)
+                || string.IsNullOrWhiteSpace(attribute.Value))
             {
-                return attribute.Value.Trim();
+                continue;
+            }
+
+            var head = attribute.Value.Trim();
+            if (!string.Equals(head, "local", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(head, "unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                return head;
             }
         }
 
-        return "unknown";
+        // otherwise the checked-in stamp, which cannot be missing: the build target needs git to be on
+        // the path the IDE's MSBuild inherits, and on some machines it is not
+        return BuildInfo.Head.Length > 0 ? BuildInfo.Head : "dev";
     }
 
     private static string Compose()
