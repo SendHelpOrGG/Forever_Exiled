@@ -42,11 +42,18 @@
     tolerant: a source drop without git still builds, and the stamp reads "unknown" instead.
   -->
   <Target Name="AppendGitHead" BeforeTargets="GenerateAssemblyInfo">
-    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true"
-          StandardOutputImportance="low">
-      <Output TaskParameter="ConsoleOutput" PropertyName="GitHead" />
-    </Exec>
+    <!-- Through a file: ConsoleToMSBuild hands back nothing under the Visual Studio host often enough
+         that the stamp read "unknown" on a build that was otherwise fine. -->
     <PropertyGroup>
+      <GitHeadStampFile>$(IntermediateOutputPath)git-head.txt</GitHeadStampFile>
+    </PropertyGroup>
+    <Exec Command="git rev-parse --short HEAD &gt; &quot;$(GitHeadStampFile)&quot;" IgnoreExitCode="true"
+          StandardOutputImportance="low" StandardErrorImportance="low" />
+    <ReadLinesFromFile File="$(GitHeadStampFile)" Condition="Exists('$(GitHeadStampFile)')">
+      <Output TaskParameter="Lines" ItemName="GitHeadLines" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <GitHead>@(GitHeadLines)</GitHead>
       <GitHead Condition="'$(GitHead)' == ''">unknown</GitHead>
     </PropertyGroup>
     <ItemGroup>

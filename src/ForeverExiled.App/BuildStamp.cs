@@ -41,6 +41,6 @@ internal static class BuildStamp
             return Head;
         }
 
-        return $"{Head} · {File.GetLastWriteTime(location):dd MMM HH:mm}";
+        return $"{Head} · {File.GetLastWriteTime(location):yyyy-MM-dd HH:mm}";
     }
 }
