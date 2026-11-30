@@ -37,6 +37,26 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
 
+  <!--
+    The short commit, baked in as assembly metadata so the bar can say which build is running. Exec is
+    tolerant: a source drop without git still builds, and the stamp reads "unknown" instead.
+  -->
+  <Target Name="AppendGitHead" BeforeTargets="GenerateAssemblyInfo">
+    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true"
+          StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitHead" />
+    </Exec>
+    <PropertyGroup>
+      <GitHead Condition="'$(GitHead)' == ''">unknown</GitHead>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>GitHead</_Parameter1>
+        <_Parameter2>$(GitHead)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/appicon.png" />
     <MauiSplashScreen Include="Resources/AppIcon/appicon.png" Color="#080A0E" BaseSize="192,192" />

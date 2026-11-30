@@ -27,6 +27,9 @@ public partial class MainViewModel : ObservableObject
 
     private SnapshotDocument _snapshot = new();
 
+    /// <summary>Which build is running, in the bar beside Settings. Same text as the log's first line.</summary>
+    public string BuildStampText => "BUILD " + BuildStamp.Line;
+
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
     /// a single filter in the Output window isolates the app's trail from the framework's - and the
@@ -534,11 +537,7 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
-        // which build is this? A stale binary looks exactly like a bug in the new one - the same log
-        // lines, minus the ones that only exist in the new code - and that cost a round trip once
-        var location = typeof(MainViewModel).Assembly.Location;
-        Trace($"build: {(File.Exists(location) ? File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm") : "unknown")} " +
-              $"from {AppContext.BaseDirectory}");
+        Trace($"build: {BuildStamp.Line} from {AppContext.BaseDirectory}");
 
         var cached = _store.LoadSnapshot(_settings.LeagueUrl);
         if (cached is { Skills.Count: > 0 })

@@ -126,6 +126,12 @@
             </HorizontalStackLayout>
 
             <HorizontalStackLayout Grid.Column="2" Spacing="14" VerticalOptions="Center">
+                <!-- which build is running: a rebuild that did not take looks exactly like a bug in the
+                     new code, and this is where that question gets asked -->
+                <Label Text="{Binding BuildStampText}" Style="{StaticResource ATabLabel}"
+                       FontSize="9" CharacterSpacing="0.08"
+                       TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+
                 <Border Style="{StaticResource ASyncPill}" IsEnabled="{Binding IsNotBusy}">
                     <Border.Behaviors>
                         <!-- the study's pill glows on its own accent before the pointer arrives, and
