@@ -21,13 +21,6 @@ public sealed class SyncService
     private readonly PoeNinjaClient _client;
     private readonly SnapshotStore _store;
 
-    /// <summary>
-    /// The catalogue answers with leagues and no versions, which is the shape the probe exists for -
-    /// but it answers that way for every gem, and the probe costs six requests. One round is the
-    /// diagnosis; the rest would be a rate limit.
-    /// </summary>
-    private bool _buildEndpointsProbed;
-
     public SyncService(PoeNinjaClient client, SnapshotStore store)
     {
         _client = client ?? throw new ArgumentNullException(nameof(client));
@@ -57,6 +50,12 @@ public sealed class SyncService
     public const string LivePageVersion = "live-page";
 
     /// <summary>
+    /// How many notables a page has to name before it counts as a ranking. Fewer than three is a page
+    /// that happened to mention two jewel names in prose, not a table.
+    /// </summary>
+    private const int PageRowFloor = 3;
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -68,17 +67,12 @@ public sealed class SyncService
         _client.GetIndexStateAsync(cancellationToken);
 
     /// <summary>
-    /// Reads poe.ninja's own per-notable counts for one skill and stores them on the snapshot.
+    /// Reads the notable ranking for one skill off poe.ninja's own builds page and stores it on the
+    /// snapshot.
     ///
-    /// A snapshot written before the crawler read them - or one synced in quick mode, which groups a
-    /// single ladder page and never asks per skill - has none, and the whole-gem card would fall back
-    /// to the sample it happens to hold. The numbers are one search away: the same request the grading
-    /// pass makes, on the same pacer, filtered to this gem. It says nothing when the skill already has
-    /// them, so calling it on every pick costs one lookup and no request.
-    ///
-    /// The request is pinned to the snapshot's own version when it has one, so the census describes the
-    /// same ladder as the rail beside it rather than today's, and falls back to the league's current
-    /// version only when that one has rotated out from under a stale snapshot.
+    /// The page is the only source this app asks. Every builds API route is addressed by a version
+    /// hash the site stopped publishing, so those calls were 404s by construction - and the page the
+    /// reader is looking at carries no version to go stale in the first place.
     /// </summary>
     /// <returns>True when the skill now has the census; false when nothing usable came back.</returns>
     public async Task<bool> ReadSkillNotablesAsync(
@@ -102,11 +96,11 @@ public sealed class SyncService
             return true;
         }
 
-        // The page first. It carries no version, so it cannot go stale, and it is the same table the
-        // reader sees when they pick a cluster size on the site - the API is what 404s the moment the
-        // version a snapshot was written against is retired, and that is every snapshot by the next day.
+        // The page, and only the page: it carries no version, so it cannot go stale, and it is the
+        // same table the reader sees - the API is what 404s the moment the version a snapshot was
+        // written against is retired, and that is every snapshot by the next day.
         var page = await ReadPageNotablesAsync(skill, league, cancellationToken).ConfigureAwait(false);
-        if (page.Rows.Count >= 3)
+        if (page.Rows.Count >= PageRowFloor)
         {
             var bench = page.Bench > 0 ? page.Bench : skill.BuildCount;
             skill.LadderNotables = page.Rows.ToList();
@@ -119,186 +113,13 @@ public sealed class SyncService
             return true;
         }
 
-        var pinned = PinnedToSnapshot(document, league);
-        _client.Log?.Invoke($"ladder notables: asking for {skill.Name} on {pinned.Version}");
-
-        var response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
-
-        // poe.ninja retires the version a snapshot was written against, and faster than the snapshot
-        // itself rotates, so a 404 on the one hash the app was told about says nothing about the data.
-        // The catalogue is the only thing that knows today's hashes: read it and give each one a turn
-        // instead of betting the card on a single guess.
-        if (response is null || response.Index.Total == 0)
-        {
-            // a plain list: List<string> has no comparer constructor, and string equality is ordinal
-            // by default anyway, which is what a poe.ninja hash wants
-            var tried = new List<string> { pinned.Version };
-            var catalogue = await CatalogueLeaguesAsync(league, cancellationToken).ConfigureAwait(false);
-            if (catalogue.All(candidate => candidate.Version.Length == 0))
-            {
-                // the catalogue publishes leagues but no versions at all any more, so there is no hash
-                // to try: ask which build endpoints still answer, once, and put it in the log. A
-                // catalogue that is merely empty is the same problem seen earlier, so it probes too.
-                await ProbeBuildEndpointsAsync(skill, league, cancellationToken).ConfigureAwait(false);
-            }
-
-            foreach (var candidate in catalogue)
-            {
-                if (candidate.Version.Length == 0 || tried.Contains(candidate.Version))
-                {
-                    continue;
-                }
-
-                if (tried.Count >= 4)
-                {
-                    break;
-                }
-
-                tried.Add(candidate.Version);
-                _client.Log?.Invoke(
-                    $"ladder notables: {skill.Name} on {pinned.Version} gave nothing, trying " +
-                    $"{candidate.Name} on {candidate.Version}");
-                response = await ReadNotablesResponseAsync(skill, candidate, cancellationToken).ConfigureAwait(false);
-                if (response is not null && response.Index.Total > 0)
-                {
-                    pinned = candidate;
-                    break;
-                }
-            }
-        }
-
-        if (response is null)
-        {
-            // a dead route and a rejected filter both arrive as "no answer" and need different
-            // repairs, so ask the same version for the whole ladder with no filter at all - which is
-            // what the grading pass does - and let the log say which of the two is wrong
-            var probe = await ReadNotablesResponseAsync(skill, pinned, cancellationToken, filtered: false)
-                .ConfigureAwait(false);
-            _client.Log?.Invoke(probe is null
-                ? "ladder notables: the unfiltered ladder query fails the same way, so the builds route " +
-                  "or the version is gone rather than the skills filter"
-                : $"ladder notables: the unfiltered ladder answers {probe.Index.Total} builds, so the " +
-                  "version is live and the skills filter is what fails");
-            return false;
-        }
-
-        var index = LadderNotables.Read(response.Index, response.Dictionaries, IsClusterNotable);
-
-        // written on every ask, not only on the failures: "no file at all" and "a file that says the
-        // site sent nothing" are different bugs, and the panel looks the same either way
-        var report = new System.Text.StringBuilder();
-        report.AppendLine($"skill: {skill.Name}");
-        report.AppendLine($"version: {pinned.Version} (snapshot: {document.SnapshotVersion})");
-        report.AppendLine($"total builds: {response.Index.Total}");
-        report.AppendLine(index.Report);
-        report.AppendLine(index.HasRows
-            ? $"result: bucket \"{index.DimensionId}\" gave {index.Matched} notables, stored over {response.Index.Total} builds"
-            : "result: nothing in this response was recognised as cluster notables");
-        var text = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}", report.ToString());
-
-        // the whole thing, not the path to it: the debugger's output is where this gets read, and a
-        // bucket list is exactly what a status strip has no room for
-        Debug.WriteLine("[forever-exiled] ladder notables report");
-        Debug.WriteLine(report.ToString());
-
-        if (!index.HasRows)
-        {
-            var raw = _store.SaveDiagnostic($"ladder-notables-{skill.Name}", response.Raw);
-            _client.Log?.Invoke(
-                $"ladder notables: {skill.Name} - nothing in the response was recognised as cluster " +
-                $"notables. Report: {(text.Length > 0 ? text : "(not written)")}" +
-                $"{(raw.Length > 0 ? " · payload: " + raw : string.Empty)}");
-            return false;
-        }
-
-        skill.LadderNotables = index.Rows.ToList();
-        skill.LadderBuilds = response.Index.Total > 0 ? response.Index.Total : skill.BuildCount;
-        skill.LadderVersion = pinned.Version;
+        // Nothing else is asked. Every builds route is addressed by a version hash the site stopped
+        // publishing, so a call built from one is a 404 by construction - and the ladder page is the
+        // page the reader is looking at anyway. What the page yields is what the card shows.
         _client.Log?.Invoke(
-            $"ladder notables: \"{index.DimensionId}\" gives {skill.Name} {index.Matched} notables over " +
-            $"{skill.LadderBuilds} builds - {(text.Length > 0 ? text : "report not written")}");
-        _store.SaveSnapshot(document);
-        return true;
-    }
-
-    /// <summary>
-    /// Every league poe.ninja advertises today, the one on screen first. The census is a skill's, and a
-    /// skill's notables do not depend on which league the reader has open, so the rest of the list is a
-    /// fallback worth having: a snapshot outlives its version, and the replacement is only ever named
-    /// by the catalogue.
-    /// </summary>
-    private async Task<IReadOnlyList<LeagueInfo>> CatalogueLeaguesAsync(
-        LeagueInfo league,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var index = await _client.GetIndexStateAsync(cancellationToken).ConfigureAwait(false);
-            var leagues = index.BuildLeagues.ToList();
-            if (leagues.Count == 0)
-            {
-                // empty is a shape, not an absence: keep the bytes so the next round reads the JSON
-                // instead of inferring from what a parser left behind
-                var saved = _store.SaveDiagnostic($"index-state", _client.LastCataloguePayload);
-                _client.Log?.Invoke(
-                    "ladder notables: the catalogue carried no build leagues - " +
-                    _client.LastCatalogueSummary +
-                    (saved.Length > 0 ? " · saved to " + saved : string.Empty));
-            }
-            else
-            {
-                // the catalogue publishes hundreds of leagues and none of them carry a version, so
-                // naming them all buries the log under a private league roll call; the count and the
-                // number with a version are the two facts that decide what happens next
-                var versioned = leagues.Count(candidate => candidate.Version.Length > 0);
-                _client.Log?.Invoke(
-                    $"ladder notables: catalogue says {leagues.Count} build leagues, {versioned} with a version" +
-                    (versioned > 0
-                        ? ": " + string.Join(", ", leagues
-                            .Where(candidate => candidate.Version.Length > 0)
-                            .Take(4)
-                            .Select(candidate => $"{candidate.Name} on {candidate.Version}"))
-                        : string.Empty));
-            }
-            return leagues
-                .OrderByDescending(l => string.Equals(l.Url, league.Url, StringComparison.OrdinalIgnoreCase)
-                                        || string.Equals(l.Name, league.Name, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-        {
-            _client.Log?.Invoke($"ladder notables: could not read the league catalogue - {ex.Message}");
-            return Array.Empty<LeagueInfo>();
-        }
-    }
-
-    /// <param name="Raw">The bytes, kept so a response nobody recognises can be stored and read.</param>
-    private sealed record NotablesResponse(SearchResponse Index, IReadOnlyDictionary<string, string[]> Dictionaries, byte[] Raw);
-
-    /// <summary>
-    /// The league as the snapshot knew it. An empty version means the snapshot predates the field, in
-    /// which case there is nothing to pin to and the live league is the only answer.
-    /// </summary>
-    private static LeagueInfo PinnedToSnapshot(SnapshotDocument document, LeagueInfo league)
-    {
-        if (string.IsNullOrWhiteSpace(document.SnapshotVersion)
-            || string.Equals(document.SnapshotVersion, league.Version, StringComparison.Ordinal))
-        {
-            return league;
-        }
-
-        return new LeagueInfo
-        {
-            Name = league.Name,
-            Url = league.Url,
-            SnapshotName = string.IsNullOrWhiteSpace(document.SnapshotName) ? league.SnapshotName : document.SnapshotName,
-            Version = document.SnapshotVersion,
-            Type = league.Type,
-            IsChallenge = league.IsChallenge,
-            IsHardcore = league.IsHardcore,
-            IsSsf = league.IsSsf,
-            IsRuthless = league.IsRuthless,
-        };
+            $"ladder notables: {skill.Name} - the page gave {page.Rows.Count} notables, short of the " +
+            $"{PageRowFloor} a ranking needs, and no other route is asked");
+        return false;
     }
 
     /// <summary>
@@ -331,7 +152,7 @@ public sealed class SyncService
         Debug.WriteLine("[forever-exiled] ladder notables page report");
         Debug.WriteLine(page.Report);
 
-        if (page.Rows.Count >= 3)
+        if (page.Rows.Count >= PageRowFloor)
         {
             return page;
         }
@@ -364,7 +185,7 @@ public sealed class SyncService
                 page = retry;
             }
 
-            if (page.Rows.Count >= 3)
+            if (page.Rows.Count >= PageRowFloor)
             {
                 return page;
             }
@@ -393,101 +214,6 @@ public sealed class SyncService
         {
             _client.Log?.Invoke($"ladder notables: {skill.Name} page {path} failed - {ex.Message}");
             return string.Empty;
-        }
-    }
-
-    /// <summary>
-    /// Which build endpoints still answer. The catalogue stopped publishing version hashes, and every
-    /// builds request is addressed by one, so the alternatives are probed once and named in the log:
-    /// a league slug in the version slot, a version-less route, and the two plausible catalogue
-    /// endpoints. A 200 with bytes is the whole answer; a 404 says the route is gone.
-    /// </summary>
-    private async Task ProbeBuildEndpointsAsync(SkillStat skill, LeagueInfo league, CancellationToken cancellationToken)
-    {
-        if (_buildEndpointsProbed)
-        {
-            return;
-        }
-
-        _buildEndpointsProbed = true;
-        var query = $"?overview={league.SnapshotName}&type=exp&sort=dps&skills={Uri.EscapeDataString(skill.Name)}";
-        var probes = new List<string>
-        {
-            $"poe1/api/builds/{league.Url}/search{query}",
-            $"poe1/api/builds/{league.Url}/latest/search{query}",
-            $"poe1/api/builds/search{query}",
-            $"poe1/api/builds/latest/search{query}",
-            "poe1/api/data/build-league-versions",
-            "poe1/api/data/build-leagues",
-            "poe1/api/builds/versions",
-            "poe1/api/data/snapshot-versions",
-        };
-
-        foreach (var probe in probes)
-        {
-            try
-            {
-                var bytes = await _client.ProbeAsync(probe, cancellationToken).ConfigureAwait(false);
-                // the length says whether a route lives; the opening characters say what it answers with,
-                // which is the difference between a ladder and an error page served as 200
-                var opening = string.Join(
-                    ' ',
-                    System.Text.Encoding.UTF8
-                        .GetString(bytes, 0, Math.Min(bytes.Length, 160))
-                        .Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
-                while (opening.Contains("  ", StringComparison.Ordinal))
-                {
-                    opening = opening.Replace("  ", " ", StringComparison.Ordinal);
-                }
-
-                _client.Log?.Invoke(
-                    $"ladder notables: probe {probe} -> 200, {bytes.Length:N0} bytes: {opening}");
-                _store.SaveDiagnostic("build-probe", bytes);
-            }
-            catch (RateLimitedException)
-            {
-                throw;
-            }
-            catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-            {
-                _client.Log?.Invoke($"ladder notables: probe {probe} -> {ex.Message}");
-            }
-        }
-    }
-
-    /// <summary>One filtered search for a gem, raw bytes kept beside the parsed view.</summary>
-    private async Task<NotablesResponse?> ReadNotablesResponseAsync(
-        SkillStat skill,
-        LeagueInfo league,
-        CancellationToken cancellationToken,
-        bool filtered = true)
-    {
-        try
-        {
-            var raw = await _client.SearchRawAsync(
-                league,
-                filtered
-                    ? new Dictionary<string, string>(StringComparer.Ordinal) { ["skills"] = skill.Name }
-                    : null,
-                cancellationToken).ConfigureAwait(false);
-
-            var response = SearchResponseParser.Parse(raw);
-            var dictionaries = response.DictionaryHashes.Count > 0
-                ? await _client.GetDictionariesAsync(response, cancellationToken).ConfigureAwait(false)
-                : new Dictionary<string, string[]>(StringComparer.Ordinal);
-
-            return new NotablesResponse(response, dictionaries, raw);
-        }
-        catch (RateLimitedException)
-        {
-            // the one failure that gets worse by asking again: let the caller stop rather than retry
-            // against another version
-            throw;
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-        {
-            _client.Log?.Invoke($"ladder notables: {skill.Name} on {league.Version} failed - {ex.Message}");
-            return null;
         }
     }
 

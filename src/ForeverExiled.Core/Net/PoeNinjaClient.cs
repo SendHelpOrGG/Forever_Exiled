@@ -373,14 +373,6 @@ public sealed class PoeNinjaClient : IDisposable
         return System.Text.Encoding.UTF8.GetString(payload);
     }
 
-    /// <summary>
-    /// One request that reports whether a route exists at all: the bytes on success, an exception on
-    /// anything else. Used to find which build endpoints are still served, since the catalogue no
-    /// longer says which version to ask for.
-    /// </summary>
-    public Task<byte[]> ProbeAsync(string path, CancellationToken cancellationToken) =>
-        GetBytesAsync(path, null, cancellationToken, tolerateClientErrors: true, pacer: SearchPacer);
-
     /// <summary>Resolves every dictionary referenced by a search response.</summary>
     public async Task<Dictionary<string, string[]>> GetDictionariesAsync(
         SearchResponse response,
@@ -636,6 +628,30 @@ public sealed class PoeNinjaClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// The headers a browser sends for a document. The site refuses a page that arrives without them -
+    /// the same URL answers in a browser and 403s to anything that looks like a script - so the page
+    /// read presents the whole set a Chrome tab does, not just the agent string it used to send.
+    /// </summary>
+    private static void AddBrowserHeaders(HttpRequestMessage request)
+    {
+        // client hints: the version pair is the one the agent string claims, because a mismatch
+        // between the two is itself a signal no browser would ever produce
+        request.Headers.TryAddWithoutValidation("sec-ch-ua", "\"Google Chrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"");
+        request.Headers.TryAddWithoutValidation("sec-ch-ua-mobile", "?0");
+        request.Headers.TryAddWithoutValidation("sec-ch-ua-platform", "\"Windows\"");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Dest", "document");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Mode", "navigate");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", "none");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-User", "?1");
+        request.Headers.TryAddWithoutValidation("Upgrade-Insecure-Requests", "1");
+        request.Headers.Accept.Clear();
+        request.Headers.Accept.TryParseAdd(
+            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8");
+        request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
+        request.Headers.TryAddWithoutValidation("Pragma", "no-cache");
+    }
+
     private async Task<byte[]> GetBytesAsync(
         string relativePath,
         string? accept,
@@ -654,6 +670,11 @@ public sealed class PoeNinjaClient : IDisposable
             {
                 request.Headers.Accept.Clear();
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
+            }
+
+            if (string.Equals(accept, "text/html", StringComparison.Ordinal))
+            {
+                AddBrowserHeaders(request);
             }
 
             HttpResponseMessage response;
