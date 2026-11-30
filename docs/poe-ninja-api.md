@@ -111,6 +111,12 @@ character per row to draw it, and neither does this app.
   as `Storm Drinker`, `storm_drinker`, `StormDrinker` or `affliction_notable_storm_drinker`, so
   `LadderNotables.Displayable` reduces all four to the first form and `NotableWeights.Knows`
   compares case- and separator-insensitively as a second net.
+* The builds **page** is the primary source for the notable ranking, not this API. A search is
+  pinned to a version hash, poe.ninja retires it on every re-snapshot, and a retired hash answers
+  404 — so a snapshot more than a day old can never read its own census through this route.
+  `poe1/builds/{league}?skills={gem}&sort=dps` is server-rendered, carries the same table the site
+  shows, and needs no version. `NotablesPageScraper` reads it off the notable names; when the table
+  is only there after a size is chosen, the page's own cluster links say how that is spelled.
 * Every on-demand read writes what the response *did* contain —
   `diagnostics/<stamp>-ladder-notables-<gem>.txt` (one line per bucket: id, dictionary, entry
   count, how many were recognised, the first few names, and the verdict) — and a response with

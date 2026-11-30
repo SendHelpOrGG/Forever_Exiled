@@ -280,6 +280,22 @@ public sealed class PoeNinjaClient : IDisposable
         return await GetBytesAsync(path, null, cancellationToken, pacer: SearchPacer).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// The site's own HTML for a page path, as text. The builds page is server-rendered, which is what
+    /// makes it a source at all where the search API refuses a version.
+    /// </summary>
+    public async Task<string> ReadPageAsync(string relativePath, CancellationToken cancellationToken)
+    {
+        var payload = await GetBytesAsync(
+            relativePath,
+            "text/html",
+            cancellationToken,
+            tolerateClientErrors: true,
+            pacer: PagePacer).ConfigureAwait(false);
+
+        return System.Text.Encoding.UTF8.GetString(payload);
+    }
+
     /// <summary>Resolves every dictionary referenced by a search response.</summary>
     public async Task<Dictionary<string, string[]>> GetDictionariesAsync(
         SearchResponse response,

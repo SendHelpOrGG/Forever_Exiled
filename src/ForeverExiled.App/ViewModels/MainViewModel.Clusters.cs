@@ -253,8 +253,9 @@ public partial class MainViewModel
                 // this gem or it sent them in a shape this app does not read yet, and only the response
                 // can say which. What it held is written beside the snapshot as a text report
                 StatusMessage =
-                    $"{card.Name}: poe.ninja sent no notables this app recognises, so the card stays on " +
-                    "the sample. SETTINGS ▸ DATA FOLDER ▸ OPEN ▸ diagnostics has the report.";
+                    $"{card.Name}: neither the site's page nor the search API carries a notable " +
+                    "ranking this app recognises, so the card stays on the sample. SETTINGS ▸ DATA " +
+                    "FOLDER ▸ OPEN ▸ diagnostics has the report and the page.";
                 return;
             }
 

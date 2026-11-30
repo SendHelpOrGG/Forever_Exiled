@@ -58,6 +58,7 @@ public static class MauiProgram
             // which names are cluster-jewel notables to recognise that bucket, and the table that
             // knows them is the one behind the item card, so it is lent to the crawler from here
             sync.IsClusterNotable = NotableWeights.Knows;
+            sync.CanonicalNotable = NotableWeights.Canonical;
             return sync;
         });
         builder.Services.AddSingleton<MetaAnalyzer>();

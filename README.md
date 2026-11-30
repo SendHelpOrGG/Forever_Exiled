@@ -497,14 +497,26 @@ and into the snapshot. When the site publishes nothing for a skill the card fall
 it always had, and the scope line under it says which bench that is — it always names one.
 
 An older snapshot has none of these counts at all, and a quick sync never asks per skill, so picking a
-gem whose counts are missing makes one search for it: `SyncService.ReadSkillNotablesAsync` runs the
-same filtered query the grading pass runs — pinned to the snapshot's own version, so the census
-describes the same ladder as the rail beside it — and writes the answer into the snapshot. A version
-poe.ninja has retired answers 404 or an empty ladder, which is most snapshots a day old, so the reader
-reads the catalogue, logs the versions it advertises and tries each in turn (four at most, the league
-on screen first); when none answers it asks the same version for the unfiltered ladder to say whether
-the route or the `skills` filter is at fault. The card then prints "of the 1,502 builds this gem has on the live ladder", because the
-rail beside it is still showing the old one's 1,437.
+gem whose counts are missing reads them for that gem: `SyncService.ReadSkillNotablesAsync` asks the
+site's own **page** first, and only falls back to the search API. The order is the fix for a long
+detour. The API pins a builds query to a version hash, poe.ninja retires that hash the moment it
+re-snapshots — daily — and the answer is a bare 404, so the census could never complete from a
+snapshot more than a day old, and every version the catalogue advertised turned out to be the same
+retired hash. The page has no version to go stale: it is the table the reader sees when they open the
+site and pick a cluster size from the dropdown.
+
+`NotablesPageScraper` reads that table without assuming a shape. It walks the page's words and, where
+a run of them spells a name the notable tables know, takes the first figure after it — a percentage
+multiplied by the page's own "1,437 builds" line, or a count printed outright. Rows are separated by
+the next name rather than by a fixed window, so a row with no figure cannot be credited with the next
+row's. When the table only appears once a size is chosen, the app follows the cluster links the page
+itself contains (two at most) instead of guessing a query parameter, and the log lists the candidates
+it saw. That is how this stayed broken for so long: a guess at the route, then a guess at the version,
+then a guess at the bucket, each one silent in the same way.
+
+When the page yields nothing either, the app writes the markup to `diagnostics/` beside the report and
+says so in the footer. The card then prints "of the 1,437 builds this gem has on the live ladder"
+rather than the sample's denominator.
 Once per gem per run, never for the demo, and never an error banner — the ranking above the card is
 right either way.
 

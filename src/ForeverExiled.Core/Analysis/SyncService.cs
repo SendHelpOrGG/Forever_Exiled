@@ -38,6 +38,18 @@ public sealed class SyncService
     public Func<string, bool>? IsClusterNotable { get; set; }
 
     /// <summary>
+    /// The notable table's own spelling of a name. A page can say "storm drinker" and the size table is
+    /// keyed on "Storm Drinker", so every name read off a page goes through this before it is stored.
+    /// </summary>
+    public Func<string, string?>? CanonicalNotable { get; set; }
+
+    /// <summary>
+    /// What a page-based census records as its version. There is no hash to record: the page is today's
+    /// table, which is exactly why the panel says "live ladder" beside figures that came from it.
+    /// </summary>
+    public const string LivePageVersion = "live-page";
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -80,6 +92,23 @@ public sealed class SyncService
 
         if (skill.HasLadderNotables)
         {
+            return true;
+        }
+
+        // The page first. It carries no version, so it cannot go stale, and it is the same table the
+        // reader sees when they pick a cluster size on the site - the API is what 404s the moment the
+        // version a snapshot was written against is retired, and that is every snapshot by the next day.
+        var page = await ReadPageNotablesAsync(skill, league, cancellationToken).ConfigureAwait(false);
+        if (page.Rows.Count >= 3)
+        {
+            var bench = page.Bench > 0 ? page.Bench : skill.BuildCount;
+            skill.LadderNotables = page.Rows.ToList();
+            skill.LadderBuilds = bench > 0 ? bench : page.Rows.Sum(row => row.Count);
+            skill.LadderVersion = LivePageVersion;
+            _client.Log?.Invoke(
+                $"ladder notables: {skill.Name} page gives {page.Rows.Count} notables over " +
+                $"{skill.LadderBuilds} builds");
+            _store.SaveSnapshot(document);
             return true;
         }
 
@@ -231,6 +260,93 @@ public sealed class SyncService
             IsSsf = league.IsSsf,
             IsRuthless = league.IsRuthless,
         };
+    }
+
+    /// <summary>
+    /// The notable ranking out of the site's own page for this gem, and — when the table is only there
+    /// once a cluster size is chosen — a second read of whichever link on that page says so.
+    /// </summary>
+    private async Task<NotablesPageScraper.PageRead> ReadPageNotablesAsync(
+        SkillStat skill,
+        LeagueInfo league,
+        CancellationToken cancellationToken)
+    {
+        var slug = league.Url.Trim('/');
+        slug = slug.Contains('/') ? slug[(slug.LastIndexOf('/') + 1)..] : slug;
+
+        var html = await TryReadPageAsync(
+                BuildsPageScraper.PagePath(slug, skill.Name),
+                skill,
+                cancellationToken).ConfigureAwait(false);
+        if (html.Length == 0)
+        {
+            return NotablesPageScraper.Empty;
+        }
+
+        var page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
+        Debug.WriteLine("[forever-exiled] ladder notables page report");
+        Debug.WriteLine(page.Report);
+
+        if (page.Rows.Count >= 3)
+        {
+            return page;
+        }
+
+        // the table may only be rendered once a size is picked, and the page's own links say how that
+        // is spelled: reading them beats guessing a query parameter from here
+        foreach (var link in page.ClusterLinks.Take(2))
+        {
+            var path = link.StartsWith("/", StringComparison.Ordinal) ? link[1..] : link;
+            if (!path.StartsWith("poe1/", StringComparison.Ordinal) || path.Contains("://", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var linked = await TryReadPageAsync(path, skill, cancellationToken).ConfigureAwait(false);
+            if (linked.Length == 0)
+            {
+                continue;
+            }
+
+            var retry = NotablesPageScraper.Read(linked, IsClusterNotable, CanonicalNotable, skill.BuildCount);
+            Debug.WriteLine($"[forever-exiled] ladder notables page report for {path}");
+            Debug.WriteLine(retry.Report);
+            if (retry.Rows.Count > page.Rows.Count)
+            {
+                html = linked;
+                page = retry;
+            }
+
+            if (page.Rows.Count >= 3)
+            {
+                return page;
+            }
+        }
+
+        // a page we cannot read is the only witness to why: keep it, and say where
+        var saved = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}-page", html);
+        _client.Log?.Invoke(
+            $"ladder notables: {skill.Name} - no notable ranking in the page this app recognises." +
+            $"{(saved.Length > 0 ? " Markup saved to " + saved : string.Empty)}" +
+            $" {page.Report.Replace(Environment.NewLine, " ")}");
+        return page;
+    }
+
+    private async Task<string> TryReadPageAsync(string path, SkillStat skill, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _client.ReadPageAsync(path, cancellationToken).ConfigureAwait(false);
+        }
+        catch (RateLimitedException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
+        {
+            _client.Log?.Invoke($"ladder notables: {skill.Name} page {path} failed - {ex.Message}");
+            return string.Empty;
+        }
     }
 
     /// <summary>One filtered search for a gem, raw bytes kept beside the parsed view.</summary>
