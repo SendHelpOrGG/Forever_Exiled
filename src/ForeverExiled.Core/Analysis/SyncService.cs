@@ -276,16 +276,21 @@ public sealed class SyncService
         var slug = league.Url.Trim('/');
         slug = slug.Contains('/') ? slug[(slug.LastIndexOf('/') + 1)..] : slug;
 
-        var html = await TryReadPageAsync(
-                BuildsPageScraper.PagePath(slug, skill.Name),
-                skill,
-                cancellationToken).ConfigureAwait(false);
+        var path = BuildsPageScraper.PagePath(slug, skill.Name);
+        _client.Log?.Invoke($"ladder notables: {skill.Name} - the table should be on {path}");
+
+        var html = await TryReadPageAsync(path, skill, cancellationToken).ConfigureAwait(false);
         if (html.Length == 0)
         {
-            return NotablesPageScraper.Empty;
+            // say it: an empty page used to return here in silence, which read exactly like the page
+            // reader not existing at all
+            _client.Log?.Invoke($"ladder notables: {skill.Name} - the builds page came back empty");
         }
 
         var page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
+        _client.Log?.Invoke(
+            $"ladder notables: {skill.Name} page: {page.Rows.Count} notables, " +
+            $"bench {(page.Bench > 0 ? page.Bench : skill.BuildCount)}, {page.ClusterLinks.Count} cluster links");
         Debug.WriteLine("[forever-exiled] ladder notables page report");
         Debug.WriteLine(page.Report);
 
