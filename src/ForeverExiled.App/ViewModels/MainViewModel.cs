@@ -204,7 +204,7 @@ public partial class MainViewModel : ObservableObject
     /// jewel notables and nothing else: tree notables, keystones and masteries are never fetched, so
     /// offering them would be a menu of empty lists.
     /// </summary>
-    public IReadOnlyList<string> PassiveKinds { get; } = new[] { "Cluster" };
+    public IList<string> PassiveKinds { get; } = new[] { "Cluster" };
 
     [ObservableProperty]
     private string _passiveKind = "Cluster";

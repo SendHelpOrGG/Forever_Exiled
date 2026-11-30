@@ -1029,7 +1029,8 @@ python3 tools/verify_parsers.py   # executable spec: builds real wire-format pay
                                   # (protobuf search response, NDIC dictionary, character
                                   # JSON) and asserts decoding, DPS parsing, jewel parsing
                                   # and aggregation match the C# logic
-python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar
+python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar, and
+                                  # audits the using directives the grammar cannot see (CS0246)
 python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths, command
                                   # names and image references against the C#
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen

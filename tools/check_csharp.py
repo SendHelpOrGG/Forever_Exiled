@@ -294,6 +294,60 @@ def matching_paren(text: str, open_index: int) -> int:
     return -1
 
 
+# Types whose namespace `ImplicitUsings` does not import. A file that names one without a `using`
+# for it does not compile — CS0246, which is exactly how `ObservableCollection` reached a real build
+# in a file that only had the App's three usings. The grammar cannot see this, so it is audited here.
+# Only namespaces the SDK does *not* import: `System`, `System.Collections.Generic`, `System.IO`,
+# `System.Linq`, `System.Net.Http`, `System.Threading` and `System.Threading.Tasks` come from
+# `ImplicitUsings`, so naming a type from those needs nothing. A qualified use
+# (`System.Text.StringBuilder`) needs nothing either, hence the `(?<![\w.])`.
+USING_REQUIREMENTS: list[tuple[str, str, str]] = [
+    (r"(?<![\w.])ObservableCollection\s*<", "System.Collections.ObjectModel",
+     "ObservableCollection"),
+    (r"(?<![\w.])ReadOnlyObservableCollection\s*<", "System.Collections.ObjectModel",
+     "ReadOnlyObservableCollection"),
+    (r"(?<![\w.])PropertyInfo\b", "System.Reflection", "PropertyInfo"),
+    (r"(?<![\w.])BindingFlags\b", "System.Reflection", "BindingFlags"),
+    (r"(?<![\w.])MethodInfo\b", "System.Reflection", "MethodInfo"),
+    (r"(?<![\w.])Regex\b", "System.Text.RegularExpressions", "Regex"),
+    (r"(?<![\w.])JsonElement\b", "System.Text.Json", "JsonElement"),
+    (r"(?<![\w.])JsonSerializer\b", "System.Text.Json", "JsonSerializer"),
+    (r"(?<![\w.])JsonDocument\b", "System.Text.Json", "JsonDocument"),
+    (r"(?<![\w.])Stopwatch\b", "System.Diagnostics", "Stopwatch"),
+    (r"(?<![\w.])StringBuilder\b", "System.Text", "StringBuilder"),
+    (r"(?<![\w.])CultureInfo\b", "System.Globalization", "CultureInfo"),
+    (r"(?<![\w.])NumberStyles\b", "System.Globalization", "NumberStyles"),
+    (r"(?<![\w.])ConcurrentDictionary\s*<", "System.Collections.Concurrent",
+     "ConcurrentDictionary"),
+    (r"(?<![\w.])IList\b(?!\s*<)", "System.Collections", "IList"),
+]
+
+COMMENT_OR_STRING = re.compile(
+    r'//[^\n]*|/\*.*?\*/|@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+
+
+def strip_comments_and_strings(text: str) -> str:
+    """Code without the noise: a type name inside a sentence is not a type reference."""
+    return COMMENT_OR_STRING.sub(" ", text)
+
+
+def check_usings(sources: dict[str, str]) -> list[str]:
+    problems: list[str] = []
+    for path, text in sources.items():
+        code = strip_comments_and_strings(text)
+        imported = set(re.findall(r"^\s*using\s+(?!static\b|\w+\s*=)([\w.]+)\s*;", text, re.M))
+        for pattern, namespace, label in USING_REQUIREMENTS:
+            if namespace in imported:
+                continue
+            if re.search(rf"^\s*global\s+using\s+{re.escape(namespace)}\s*;", text, re.M):
+                continue
+            match = re.search(pattern, code)
+            if not match:
+                continue
+            problems.append(f"{path}: uses {label} without `using {namespace};` (CS0246)")
+    return problems
+
+
 def check_constructor_arity(sources: dict[str, str]) -> list[str]:
     """`new T(...)` must pass as many arguments as T's constructors accept.
 
@@ -483,7 +537,7 @@ def main() -> int:
                 text = snippet.decode("utf-8", "replace").replace("\n", "\\n")
                 print(f"  {row + 1}:{col + 1}  {kind}  {text}")
     sources = {str(path.relative_to(ROOT)): path.read_text(encoding="utf-8") for path in files}
-    semantic = semantic_pass(sources) + check_constructor_arity(
+    semantic = semantic_pass(sources) + check_usings(sources) + check_constructor_arity(
         {name: text for name, text in sources.items()
          if (name.replace("\\", "/").startswith("src/") or "/src/" in name.replace("\\", "/"))})
     for problem in semantic:

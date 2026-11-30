@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
