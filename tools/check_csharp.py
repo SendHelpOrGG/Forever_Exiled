@@ -348,14 +348,66 @@ def check_usings(sources: dict[str, str]) -> list[str]:
     return problems
 
 
+CONSTRUCTOR_FILE = ""
+
+
+def literal_kind(argument: str, text: str) -> str | None:
+    """What a call argument obviously is: `string`, `number`, `bool`, or None when guessing.
+
+    Only the cases a reader would not argue with. An identifier is looked up among the keyword-typed
+    declarations in the same file, which is enough for the mistake this exists to catch — a renamed
+    parameter leaving an `int` local in a `string` slot.
+    """
+    argument = argument.strip()
+    if ":" in argument.split("(")[0]:  # a named argument: `showSkills: true`
+        argument = argument.split(":", 1)[1].strip()
+    if re.match(r'^\$?@?"', argument):
+        return "string"
+    if re.match(r"^[+-]?\d+(\.\d+)?[fdmM]?$", argument):
+        return "number"
+    if argument in {"true", "false"}:
+        return "bool"
+    if re.fullmatch(r"[A-Za-z_]\w*", argument):
+        for kind, words in (("number", r"\b(?:int|long|float|double|decimal|short|byte)\b"),
+                            ("bool", r"\bbool\b"),
+                            ("string", r"\bstring\b")):
+            if re.search(rf"{words}\s+{re.escape(argument)}\b", text):
+                return kind
+        # `var total = rows.Count > 0 ? rows[0].Count : 0;` — read the shape of the initialiser: the
+        # tail of a ternary is enough, and that is exactly how `maxCombo` slipped through
+        initialiser = re.search(rf"\bvar\s+{re.escape(argument)}\s*=\s*([^;\n]+);", text)
+        if initialiser:
+            expression = initialiser.group(1).strip()
+            tail = expression.split(":")[-1].strip() if "?" in expression else expression
+            if (re.fullmatch(r"[+-]?\d+(\.\d+)?", tail)
+                    or tail.endswith(".Count") or tail.endswith(".Length")):
+                return "number"
+            if re.match(r'^\$?@?"', expression):
+                return "string"
+            if tail in {"true", "false"}:
+                return "bool"
+    return None
+
+
+def declared_types(parameter: str) -> str:
+    parameter = re.sub(r"^(?:this|ref|out|in|params)\s+", "", parameter.strip())
+    if "=" in parameter:
+        parameter = parameter.split("=", 1)[0]
+    bits = parameter.split()
+    return bits[0] if bits else ""
+
+
 def check_constructor_arity(sources: dict[str, str]) -> list[str]:
-    """`new T(...)` must pass as many arguments as T's constructors accept.
+    """`new T(...)` must pass arguments of the types T's constructor declares.
 
     A new parameter on a constructor is invisible until something calls it: the sources said
     `new ComboItem(combo, rank, sample, max, showSkills: false, SelectCraftCombo)` and the
     compiler answered CS1503 at three call sites in two files, one of which the change never
-    touched. Reading the call sites is what a build does; this does a narrow version of it.
+    touched. The arity half caught the call sites that then passed four arguments; it did not catch
+    the one that still passed four, because a re-ordered signature keeps the count. So this also
+    reads what each argument plainly is and compares it with the parameter it lands in.
     """
+    kinds: dict[str, list[str]] = {}
     constructors: dict[str, tuple[int, float, bool]] = {}
     for text in sources.values():
         for match in re.finditer(r"(?m)^\s*(?:public|internal|protected|private)\s+(\w+)\s*\(", text):
@@ -366,6 +418,7 @@ def check_constructor_arity(sources: dict[str, str]) -> list[str]:
             if end < 0:
                 continue
             params = split_top_level(text[match.end():end - 1])
+            kinds[name] = [declared_types(param) for param in params]
             required = sum(1 for param in params if "=" not in param)
             variadic = any("params " in param for param in params)
             low, high, has_params = constructors.get(name, (required, len(params), False))
@@ -378,14 +431,41 @@ def check_constructor_arity(sources: dict[str, str]) -> list[str]:
                 end = matching_paren(text, match.end() - 1)
                 if end < 0:
                     continue
-                count = len(split_top_level(text[match.end():end - 1]))
+                arguments = split_top_level(text[match.end():end - 1])
+                count = len(arguments)
+                row = text[:match.start()].count("\n") + 1
                 if count < low or (not variadic and count > high):
-                    row = text[:match.start()].count("\n") + 1
                     expected = f"{low}" if low == high else f"{low}-{high}"
                     problems.append(
                         f"{text_path}:{row}: `new {name}(...)` passes {count} argument(s) but "
                         f"{name} takes {expected} (CS1503/CS1729) - a signature changed and this call "
                         f"did not follow")
+                    continue
+
+                declared = kinds.get(name, [])
+                if len(declared) != count:
+                    continue
+                offset = 0
+                for index, argument in enumerate(arguments):
+                    kind = literal_kind(argument, text)
+                    parameter = declared[index].lower()
+                    expected_kind = ("string" if parameter in {"string", "string?"}
+                                     else "number" if parameter in
+                                     {"int", "int?", "long", "double", "float", "decimal", "short", "byte"}
+                                     else "bool" if parameter in {"bool", "bool?"} else None)
+                    if kind is None or expected_kind is None or kind == expected_kind:
+                        offset += len(argument)
+                        continue
+                    # point at the argument, not the call: the compiler names the line it lands on
+                    body = text[match.end():end - 1]
+                    at = body.find(argument, offset)
+                    argument_row = row + (body[:at].count("\n") if at >= 0 else 0)
+                    offset += len(argument)
+                    problems.append(
+                        f"{text_path}:{argument_row}: `new {name}(...)` passes a {kind} as argument "
+                        f"{index + 1} ({argument.strip()[:40]}) but the parameter is "
+                        f"{declared[index]} (CS1503) - a signature changed and this call did not "
+                        f"follow")
     return problems
 
 

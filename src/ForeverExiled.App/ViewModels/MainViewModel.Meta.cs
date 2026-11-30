@@ -208,13 +208,20 @@ public partial class MainViewModel
         RebuildTopNotables();
 
         // ---- popular combinations, each tap pricing it in the crafting card
-        var maxCombo = global.TopCombos.Count > 0 ? global.TopCombos[0].BuildCount : 0;
+        // These cards fold large and medium together, so their share is of the builds wearing a
+        // cluster jewel of any size: one bench for the list, the same one the cluster screen's All
+        // chip uses. Measuring each card against its own size would put two populations in one
+        // column, and the card has nowhere to say which one it is.
+        var jewelBench = global.BuildsWithJewels;
+        var comboCaption = jewelBench > 0
+            ? $"of the {jewelBench} build{(jewelBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
+            : "of the builds wearing a cluster jewel";
         var comboRank = 1;
         var rows = global.TopCombos
             .Where(combo => ShowUniqueJewels || !combo.IsUnique)
             .Take(6)
             .Select(combo => new ComboItem(
-                combo, comboRank++, global.CharactersSampled, maxCombo, showSkills: true, SelectCraftCombo))
+                combo, comboRank++, jewelBench, comboCaption, showSkills: true, SelectCraftCombo))
             .ToList();
 
         TopCombos = rows;

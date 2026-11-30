@@ -139,7 +139,9 @@ public sealed class HoverBehavior : Behavior<View>
                 {
                     _view.Shadow = HoverGlow();
                 }
-                else if (!_hovered && RestingGlowKey.Length > 0)
+                // the branch above rebuilt it, but the compiler cannot see that through the
+                // lambda: `Shadow` is annotated non-null, so the check has to be spelled out
+                else if (!_hovered && RestingGlowKey.Length > 0 && _restingGlow is not null)
                 {
                     _view.Shadow = _restingGlow;
                 }
