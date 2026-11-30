@@ -254,14 +254,34 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
 
   /* ── picking a combination ─────────────────────────────────────────────── */
   const before = txt('.a-selected h2');
+  const cardNodes = qa('.a-card');
+  const statBefore = txt('.a-stats');
   click(cards[Math.min(2, cards.length - 1)]);
   check('picking a card re-selects the combination', txt('.a-selected h2') !== before,
     `${before} → ${txt('.a-selected h2')}`);
+  /* Choosing a card patches the highlight, the three figures and the panel. The cards themselves are
+     not rebuilt — re-parsing thirteen cards' art for a change of highlight is the most expensive
+     thing a reader can ask for and the thing they ask for most — which no markup comparison would
+     notice, so the nodes are compared by identity. */
+  check('and the cards themselves are patched, not rebuilt',
+    qa('.a-card').every((card, i) => card === cardNodes[i]) &&
+    qa('.a-card').filter((c) => c.classList.contains('on')).length === 1,
+    `${qa('.a-card').length} cards, ${qa('.a-card.on').length} lit`);
+  check('and the three figures above re-read the chosen combination', txt('.a-stats') !== statBefore,
+    `${statBefore} → ${txt('.a-stats')}`);
   check('the panel\'s char line names a build and a share',
     /top build · .+ · .+ build(s)? · .+/.test(txt('.a-charln')), txt('.a-charln'));
   check('the panel lists the combination\'s notables', qa('.a-selected .fx-notable').length > 0,
     qa('.a-selected .fx-notable').map((n) => n.textContent).join(', '));
   check('the panel shows the jewel\'s level and passives', /iLvl \d+/.test(txt('.a-selgear')), txt('.a-selgear'));
+
+  /* ── the picks ─────────────────────────────────────────────────────────── */
+  /* A size chip re-scopes the columns the way a pick does: the frame, the backdrop and the gem rail
+     are left alone, so the rail's nodes (and their decoded pictures) survive it. */
+  const railBeforeSize = q('.a-picks');
+  click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'Medium'));
+  check('a size chip keeps the gem rail\'s own nodes', q('.a-picks') === railBeforeSize,
+    `${qa('.a-pick').length} tiles, rail kept ${q('.a-picks') === railBeforeSize}`);
 
   /* ── the picks ─────────────────────────────────────────────────────────── */
   const picks = qa('.a-picks .a-pick');

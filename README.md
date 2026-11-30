@@ -146,9 +146,15 @@ never repainted; it also no longer restarts `lit()`, whose grow-in is a 0.9 s *w
 every bar in the frame, i.e. layout on each frame for a second after every click. The server
 revalidates pictures and fonts instead (`no-cache`: a 304 on localhost, and the decoded bitmap
 survives) while the page, its code and the snapshot stay `no-store`, so a reload still shows an edit.
-In the headless harness the swap went from a 21 ms median to 13 ms and the gem rail stopped churning;
-the browser's half — no re-decode, no backdrop repaint — is the larger one, and the smoke test now
-asserts the rail's nodes survive a pick, since a redraw leaves no trace in the markup.
+The same reasoning covers the two other things a reader clicks: a size chip rebuilds the columns only
+(the rail's tiles and pictures survive it), and **choosing a combination rebuilds neither the list nor
+the rail** — it toggles the lit card, re-reads the three figures and replaces the panel, because
+thirteen cards' art re-parsed for a change of highlight is the most expensive thing a reader can ask
+for and the thing they ask for most. In the headless harness the swap went from a 21 ms median to 13 ms,
+a size change from 16 ms of innerHTML to 6, and a card pick to 5–6 ms with the card nodes untouched;
+the browser's half — no re-decode of the gem rail, no repaint of the full-window backdrop — is the
+larger one, and the smoke test asserts the rail's and the cards' nodes survive their clicks, since a
+redraw leaves no trace in the markup.
 
 ### Shell and tabs
 

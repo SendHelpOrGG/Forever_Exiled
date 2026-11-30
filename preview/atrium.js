@@ -663,39 +663,79 @@ function draw() {
 
 const qs = (selector, root = document) => (root || document).querySelector(selector);
 
-/* Picking a gem changes the main column, the selected block, the uniques row and the routes — and
-   nothing else on the page. It used to rebuild the whole frame: ~400 nodes parsed again and thirty
-   pictures re-requested for a switch that leaves the chrome, the backdrop and the gem row exactly as
-   they were, which is the hitch you feel between two gems. Only the body is rebuilt now, and the gem
-   row is carried over node for node — tiles, pictures and all — with the picked one to the front,
-   which is the order picksHtml() would have produced anyway. */
-function swapSkill(name) {
+/* A gem pick, a size chip and a combination card all change what is inside the two columns and
+   nothing else: not the backdrop painting, not the top bar, not the gem rail. Rebuilding the whole
+   frame for them — which is what draw() does, and what every one of them used to call — parsed ~400
+   nodes again (16 ms of innerHTML against 6 ms for the body alone in the harness) and re-inserted the
+   full-window backdrop for a repaint. It also restarted lit(), whose grow-in is a 0.9s *width*
+   transition on every bar in the frame: layout on each frame for a second after every click.
+
+   So: rebuild the columns, carry the gem rail over node for node (tiles, decoded pictures and all),
+   and leave the frame's class list alone. draw() remains for what really does change the frame — the
+   tab, the palette, the density, the settings that alter the mock's class list. */
+function rebuildBody({ scrollTop = 0 } = {}) {
   const body = qs('.a-body');
-  const oldPicks = qs('.a-picks');
-  if (!name || state.tab !== 'clusters' || !body) {
-    selectSkill(name);
+  if (state.tab !== 'clusters' || !body) {
     draw();
+    return null;
+  }
+
+  const picks = qs('.a-picks');
+  body.innerHTML = mainHtml() + panelHtml();
+
+  const freshPicks = qs('.a-picks');
+  if (picks && freshPicks) {
+    freshPicks.replaceWith(picks);
+  }
+
+  const list = qs('.a-list');
+  if (list) list.scrollTop = scrollTop;
+
+  hideTip();
+  return picks;
+}
+
+/* A pick also moves its tile to the front, which is the order picksHtml() would have produced. */
+function swapSkill(name) {
+  if (!name) {
     return;
   }
 
   selectSkill(name);
-  body.innerHTML = mainHtml() + panelHtml();
+  const picks = rebuildBody();
+  if (!picks) {
+    return;
+  }
 
-  const picks = qs('.a-picks');
-  const tile = oldPicks && [...oldPicks.querySelectorAll('.a-pick')].find((b) => b.dataset.pick === name);
-  if (picks && tile) {
-    oldPicks.querySelectorAll('.a-pick').forEach((b) => b.classList.toggle('on', b === tile));
-    if (oldPicks.firstElementChild !== tile) oldPicks.insertBefore(tile, oldPicks.firstElementChild);
-    picks.replaceWith(oldPicks);
+  const tile = [...picks.querySelectorAll('.a-pick')].find((b) => b.dataset.pick === name);
+  if (tile) {
+    picks.querySelectorAll('.a-pick').forEach((b) => b.classList.toggle('on', b === tile));
+    if (picks.firstElementChild !== tile) picks.insertBefore(tile, picks.firstElementChild);
+  }
+}
+
+/* Choosing a combination re-reads the panel and the three figures above it. The list itself only
+   changes which card is lit, so it is not rebuilt at all: thirteen cards' art re-parsed for a change
+   of highlight is the most expensive thing a reader can ask for, and it is the thing they ask for
+   most often. */
+function selectCard(index) {
+  state.selectedCombo = index;
+
+  const cards = [...document.querySelectorAll('.a-card')];
+  cards.forEach((card, i) => card.classList.toggle('on', i === index));
+
+  const stats = qs('.a-stats');
+  if (stats && state.tab === 'clusters') stats.outerHTML = statsHtml();
+
+  const panel = qs('.a-panel');
+  if (panel && state.tab === 'clusters') {
+    const picks = qs('.a-picks');
+    panel.innerHTML = panelHtml();
+    const freshPicks = qs('.a-picks');
+    if (picks && freshPicks) freshPicks.replaceWith(picks);
   }
 
   hideTip();
-
-  // not lit() again: that restarts the bar grow-in for every bar on the page — a 0.9s width
-  // transition, which is layout work on each frame — and the picked skill's bars come in at their
-  // width anyway, since the class is already on the frame
-  const mock = qs('#mock');
-  if (mock) mock.classList.add('lit');
 }
 
 /* ─────────────────────────── interaction ─────────────────────────── */
@@ -752,7 +792,7 @@ function onClick(event) {
 
   if (node.dataset.size) {
     setSize(node.dataset.size);
-    draw();
+    rebuildBody();
     return;
   }
 
@@ -762,16 +802,7 @@ function onClick(event) {
   }
 
   if (node.dataset.combo != null) {
-    state.selectedCombo = Number(node.dataset.combo);
-    const card = node;
-    const body = card.closest('.a-body');
-    // the list and the panel are one screen: repaint both, keep the pointer where it was
-    const list = qs('.a-list');
-    const scroll = list ? list.scrollTop : 0;
-    draw();
-    const nextList = qs('.a-list');
-    if (nextList) nextList.scrollTop = scroll;
-    void body;
+    selectCard(Number(node.dataset.combo));
     return;
   }
 
