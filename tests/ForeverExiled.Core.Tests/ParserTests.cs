@@ -70,9 +70,11 @@ public class SearchResponseParserTests
 
     private static byte[] BuildColumnResponse(params byte[][] columns)
     {
-        var result = ProtoFixture.Concat(
-            ProtoFixture.FieldVarint(1, 2),
-            columns.Select(c => ProtoFixture.FieldBytes(12, c)).ToArray());
+        // the columns are an array of parts, and Concat takes parts - passing the array itself put a
+        // byte[][] where a byte[] was expected (CS1503)
+        var parts = new List<byte[]> { ProtoFixture.FieldVarint(1, 2) };
+        parts.AddRange(columns.Select(c => ProtoFixture.FieldBytes(12, c)));
+        var result = ProtoFixture.Concat(parts.ToArray());
         return ProtoFixture.FieldBytes(1, result);
     }
 

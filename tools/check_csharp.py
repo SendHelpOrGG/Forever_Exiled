@@ -55,6 +55,28 @@ def type_name(node):
     return name.text.decode("utf-8") if name is not None else None
 
 
+def split_arguments(text: str, open_paren: int) -> list[str]:
+    """The top-level arguments of the call whose '(' is at `open_paren`, as source text."""
+    arguments: list[str] = []
+    depth = 0
+    start = open_paren + 1
+    for index in range(open_paren, len(text)):
+        character = text[index]
+        if character == "(":
+            depth += 1
+            continue
+        if character == ")":
+            depth -= 1
+            if depth == 0:
+                arguments.append(text[start:index])
+                return arguments
+            continue
+        if character == "," and depth == 1:
+            arguments.append(text[start:index])
+            start = index + 1
+    return arguments
+
+
 def semantic_pass(sources: dict[str, str]) -> list[str]:
     """The errors the grammar accepts and the compiler does not.
 
@@ -121,6 +143,39 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
             problems.append(f"{path}:{line}: List<T> is built with a comparer — List has no such "
                             f"constructor (CS1503); use a plain list, or a HashSet/Dictionary when the "
                             f"comparer is what is wanted")
+
+    # a `params byte[][]` helper called with an array of parts. Select(...).ToArray() makes byte[][] and
+    # the compiler puts it where a single part belongs (CS1503). The array on its own is fine - passing
+    # an array to a params parameter uses it as the array - so what is flagged is a call with more than
+    # one argument where one of them ends in a LINQ ToArray(). This one sat in the test project's own
+    # fixture helper, one file away from the helper, and stopped a real build.
+    spread_helpers: dict[str, set[tuple[str, int]]] = {}
+    for _path, text in sources.items():
+        for declaration in re.finditer(
+                r"\b([A-Za-z_]\w*)\s*\(\s*params\s+byte\[\]\[\]\s+[A-Za-z_]\w*\s*\)", text):
+            spread_helpers.setdefault(declaration.group(1), set()).add((_path, declaration.start()))
+
+    for _path, text in sources.items():
+        for helper in spread_helpers:
+            for call in re.finditer(rf"\b{re.escape(helper)}\s*\(", text):
+                if (_path, call.start()) in spread_helpers[helper]:
+                    continue
+
+                arguments = split_arguments(text, call.end() - 1)
+                if len(arguments) < 2:
+                    continue
+
+                offending = any(
+                    argument.rstrip().endswith(".ToArray()") and "Select(" in argument
+                    for argument in arguments)
+                if not offending:
+                    continue
+
+                line = text.count("\n", 0, call.start()) + 1
+                problems.append(
+                    f"{_path}:{line}: {helper} takes params byte[][] and is handed Select(...).ToArray() "
+                    f"as one argument among several - that is a byte[][], not a byte[] (CS1503); spread "
+                    f"it into a List<byte[]> and pass that array instead")
 
     for name, (container, declared_in) in nested.items():
         if name in top_level:

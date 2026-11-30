@@ -16,7 +16,11 @@
          on — so the context type is deliberately unknown at that level, and the hint has no
          satisfiable answer there. It is silenced once, here, rather than by sprinkling x:DataType
          onto every template. -->
-    <NoWarn>$(NoWarn);XC0022</NoWarn>
+    <!-- MVVMTK0045: the toolkit warns that a field-backed [ObservableProperty] generates code
+         CsWinRT cannot marshal. That only matters for a WinRT component; this app is a WinUI
+         application whose view models are never projected, so the warning is noise over every
+         binding in the app and buries the ones that are real. -->
+    <NoWarn>$(NoWarn);XC0022;MVVMTK0045</NoWarn>
 
     <!-- Desktop-only, unpackaged: run with `dotnet run`, no MSIX signing required. -->
     <WindowsPackageType>None</WindowsPackageType>
