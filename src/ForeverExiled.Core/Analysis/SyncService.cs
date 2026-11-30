@@ -21,6 +21,13 @@ public sealed class SyncService
     private readonly PoeNinjaClient _client;
     private readonly SnapshotStore _store;
 
+    /// <summary>
+    /// The catalogue answers with leagues and no versions, which is the shape the probe exists for -
+    /// but it answers that way for every gem, and the probe costs six requests. One round is the
+    /// diagnosis; the rest would be a rate limit.
+    /// </summary>
+    private bool _buildEndpointsProbed;
+
     public SyncService(PoeNinjaClient client, SnapshotStore store)
     {
         _client = client ?? throw new ArgumentNullException(nameof(client));
@@ -127,10 +134,11 @@ public sealed class SyncService
             // by default anyway, which is what a poe.ninja hash wants
             var tried = new List<string> { pinned.Version };
             var catalogue = await CatalogueLeaguesAsync(league, cancellationToken).ConfigureAwait(false);
-            if (catalogue.Count == 0)
+            if (catalogue.All(candidate => candidate.Version.Length == 0))
             {
                 // the catalogue publishes leagues but no versions at all any more, so there is no hash
-                // to try: ask which build endpoints still answer, once, and put it in the log
+                // to try: ask which build endpoints still answer, once, and put it in the log. A
+                // catalogue that is merely empty is the same problem seen earlier, so it probes too.
                 await ProbeBuildEndpointsAsync(skill, league, cancellationToken).ConfigureAwait(false);
             }
 
@@ -239,8 +247,18 @@ public sealed class SyncService
             }
             else
             {
-                _client.Log?.Invoke($"ladder notables: catalogue says {leagues.Count}: " + string.Join(", ", leagues
-                    .Select(l => $"{l.Name} ({l.Url}) on {l.Version}")));
+                // the catalogue publishes hundreds of leagues and none of them carry a version, so
+                // naming them all buries the log under a private league roll call; the count and the
+                // number with a version are the two facts that decide what happens next
+                var versioned = leagues.Count(candidate => candidate.Version.Length > 0);
+                _client.Log?.Invoke(
+                    $"ladder notables: catalogue says {leagues.Count} build leagues, {versioned} with a version" +
+                    (versioned > 0
+                        ? ": " + string.Join(", ", leagues
+                            .Where(candidate => candidate.Version.Length > 0)
+                            .Take(4)
+                            .Select(candidate => $"{candidate.Name} on {candidate.Version}"))
+                        : string.Empty));
             }
             return leagues
                 .OrderByDescending(l => string.Equals(l.Url, league.Url, StringComparison.OrdinalIgnoreCase)
@@ -386,15 +404,23 @@ public sealed class SyncService
     /// </summary>
     private async Task ProbeBuildEndpointsAsync(SkillStat skill, LeagueInfo league, CancellationToken cancellationToken)
     {
+        if (_buildEndpointsProbed)
+        {
+            return;
+        }
+
+        _buildEndpointsProbed = true;
         var query = $"?overview={league.SnapshotName}&type=exp&sort=dps&skills={Uri.EscapeDataString(skill.Name)}";
         var probes = new List<string>
         {
             $"poe1/api/builds/{league.Url}/search{query}",
+            $"poe1/api/builds/{league.Url}/latest/search{query}",
             $"poe1/api/builds/search{query}",
+            $"poe1/api/builds/latest/search{query}",
             "poe1/api/data/build-league-versions",
             "poe1/api/data/build-leagues",
             "poe1/api/builds/versions",
-            "poe1/api/data/index-state?type=build",
+            "poe1/api/data/snapshot-versions",
         };
 
         foreach (var probe in probes)
@@ -402,7 +428,21 @@ public sealed class SyncService
             try
             {
                 var bytes = await _client.ProbeAsync(probe, cancellationToken).ConfigureAwait(false);
-                _client.Log?.Invoke($"ladder notables: probe {probe} -> 200, {bytes.Length:N0} bytes");
+                // the length says whether a route lives; the opening characters say what it answers with,
+                // which is the difference between a ladder and an error page served as 200
+                var opening = string.Join(
+                    ' ',
+                    System.Text.Encoding.UTF8
+                        .GetString(bytes, 0, Math.Min(bytes.Length, 160))
+                        .Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+                while (opening.Contains("  ", StringComparison.Ordinal))
+                {
+                    opening = opening.Replace("  ", " ", StringComparison.Ordinal);
+                }
+
+                _client.Log?.Invoke(
+                    $"ladder notables: probe {probe} -> 200, {bytes.Length:N0} bytes: {opening}");
+                _store.SaveDiagnostic("build-probe", bytes);
             }
             catch (RateLimitedException)
             {
