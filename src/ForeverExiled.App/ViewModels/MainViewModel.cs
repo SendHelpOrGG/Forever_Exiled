@@ -35,7 +35,7 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public string BuildStampText =>
         $"BUILD b{BuildInfo.Build} · p{BuildInfo.PipelineVersion} · " +
-        $"{BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · {BuildInfo.Built}";
+        $"{BuildInfo.Commit} · {BuildInfo.Built}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
