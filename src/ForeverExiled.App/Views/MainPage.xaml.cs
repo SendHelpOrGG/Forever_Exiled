@@ -127,7 +127,10 @@ public partial class MainPage : ContentPage
         {
             _cardFor = item;
             _viewModel.ShowItemCard(item.ItemCard, 0, 0);
-            _cardHeight = MeasureCard();
+
+            // the height is the card's own, measured once per jewel and remembered: measuring it
+            // again on every crossing was a full layout pass per hover
+            _cardHeight = JewelCardView.HeightFor(item.ItemCard);
         }
 
         var pageWidth = Width;
@@ -159,17 +162,5 @@ public partial class MainPage : ContentPage
     {
         _cardFor = null;
         _viewModel.HideItemCard();
-    }
-
-    /// <summary>The card's real height: three notables and their lines are far taller than a guess.</summary>
-    private double MeasureCard()
-    {
-        if (ItemCardHost.Content is not VisualElement card)
-        {
-            return 380;
-        }
-
-        var measured = card.Measure(ClusterJewelCard.CardWidth, double.PositiveInfinity);
-        return measured.Height > 0 ? measured.Height : 380;
     }
 }

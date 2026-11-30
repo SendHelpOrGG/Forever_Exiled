@@ -234,7 +234,7 @@
                 TranslationX="{Binding ItemCardX}"
                 TranslationY="{Binding ItemCardY}"
                 IsVisible="{Binding IsItemCardVisible}">
-            <controls:ClusterJewelCard Card="{Binding ItemCard}" />
+            <controls:ClusterJewelCard x:Name="JewelCardView" Card="{Binding ItemCard}" />
         </Border>
     </Grid>
 

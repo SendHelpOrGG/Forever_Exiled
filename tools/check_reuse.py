@@ -28,6 +28,10 @@ CLUSTERS = VIEWMODELS / "MainViewModel.Clusters.cs"
 META = VIEWMODELS / "MainViewModel.Meta.cs"
 SHELL = VIEWMODELS / "MainViewModel.Shell.cs"
 CLUSTER_VIEW = ROOT / "src" / "ForeverExiled.App" / "Views" / "ClusterView.xaml"
+CLUSTER_CODE = ROOT / "src" / "ForeverExiled.App" / "Views" / "ClusterView.xaml.cs"
+MAIN_PAGE = ROOT / "src" / "ForeverExiled.App" / "Views" / "MainPage.xaml.cs"
+JEWEL_CARD = ROOT / "src" / "ForeverExiled.App" / "Views" / "Controls" / "ClusterJewelCard.cs"
+HOVER = ROOT / "src" / "ForeverExiled.App" / "Behaviors" / "HoverBehavior.cs"
 PANEL_VIEW = ROOT / "src" / "ForeverExiled.App" / "Views" / "PanelView.xaml"
 
 failures: list[str] = []
@@ -53,6 +57,10 @@ def main() -> int:
     shell = SHELL.read_text(encoding="utf-8")
     cluster_view = CLUSTER_VIEW.read_text(encoding="utf-8")
     panel_view = PANEL_VIEW.read_text(encoding="utf-8")
+    cluster_code = CLUSTER_CODE.read_text(encoding="utf-8")
+    main_page = MAIN_PAGE.read_text(encoding="utf-8")
+    jewel_card = JEWEL_CARD.read_text(encoding="utf-8")
+    hover = HOVER.read_text(encoding="utf-8")
 
     # ── the card list is one collection, kept ────────────────────────────────────────────────
     if "public ObservableCollection<ComboItem> Combos { get; } = new();" not in shell_vm:
@@ -97,13 +105,33 @@ def main() -> int:
         fail("ViewModels/MainViewModel.Shell.cs: the meta pane does not rebuild the ranking on "
              "arrival, so it shows what was true before the last pick")
 
+    # ── the hover card is built once per jewel, and not at all while the pointer sweeps ────────
+    if "_built.TryGetValue" not in jewel_card:
+        fail("Views/Controls/ClusterJewelCard.cs: the hover card has no built-view cache, so every "
+             "crossing of a row rebuilds the whole card and its 90px shadow")
+    if "public double HeightFor(" not in jewel_card:
+        fail("Views/Controls/ClusterJewelCard.cs: the card no longer hands out a remembered height, "
+             "so every hover measures it again")
+    if "MeasureCard" in main_page:
+        fail("Views/MainPage.xaml.cs: the frame measures the hover card itself again — that is a "
+             "full layout pass per crossing, on top of the rebuild")
+    if "HoverDelayMs" not in cluster_code:
+        fail("Views/ClusterView.xaml.cs: the hover card is built the moment a row is entered, so a "
+             "pointer dragged down the list builds one per row it crosses")
+    if "HideDelayMs" not in cluster_code:
+        fail("Views/ClusterView.xaml.cs: the hover card blinks out in the 6px between two rows")
+    if "_hoverGlow" not in hover:
+        fail("Behaviors/HoverBehavior.cs: the hover glow is rasterised again on every crossing "
+             "instead of being worn again")
+
     if failures:
         print(f"\n{len(failures)} problem(s):")
         for problem in failures:
             print("  " + problem)
         return 1
 
-    print("list reuse: cards and the ranking keep their rows, the ranking waits for its pane")
+    print("list reuse: cards and the ranking keep their rows, the ranking waits for its pane, the "
+          "hover card is built once per jewel and not at all while the pointer sweeps")
     return 0
 
 

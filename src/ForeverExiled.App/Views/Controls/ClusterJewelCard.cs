@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Layouts;
@@ -25,10 +27,42 @@ public sealed class ClusterJewelCard : ContentView
         typeof(ClusterJewelCard),
         propertyChanged: (bindable, _, _) => ((ClusterJewelCard)bindable).Rebuild());
 
+    /// <summary>How many jewels' worth of built cards to keep. Two screens of rows and no more.</summary>
+    private const int Kept = 20;
+
+    /// <summary>
+    /// The built card for each jewel, kept so that sliding the pointer back over a row is free.
+    ///
+    /// Every hover used to rebuild this whole tree — a head, eight labels, the hairlines, the tag row,
+    /// the art, and a border carrying a 90px shadow — and then measure it. Crossing ten rows quickly
+    /// did that ten times in a few hundred milliseconds, which is the freeze reported when the pointer
+    /// is dragged down the list. The card for a jewel does not change, so it is built once and shown
+    /// again from here; the height is remembered beside it for the same reason.
+    /// </summary>
+    private readonly Dictionary<JewelCard, View> _built = new();
+    private readonly Dictionary<JewelCard, double> _heights = new();
+
     public ClusterJewelCard()
     {
         WidthRequest = CardWidth;
         InputTransparent = true;
+
+        // A built card has already taken the tag chips' own colours, which come from the palette and
+        // are not dynamic resources. A palette change drops what was built, so the next hover builds
+        // the card the app is wearing now.
+        ThemeManager.Changed += (_, _) =>
+        {
+            _built.Clear();
+            _heights.Clear();
+
+            if (Card is null)
+            {
+                Content = null!;
+                return;
+            }
+
+            Rebuild();
+        };
     }
 
     public JewelCard? Card
@@ -69,6 +103,29 @@ public sealed class ClusterJewelCard : ContentView
         Margin = new Thickness(0, top, 0, bottom),
     };
 
+    /// <summary>
+    /// The card's height for a jewel, measured once. The frame centres the card on the row it is
+    /// hanging beside, so it needs the height before the card has been on screen.
+    /// </summary>
+    public double HeightFor(JewelCard card)
+    {
+        if (_heights.TryGetValue(card, out var known))
+        {
+            return known;
+        }
+
+        // whatever the binding has done by now, measure this jewel's card and not the last one's
+        if (!ReferenceEquals(Card, card))
+        {
+            Card = card;
+        }
+
+        var measured = Content is View content ? content.Measure(CardWidth, double.PositiveInfinity).Height : 0;
+        var height = measured > 0 ? measured : 380;
+        _heights[card] = height;
+        return height;
+    }
+
     private void Rebuild()
     {
         if (Card is not { } card)
@@ -78,6 +135,27 @@ public sealed class ClusterJewelCard : ContentView
             return;
         }
 
+        if (_built.TryGetValue(card, out var built))
+        {
+            Content = built;
+            return;
+        }
+
+        if (_built.Count >= Kept)
+        {
+            // the rows are pooled and re-pointed, so a long session makes a jewel card per re-point;
+            // keeping them all would be a leak wearing a cache's clothes
+            _built.Clear();
+            _heights.Clear();
+        }
+
+        var view = Build(card);
+        _built[card] = view;
+        Content = view;
+    }
+
+    private View Build(JewelCard card)
+    {
         // ---- the head: name over the base type, on the selected-glass step the study gives it
         var head = new VerticalStackLayout
         {
@@ -159,8 +237,7 @@ public sealed class ClusterJewelCard : ContentView
         };
 
         frame.SetDynamicResource(Border.StrokeProperty, "AccentBrush");
-
-        Content = frame;
+        return frame;
     }
 
     /// <summary>The mod tags a notable is gated by, kept as the chips the tables already use.</summary>

@@ -96,6 +96,13 @@ public sealed class HoverBehavior : Behavior<View>
     /// <summary>The palette's shadow, worn at rest; null when the element asked for none.</summary>
     private Shadow? _restingGlow;
 
+    /// <summary>
+    /// The palette's shadow, worn under the pointer. Built once and worn again: a shadow is a
+    /// rasterised layer, and the list rebuilds it on every crossing of a row — a sweep down ten rows
+    /// made ten of them. A palette change drops it, so it can never stay on the old accent.
+    /// </summary>
+    private Shadow? _hoverGlow;
+
     /// <summary>Subscribes the resting glow to palette changes, so it cannot stay on the old accent.</summary>
     private EventHandler? _paletteChanged;
 
@@ -110,11 +117,29 @@ public sealed class HoverBehavior : Behavior<View>
         {
             _restingGlow = BuildShadow(RestingGlowKey, RestingGlowRadius, RestingGlowOffsetY, RestingGlowOpacity);
             bindable.Shadow = _restingGlow;
+        }
 
+        if (RestingGlowKey.Length > 0 || GlowKey.Length > 0)
+        {
             EventHandler paletteChanged = (_, _) =>
             {
-                _restingGlow = BuildShadow(RestingGlowKey, RestingGlowRadius, RestingGlowOffsetY, RestingGlowOpacity);
-                if (!_hovered && _view is not null)
+                _hoverGlow = null;
+
+                if (RestingGlowKey.Length > 0)
+                {
+                    _restingGlow = BuildShadow(RestingGlowKey, RestingGlowRadius, RestingGlowOffsetY, RestingGlowOpacity);
+                }
+
+                if (_view is null)
+                {
+                    return;
+                }
+
+                if (_hovered && GlowKey.Length > 0)
+                {
+                    _view.Shadow = HoverGlow();
+                }
+                else if (!_hovered && RestingGlowKey.Length > 0)
                 {
                     _view.Shadow = _restingGlow;
                 }
@@ -153,6 +178,7 @@ public sealed class HoverBehavior : Behavior<View>
         }
 
         _restingGlow = null;
+        _hoverGlow = null;
         _ownedShadow = null;
         _view = null;
     }
@@ -200,7 +226,7 @@ public sealed class HoverBehavior : Behavior<View>
 
         if (GlowKey.Length > 0)
         {
-            view.Shadow = BuildShadow(GlowKey, GlowRadius, GlowOffsetY, GlowOpacity);
+            view.Shadow = HoverGlow();
         }
 
         if (LiftX != 0 || LiftY != 0)
@@ -271,6 +297,9 @@ public sealed class HoverBehavior : Behavior<View>
     /// resource — so it is the one value read here and then frozen for the life of the hover.
     /// </summary>
     private static Color ThemeColor(string key) => ThemeManager.ColorOf(key);
+
+    private Shadow HoverGlow() =>
+        _hoverGlow ??= BuildShadow(GlowKey, GlowRadius, GlowOffsetY, GlowOpacity);
 
     /// <summary>One shadow, built from the live palette rather than a colour baked into XAML.</summary>
     private static Shadow BuildShadow(string key, double radius, double offsetY, double opacity) => new()

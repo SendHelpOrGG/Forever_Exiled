@@ -176,6 +176,18 @@ shown. `tools/check_reuse.py` guards all of it — a `Combos = ...` assignment, 
 plain `IReadOnlyList`, an `Apply` that announces nothing, or a pane that shows a ranking built before
 the last pick each fail the gate.
 
+The hover card was the same problem wearing a different hat. Every time the pointer entered a row it
+threw away the floating jewel card — head, eight labels, the hairlines, the tag row, the art, and a
+border carrying a 90px shadow — built the new one, and then measured it, which is a full layout pass.
+Dragging the pointer down ten rows did that ten times in a few hundred milliseconds: the freeze that
+came with moving quickly. Three things changed. The card is built once per jewel and kept (`Kept` 20,
+cleared on a palette change, since a built card has already taken the tag chips' colours), and its
+height is remembered beside it. The build waits for the pointer to rest 120 ms on a row, so a sweep
+across the list builds nothing at all, and leaving a row waits 90 ms so the 6px gap between two rows
+does not blink the card out and back. And moving inside a row does no work at all: the card is placed
+from the row's own rectangle, which does not change while the pointer is in it. The hover glow the
+rows themselves wear is built once and worn again rather than rasterised on every crossing.
+
 ### Shell and tabs
 
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
