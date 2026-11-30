@@ -29,6 +29,14 @@ public sealed class SyncService
     public PoeNinjaClient Client => _client;
 
     /// <summary>
+    /// True for a name that is a cluster-jewel notable. poe.ninja's per-passive counts arrive as one
+    /// of the search response's dimensions and have to be told apart from the buckets that hold
+    /// classes or main skills; the mod tables that know the names live with the app's tooltips, so
+    /// the knowledge is handed in rather than copied into the crawler.
+    /// </summary>
+    public Func<string, bool>? IsClusterNotable { get; set; }
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -220,6 +228,10 @@ public sealed class SyncService
                 2));
         }
 
+        // said once, not once per skill: the bucket's name is worth knowing when the site renames it,
+        // and twenty identical lines are not
+        var ladderSourceLogged = false;
+
         for (var index = 0; index < candidates.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -238,6 +250,8 @@ public sealed class SyncService
                 .Where(r => string.Equals(r.MainSkill, candidate.Name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             var buildCount = candidate.Count;
+            var ladderNotables = LadderNotableIndex.Empty;
+            var ladderBuilds = 0;
 
             // The search API is the ladder: its per-skill responses carry a column named after
             // the skill ("dps-Righteous Fire.total"), which is the number the site's own table
@@ -265,6 +279,20 @@ public sealed class SyncService
                     if (filtered.Total > 0)
                     {
                         buildCount = filtered.Total;
+                    }
+
+                    // the same response carries what this gem's builds wear, counted by the site over
+                    // all of them - the numbers its own notables card is drawn from. One request, no
+                    // character opened: the card stops being a survey of twenty builds.
+                    ladderNotables = LadderNotables.Read(filtered, filteredDictionaries, IsClusterNotable);
+                    ladderBuilds = filtered.Total > 0 ? filtered.Total : candidate.Count;
+
+                    if (!ladderSourceLogged && ladderNotables.HasRows)
+                    {
+                        ladderSourceLogged = true;
+                        _client.Log?.Invoke(
+                            $"ladder notables: \"{ladderNotables.DimensionId}\" holds {ladderNotables.Matched} cluster " +
+                            $"notables of {ladderNotables.Resolved} entries - {candidate.Name} counted over {ladderBuilds} builds");
                     }
                 }
                 catch (RateLimitedException ex)
@@ -348,7 +376,16 @@ public sealed class SyncService
                 // builds per skill here. A fixed 40 ignored that number and produced a card that
                 // said "x of 40" beside a setting that said 20.
                 TopBuilds = orderable.Take(Math.Clamp(settings.SampleDepth, 1, 200)).ToList(),
+                LadderNotables = ladderNotables.Rows.ToList(),
+                LadderBuilds = ladderNotables.HasRows ? ladderBuilds : 0,
             });
+        }
+
+        if (!ladderSourceLogged && IsClusterNotable is not null)
+        {
+            _client.Log?.Invoke(
+                "ladder notables: no bucket in the search response carried cluster notables, so the " +
+                "whole-gem ranking falls back to the sampled builds");
         }
 
         BorrowBaseGemDps(skills);

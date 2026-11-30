@@ -492,9 +492,10 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   await wait(150);
 
   /* ── the whole gem's ranking, poe.ninja's passives card ─────────────────── */
-  /* Every build of the gem, every jewel size, and none of the size chips: the card the site draws for
-     a skill with its select set to Cluster. It sits under the chip-scoped ranking and must not copy
-     it — the rows here are the profile's notables across all three sizes, deduped by name. */
+  /* What the site counts over every build of the gem, not over the twenty the preview samples: the
+     numbers come with the snapshot (the demo projects its sample onto the league), and the card says
+     so under its caption. The size chips narrow which notables it lists — to the ones whose base can
+     roll on that size — without changing the bench, because the site never splits its counts by size. */
   const gemRows = () => qa('.a-allnots .a-notrow');
   const gemRowData = () => gemRows().map((row) => ({
     name: row.querySelector('span').textContent.trim(),
@@ -503,60 +504,63 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     bar: row.querySelector('i').style.getPropertyValue('--p'),
   }));
   const gemProfile = () => state().analysis.profiles.get(state().selectedSkill);
-  const gemExpected = () => {
-    const seen = new Set();
-    return (gemProfile().notables || [])
-      .filter((n) => (seen.has(n.name.toLowerCase()) ? false : seen.add(n.name.toLowerCase())))
-      .map((n) => n.name);
+  const gemLadder = () => ({ rows: gemProfile().ladderNotables || [], bench: gemProfile().ladderBuilds || 0 });
+  const gemExpected = (chip) => {
+    const { rows } = gemLadder();
+    const named = rows.length
+      ? rows
+        .filter((n) => chip === 'All' || window.FE_MODEL.notableSizes(n.name).includes(chip))
+        .map((n) => n.name)
+      : [];
+    return named.slice(0, 7);
+  };
+  const gemCountOf = (name) => {
+    const row = gemLadder().rows.find((n) => n.name === name);
+    return row ? row.count : null;
   };
 
   check('the second ranking is the whole gem, named in its caption',
     txt('.a-captop .a-cap').toLowerCase() === `most used notables (all ${gemProfile().skill} builds)`.toLowerCase(),
     `${txt('.a-captop .a-cap')} — want all ${gemProfile().skill} builds`);
-  check('its select is the site\'s, set to Cluster — the only kind the snapshot indexes',
-    (() => {
-      const pick = q('.a-passkind');
-      return pick && pick.tagName === 'SELECT' && pick.options.length === 1
-        && pick.options[0].textContent.trim() === 'Cluster' && pick.selectedIndex === 0
-        && /cluster jewel notables/i.test(pick.getAttribute('title') || '');
-    })(),
-    `${q('.a-passkind')?.tagName} · ${q('.a-passkind')?.options?.length} option(s) · ${q('.a-passkind')?.value}`);
+  check('and it carries no select: one category indexed, so a menu would offer one option',
+    q('.a-allnots select') === null && q('.a-allnots .a-passkind') === null,
+    `${q('.a-allnots select')?.tagName || q('.a-allnots .a-passkind')?.tagName} under the caption`);
   const gemsAll = gemRowData();
-  check('its rows are the gem\'s notables across every size, one per name',
-    gemsAll.length > 0 && gemsAll.map((r) => r.name).join('|') === gemExpected().slice(0, gemsAll.length).join('|'),
-    `${gemsAll.map((r) => r.name).join(' · ')} | expected ${gemExpected().join(' · ')}`);
-  const gemCounted = (title) => {
-    const match = title.match(/(\d+) of (\d+) builds wearing a cluster jewel/);
-    return match ? { count: Number(match[1]), bench: Number(match[2]) } : null;
-  };
-  check('and each figure is that notable over the builds wearing any cluster jewel',
+  check('it draws the site\'s own counts, not a rank of the sample',
+    gemLadder().bench > gemProfile().sampledBuilds && gemsAll.length > 0,
+    `${gemLadder().bench} builds on the ladder, ${gemProfile().sampledBuilds} sampled, ${gemsAll.length} rows`);
+  check('its rows are those counts, heaviest first, one per name',
+    gemsAll.map((r) => r.name).join('|') === gemExpected('All').join('|'),
+    `${gemsAll.map((r) => r.name).join(' · ')} | expected ${gemExpected('All').join(' · ')}`);
+  check('and each figure is that notable out of every build of the gem',
     gemsAll.length > 0 && gemsAll.every((r) => {
-      const c = gemCounted(r.title);
-      return c && c.bench === gemProfile().buildsWithJewels
-        && Math.abs((c.count * 100) / c.bench - parseFloat(r.figure)) <= 0.5
-        && Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure));
+      const count = gemCountOf(r.name);
+      const bench = gemLadder().bench;
+      const share = count === null ? null : (count * 100) / bench;
+      return share !== null && Math.abs(share - parseFloat(r.figure)) <= 0.5
+        && Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure))
+        && r.title.includes(`${count} of ${bench} builds on this gem's ladder`);
     }),
     gemsAll.map((r) => `${r.name}: ${r.figure} | ${r.title} | bar ${r.bar}`).join('  ||  '));
-  check('it says what those figures are of, under its caption',
-    /^of the \d+ builds? wearing a cluster jewel$/.test(txt('.a-allnots .a-scope')),
+  check('it names the bench those figures are of, under its caption',
+    txt('.a-allnots .a-scope') === `of the ${gemLadder().bench} builds this gem has on the ladder`,
     txt('.a-allnots .a-scope'));
 
-  // and the chips leave it alone: that is the whole point of a second card
-  click(chipFor('Large'));
-  await wait(150);
-  const gemsLarge = gemRowData();
-  click(chipFor('Medium'));
-  await wait(150);
-  const gemsMedium = gemRowData();
-  check('the size chips do not move it',
-    gemsLarge.map((r) => `${r.name}${r.figure}`).join('|') === gemsAll.map((r) => `${r.name}${r.figure}`).join('|')
-      && gemsMedium.map((r) => `${r.name}${r.figure}`).join('|') === gemsAll.map((r) => `${r.name}${r.figure}`).join('|'),
-    `all ${gemsAll.length} · large ${gemsLarge.length} · medium ${gemsMedium.length}`);
-  check('while the ranking above it does follow them',
-    rankNames().join('|') !== gemsMedium.map((r) => r.name).join('|'),
-    `${rankNames().join(' · ')} vs ${gemsMedium.map((r) => r.name).join(' · ')}`);
+  // and the chips narrow it: a notable whose base cannot roll on the size on screen is not listed,
+  // while the bench underneath stays the gem's whole ladder
+  for (const size of ['Large', 'Medium', 'Small']) {
+    click(chipFor(size));
+    await wait(150);
+    const shown = gemRowData();
+    const expected = gemExpected(size);
+    const offChip = shown.filter((r) => !window.FE_MODEL.notableSizes(r.name).includes(size));
+    check(`the whole-gem card lists only what a ${size.toLowerCase()} jewel can roll`,
+      offChip.length === 0 && shown.map((r) => r.name).join('|') === expected.join('|'),
+      `${shown.length} rows: ${shown.map((r) => r.name).join(' · ')} | expected ${expected.join(' · ')}`);
+  }
   click(chipFor('All'));
   await wait(150);
+
   check('the unique switch reflects the state', q('.a-caprow .a-switch')?.getAttribute('aria-checked') === 'true');
   click(q('.a-caprow .a-switch'));
   check('switching uniques off hides the chips', q('.a-uniques').classList.contains('hidden'));

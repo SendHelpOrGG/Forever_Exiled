@@ -199,20 +199,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _allNotablesScopeText = string.Empty;
 
-    /// <summary>
-    /// What the passives card's selector can show. One entry, because the snapshot indexes cluster
-    /// jewel notables and nothing else: tree notables, keystones and masteries are never fetched, so
-    /// offering them would be a menu of empty lists.
-    /// </summary>
-    public IList<string> PassiveKinds { get; } = new[] { "Cluster" };
-
-    [ObservableProperty]
-    private string _passiveKind = "Cluster";
-
-    /// <summary>Why the selector has one entry, on its tooltip.</summary>
-    public string PassiveKindHint =>
-        "Only cluster jewel notables are indexed: the snapshot does not fetch tree notables, keystones or masteries.";
-
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
 

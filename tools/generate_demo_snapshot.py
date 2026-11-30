@@ -377,6 +377,36 @@ def make_clusters(rng: random.Random, archetype: str, heavy: bool) -> list[dict]
     return jewels
 
 
+def ladder_notables(characters, build_count):
+    """What poe.ninja's own notables card would print for this gem.
+
+    The site counts a notable over every build of the skill; the demo cannot know those numbers, so
+    it projects the sample onto the league — the share a notable has in the twenty-odd builds drawn
+    here is the share it is given over all of them. That keeps the figures honest in the one way a
+    demo can be: they are shares of the same gem's builds, which is the bench the card names.
+    """
+    with_jewels = [character for character in characters if character["clusterJewels"]]
+    if not with_jewels or build_count <= 0:
+        return []
+
+    counts: dict[str, int] = {}
+    for character in with_jewels:
+        seen: set[str] = set()
+        for jewel in character["clusterJewels"]:
+            for notable in jewel["notables"]:
+                if notable not in seen:
+                    seen.add(notable)
+        for notable in seen:
+            counts[notable] = counts.get(notable, 0) + 1
+
+    rows = [
+        {"name": name, "count": max(1, round(count * build_count / len(with_jewels)))}
+        for name, count in counts.items()
+    ]
+    rows.sort(key=lambda row: (-row["count"], row["name"].lower()))
+    return rows[:60]
+
+
 def main() -> None:
     rng = random.Random(20260707)
     used_names: set[str] = set()
@@ -428,7 +458,7 @@ def main() -> None:
                 "percent": float(weight),
             })
 
-        skills.append({
+        skill = {
             "name": name,
             "buildCount": build_count,
             "popularityPercent": popularity,
@@ -441,11 +471,12 @@ def main() -> None:
             }[archetype],
             "classes": classes,
             "topBuilds": top_builds,
-        })
+        }
 
+        sampled = []
         for index, build in enumerate(top_builds[:SAMPLED_PER_SKILL]):
             jewels = make_clusters(rng, archetype, heavy=index < 5)
-            characters.append({
+            sampled.append({
                 "account": build["account"],
                 "name": build["name"],
                 "className": build["className"],
@@ -459,6 +490,11 @@ def main() -> None:
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
 
+        characters.extend(sampled)
+        skill["ladderNotables"] = ladder_notables(sampled, build_count)
+        skill["ladderBuilds"] = build_count if skill["ladderNotables"] else 0
+        skills.append(skill)
+
     document = {
         "schemaVersion": 1,
         "leagueUrl": "allflame",
@@ -466,7 +502,9 @@ def main() -> None:
         "source": "sample",
         "synthetic": True,
         "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, "
-                         "class splits and character names are invented to exercise the UI.",
+                         "class splits, character names and the per-gem notable counts are invented "
+                         "to exercise the UI. The notable counts are the sample projected onto the "
+                         "league: the site's own numbers are counted over every build of a gem.",
         "snapshotVersion": SNAPSHOT_VERSION,
         "snapshotName": "demo",
         "generatedAt": "2026-11-07T09:15:00+00:00",

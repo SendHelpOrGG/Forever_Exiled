@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
 using ForeverExiled.Core.Analysis;
@@ -47,7 +48,18 @@ public static class MauiProgram
         builder.Services.AddSingleton(_ => new PoeNinjaClient());
         builder.Services.AddSingleton(_ => new SnapshotStore(
             Path.Combine(FileSystem.Current.AppDataDirectory, "forever-exiled")));
-        builder.Services.AddSingleton<SyncService>();
+        builder.Services.AddSingleton(provider =>
+        {
+            var sync = new SyncService(
+                provider.GetRequiredService<PoeNinjaClient>(),
+                provider.GetRequiredService<SnapshotStore>());
+
+            // poe.ninja sends per-passive counts as one search dimension; the crawler has to know
+            // which names are cluster-jewel notables to recognise that bucket, and the table that
+            // knows them is the one behind the item card, so it is lent to the crawler from here
+            sync.IsClusterNotable = NotableWeights.Knows;
+            return sync;
+        });
         builder.Services.AddSingleton<MetaAnalyzer>();
 
         // ---- mvvm

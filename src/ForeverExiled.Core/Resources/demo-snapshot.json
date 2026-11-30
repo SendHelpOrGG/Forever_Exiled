@@ -4,7 +4,7 @@
  "leagueName": "Allflame (demo)",
  "source": "sample",
  "synthetic": true,
- "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, class splits and character names are invented to exercise the UI.",
+ "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, class splits, character names and the per-gem notable counts are invented to exercise the UI. The notable counts are the sample projected onto the league: the site's own numbers are counted over every build of a gem.",
  "snapshotVersion": "demo-2026-11-07",
  "snapshotName": "demo",
  "generatedAt": "2026-11-07T09:15:00+00:00",
@@ -277,7 +277,50 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Blanketed Snow",
+     "count": 1593
+    },
+    {
+     "name": "Eye to Eye",
+     "count": 1448
+    },
+    {
+     "name": "Cold to the Core",
+     "count": 1304
+    },
+    {
+     "name": "Repeater",
+     "count": 1159
+    },
+    {
+     "name": "Snowstorm",
+     "count": 1159
+    },
+    {
+     "name": "Deep Chill",
+     "count": 1014
+    },
+    {
+     "name": "Fettle",
+     "count": 579
+    },
+    {
+     "name": "Streamlined",
+     "count": 579
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 290
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 145
+    }
+   ],
+   "ladderBuilds": 1883
   },
   {
    "name": "Molten Strike of the Zenith",
@@ -540,7 +583,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Cooked Alive",
+     "count": 857
+    },
+    {
+     "name": "Feed the Fury",
+     "count": 857
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 771
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 771
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 514
+    },
+    {
+     "name": "Devastator",
+     "count": 428
+    },
+    {
+     "name": "Fettle",
+     "count": 428
+    },
+    {
+     "name": "Surging Vitality",
+     "count": 86
+    },
+    {
+     "name": "Wasting Affliction",
+     "count": 86
+    }
+   ],
+   "ladderBuilds": 1114
   },
   {
    "name": "Hexblast",
@@ -808,7 +890,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Unholy Grace",
+     "count": 953
+    },
+    {
+     "name": "Unwaveringly Evil",
+     "count": 953
+    },
+    {
+     "name": "Wicked Pall",
+     "count": 953
+    },
+    {
+     "name": "Brush with Death",
+     "count": 572
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 381
+    },
+    {
+     "name": "Vile Reinvigoration",
+     "count": 381
+    },
+    {
+     "name": "Touch of Cruelty",
+     "count": 286
+    },
+    {
+     "name": "Fettle",
+     "count": 191
+    },
+    {
+     "name": "Antivenom",
+     "count": 95
+    }
+   ],
+   "ladderBuilds": 1048
   },
   {
    "name": "Splitting Steel",
@@ -1071,7 +1192,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Wound Aggravation",
+     "count": 539
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 490
+    },
+    {
+     "name": "Precise Focus",
+     "count": 294
+    },
+    {
+     "name": "Vital Focus",
+     "count": 294
+    },
+    {
+     "name": "Bloodscent",
+     "count": 147
+    },
+    {
+     "name": "Fettle",
+     "count": 147
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 147
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 49
+    }
+   ],
+   "ladderBuilds": 637
   },
   {
    "name": "Righteous Fire",
@@ -1339,7 +1495,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Feed the Fury",
+     "count": 563
+    },
+    {
+     "name": "Cooked Alive",
+     "count": 516
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 516
+    },
+    {
+     "name": "Devastator",
+     "count": 422
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 422
+    },
+    {
+     "name": "Fettle",
+     "count": 235
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 188
+    },
+    {
+     "name": "Wasting Affliction",
+     "count": 188
+    },
+    {
+     "name": "Surging Vitality",
+     "count": 94
+    }
+   ],
+   "ladderBuilds": 610
   },
   {
    "name": "Winter Orb",
@@ -1607,7 +1802,50 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Blanketed Snow",
+     "count": 330
+    },
+    {
+     "name": "Deep Chill",
+     "count": 330
+    },
+    {
+     "name": "Eye to Eye",
+     "count": 330
+    },
+    {
+     "name": "Repeater",
+     "count": 294
+    },
+    {
+     "name": "Cold to the Core",
+     "count": 220
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 183
+    },
+    {
+     "name": "Snowstorm",
+     "count": 183
+    },
+    {
+     "name": "Fettle",
+     "count": 110
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 37
+    },
+    {
+     "name": "Streamlined",
+     "count": 37
+    }
+   ],
+   "ladderBuilds": 477
   },
   {
    "name": "Lightning Strike",
@@ -1875,7 +2113,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Magnifier",
+     "count": 404
+    },
+    {
+     "name": "Quick Getaway",
+     "count": 404
+    },
+    {
+     "name": "Scintillating Idea",
+     "count": 337
+    },
+    {
+     "name": "Doryani's Lesson",
+     "count": 303
+    },
+    {
+     "name": "Prismatic Heart",
+     "count": 236
+    },
+    {
+     "name": "Fettle",
+     "count": 168
+    },
+    {
+     "name": "Paralysis",
+     "count": 101
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 67
+    },
+    {
+     "name": "Stormrider",
+     "count": 34
+    }
+   ],
+   "ladderBuilds": 438
   },
   {
    "name": "Animate Guardian",
@@ -2138,7 +2415,38 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Dread March",
+     "count": 294
+    },
+    {
+     "name": "Feasting Fiends",
+     "count": 294
+    },
+    {
+     "name": "Vicious Bite",
+     "count": 245
+    },
+    {
+     "name": "Rotten Claws",
+     "count": 220
+    },
+    {
+     "name": "Renewal",
+     "count": 171
+    },
+    {
+     "name": "Call to the Slaughter",
+     "count": 98
+    },
+    {
+     "name": "Sublime Sensation",
+     "count": 49
+    }
+   ],
+   "ladderBuilds": 318
   },
   {
    "name": "Raise Spectre",
@@ -2401,7 +2709,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Dread March",
+     "count": 282
+    },
+    {
+     "name": "Feasting Fiends",
+     "count": 282
+    },
+    {
+     "name": "Vicious Bite",
+     "count": 258
+    },
+    {
+     "name": "Renewal",
+     "count": 188
+    },
+    {
+     "name": "Call to the Slaughter",
+     "count": 164
+    },
+    {
+     "name": "Rotten Claws",
+     "count": 164
+    },
+    {
+     "name": "Fettle",
+     "count": 94
+    },
+    {
+     "name": "Sublime Sensation",
+     "count": 47
+    }
+   ],
+   "ladderBuilds": 305
   },
   {
    "name": "Penance Brand",
@@ -2664,7 +3007,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Magnifier",
+     "count": 258
+    },
+    {
+     "name": "Quick Getaway",
+     "count": 258
+    },
+    {
+     "name": "Doryani's Lesson",
+     "count": 235
+    },
+    {
+     "name": "Scintillating Idea",
+     "count": 235
+    },
+    {
+     "name": "Prismatic Heart",
+     "count": 141
+    },
+    {
+     "name": "Fettle",
+     "count": 94
+    },
+    {
+     "name": "Paralysis",
+     "count": 94
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 23
+    }
+   ],
+   "ladderBuilds": 305
   },
   {
    "name": "Ethereal Knives",
@@ -2927,7 +3305,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Bloodscent",
+     "count": 183
+    },
+    {
+     "name": "Wound Aggravation",
+     "count": 183
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 143
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 102
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 82
+    },
+    {
+     "name": "Precise Focus",
+     "count": 61
+    },
+    {
+     "name": "Vital Focus",
+     "count": 61
+    },
+    {
+     "name": "Fettle",
+     "count": 41
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 20
+    }
+   ],
+   "ladderBuilds": 265
   },
   {
    "name": "Cyclone of Tumult",
@@ -3190,7 +3607,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Bloodscent",
+     "count": 239
+    },
+    {
+     "name": "Wound Aggravation",
+     "count": 239
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 147
+    },
+    {
+     "name": "Precise Focus",
+     "count": 147
+    },
+    {
+     "name": "Vital Focus",
+     "count": 147
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 129
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 110
+    },
+    {
+     "name": "Fettle",
+     "count": 74
+    }
+   ],
+   "ladderBuilds": 239
   },
   {
    "name": "Earthquake",
@@ -3453,7 +3905,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Wound Aggravation",
+     "count": 212
+    },
+    {
+     "name": "Bloodscent",
+     "count": 179
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 163
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 147
+    },
+    {
+     "name": "Fettle",
+     "count": 49
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 33
+    },
+    {
+     "name": "Precise Focus",
+     "count": 33
+    },
+    {
+     "name": "Vital Focus",
+     "count": 33
+    }
+   ],
+   "ladderBuilds": 212
   },
   {
    "name": "Fire Trap",
@@ -3716,7 +4203,46 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Cooked Alive",
+     "count": 212
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 196
+    },
+    {
+     "name": "Feed the Fury",
+     "count": 179
+    },
+    {
+     "name": "Devastator",
+     "count": 147
+    },
+    {
+     "name": "Martial Prowess",
+     "count": 147
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 65
+    },
+    {
+     "name": "Fettle",
+     "count": 49
+    },
+    {
+     "name": "Wasting Affliction",
+     "count": 49
+    },
+    {
+     "name": "Surging Vitality",
+     "count": 33
+    }
+   ],
+   "ladderBuilds": 212
   },
   {
    "name": "Earthshatter",
@@ -3979,7 +4505,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Wound Aggravation",
+     "count": 184
+    },
+    {
+     "name": "Bloodscent",
+     "count": 138
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 138
+    },
+    {
+     "name": "Smite the Weak",
+     "count": 138
+    },
+    {
+     "name": "Prismatic Carapace",
+     "count": 77
+    },
+    {
+     "name": "Fettle",
+     "count": 46
+    },
+    {
+     "name": "Precise Focus",
+     "count": 46
+    },
+    {
+     "name": "Vital Focus",
+     "count": 46
+    }
+   ],
+   "ladderBuilds": 199
   },
   {
    "name": "Toxic Rain",
@@ -4242,7 +4803,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Wicked Pall",
+     "count": 186
+    },
+    {
+     "name": "Unholy Grace",
+     "count": 157
+    },
+    {
+     "name": "Unwaveringly Evil",
+     "count": 157
+    },
+    {
+     "name": "Brush with Death",
+     "count": 129
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 72
+    },
+    {
+     "name": "Fettle",
+     "count": 72
+    },
+    {
+     "name": "Vile Reinvigoration",
+     "count": 72
+    },
+    {
+     "name": "Touch of Cruelty",
+     "count": 43
+    }
+   ],
+   "ladderBuilds": 186
   },
   {
    "name": "Summon Raging Spirit",
@@ -4505,7 +5101,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Vicious Bite",
+     "count": 147
+    },
+    {
+     "name": "Dread March",
+     "count": 135
+    },
+    {
+     "name": "Feasting Fiends",
+     "count": 135
+    },
+    {
+     "name": "Rotten Claws",
+     "count": 110
+    },
+    {
+     "name": "Call to the Slaughter",
+     "count": 98
+    },
+    {
+     "name": "Renewal",
+     "count": 86
+    },
+    {
+     "name": "Fettle",
+     "count": 61
+    },
+    {
+     "name": "Sublime Sensation",
+     "count": 12
+    }
+   ],
+   "ladderBuilds": 159
   },
   {
    "name": "Essence Drain",
@@ -4768,7 +5399,42 @@
      "league": "Allflame",
      "clusterJewelCount": 0
     }
-   ]
+   ],
+   "ladderNotables": [
+    {
+     "name": "Unwaveringly Evil",
+     "count": 146
+    },
+    {
+     "name": "Unholy Grace",
+     "count": 135
+    },
+    {
+     "name": "Wicked Pall",
+     "count": 135
+    },
+    {
+     "name": "Brush with Death",
+     "count": 112
+    },
+    {
+     "name": "Fettle",
+     "count": 56
+    },
+    {
+     "name": "Exposure Therapy",
+     "count": 45
+    },
+    {
+     "name": "Vile Reinvigoration",
+     "count": 45
+    },
+    {
+     "name": "Touch of Cruelty",
+     "count": 11
+    }
+   ],
+   "ladderBuilds": 146
   }
  ],
  "characters": [

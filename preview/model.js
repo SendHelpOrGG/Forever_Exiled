@@ -223,6 +223,10 @@ function buildProfile(skill, builds) {
     // over this skill's sampled builds): the panel is about one gem, and a ranking of what the whole
     // ladder wears under it was a second, unrelated page
     notables: notableStats(builds),
+    // what the site counts over every build of the gem: its own numbers, not this sample's. Empty
+    // when it published none, and then the card falls back to the sample and says which bench it is on.
+    ladderNotables: skill.ladderNotables || [],
+    ladderBuilds: skill.ladderBuilds || 0,
     Large: combosBySize.Large,
     Medium: combosBySize.Medium,
     Small: combosBySize.Small,
@@ -648,6 +652,25 @@ function notableWeight(name, tag) {
   const entry = notableWeights.notables[String(name || '').trim().toLowerCase()];
   const weight = entry && entry.weights ? entry.weights[tag] : 0;
   return weight ? weight : null;
+}
+
+/* The cluster sizes whose bases can roll a notable: the union of the sizes of the pools it belongs to.
+   A name never says which size the jewel was, and poe.ninja's ladder counts do not say either, so a
+   ranking that has to answer the size chips asks the pools — the same table the app reads for the same
+   question. The `sizes` array the JSON carries per notable is not this: it lists all three for every
+   notable, which is the base table's shape rather than the pools'. */
+function notableSizes(name) {
+  if (!notableWeights) return [];
+  const entry = notableWeights.notables[String(name || '').trim().toLowerCase()];
+  if (!entry || !entry.weights) return [];
+  const sizes = [];
+  for (const tag of Object.keys(entry.weights)) {
+    const category = notableWeights.categories[tag];
+    for (const size of (category && category.sizes) || []) {
+      if (!sizes.includes(size)) sizes.push(size);
+    }
+  }
+  return sizes;
 }
 
 /* The pool a notable belongs to when we only know its size and name. */
@@ -1302,6 +1325,8 @@ window.FE_MODEL = {
   repairClassShares,
   repairNotableNames,
   readableName,
+  /* which cluster sizes can roll a notable: the size chips ask it, and so does the smoke test */
+  notableSizes,
   /* the class-portrait lookup, so the smoke test can prove every name a snapshot can print resolves
      to a file that was actually shipped */
   ascIcon,

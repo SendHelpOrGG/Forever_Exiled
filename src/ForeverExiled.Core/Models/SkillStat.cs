@@ -104,6 +104,18 @@ public sealed class SkillStat
     /// <summary>Top builds by DPS for this skill; the cluster-jewel sampler walks this list.</summary>
     public List<BuildRef> TopBuilds { get; set; } = new();
 
+    /// <summary>
+    /// The notables this gem's builds run, counted by poe.ninja over every build of the gem rather
+    /// than over the handful the sampler opens. Empty when the site published none for this skill, in
+    /// which case the surfaces fall back to the sample and say so.
+    /// </summary>
+    public List<LadderNotable> LadderNotables { get; set; } = new();
+
+    /// <summary>The builds those counts are of — the gem's whole ladder, not the sample.</summary>
+    public int LadderBuilds { get; set; }
+
+    public bool HasLadderNotables => LadderNotables.Count > 0 && LadderBuilds > 0;
+
     public string TopClass => Classes.Count > 0 ? Classes[0].Name : string.Empty;
 
     public double TopClassPercent => Classes.Count > 0 ? Classes[0].Percent : 0;

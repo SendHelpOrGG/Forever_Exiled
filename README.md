@@ -107,7 +107,10 @@ look, `--no-sample` for the ladder alone, `--help` for the rest.
 
 `src/ForeverExiled.Core/Resources/demo-snapshot.json` is produced by
 `tools/generate_demo_snapshot.py` and is **entirely synthetic**: skill shares, average and
-peak DPS, class splits, account names and character names are invented. Only the shape is
+peak DPS, class splits, account names, character names and the per-gem notable counts are
+invented. Those counts are the sample projected onto the league — the share a notable has in
+the sampled builds is the share it is given over all of the gem's builds — so the whole-gem
+card has a ladder-sized bench to divide by without pretending the demo was scraped. Only the shape is
 realistic — cluster notables come from the actual PoE pools, and every sum, average and
 sampled-build count is internally consistent, so the aggregation can be verified against
 it.
@@ -457,26 +460,67 @@ runs from the chip handler as well as from the pick, and the preview filters on 
 demo, Molten Strike reads Cooked Alive / Feed the Fury / Exposure Therapy / Martial Prowess / Smite the
 Weak / Devastator / Fettle with All, four rows with Large, three with Medium and two with Small.
 
+### The line under a card's mods
+
+A combination card writes three lines under its name: the cluster's own modifier, a faint gear line,
+and the bar. The gear line used to lead with the size — `Medium · 4 passives · 18 builds` — which is
+the one thing the card already says three times: the plate beside the name is the size's art, the tab
+the card sits under is the size's tab, and the bar is tinted with the size's colour. It now leads with
+the jewel's item level (`iLvl 84 · 4 passives · 18 builds`), which is what a crafter reads the line
+for: it decides which pools the base can roll, so it is the number that says how hard the jewel was to
+make. The level comes from the combination's representative jewel (`ClusterJewel.ItemLevel`), is left
+out when a snapshot predates the field rather than printed as a dash, and `DisplayItems.SizeLabel` —
+the property that only that line read — went with it. The preview's card already led with `iLvl`; both
+surfaces now print the same first two parts, and `check_shares.py` fails if the size comes back or the
+level leaves.
+
 ### The whole gem's notables, under that one
 
-poe.ninja draws a passives card with a select on it — **Cluster** — over the builds of one skill. That
-card answers a different question from the ranking above it: not "what do these builds roll on a
-medium jewel" but "what do they run at all". So the panel carries both, the second one under the
-first, and the second one ignores the size chips on purpose: `AllNotables` is built from the profile's
-whole `Notables` list (one row per name, the stronger size winning, the size named in its tooltip) over
-`BuildsWithJewels`, and it is titled with what it covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF
-THE ZENITH BUILDS)`. In the demo that reads Cooked Alive 77%, Feed the Fury 77%, Exposure Therapy 69%,
-Martial Prowess 69%, Smite the Weak 46%, Devastator 38%, Fettle 38% while the Medium chip above it
-reads Cooked Alive 100%, Exposure Therapy 90%, Wasting Affliction 10%.
+poe.ninja draws a passives card over the builds of one skill, and that card answers a different
+question from the ranking above it: not "what do these builds roll on a medium jewel" but "what do
+they run at all". The panel carries both, the second under the first. It is titled with what it
+covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)` — and every figure in it is
+the site's own count: that notable, out of every build of the gem in the league, not out of the
+twenty-odd this app samples.
 
-The select beside the caption is a real one, and it holds exactly one entry because that is all the
-snapshot indexes: cluster jewel notables. Tree notables, keystones and masteries are never fetched —
-the character payload carries items, not the passive tree — so a longer menu would be a menu of empty
-lists; its tooltip says as much. Both rankings share one row `DataTemplate` (`NotableRow`), so the
-name/bar/figure row and the tooltip that counts it out cannot drift apart; the preview mirrors the
-card with `.a-allnots` / `.a-passkind`, and the smoke test checks that the two cards disagree on
-Medium, that the chips leave the second one alone, and that every figure there is the row's count over
-`buildsWithJewels`.
+That was not true at first, and the difference is the point. The card used to divide its rows by the
+sample it had read (`BuildsWithJewels`), so a notable five sampled builds ran read as 25% beside a
+league of thousands. The numbers were never ours to compute: the search response that grades each
+skill already carries the site's aggregates beside its ladder rows — one bucket per filter category,
+counted over everything the query matched — and a query filtered by `skills=` is a whole-gem census.
+`LadderNotables.Read` finds the passives bucket rather than trusting an id the site may rename: it
+resolves each bucket through its dictionary and keeps the one whose entries are names the cluster mod
+tables know (`NotableWeights.Knows`). The app lends that predicate to the crawler from its composition
+root, because the tables live beside the item card, not in Core. Nothing extra is requested, no
+character is opened, and `SkillStat.LadderNotables` / `LadderBuilds` carry the result into the panel
+and into the snapshot. When the site publishes nothing for a skill the card falls back to the sample
+it always had, and the scope line under it says which bench that is — it always names one.
+
+In the demo, Molten Strike of the Zenith reads Cooked Alive 77%, Feed the Fury 77%, Exposure Therapy
+69%, Martial Prowess 69%, Smite the Weak 46%, Devastator 38%, Fettle 38% — of the 1,114 builds the gem
+has on the demo's ladder, where the sample only ever held twenty-two.
+
+The card follows the size chips, which it also did not at first. The site's counts carry no size: it
+counts a notable once per build and never says which jewel it was rolled on. So the chips narrow the
+*rows* to the notables whose base can roll on that size (`NotableWeights.SizesFor` — the union of the
+sizes of the pools the notable belongs to), while the bench stays the gem's whole ladder, because
+there is no size-split of those counts to divide by instead. A notable that can roll on every size —
+most life notables — legitimately appears under every chip; a cold-damage notable appears under Large
+alone. In the demo, Ice Nova of Frostbolts reads Blanketed Snow 85%, Eye to Eye 77%, Cold to the Core
+69%, Repeater 62%, Snowstorm 62%, Deep Chill 54%, Fettle 31% on All — and on Medium only Eye to Eye,
+Repeater, Deep Chill, Streamlined and Exposure Therapy, because the cold ones are large-base pools.
+The per-notable `sizes` array in the weights JSON is *not* this: it lists all three sizes for all 291
+notables, which is the base table's shape rather than the pools'.
+
+The select is gone. It held exactly one entry — Cluster — because cluster jewel notables are the only
+kind the snapshot indexes; tree notables, keystones and masteries never arrive, as the character
+payload carries items and not the passive tree. One option behind a chevron is a menu pretending to be
+a choice, so both surfaces dropped it (`check_shares.py` fails if a `PassiveKind` selector or an
+`.a-passkind` comes back). Both rankings share one row `DataTemplate` (`NotableRow`), so the
+name/bar/figure row and the tooltip that counts it out cannot drift apart. The preview mirrors the card
+with `.a-allnots` and `gemRanking()`, and the smoke test checks the figures against the snapshot's
+ladder counts, checks that no select is drawn, and walks the three chips to prove each one lists only
+notables that can be rolled on it.
 
 ### Why the shares add up past 100%
 

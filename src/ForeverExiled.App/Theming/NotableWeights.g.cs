@@ -1976,6 +1976,45 @@ public static class NotableWeights
     public static string[] TagsFor(string? notable) =>
         notable is not null && Tags.TryGetValue(notable.Trim(), out var tags) ? tags : Array.Empty<string>();
 
+    /// <summary>
+    /// The cluster sizes whose bases can roll this notable: the union of the sizes of the pools it
+    /// belongs to. A name on its own never says which size the jewel was — poe.ninja counts a notable
+    /// over every build of a gem without saying either — so a ranking that has to answer the size
+    /// chips asks the pools. The sizes field the JSON carries per notable is not this: it lists all
+    /// three for every notable, which is the base table's shape, not the pools'.
+    /// </summary>
+    public static string[] SizesFor(string? notable)
+    {
+        var weights = WeightsOf(notable);
+        if (weights is null)
+        {
+            return Array.Empty<string>();
+        }
+
+        var sizes = new List<string>();
+        foreach (var tag in weights.Keys)
+        {
+            if (!PoolSizes.TryGetValue(tag, out var poolSizes))
+            {
+                continue;
+            }
+
+            foreach (var size in poolSizes)
+            {
+                if (!sizes.Contains(size))
+                {
+                    sizes.Add(size);
+                }
+            }
+        }
+
+        return sizes.ToArray();
+    }
+
+    /// <summary>True when the name is a cluster-jewel notable this table knows.</summary>
+    public static bool Knows(string? notable) =>
+        notable is not null && Weights.ContainsKey(notable.Trim());
+
     public static int WeightFor(string? notable, string? tag)
     {
         var weights = WeightsOf(notable);

@@ -165,27 +165,15 @@
                 </VerticalStackLayout>
 
                 <!-- ================== the whole gem's notables ===================
-                     poe.ninja's passives card with its select set to Cluster: the same notables, but
-                     over every build of the gem and every jewel size at once, so it answers "what do
-                     these builds run" rather than what the chip above happens to be on. The select
-                     has one entry because that is all the snapshot holds — cluster jewel notables —
-                     and a menu of categories we cannot fill would be a menu of empty lists. -->
+                     poe.ninja's passives card, cluster tab: the same notables, but over every build of
+                     the gem rather than the snapshot's sample of it, so it answers "what do these
+                     builds run" at ladder scale. The card used to carry a select with a single entry —
+                     every category it could have offered is data the snapshot never fetches — and one
+                     option behind a chevron is a menu pretending to be a choice. -->
                 <VerticalStackLayout Spacing="3" IsVisible="{Binding HasAllNotables}" Margin="0,7,0,0">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <!-- the gem's name is long, so the title wraps instead of running into the
-                             select or ending in an ellipsis it never needed -->
-                        <Label Text="{Binding AllNotablesTitle}" Style="{StaticResource ACap}"
-                            LineBreakMode="WordWrap" VerticalOptions="Center" />
-                        <!-- a real select, not a painted chip: the platform draws its box and chevron.
-                             No explicit height, because the platform's control has a minimum of its own
-                             and a shorter request clips its own text. -->
-                        <Picker Grid.Column="1" ItemsSource="{Binding PassiveKinds}"
-                            SelectedItem="{Binding PassiveKind}" Title="Cluster" WidthRequest="104"
-                            FontFamily="Inter" FontSize="11" TextColor="{DynamicResource TextPrimary}"
-                            BackgroundColor="Transparent" HorizontalTextAlignment="Start"
-                            ToolTipProperties.Text="{Binding PassiveKindHint}"
-                            VerticalOptions="Center" />
-                    </Grid>
+                    <!-- the gem's name is long, so the title wraps rather than ending in an ellipsis -->
+                    <Label Text="{Binding AllNotablesTitle}" Style="{StaticResource ACap}"
+                        LineBreakMode="WordWrap" />
                     <Label Text="{Binding AllNotablesScopeText}" Style="{StaticResource AGear}"
                         TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
                     <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding AllNotables}"

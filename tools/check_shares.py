@@ -80,6 +80,17 @@ def main() -> int:
              "and a ranking row can spell the same share differently")
     if not re.search(r"BarPercent\s*=\s*share\s*;", combo):
         fail("ViewModels/DisplayItems.cs: the card's bar is not drawn at the share it prints")
+    # the gear line under a card's mods names the jewel's item level. The size is already said by the
+    # plate beside the name, the tab the card sits under and the tint of its bar; the level is the one
+    # thing a crafter reads that line for, because it decides which pools the base can roll.
+    if 'combo.Representative?.ItemLevel is int level and > 0 ? "iLvl " + level' not in items:
+        fail("ViewModels/DisplayItems.cs: the card's gear line does not print the jewel's item level")
+    if "SizeLabel," in combo:
+        fail("ViewModels/DisplayItems.cs: the card's gear line is back to printing the cluster size, "
+             "which the plate, the tab and the bar already say")
+    if "iLvl ${jewel.itemLevel}" not in preview:
+        fail("preview/atrium.js: the preview's card no longer leads its gear line with the item level, "
+             "so the two surfaces print different lines under the same jewel")
     if "combo.PercentOfBuilds" in combo:
         fail("ViewModels/DisplayItems.cs: the card prints the combination's own figure instead of "
              "the one the chip's bench gives it")
@@ -126,30 +137,50 @@ def main() -> int:
         fail("preview/atrium.js: the ranking has a second bench of its own — a panel must print one "
              "denominator")
 
-    # ── the whole-gem card: all sizes, its own bench, and a select that says Cluster ────────────
+    # ── the whole-gem card: the site's own counts, the chip's narrowing, and a named bench ──────
     if "MOST USED NOTABLES (ALL {profile.Skill.ToUpperInvariant()} BUILDS)" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the second ranking no longer names the gem it covers")
-    if "BuildNotableRows(profile.Notables, gemBench," not in meta:
-        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking no longer takes the profile's "
-             "notables — it is either size-filtered or gone")
-    if "var gemBench = profile?.BuildsWithJewels ?? 0;" not in meta:
-        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking does not divide by the builds "
-             "wearing a cluster jewel")
-    if "SyncNotableRows(\n            AllNotables," not in meta:
-        fail("ViewModels/MainViewModel.Meta.cs: nothing fills AllNotables, so the second card is empty")
+    # the site counts over every build of a gem; dividing those counts by the sample would print
+    # shares of a population the numbers were never counted against
+    if "var ladder = SelectedSkill?.LadderNotables ?? new List<LadderNotable>();" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking does not read the ladder counts "
+             "poe.ninja publishes for the gem")
+    if 'BuildNotableRows(gemRows, ladderBuilds, "on this gem\'s ladder")' not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the ladder counts are not divided by the gem's own "
+             "builds, so the figures would be shares of a bench they were not counted over")
+    if 'AllNotablesScopeText = $"of the {ladderBuilds}' not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem card does not print the bench its "
+             "figures are of")
+    if "var gemBench = Bench(profile);" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the sampled fallback does not divide by the builds "
+             "wearing a jewel of the size on screen")
+    if "profile.Notables.Where(n => n.Size == size).ToList()" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the sampled fallback ignores the size chips")
+    if "NotableWeights.SizesFor(row.Name)" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the ladder rows are not narrowed by the size chips, "
+             "so the second card answers a different chip from the first")
+    if "SyncNotableRows(AllNotables," not in meta or "AllNotables" not in panel_view:
+        fail("ViewModels/MainViewModel.Meta.cs or Views/PanelView.xaml: nothing fills AllNotables, so "
+             "the second card is empty")
     if 'BindableLayout.ItemsSource="{Binding AllNotables}"' not in panel_view:
         fail("Views/PanelView.xaml: the second ranking is not bound, so the card never draws")
-    if 'SelectedItem="{Binding PassiveKind}"' not in panel_view:
-        fail("Views/PanelView.xaml: the passives card has no selector")
-    if 'new[] { "Cluster" }' not in (APP / "ViewModels" / "MainViewModel.cs").read_text(encoding="utf-8"):
-        fail("ViewModels/MainViewModel.cs: the selector offers something the snapshot cannot fill — "
-             "cluster jewel notables are the only kind indexed")
-    if "function passiveKindHtml()" not in preview or 'class="a-passkind"' not in preview:
-        fail("preview/atrium.js: the preview's passives card has no selector")
+    # the card had a select with one entry on it; a menu of one option is a choice that is not one,
+    # so neither surface may grow it back
+    if "PassiveKind" in panel_view or "PassiveKind" in (APP / "ViewModels" / "MainViewModel.cs").read_text(encoding="utf-8"):
+        fail("the passives card carries a PassiveKind selector again — the snapshot indexes one "
+             "category, so the menu offered a single option")
+    if "passkind" in preview or "passkind" in (ROOT / "preview" / "atrium.css").read_text(encoding="utf-8"):
+        fail("preview/atrium.js or atrium.css: the preview's passives card has a selector again")
     if "function allNotablesHtml()" not in preview:
         fail("preview/atrium.js: the preview has no whole-gem ranking")
-    if ".m-atrium .a-passkind {" not in (ROOT / "preview" / "atrium.css").read_text(encoding="utf-8"):
-        fail("preview/atrium.css: the selector has no rule, so it draws as the browser's own control")
+    if "profile.ladderNotables" not in preview or "profile.ladderBuilds" not in preview:
+        fail("preview/atrium.js: the preview's whole-gem card ignores the ladder counts, so it and "
+             "the app count different populations")
+    if "ladderBuilds" not in preview_model or "ladderNotables" not in preview_model:
+        fail("preview/model.js: the profile does not carry the ladder counts the snapshot ships")
+    if "notableSizes" not in preview_model:
+        fail("preview/model.js: nothing maps a notable to the sizes that can roll it, so the preview "
+             "cannot follow the size chips the way the app does")
 
     if failures:
         print(f"\n{len(failures)} problem(s):")

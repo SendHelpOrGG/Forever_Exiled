@@ -195,6 +195,20 @@ public sealed class NotableStat
     public double Percent { get; set; }
 }
 
+/// <summary>
+/// One notable over a skill's whole ladder, as poe.ninja counts it: the builds of that gem that run
+/// it, out of every build of the gem. It carries no size because the site's own card does not have
+/// one — the jewel a notable was rolled on is not part of the aggregate, so the size comes from the
+/// mod tables when a surface has to answer the size chips.
+/// </summary>
+public sealed class LadderNotable
+{
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Builds of the gem running this notable.</summary>
+    public int Count { get; set; }
+}
+
 /// <summary>Share of the sample using each cluster size.</summary>
 public sealed class SizeShare
 {

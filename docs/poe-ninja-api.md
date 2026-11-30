@@ -83,6 +83,28 @@ Notes that cost real debugging time:
 * Column names drift between seasons — match candidates (`dps` | `dps.total`,
   `class` | `className`, …) rather than exact names.
 
+### The aggregate buckets are poe.ninja's own card data
+
+The same response carries, beside the ladder rows, one bucket per thing the site's filter
+panel can filter by — class, main skill, weapon mode, and the passives a build allocates. A
+bucket is `{ id, dictionaryId, [{key, count}] }`: the counts are the site's, taken over
+**every build the query matched**, not over the hundred rows a page returns. That is where
+the "most used notables" card on a skill's page comes from — the site is not opening one
+character per row to draw it, and neither does this app.
+
+* Which bucket holds passives is the site's to rename. The app finds it rather than
+  hard-coding an id: it resolves every bucket through its dictionary and keeps the one whose
+  entries are names the cluster-jewel mod tables know. A bucket that matches fewer than three
+  of them is not the passives bucket — the class and skill buckets match none.
+* Passive entries sometimes arrive as `[affliction_notable_x]Name`, the same markup the
+  character pages carry, so they are put through `ClusterJewelParser.ReadableName` before
+  they are matched.
+* A search filtered by `skills=` is therefore a *whole-gem* census: `total` is every build of
+  that gem in the league, and the bucket's counts are how many of them run each notable. No
+  extra request is needed — the per-skill grading pass already makes exactly that query.
+* The counts carry no size. Which size a notable was rolled on is not part of the aggregate,
+  so a surface that has to answer a size chip asks the mod tables (`NotableWeights.SizesFor`).
+
 ## 3. `GET /poe1/api/builds/dictionary/{hash}` → protobuf or NDIC
 
 Categorical columns store indexes into a shared string table named by the hash in field 6.

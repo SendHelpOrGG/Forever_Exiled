@@ -50,23 +50,65 @@ public partial class MainViewModel
         HasTopNotables = TopNotables.Count > 0;
 
         // ── the whole-gem ranking, under it ───────────────────────────────────────────────────────
-        // poe.ninja's passives card, cluster tab: every build of the gem, every jewel size together,
-        // and none of the size chips involved. The ranking above answers "what do they roll on a
-        // medium jewel"; this one answers "what do they run", which is the question a player asks
-        // before picking a jewel. Two lists rather than one because they answer different questions
-        // and the chips must not quietly change the meaning of the second.
-        var gemBench = profile?.BuildsWithJewels ?? 0;
+        // poe.ninja's passives card, cluster tab: what the gem's builds wear, counted by the site over
+        // every one of them rather than over the handful this app opens. The ranking above answers
+        // "what do they roll on a medium jewel"; this one answers "what do they run", and the size
+        // chips narrow it the same way — to the notables whose base can roll on that size — so the
+        // two cards no longer disagree about which chip is on.
+        //
+        // Its bench is the gem's whole ladder, because that is what the site divides by and there is
+        // no size-split of its counts to divide by instead. Only when the site publishes nothing for a
+        // skill does the card fall back to the sample, and then it says so: the scope line under it
+        // always names the bench the shares are of.
+        var ladder = SelectedSkill?.LadderNotables ?? new List<LadderNotable>();
+        var ladderBuilds = SelectedSkill?.LadderBuilds ?? 0;
+        var onLadder = ladder.Count > 0 && ladderBuilds > 0;
+
         AllNotablesTitle = profile is null
             ? string.Empty
             : $"MOST USED NOTABLES (ALL {profile.Skill.ToUpperInvariant()} BUILDS)";
-        AllNotablesScopeText = gemBench > 0
-            ? $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
-            : string.Empty;
-        SyncNotableRows(
-            AllNotables,
-            profile is null
-                ? new List<LeaderItem>()
-                : BuildNotableRows(profile.Notables, gemBench, "wearing a cluster jewel"));
+
+        if (onLadder)
+        {
+            var gemRows = new List<NotableStat>();
+            foreach (var row in ladder)
+            {
+                var sizes = NotableWeights.SizesFor(row.Name);
+                if (size is not null && Array.IndexOf(sizes, size.Value.ToString()) < 0)
+                {
+                    continue;
+                }
+
+                gemRows.Add(new NotableStat
+                {
+                    Name = row.Name,
+                    Count = row.Count,
+                    Size = size ?? NotableSizeOf(sizes),
+                });
+            }
+
+            AllNotablesScopeText = $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the ladder";
+            SyncNotableRows(AllNotables, BuildNotableRows(gemRows, ladderBuilds, "on this gem's ladder"));
+        }
+        else
+        {
+            var gemBench = Bench(profile);
+            var gemRows = profile is null
+                ? new List<NotableStat>()
+                : size is null ? profile.Notables : profile.Notables.Where(n => n.Size == size).ToList();
+
+            AllNotablesScopeText = gemBench > 0
+                ? ShowAllSizes
+                    ? $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
+                    : $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel"
+                : string.Empty;
+            SyncNotableRows(
+                AllNotables,
+                profile is null
+                    ? new List<LeaderItem>()
+                    : BuildNotableRows(gemRows, gemBench, size is null ? "wearing a cluster jewel" : "wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel"));
+        }
+
         HasAllNotables = AllNotables.Count > 0;
     }
 
@@ -165,6 +207,17 @@ public partial class MainViewModel
             ? _analysis.Global.BuildsWithJewels
             : _analysis.Global.SizeMix.FirstOrDefault(share => share.Size == CurrentSize)?.Count ?? 0;
     }
+
+    /// <summary>
+    /// The size a per-name row shows for a notable that arrived without one. poe.ninja's counts say
+    /// how many builds run a notable, never which size the jewel was, so the row takes the first size
+    /// its pools can roll on — the order the mod tables list them in, Largest first. It only decides
+    /// the tint of the bar and the word in the tooltip; the figure is the same either way.
+    /// </summary>
+    private static ClusterSize NotableSizeOf(string[] sizes) =>
+        sizes.Length > 0 && Enum.TryParse<ClusterSize>(sizes[0], ignoreCase: true, out var parsed)
+            ? parsed
+            : ClusterSize.Medium;
 
     private void RebuildMetaView()
     {

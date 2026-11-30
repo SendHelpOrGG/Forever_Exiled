@@ -347,7 +347,6 @@ public sealed partial class ComboItem : ObservableObject
         SizeImage = Palette.ImageForJewel(combo.Size, combo.Representative?.ItemName);
         IconImage = SizeImage;
         HasIcon = IconImage.Length > 0;
-        SizeLabel = combo.Size.ToLabel();
         IsLeader = rank == 1;
         IsUnique = combo.IsUnique;
 
@@ -357,9 +356,14 @@ public sealed partial class ComboItem : ObservableObject
             ? combo.GrantType + " · " + combo.EffectPercent + "% effect"
             : combo.GrantType.Length > 0 ? combo.GrantType : EffectText;
         HasModLine = ModLine.Length > 0;
+        // the gear line leads with the jewel's item level, as the study's does. The size it used to
+        // print is already said three times over — the plate beside the name, the tab the card sits
+        // under, the tint of its bar — while the level is the one thing a crafter reads the line for:
+        // it is what decides which pools the base can roll.
+        var itemLevel = combo.Representative?.ItemLevel is int level and > 0 ? "iLvl " + level : string.Empty;
         GearText = string.Join(" · ", new[]
         {
-            SizeLabel,
+            itemLevel,
             combo.PassivesLabel,
             combo.BuildCount + (combo.BuildCount == 1 ? " build" : " builds"),
         }.Where(part => part.Length > 0));
@@ -497,8 +501,6 @@ public sealed partial class ComboItem : ObservableObject
     public string IconImage { get; private set; } = string.Empty;
 
     public bool HasIcon { get; private set; }
-
-    public string SizeLabel { get; private set; } = string.Empty;
 
     public bool IsLeader { get; private set; }
 
