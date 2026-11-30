@@ -534,6 +534,12 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
+        // which build is this? A stale binary looks exactly like a bug in the new one - the same log
+        // lines, minus the ones that only exist in the new code - and that cost a round trip once
+        var location = typeof(MainViewModel).Assembly.Location;
+        Trace($"build: {(File.Exists(location) ? File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm") : "unknown")} " +
+              $"from {AppContext.BaseDirectory}");
+
         var cached = _store.LoadSnapshot(_settings.LeagueUrl);
         if (cached is { Skills.Count: > 0 })
         {

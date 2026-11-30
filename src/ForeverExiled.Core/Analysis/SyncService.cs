@@ -219,8 +219,10 @@ public sealed class SyncService
         {
             var index = await _client.GetIndexStateAsync(cancellationToken).ConfigureAwait(false);
             var leagues = index.BuildLeagues.ToList();
-            _client.Log?.Invoke("ladder notables: catalogue says " + string.Join(", ", leagues
-                .Select(l => $"{l.Name} ({l.Url}) on {l.Version}")));
+            _client.Log?.Invoke(leagues.Count == 0
+                ? "ladder notables: the catalogue carried no build leagues at all"
+                : $"ladder notables: catalogue says {leagues.Count}: " + string.Join(", ", leagues
+                    .Select(l => $"{l.Name} ({l.Url}) on {l.Version}")));
             return leagues
                 .OrderByDescending(l => string.Equals(l.Url, league.Url, StringComparison.OrdinalIgnoreCase)
                                         || string.Equals(l.Name, league.Name, StringComparison.OrdinalIgnoreCase))
