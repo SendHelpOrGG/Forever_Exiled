@@ -342,9 +342,20 @@ study and in the preview from the same table (`Palette.UniqueArt`, mirrored as `
 `preview/model.js`); a unique the table does not name keeps the text-only chip it had, and a rolled
 jewel keeps the cluster base art. `tools/check_unique_art.py` holds the pair together — the two tables
 must name the same jewels, each name must have a file in both folders, an icon below 64px is a
-thumbnail rather than art, and the panel's chip must still bind `IconImage` — and the smoke test clicks
-the one demo skill whose sample has a unique, reads the drawn chip (`Megalomaniac 15% ←
-unique_megalomaniac.png`) and clicks back.
+thumbnail rather than art, and the panel's chip must still bind `IconImage`.
+
+That last check has a second half, and it is why the browser preview looked stale the moment the icons
+landed. The row is the *current size's* uniques — the app builds it from the combinations on screen,
+and `ShowAllSizes` concatenates the three — but the preview had it pinned to medium. The panel's
+landing state is a skill whose only unique is a large jewel, so picking **Large** listed Voices in the
+app and said "none sampled" on 8080: the icons had shipped, and the one size with a jewel to show was
+the one size the row refused to read. It now follows `state.size`, and the empty state explains itself
+instead of sitting blank — `none at medium`, with `it runs one at large` in the tooltip, in the
+preview's chip and in the panel's own label (`UniqueEmptyText` / `UniqueEmptyHint`), so a reader who
+picks the wrong size learns where the jewel is rather than deciding the page is old. The smoke test
+walks that exact path — Molten Strike at medium is empty and says which size isn't, at large it lists
+`Voices 7.7% ← unique_voices.png`, Ice Nova at medium lists `Megalomaniac ← unique_megalomaniac.png` —
+and restores the skill and size it found.
 
 The notables ranking put a sentence where the study puts a number. `LeaderItem` carried "Dagger pool ·
 weight 240" into the column `designs.css` gives 36px — the one the study fills with the share of builds

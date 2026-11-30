@@ -325,24 +325,55 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     ['Voices', 'Megalomaniac'].every((n) => fs.existsSync(path.join(root, window.FE_MODEL.uniqueIcon(n)))),
     ['Voices', 'Megalomaniac'].map((n) => window.FE_MODEL.uniqueIcon(n)).join(' · '));
 
+  /* The row is the *current size's* uniques, the way the app builds it (`ShowAllSizes` concatenates
+     the three), and the panel's landing state is a skill whose only unique is a large jewel. That is
+     the seam that made 8080 look stale: the row was pinned to medium, so picking Large — where
+     Voices lives — still read "none sampled" while the app listed it. Each step here restores the
+     state it found, so the checks after it see the page they expected. */
+  const readChips = () => qa('.a-uniques .fx-un').map((chip) => {
+    const img = chip.querySelector('img');
+    return `${chip.textContent.trim()} ← ${img ? img.getAttribute('src').split('/').pop() : 'no icon'}`;
+  });
+  const pickSkill = (name) => click(qa('.a-picks .a-pick').find((b) => (b.dataset.pick || '').startsWith(name)));
+  const pickSize = (size) => click(qa('.a-sizes .a-size').find((b) => b.dataset.size === size));
+
   const skillBefore = state().selectedSkill;
-  const uniquePick = qa('.a-picks .a-pick').find((b) => /^Ice Nova of Frostbolts/.test(b.dataset.pick || ''));
-  if (uniquePick) {
-    click(uniquePick);
+  const sizeBefore = state().size;
+  const zenith = qa('.a-picks .a-pick').some((b) => /^Molten Strike of the Zenith/.test(b.dataset.pick || ''));
+
+  if (zenith) {
+    pickSkill('Molten Strike of the Zenith');
+    pickSize('Medium');
     await wait(150);
-    const drawn = qa('.a-uniques .fx-un').map((chip) => {
-      const img = chip.querySelector('img');
-      return `${chip.textContent.trim()} ← ${img ? img.getAttribute('src').split('/').pop() : 'no icon'}`;
-    });
+    const emptyChip = q('.a-uniques .fx-un');
+    const emptyTitle = (emptyChip && emptyChip.getAttribute('title')) || '';
+    check('an empty unique row names its size and points at the one that has a jewel',
+      /none at medium/.test(txt('.a-uniques')) && /large/.test(emptyTitle),
+      `${txt('.a-uniques')} — ${emptyTitle}`);
+
+    pickSize('Large');
+    await wait(150);
+    const atLarge = readChips();
+    check('the unique row follows the size selector',
+      atLarge.some((line) => /^Voices/.test(line) && /unique_voices\.png$/.test(line)), atLarge.join(' · '));
+
+    pickSkill('Ice Nova of Frostbolts');
+    pickSize('Medium');
+    await wait(150);
+    const atMedium = readChips();
     check('a unique jewel chip draws the jewel\'s own icon',
-      drawn.length > 0 && drawn.every((line) => /unique_\w+\.png$/.test(line)), drawn.join(' · '));
-    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === skillBefore));
-    await wait(150);
-    check('and the picker goes back to the skill it was on', state().selectedSkill === skillBefore,
-      state().selectedSkill);
+      atMedium.some((line) => /^Megalomaniac/.test(line) && /unique_megalomaniac\.png$/.test(line)),
+      atMedium.join(' · '));
   } else {
-    check('the demo sample has a skill with a unique jewel to look at', false, 'no Ice Nova pick');
+    check('the demo sample has a skill with a unique jewel to look at', false, 'no Molten Strike pick');
   }
+
+  pickSkill(skillBefore);
+  pickSize(sizeBefore);
+  await wait(150);
+  check('and the panel goes back to the skill and size it was on',
+    state().selectedSkill === skillBefore && state().size === sizeBefore,
+    `${state().selectedSkill} · ${state().size}`);
 
   const routes = qa('.a-routes .fx-route');
   check('three crafting routes are priced', routes.length === 3, routes.length + ' rows');

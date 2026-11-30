@@ -7,7 +7,9 @@ cluster base art) made a unique read like a rolled jewel. The table lives twice 
 for the app and `UNIQUE_ART` in `preview/model.js` for the 8080 preview — and the files live twice,
 `Resources/Images/unique_<slug>.png` and `preview/assets/unique_<slug>.png`. This fails when the two
 tables disagree, when a name has no file on either side, when an icon is too small or not square
-enough to be the item art, or when the panel's chip stops binding the icon at all.
+enough to be the item art, when the panel's chip stops binding the icon at all, or when the row stops
+following the size selector (it was pinned to medium once, and said "none sampled" on Large where the
+app listed the large jewel) or loses the empty state the two surfaces now share.
 
     python3 tools/check_unique_art.py
 """
@@ -22,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PALETTE = ROOT / "src" / "ForeverExiled.App" / "Theming" / "Palette.cs"
 ITEMS = ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "DisplayItems.cs"
+CLUSTERS = ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "MainViewModel.Clusters.cs"
 PANEL = ROOT / "src" / "ForeverExiled.App" / "Views" / "PanelView.xaml"
 MODEL = ROOT / "preview" / "model.js"
 PREVIEW = ROOT / "preview" / "atrium.js"
@@ -121,6 +124,24 @@ def main() -> int:
     preview = PREVIEW.read_text(encoding="utf-8")
     if "uniqueIcon(name)" not in preview:
         fail("preview/atrium.js: the unique chips no longer ask uniqueIcon() for their icon")
+
+    # the row is the current size's jewels, the way the app builds it: pinned to medium it said "none
+    # sampled" on Large, where the app lists the large jewel — which is what made the preview look old
+    row = preview[preview.find("function uniquesHtml("):]
+    following = row.find("\nfunction ", 10)
+    if following > 0:
+        row = row[:following]
+    if "state.size" not in row:
+        fail("preview/atrium.js: uniquesHtml no longer reads state.size — the row is pinned to one "
+             "size, so picking Large shows nothing while the app lists the large jewel")
+
+    # and when there is nothing to list, both surfaces have to say so in the same words
+    if "{Binding UniqueEmptyText}" not in panel:
+        fail("Views/PanelView.xaml: the unique row has no empty state, so an empty size is a blank "
+             "line under the caption")
+    if "none at {" not in CLUSTERS.read_text(encoding="utf-8"):
+        fail("ViewModels/MainViewModel.Clusters.cs: the unique row's empty state no longer names the "
+             "size that is empty")
 
     study = STUDY.read_text(encoding="utf-8")
     if "art.unique(u.art)" not in study:

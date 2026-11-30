@@ -211,6 +211,8 @@ public partial class MainViewModel
             UniqueCombos.Add(new ComboItem(unique, 0, profile?.SampledBuilds ?? 0, maxBuilds, false, SelectCraftCombo));
         }
 
+        RefreshUniqueEmptyState(profile);
+
         // the first combination is priced until another one is picked
         SelectCraftCombo(cards.FirstOrDefault());
 
@@ -381,6 +383,52 @@ public partial class MainViewModel
         {
             CraftRoutes.Add(route);
         }
+    }
+
+    /// <summary>
+    /// The unique row is the current size's jewels, so it is regularly empty — a skill whose only
+    /// unique is a large jewel has nothing to show at the default medium. A blank line under the
+    /// caption read as a panel that had not repainted, and the browser preview said the same thing in
+    /// a chip, so both now name the size that is empty and the size that has the jewel. The words are
+    /// the preview's words: "none at medium", with the longer sentence in the tooltip.
+    /// </summary>
+    [ObservableProperty]
+    private bool _showUniqueEmpty;
+
+    [ObservableProperty]
+    private string _uniqueEmptyText = string.Empty;
+
+    [ObservableProperty]
+    private string _uniqueEmptyHint = string.Empty;
+
+    private void RefreshUniqueEmptyState(SkillClusterProfile? profile)
+    {
+        var empty = ShowUniqueJewels && UniqueCombos.Count == 0;
+        ShowUniqueEmpty = empty;
+
+        if (!empty)
+        {
+            UniqueEmptyText = string.Empty;
+            UniqueEmptyHint = string.Empty;
+            return;
+        }
+
+        if (ShowAllSizes || profile is null)
+        {
+            UniqueEmptyText = "none sampled";
+            UniqueEmptyHint = "no unique cluster jewel in the sample";
+            return;
+        }
+
+        var size = CurrentSize.ToLabel().ToLowerInvariant();
+        var elsewhere = new[] { ClusterSize.Large, ClusterSize.Medium, ClusterSize.Small }
+            .Where(other => other != CurrentSize && profile.ForSize(other).Any(combo => combo.IsUnique))
+            .Select(other => other.ToLabel().ToLowerInvariant())
+            .ToList();
+
+        UniqueEmptyText = $"none at {size}";
+        UniqueEmptyHint = $"no unique cluster jewel among this skill's {size} combinations"
+            + (elsewhere.Count > 0 ? $" — it runs one at {string.Join(" / ", elsewhere)}" : string.Empty);
     }
 
     /// <summary>Shows or hides the unique cluster jewels (Voices, Megalomaniac) in the lists.</summary>

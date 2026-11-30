@@ -314,9 +314,29 @@ function notablesHtml() {
     </div>`).join('')}</div>`;
 }
 
+/* Nothing in this size, but something in another: saying "none sampled" left a reader who had just
+   picked large staring at a dead row, unsure whether the panel had updated at all. */
+function emptyUniques() {
+  const size = state.size === 'All' ? 'All' : state.size;
+  const elsewhere = ['Large', 'Medium', 'Small']
+    .filter((other) => other !== size && combosFor(other).some(isUniqueCombo))
+    .map((other) => other.toLowerCase());
+  if (size === 'All') {
+    return `<span class="fx-un" title="no unique cluster jewel in the sample">none sampled</span>`;
+  }
+  const title = `no unique cluster jewel among this skill's ${size.toLowerCase()} combinations${
+    elsewhere.length ? ` — it runs one at ${elsewhere.join(' / ')}` : ''}`;
+  return `<span class="fx-un" title="${esc(title)}">none at ${size.toLowerCase()}</span>`;
+}
+
 function uniquesHtml() {
-  const combo = activeCombo();
-  const inSize = combosFor(state.size === 'All' ? 'Medium' : 'Medium').filter(isUniqueCombo);
+  // The app builds this row from the current size's combinations — `ShowAllSizes` concatenates the
+  // three — so the preview cannot pin it to medium. It did, and the seam showed the moment a skill's
+  // only unique was a large jewel: pick Large and the app lists Voices while 8080 said "none sampled".
+  const pool = state.size === 'All'
+    ? ['Large', 'Medium', 'Small'].flatMap((size) => combosFor(size))
+    : combosFor(state.size);
+  const inSize = pool.filter(isUniqueCombo);
   const uniques = [...new Set(inSize.map((c) => c.representative.itemName || c.label))].slice(0, 3);
   const chips = uniques.length
     ? uniques.map((name) => {
@@ -327,7 +347,7 @@ function uniquesHtml() {
         match.length === 1 ? '' : 's'}">${icon ? `<img src="${icon}" alt="">` : ''}${
         esc(name)}<span>${pctText(share)}</span></span>`;
     }).join('')
-    : `<span class="fx-un" title="no unique cluster jewel in the sample">none sampled</span>`;
+    : emptyUniques();
 
   return `
   <div class="a-caprow">

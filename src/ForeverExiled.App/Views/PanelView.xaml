@@ -193,6 +193,12 @@
                     </BindableLayout.ItemTemplate>
                 </controls:WrapPanel>
 
+                <!-- An empty row used to be blank space under the caption, which reads as a panel that
+                     never repainted. It now names the size that has none and the size that has one. -->
+                <Label Text="{Binding UniqueEmptyText}" IsVisible="{Binding ShowUniqueEmpty}"
+                    ToolTipProperties.Text="{Binding UniqueEmptyHint}"
+                    Style="{StaticResource AText}" FontSize="10.5" Opacity="0.8" Margin="2,1,0,0" />
+
                 <!-- ========================== crafting routes ========================= -->
                 <Label Text="CRAFTING — 3 ROUTES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
                 <Label Text="{Binding CraftTargetText}" Style="{StaticResource AText}"
