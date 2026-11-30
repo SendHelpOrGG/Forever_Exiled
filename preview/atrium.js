@@ -308,7 +308,17 @@ function notablesHtml() {
   // sample of its own the section goes away, rather than borrowing someone else's ranking
   const profile = selectedProfile();
   const ranked = profile ? (profile.notables || []) : (state.analysis.global.topNotables || []);
-  const rows = ranked.slice(0, 7);
+  // One row per notable. The list is keyed by size as well as name — the same notable can be rolled
+  // on a large and on a medium jewel — but the row prints name / bar / share and has nowhere to say
+  // which, so two lines reading "Wicked Pall 54%" looked like a rendering fault. The stronger entry
+  // is the one kept, and its tooltip names the size.
+  const seen = new Set();
+  const rows = ranked.filter((n) => {
+    const key = n.name.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 7);
   if (!rows.length) return '';
   return `
   <p class="a-cap">Most used notables</p>

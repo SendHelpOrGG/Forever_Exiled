@@ -24,9 +24,20 @@ public partial class MainViewModel
 
         TopNotables.Clear();
 
-        // the card scrolls, so it can carry more of the trend without growing
-        foreach (var notable in rows.Take(14))
+        // One row per notable. The list is keyed by size as well as name — the same notable can be
+        // rolled on a large and on a medium jewel — but the row prints name / bar / share and has
+        // nowhere to say which, so two lines reading "Wicked Pall 54%" looked like a rendering
+        // fault. The stronger entry is the one kept, and its tooltip names the size. The card
+        // scrolls, so it can still carry more of the trend without growing.
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var notable in rows)
         {
+            if (TopNotables.Count >= 14 || !seen.Add(notable.Name))
+            {
+                continue;
+            }
+
             var pool = NotableWeights.BestPoolFor(notable.Name, notable.Size.ToString());
             var weight = NotableWeights.WeightFor(notable.Name, pool);
             // The row is one line: name, bar, share — the study's 54px/36px columns leave room for

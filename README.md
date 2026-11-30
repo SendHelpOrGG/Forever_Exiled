@@ -409,6 +409,13 @@ character — outside that skill's tracked ladder rows — contributes to neithe
 `buildProfile()` carries `notables` and `notablesHtml()` ranks the selected profile's; the smoke test
 reads the seven rows and checks them against the profile's own list, which the league list fails.
 
+Scoping it also made a flaw in the row visible: the list is keyed by size as well as name, because a
+notable can be rolled on a large jewel and on a medium one, and the row prints name / bar / share with
+nowhere to say which — so a skill showed "Wicked Pall 54%" twice and looked broken. Both surfaces print
+one row per notable now, keeping the stronger entry (its tooltip names the size), which lets the seventh
+slot go to the next notable instead of to a duplicate. The smoke test finds a skill whose top seven
+repeat across sizes, checks the rows against the de-duplicated list, and fails on the old behaviour.
+
 Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
 landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
 now counts: for every constructor the tree declares it records the argument range (defaults widen the

@@ -294,7 +294,8 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
      notables this skill's builds never run - a second, unrelated page inside the panel. */
   const rankedNames = qa('.a-notrow span').map((n) => n.textContent.trim());
   const ownProfile = state().analysis.profiles.get(state().selectedSkill);
-  const ownNames = (ownProfile.notables || []).slice(0, 7).map((n) => n.name);
+  const ownNames = [...new Map((ownProfile.notables || []).map((n) => [n.name.toLowerCase(), n.name])).values()]
+    .slice(0, 7);
   const leagueNames = (state().analysis.global.topNotables || []).slice(0, 7).map((n) => n.name);
   check('the notables ranking is the selected skill\'s own',
     rankedNames.length > 0 && rankedNames.join('|') === ownNames.join('|'),
@@ -305,6 +306,26 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('with this skill\'s own builds behind the share',
     !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '').includes(`${firstOwn.count} build`),
     `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} builds`);
+
+  /* A notable is keyed by size as well as name, so the same one can sit twice in a skill's list —
+     two rows reading "Wicked Pall 54%" under a row that prints no size looked like a rendering
+     fault. One row per name, and the seventh slot goes to the next notable rather than to a
+     duplicate. */
+  const repeatsWithin = (rows) => rows.length - new Set(rows.map((n) => n.name.toLowerCase())).size;
+  const dupSkill = [...state().analysis.profiles.keys()].find((name) =>
+    repeatsWithin((state().analysis.profiles.get(name).notables || []).slice(0, 7)) > 0);
+  check('the sample has a skill whose top notables repeat across sizes', !!dupSkill, dupSkill || 'none');
+  if (dupSkill) {
+    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === dupSkill));
+    await wait(150);
+    const names = qa('.a-notrow span').map((n) => n.textContent.trim().toLowerCase());
+    const expected = [...new Map((state().analysis.profiles.get(dupSkill).notables || [])
+      .map((n) => [n.name.toLowerCase(), n.name])).keys()].slice(0, 7);
+    check('one row per notable, not one per size',
+      new Set(names).size === names.length && names.join('|') === expected.join('|'),
+      `${names.join(' · ')} | own ${expected.join(' · ')}`);
+    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === state().selectedSkill));
+  }
 
   /* ── the size chips re-aggregate ───────────────────────────────────────── */
   click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'Large'));
