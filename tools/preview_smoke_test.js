@@ -357,6 +357,25 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     check('the unique row follows the size selector',
       atLarge.some((line) => /^Voices/.test(line) && /unique_voices\.png$/.test(line)), atLarge.join(' · '));
 
+    /* and the jewel's own picture everywhere else it is drawn — the combination card's art and the
+       item card it raises. A Megalomaniac card drawn over the medium base plate is the report. */
+    const voicesCard = qa('.a-card').find((card) => /^Voices/.test(card.dataset.label || ''));
+    const voicesArt = voicesCard && voicesCard.querySelector('.a-cardart').getAttribute('src');
+    check('a unique combination card wears the jewel\'s own art',
+      /unique_voices\.png$/.test(voicesArt || ''), voicesArt || 'no Voices card');
+
+    if (voicesCard) {
+      hover(voicesCard);
+      await wait(80);
+      const tipJewel = q('#aTip .a-tipjewel');
+      check('and the item card it raises draws the same icon',
+        /unique_voices\.png$/.test((tipJewel && tipJewel.getAttribute('src')) || '') &&
+        /Voices/.test(txt('#aTip .a-tiphead')),
+        `${txt('#aTip .a-tiphead')} — ${tipJewel && tipJewel.getAttribute('src')}`);
+      unhover(voicesCard);
+      await wait(80);
+    }
+
     pickSkill('Ice Nova of Frostbolts');
     pickSize('Medium');
     await wait(150);
@@ -364,6 +383,23 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     check('a unique jewel chip draws the jewel\'s own icon',
       atMedium.some((line) => /^Megalomaniac/.test(line) && /unique_megalomaniac\.png$/.test(line)),
       atMedium.join(' · '));
+
+    /* The reported card: Megalomaniac over the medium base plate. The combination is labelled by its
+       notables, not by the item's name, so it is found by the gear line both surfaces print — the
+       one that says "unique". */
+    const megaCard = qa('.a-card').find((card) => /unique/.test(card.querySelector('.fx-gear').textContent));
+    if (megaCard) {
+      hover(megaCard);
+      await wait(80);
+      const megaTip = q('#aTip');
+      const megaArt = megaTip && megaTip.querySelector('.a-tipjewel');
+      check('the Megalomaniac item card draws the unique icon, not a medium plate',
+        /Megalomaniac/.test(txt('#aTip .a-tiphead')) && /medium cluster jewel/i.test(txt('#aTip .a-tiphead')) &&
+        /unique_megalomaniac\.png$/.test((megaArt && megaArt.getAttribute('src')) || ''),
+        `${txt('#aTip .a-tiphead')} — ${megaArt && megaArt.getAttribute('src')}`);
+      unhover(megaCard);
+      await wait(80);
+    }
   } else {
     check('the demo sample has a skill with a unique jewel to look at', false, 'no Molten Strike pick');
   }

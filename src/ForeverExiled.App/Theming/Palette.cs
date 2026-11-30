@@ -72,6 +72,15 @@ public static class Palette
         UniqueArt.TryGetValue((itemName ?? string.Empty).Trim(), out var file) ? file : string.Empty;
 
     /// <summary>
+    /// The picture of a jewel, wherever one is drawn: the combination card's art, the item card's
+    /// header and foot, the chip. A named unique wears its own icon; everything else wears the
+    /// cluster base plate for its size. This is the one place that decides, so a surface that draws
+    /// a jewel cannot quietly pick the base art for a Voices or a Megalomaniac.
+    /// </summary>
+    public static string ImageForJewel(ClusterSize size, string? itemName) =>
+        ImageForUnique(itemName) is { Length: > 0 } unique ? unique : ImageForClusterSize(size);
+
+    /// <summary>
     /// Ascendancy and base-class names that have portrait art in Resources/Images
     /// (asc_&lt;name&gt;.png). Returns an empty string for anything unknown so the
     /// views can simply hide the portrait.

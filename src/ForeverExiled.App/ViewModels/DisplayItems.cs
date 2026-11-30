@@ -307,16 +307,14 @@ public sealed partial class ComboItem : ObservableObject
         ShowSkills = showSkills && combo.Skills.Count > 0;
         BarPercent = maxBuildCount > 0 ? combo.BuildCount * 100d / maxBuildCount : 0;
         AccentColor = Palette.ForClusterSize(combo.Size);
-        SizeImage = Palette.ImageForClusterSize(combo.Size);
-        SizeLabel = combo.Size.ToLabel();
 
-        // a unique jewel wears its own icon — Voices and Megalomaniac are items before they are a
-        // "combination", and the chip beside the name is where that reads; anything else in this
-        // list (a rolled jewel that happens to be unique due to its rarity) keeps the base art
-        IconImage = Palette.ImageForUnique(combo.Representative?.ItemName) is { Length: > 0 } unique
-            ? unique
-            : SizeImage;
+        // the jewel's own art, one rule for the card and the chip: Voices and Megalomaniac are items
+        // before they are "combinations", and a base medium plate beside the name Megalomaniac is
+        // exactly the thing that made the item card look like a rolled jewel
+        SizeImage = Palette.ImageForJewel(combo.Size, combo.Representative?.ItemName);
+        IconImage = SizeImage;
         HasIcon = IconImage.Length > 0;
+        SizeLabel = combo.Size.ToLabel();
         IsLeader = rank == 1;
         IsUnique = combo.IsUnique;
 

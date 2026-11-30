@@ -337,12 +337,24 @@ pill, which is the one place in this app where a reader is looking at an item an
 combination cards above them each carry the jewel's picture. Both are cluster jewels but neither wears
 the base art: Voices is a large cluster jewel with three sockets (**purple gem, two gold rings, three
 orbs**) and Megalomaniac a medium one with three notables (**the blue crystal ring**), and the game
-gives each its own icon. Those two icons now ride inside the chips, at 15px, in the app and in the
-study and in the preview from the same table (`Palette.UniqueArt`, mirrored as `UNIQUE_ART` in
-`preview/model.js`); a unique the table does not name keeps the text-only chip it had, and a rolled
-jewel keeps the cluster base art. `tools/check_unique_art.py` holds the pair together — the two tables
-must name the same jewels, each name must have a file in both folders, an icon below 64px is a
-thumbnail rather than art, and the panel's chip must still bind `IconImage`.
+gives each its own icon. That table is `Palette.UniqueArt`, mirrored as `UNIQUE_ART` in
+`preview/model.js`; a unique it does not name keeps the text-only chip it had, and a rolled jewel keeps
+the cluster base art.
+
+The first cut of this put the icons on the chips only, and a chip is one of four places a jewel is
+drawn. The item card — the floating card that names **Megalomaniac / MEDIUM CLUSTER JEWEL** over its
+mods and notables — still painted the medium base plate, and so did the combination card's art and the
+preview's tooltip: `JewelCard.IconSource`, `ComboItem.SizeImage`, `.a-cardart`, `.a-tipjewel` each asked
+for an image *by size*, and a size is exactly what a unique cluster jewel is not. There is now one
+function that answers the question: `Palette.ImageForJewel(size, itemName)` in the app and
+`jewelIcon(size, itemName)` in the preview (and `jewelArt()` in the study's mock), each returning the
+jewel's own icon when the item is a named unique and the base plate otherwise. Every surface that draws
+a jewel asks that function, so there is no second place to forget.
+
+`tools/check_unique_art.py` holds the whole thing together — the two tables must name the same jewels,
+each name must have a file in both folders, an icon below 64px is a thumbnail rather than art, the
+panel's chip must still bind `IconImage`, the item card and the combination card must both go through
+the shared function, and the row must follow the size selector.
 
 That last check has a second half, and it is why the browser preview looked stale the moment the icons
 landed. The row is the *current size's* uniques — the app builds it from the combinations on screen,

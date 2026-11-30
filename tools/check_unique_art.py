@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PALETTE = ROOT / "src" / "ForeverExiled.App" / "Theming" / "Palette.cs"
 ITEMS = ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "DisplayItems.cs"
+JEWEL_CARD = ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "JewelCard.cs"
 CLUSTERS = ROOT / "src" / "ForeverExiled.App" / "ViewModels" / "MainViewModel.Clusters.cs"
 PANEL = ROOT / "src" / "ForeverExiled.App" / "Views" / "PanelView.xaml"
 MODEL = ROOT / "preview" / "model.js"
@@ -101,11 +102,20 @@ def main() -> int:
             if max(width, height) / min(width, height) > MAX_ASPECT:
                 fail(f"{path.relative_to(ROOT)}: {width}x{height} — the item icons are square")
 
-    # the wiring: the table has to reach the chip, and the chip has to draw it
+    # the wiring: one rule decides what a jewel looks like, and every surface asks it
+    palette = PALETTE.read_text(encoding="utf-8")
+    if "public static string ImageForJewel(" not in palette:
+        fail("Theming/Palette.cs: ImageForJewel is gone — the surfaces each pick their own art again")
+
     items = ITEMS.read_text(encoding="utf-8")
-    if "Palette.ImageForUnique(combo.Representative?.ItemName)" not in items:
-        fail("ViewModels/DisplayItems.cs: the combination item no longer asks Palette.ImageForUnique "
-             "for its icon, so every unique chip falls back to the cluster base art")
+    if "Palette.ImageForJewel(" not in items:
+        fail("ViewModels/DisplayItems.cs: the combination no longer asks Palette.ImageForJewel for its "
+             "art, so a unique card falls back to the cluster base plate")
+
+    jewel_card = JEWEL_CARD.read_text(encoding="utf-8")
+    if "Palette.ImageForJewel(" not in jewel_card:
+        fail("ViewModels/JewelCard.cs: the item card draws Palette.ImageForClusterSize for a named "
+             "unique — that is the Megalomaniac-over-a-medium-plate the reader reported")
 
     # the property has to live on the class the chip binds: written onto a neighbour it compiles into
     # nothing the panel can see, which is how the first cut of this put it on PillItem by accident
@@ -121,9 +131,19 @@ def main() -> int:
     if 'Source="{Binding IconImage}"' not in panel:
         fail("Views/PanelView.xaml: the unique chip does not bind IconImage — the icons are invisible")
 
+    model = MODEL.read_text(encoding="utf-8")
+    if "function jewelIcon(" not in model:
+        fail("preview/model.js: jewelIcon() is gone — the tooltip and the cards pick their own art")
+    if "jewelIcon(combo.size, name)" not in model:
+        fail("preview/model.js: the item tooltip draws the cluster base plate instead of the jewel's "
+             "own icon")
+
     preview = PREVIEW.read_text(encoding="utf-8")
     if "uniqueIcon(name)" not in preview:
         fail("preview/atrium.js: the unique chips no longer ask uniqueIcon() for their icon")
+    if preview.count("jewelIcon(combo.size, jewel.itemName)") < 2:
+        fail("preview/atrium.js: a combination card or the item card it raises no longer asks "
+             "jewelIcon() — one of them is drawing the base plate for a unique")
 
     # the row is the current size's jewels, the way the app builds it: pinned to medium it said "none
     # sampled" on Large, where the app lists the large jewel — which is what made the preview look old
@@ -144,6 +164,9 @@ def main() -> int:
              "size that is empty")
 
     study = STUDY.read_text(encoding="utf-8")
+    if study.count("jewelArt(c)") < 2:
+        fail("preview/designs/designs.js: the study's jewel card or its tooltip is drawing the base "
+             "plate, so it no longer shows the rule the app follows")
     if "art.unique(u.art)" not in study:
         fail("preview/designs/designs.js: the study's unique chips lost their icon, so the "
              "measurement no longer matches the app")

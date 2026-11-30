@@ -453,6 +453,16 @@ function uniqueIcon(name) {
   return UNIQUE_ART[key.split(' (')[0]] || '';
 }
 
+/**
+ * The picture of a jewel, wherever one is drawn: the tooltip's foot, a combination card's art. A
+ * named unique wears its own icon; everything else wears the cluster base plate for its size. The
+ * app's half of this is Palette.ImageForJewel — a card that draws Megalomaniac over a medium plate
+ * is the bug this exists to prevent.
+ */
+function jewelIcon(size, itemName) {
+  return uniqueIcon(itemName) || SIZE_IMG[size] || '';
+}
+
 function ascImg(name, extra = '') {
   const src = ascIcon(name);
   return src ? `<img class="asc ${extra}" src="${src}" alt="" loading="lazy">` : '';
@@ -767,7 +777,7 @@ function itemTipHtml(combo) {
   const name = item.itemName || '';
   const base = item.baseType || `${combo.size} Cluster Jewel`;
   const nameColor = RARITY_COLOR[rarity] || RARITY_COLOR.magic;
-  const icon = SIZE_IMG[combo.size] || '';
+  const icon = jewelIcon(combo.size, name);
 
   const blue = (text) => `<div class="tip-line blue">${esc(text)}</div>`;
   const gold = (text) => `<div class="tip-line gold">${esc(text)}</div>`;

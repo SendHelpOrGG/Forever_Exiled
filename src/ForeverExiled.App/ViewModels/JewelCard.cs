@@ -232,7 +232,9 @@ public sealed class JewelCard
             Name = name,
             BaseType = baseType,
             NameColor = Color.FromArgb(RarityColor(item?.Rarity, name)),
-            IconSource = Palette.ImageForClusterSize(combo.Size),
+            // the item's own icon: Megalomaniac is a medium cluster jewel, but it is not *a* medium
+            // cluster jewel, and the card was drawing the base plate under its name
+            IconSource = Palette.ImageForJewel(combo.Size, name),
             Lines = lines,
         };
     }

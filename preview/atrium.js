@@ -224,7 +224,7 @@ function tipInner(combo) {
         jewel.jewelSockets > 1 ? 's' : ''}</span>` : ''}
       <span class="a-tipmods">${mods.map((m) => `<i>${esc(m)}</i>`).join('')}</span>
       <span class="a-tipnotes">${(jewel.notables || []).map((n) => `<i>${esc(n)}</i>`).join('')}</span>
-      <img class="a-tipjewel" src="${SIZE_IMG[combo.size] || ''}" alt="">
+      <img class="a-tipjewel" src="${jewelIcon(combo.size, jewel.itemName)}" alt="">
     </span>`;
 }
 
@@ -241,7 +241,7 @@ function cardHtml(combo, index) {
   return `
   <button class="a-card${index === state.selectedCombo ? ' on' : ''}" data-combo="${index}"
           data-label="${esc(combo.label)}" data-cluster-size="${combo.size}">
-    <img class="a-cardart" src="${SIZE_IMG[combo.size] || ''}" alt="">
+    <img class="a-cardart" src="${jewelIcon(combo.size, jewel.itemName)}" alt="">
     <span class="a-cardbody">
       <b>${esc(combo.label)}</b>
       <span class="fx-mods">${mods.join('')}</span>

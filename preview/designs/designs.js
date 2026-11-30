@@ -31,6 +31,10 @@ const art = {
   unique: (n) => `${A}/unique_${n}.png`,
 };
 
+/* the picture of a jewel: a mock that marks one `unique` wears that jewel's own icon, everything
+   else the cluster base plate — the same rule as Palette.ImageForJewel and jewelIcon() */
+const jewelArt = (c) => (c.unique ? art.unique(c.unique) : art.cluster(c.art));
+
 const D = {
   skill: {
     name: 'Winter Orb', gem: 'winter_orb', asc: 'occultist', damage: 'Cold',
@@ -148,7 +152,7 @@ L.atrium = () => {
         <span class="a-tipline">1 Added Passive Skill is a Jewel Socket</span>
         <span class="a-tipmods">${c.mods.map((m) => `<i>${m}</i>`).join('')}</span>
         <span class="a-tipnotes">${c.notables.map((n) => `<i>${n}</i>`).join('')}</span>
-        <img class="a-tipjewel" src="${art.cluster(c.art)}" alt="">
+        <img class="a-tipjewel" src="${jewelArt(c)}" alt="">
       </span>
     </span>`;
   const top = D.combos[0];
@@ -200,7 +204,7 @@ L.atrium = () => {
       <div class="a-list">
         ${D.combos.map((c) => `
           <button class="a-card" data-combo data-label="${c.notables.join(' + ')}" data-cluster-size="${c.size}">
-            <img class="a-cardart" src="${art.cluster(c.art)}" alt="">
+            <img class="a-cardart" src="${jewelArt(c)}" alt="">
             <span class="a-cardbody">
               <b>${c.notables.join(' + ')}</b>
               ${modsOf(c)}
