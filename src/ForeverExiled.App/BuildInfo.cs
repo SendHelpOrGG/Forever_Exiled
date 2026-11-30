@@ -13,7 +13,7 @@ public static class BuildInfo
     /// Bumped by hand whenever the sync pipeline changes behaviour, so a diagnosis can start
     /// from "is this build new enough to have the fix" instead of assuming it.
     /// </summary>
-    public const int PipelineVersion = 9;
+    public const int PipelineVersion = 10;
 
     /// <summary>
     /// The short commit this assembly was built from: the build target bakes it in when git is

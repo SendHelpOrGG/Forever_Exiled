@@ -28,8 +28,14 @@ public partial class MainViewModel : ObservableObject
     private SnapshotDocument _snapshot = new();
 
     /// <summary>Which build is running, in the bar beside Settings. Same text as the log's first line.</summary>
+    /// <summary>
+    /// The pipeline number first: the checked-in commit stamps the tree one commit before the one that
+    /// carries it, by construction, so it can never name the build it is in — but this number is bumped
+    /// by hand with the code, and "is this build new enough" is answered by reading one integer.
+    /// </summary>
     public string BuildStampText =>
-        $"BUILD {BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · {BuildInfo.Built}";
+        $"BUILD p{BuildInfo.PipelineVersion} · {BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · " +
+        $"{BuildInfo.Built}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
