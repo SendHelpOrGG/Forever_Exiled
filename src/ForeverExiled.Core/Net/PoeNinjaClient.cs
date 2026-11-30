@@ -112,11 +112,33 @@ public sealed class PoeNinjaClient : IDisposable
 
         var index = ParseIndexState(payload);
         LastCataloguePayload = payload;
+
+        // the keys, because a parser that reads four economy leagues and nothing else is looking at a
+        // shape that changed, and the answer is in the names it did not expect
         LastCatalogueSummary =
-            $"{payload.Length:N0} bytes: {index.Snapshots.Count} snapshot versions, " +
-            $"{index.BuildLeagues.Count} build leagues, {index.EconomyLeagues.Count} economy leagues";
+            $"{payload.Length:N0} bytes, keys [{string.Join(", ", TopLevelKeys(payload))}]: " +
+            $"{index.Snapshots.Count} snapshot versions, {index.BuildLeagues.Count} build leagues, " +
+            $"{index.EconomyLeagues.Count} economy leagues";
         Log?.Invoke("catalogue: " + LastCatalogueSummary);
         return index;
+    }
+
+    private static IEnumerable<string> TopLevelKeys(byte[] payload)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return new[] { "root is " + document.RootElement.ValueKind };
+            }
+
+            return document.RootElement.EnumerateObject().Select(property => property.Name).ToList();
+        }
+        catch (JsonException ex)
+        {
+            return new[] { "not JSON: " + ex.Message };
+        }
     }
 
     /// <summary>What the last catalogue response contained, for a log line and a saved dump.</summary>
