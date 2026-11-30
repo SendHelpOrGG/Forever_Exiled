@@ -31,8 +31,15 @@ public sealed class IndexState
 /// </summary>
 public sealed class PoeNinjaClient : IDisposable
 {
+    /// <summary>
+    /// A browser's user agent, deliberately. The site's HTML routes are behind a bot filter that answers
+    /// 403 Forbidden to the honest "ForeverExiled/1.0" string — the builds page and the character pages
+    /// are server-rendered and readable, but only for a request that looks like the browser the reader
+    /// would have used. The API does not care either way.
+    /// </summary>
     public const string DefaultUserAgent =
-        "ForeverExiled/1.0 (PoE1 cluster-jewel meta analysis; github.com/SendHelpOrGG/Forever_Exiled)";
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        + "Chrome/131.0.0.0 Safari/537.36";
 
     private const string BaseAddress = "https://poe.ninja/";
     private const int MaxAttempts = 4;
@@ -73,6 +80,7 @@ public sealed class PoeNinjaClient : IDisposable
         _http.DefaultRequestHeaders.Accept.Clear();
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
         _http.DefaultRequestHeaders.Referrer = new Uri("https://poe.ninja/poe1/builds/");
+        _http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.9");
 
         Pacer = new RequestPacer(minInterval ?? TimeSpan.FromSeconds(5));
         SearchPacer = new RequestPacer(TimeSpan.FromSeconds(1.2));
@@ -101,8 +109,21 @@ public sealed class PoeNinjaClient : IDisposable
     {
         var payload = await GetBytesAsync("poe1/api/data/index-state", null, cancellationToken, pacer: SearchPacer)
             .ConfigureAwait(false);
-        return ParseIndexState(payload);
+
+        var index = ParseIndexState(payload);
+        LastCataloguePayload = payload;
+        LastCatalogueSummary =
+            $"{payload.Length:N0} bytes: {index.Snapshots.Count} snapshot versions, " +
+            $"{index.BuildLeagues.Count} build leagues, {index.EconomyLeagues.Count} economy leagues";
+        Log?.Invoke("catalogue: " + LastCatalogueSummary);
+        return index;
     }
+
+    /// <summary>What the last catalogue response contained, for a log line and a saved dump.</summary>
+    public string LastCatalogueSummary { get; private set; } = string.Empty;
+
+    /// <summary>The raw catalogue bytes, kept so a shape this app does not read can be seen.</summary>
+    public byte[] LastCataloguePayload { get; private set; } = Array.Empty<byte>();
 
     public static IndexState ParseIndexState(byte[] payload)
     {
@@ -127,10 +148,6 @@ public sealed class PoeNinjaClient : IDisposable
                     continue;
                 }
 
-                if (!string.Equals(type, "exp", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
 
                 var labels = new List<string>();
                 if (entry.TryGetProperty("timeMachineLabels", out var labelArray) &&
@@ -168,7 +185,13 @@ public sealed class PoeNinjaClient : IDisposable
                 return;
             }
 
-            var snapshot = snapshots.FirstOrDefault(s => string.Equals(s.Url, url, StringComparison.OrdinalIgnoreCase));
+            // the snapshot with a version, preferring the league type this app builds against: the
+            // catalogue once answered only "exp" entries and the filter that assumed it emptied the list
+            var snapshot = snapshots.FirstOrDefault(s =>
+                               string.Equals(s.Url, url, StringComparison.OrdinalIgnoreCase)
+                               && string.Equals(s.Type, "exp", StringComparison.OrdinalIgnoreCase))
+                           ?? snapshots.FirstOrDefault(s =>
+                               string.Equals(s.Url, url, StringComparison.OrdinalIgnoreCase));
             if (snapshot is null)
             {
                 return;

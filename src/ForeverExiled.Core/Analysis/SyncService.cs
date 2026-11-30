@@ -219,10 +219,21 @@ public sealed class SyncService
         {
             var index = await _client.GetIndexStateAsync(cancellationToken).ConfigureAwait(false);
             var leagues = index.BuildLeagues.ToList();
-            _client.Log?.Invoke(leagues.Count == 0
-                ? "ladder notables: the catalogue carried no build leagues at all"
-                : $"ladder notables: catalogue says {leagues.Count}: " + string.Join(", ", leagues
+            if (leagues.Count == 0)
+            {
+                // empty is a shape, not an absence: keep the bytes so the next round reads the JSON
+                // instead of inferring from what a parser left behind
+                var saved = _store.SaveDiagnostic($"index-state", _client.LastCataloguePayload);
+                _client.Log?.Invoke(
+                    "ladder notables: the catalogue carried no build leagues - " +
+                    _client.LastCatalogueSummary +
+                    (saved.Length > 0 ? " · saved to " + saved : string.Empty));
+            }
+            else
+            {
+                _client.Log?.Invoke($"ladder notables: catalogue says {leagues.Count}: " + string.Join(", ", leagues
                     .Select(l => $"{l.Name} ({l.Url}) on {l.Version}")));
+            }
             return leagues
                 .OrderByDescending(l => string.Equals(l.Url, league.Url, StringComparison.OrdinalIgnoreCase)
                                         || string.Equals(l.Name, league.Name, StringComparison.OrdinalIgnoreCase))
