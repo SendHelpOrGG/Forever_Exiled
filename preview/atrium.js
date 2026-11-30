@@ -116,6 +116,32 @@ function benchSentence() {
   return `${total} of ${profile.sampledBuilds} sampled build${profile.sampledBuilds === 1 ? '' : 's'} run a ${unit}`;
 }
 
+/* How many (build, combination) pairs the chip's list is made of. More than `bench()` means some
+   build wears more than one jewel of that size, which is why the shares can add up past 100%: the
+   figure on a card is the builds running that combination, and a build with two large jewels is in
+   two rows. */
+function comboInstances() {
+  const profile = selectedProfile();
+  if (!profile) return 0;
+  const sizes = state.size === 'All' ? SIZES : [state.size];
+  return sizes.reduce((n, size) => n + (profile[size] || []).reduce((m, c) => m + c.buildCount, 0), 0);
+}
+
+function sharesOverlap() {
+  return comboInstances() > bench();
+}
+
+/* The line under the header. The clause about builds wearing more than one jewel is only there when
+   the sample has such builds: saying it on a sample where everyone wears one would be noise, and
+   leaving it off is what made 68 + 47 + 5.3 + 5.3 + 5.3 look like a broken total. */
+function benchLine() {
+  const sentence = benchSentence();
+  if (!sentence) return '';
+  return sharesOverlap()
+    ? `${sentence} · a build can wear more than one, so the shares add up past 100%`
+    : sentence;
+}
+
 function combosFor(size) {
   const profile = selectedProfile();
   if (!profile) return [];
@@ -199,7 +225,7 @@ function kickerHtml() {
    jewel` does not fit beside the chips at any window this screen is used at, and a header that ends
    in an ellipsis half-way through the denominator is worse than no denominator. */
 function benchLineHtml() {
-  const sentence = benchSentence();
+  const sentence = benchLine();
   return sentence ? `<p class="a-bench">${sentence}</p>` : '';
 }
 

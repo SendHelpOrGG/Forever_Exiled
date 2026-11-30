@@ -252,7 +252,8 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
       - Math.round(parseFloat(cards[i].querySelector('.a-cardpct').textContent))) <= 1),
     cards.map((c) => `${c.querySelector('.bar i').parentElement.style.getPropertyValue('--pct')} vs ${c.querySelector('.a-cardpct').textContent}`).join(' · '));
   check('the header says what those shares are of',
-    /\d+ of \d+ sampled builds run a .*cluster jewel$/.test(txt('.a-bench')),
+    /^\d+ of \d+ sampled builds run a .*cluster jewel( · a build can wear more than one, so the shares add up past 100%)?$/
+      .test(txt('.a-bench')),
     txt('.a-bench'));
 
   check('the first card is the selected combination', cards[0].classList.contains('on'));
@@ -465,6 +466,30 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('the bar is drawn at the share it prints',
     notableRows.every((r) => Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure))),
     notableRows.map((r) => `${r.bar} vs ${r.figure}`).join(' · '));
+
+  /* Summing a column of shares is the natural thing to do with them, and the sum is not 100% when a
+     build wears two jewels of the size: it is in two rows. The header says so, but only on a sample
+     that actually has such builds — on one where everybody wears a single jewel the clause would be
+     noise, and leaving it off is what made 68 + 47 + 5.3 + 5.3 + 5.3 over 19 builds look broken. */
+  const overlapNow = () => {
+    const profile = state().analysis.profiles.get(state().selectedSkill);
+    if (!profile) return false;
+    const sizes = state().size === 'All' ? ['Large', 'Medium', 'Small'] : [state().size];
+    const instances = sizes.reduce(
+      (n, size) => n + (profile[size] || []).reduce((m, combo) => m + combo.buildCount, 0), 0);
+    return instances > benchNow();
+  };
+  for (const size of ['All', 'Large', 'Medium', 'Small']) {
+    click(chipFor(size));
+    await wait(150);
+    const cardSum = state().combos.reduce((n, combo) => n + (combo.buildCount * 100) / benchNow(), 0);
+    const said = /shares add up past 100%/.test(txt('.a-bench'));
+    check(`the header ${overlapNow() ? 'explains' : 'does not claim'} a sum past 100% on ${size}`,
+      said === overlapNow() && (!said || cardSum > 100),
+      `${size}: ${cardSum.toFixed(1)}% over ${state().combos.length} cards, clause ${said}`);
+  }
+  click(chipFor('All'));
+  await wait(150);
 
   /* ── the whole gem's ranking, poe.ninja's passives card ─────────────────── */
   /* Every build of the gem, every jewel size, and none of the size chips: the card the site draws for

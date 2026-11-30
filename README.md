@@ -478,6 +478,19 @@ card with `.a-allnots` / `.a-passkind`, and the smoke test checks that the two c
 Medium, that the chips leave the second one alone, and that every figure there is the row's count over
 `buildsWithJewels`.
 
+### Why the shares add up past 100%
+
+A card counts the builds that run its combination, and a build can wear more than one jewel of the
+same size — two large clusters with different notables is an ordinary endgame setup. That build is a
+build behind both rows, so the column is not a partition of the bench and summing it overstates what
+it is. The sample proves itself: 19 Lightning Arrow builds wear a large jewel and the six cards behind
+them hold 25 builds between them. The header says so, but only when the sample has such builds
+(`ComboHintText` appends `· a build can wear more than one, so the shares add up past 100%` when the
+chip's combinations add up to more build-instances than the bench; the preview's `benchLine()` reads
+the same rule off `profile.Large/Medium/Small`). On a sample where everybody wears a single jewel the
+clause is absent, because there it would be noise. The notables ranking needs no such note: a build
+contributes one row per notable it rolls, so its shares were never a partition of anything.
+
 ### What a percentage is a percentage of
 
 A share on this screen is of the **builds that run a jewel of the size being shown**, not of every

@@ -234,11 +234,30 @@ public partial class MainViewModel
             ? $"{sizeLabel} {sizeWord}"
             : $"{sizeLabel} clusters";
 
+        // How many (build, combination) pairs this list is made of. More than the bench means some
+        // build wears more than one jewel of the size, and that is why the shares can add up past
+        // 100%: a card counts the builds running its combination, and a build with two large jewels
+        // is in two rows. Summing the column as if it partitioned the bench is what made 68 + 47 +
+        // 5.3 + 5.3 + 5.3 on a 19-build sample look like a broken total.
+        var instances = profile is null
+            ? 0
+            : ShowAllSizes
+                ? profile.Large.Concat(profile.Medium).Concat(profile.Small).Sum(combo => combo.BuildCount)
+                : CurrentSize switch
+                {
+                    ClusterSize.Large => profile.Large.Sum(combo => combo.BuildCount),
+                    ClusterSize.Medium => profile.Medium.Sum(combo => combo.BuildCount),
+                    ClusterSize.Small => profile.Small.Sum(combo => combo.BuildCount),
+                    _ => 0,
+                };
+
         // what the shares are of, in the header where the chips are: without it a 40% reads as a
-        // share of the whole sample, and the panel's own footer says 4,195 builds
+        // share of the whole sample, and the panel's own footer says 4,195 builds. The last clause
+        // is only there when some build actually wears more than one jewel of this size.
         ComboHintText = skill is null || bench == 0
             ? string.Empty
-            : $"{bench} of {sample} sampled builds run a {scope}";
+            : $"{bench} of {sample} sampled builds run a {scope}"
+              + (instances > bench ? " · a build can wear more than one, so the shares add up past 100%" : string.Empty);
 
         if (HasCombos)
         {
