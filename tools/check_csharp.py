@@ -145,6 +145,31 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                             f"constructor (CS1503); use a plain list, or a HashSet/Dictionary when the "
                             f"comparer is what is wanted")
 
+    # CS0122: a type declared internal in one project, reached from another. Core's stamp was internal
+    # and the app read it for the bar; both compiled alone and the solution did not.
+    internal_core: dict[str, str] = {}
+    for _path, text in sources.items():
+        if "/ForeverExiled.Core/" not in _path.replace("\\", "/") or "/Tests" in _path:
+            continue
+        for match in re.finditer(r"^\s*internal\s+(?:static\s+|sealed\s+|abstract\s+|partial\s+)*"
+                                 r"(?:class|record|struct|interface|enum)\s+([A-Za-z_]\w*)", text, re.M):
+            internal_core[match.group(1)] = _path
+
+    if internal_core:
+        for _path, text in sources.items():
+            normalised = _path.replace("\\", "/")
+            if "/ForeverExiled.Core/" in normalised:
+                continue
+            for name, home in internal_core.items():
+                match = re.search(rf"\bForeverExiled\.Core\.{re.escape(name)}\b", text)
+                if match is None:
+                    continue
+                row = text.count("\n", 0, match.start()) + 1
+                problems.append(
+                    f"{_path}:{row}: ForeverExiled.Core.{name} is internal in {home} — another "
+                    f"assembly cannot see it (CS0122); make it public, or reach it through something "
+                    f"that already is")
+
     # CS0101: the same type declared twice in one namespace. A generated file and a hand-written one
     # reached for the same name — BuildInfo — and nothing here noticed until the compiler did.
     declared_types: dict[tuple[str, str], str] = {}

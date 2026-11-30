@@ -6,7 +6,7 @@ namespace ForeverExiled.Core;
 
 /// <summary>The commit this source tree is at. Shown in the bar, and logged against the
 /// core assembly too, because a stale Core next to a fresh App looks like a bug.</summary>
-internal static class CommitStamp
+public static class CommitStamp
 {
-    public const string Head = "8a227bf";
+    public const string Head = "1efe637";
 }
