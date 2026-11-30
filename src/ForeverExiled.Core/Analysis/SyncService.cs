@@ -94,7 +94,9 @@ public sealed class SyncService
         // instead of betting the card on a single guess.
         if (response is null || response.Index.Total == 0)
         {
-            var tried = new List<string>(StringComparer.Ordinal) { pinned.Version };
+            // a plain list: List<string> has no comparer constructor, and string equality is ordinal
+            // by default anyway, which is what a poe.ninja hash wants
+            var tried = new List<string> { pinned.Version };
             foreach (var candidate in await CatalogueLeaguesAsync(league, cancellationToken).ConfigureAwait(false))
             {
                 if (candidate.Version.Length == 0 || tried.Contains(candidate.Version))

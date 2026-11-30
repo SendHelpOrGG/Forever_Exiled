@@ -112,6 +112,16 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
         if re.search(r"\[(Fact|Theory|InlineData|MemberData)\b|\bAssert\.", text) and "using Xunit;" not in text:
             problems.append(f"{path}: uses xunit without `using Xunit;` (CS0246 for Fact/FactAttribute)")
 
+    # CS1503, the other one that stopped a real build: List<T> has no comparer constructor. HashSet and
+    # Dictionary do, which is why the mistake is easy to make by analogy and invisible in review.
+    for path, text in sources.items():
+        for match in re.finditer(r"new\s+List<[^>;]*?>\s*\(\s*(?:StringComparer\.[A-Za-z]+|[A-Za-z_]*[Cc]omparer)\s*[),]",
+                                 text):
+            line = text.count("\n", 0, match.start()) + 1
+            problems.append(f"{path}:{line}: List<T> is built with a comparer — List has no such "
+                            f"constructor (CS1503); use a plain list, or a HashSet/Dictionary when the "
+                            f"comparer is what is wanted")
+
     for name, (container, declared_in) in nested.items():
         if name in top_level:
             continue  # another type of that name exists at namespace level; a bare use may bind to it
