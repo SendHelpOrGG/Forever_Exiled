@@ -373,6 +373,14 @@ public sealed class PoeNinjaClient : IDisposable
         return System.Text.Encoding.UTF8.GetString(payload);
     }
 
+    /// <summary>
+    /// One request that reports whether a route exists at all: the bytes on success, an exception on
+    /// anything else. Used to find which build endpoints are still served, since the catalogue no
+    /// longer says which version to ask for.
+    /// </summary>
+    public Task<byte[]> ProbeAsync(string path, CancellationToken cancellationToken) =>
+        GetBytesAsync(path, null, cancellationToken, tolerateClientErrors: true, pacer: SearchPacer);
+
     /// <summary>Resolves every dictionary referenced by a search response.</summary>
     public async Task<Dictionary<string, string[]>> GetDictionariesAsync(
         SearchResponse response,

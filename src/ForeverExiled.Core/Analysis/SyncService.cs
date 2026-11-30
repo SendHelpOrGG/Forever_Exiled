@@ -126,7 +126,15 @@ public sealed class SyncService
             // a plain list: List<string> has no comparer constructor, and string equality is ordinal
             // by default anyway, which is what a poe.ninja hash wants
             var tried = new List<string> { pinned.Version };
-            foreach (var candidate in await CatalogueLeaguesAsync(league, cancellationToken).ConfigureAwait(false))
+            var catalogue = await CatalogueLeaguesAsync(league, cancellationToken).ConfigureAwait(false);
+            if (catalogue.Count == 0)
+            {
+                // the catalogue publishes leagues but no versions at all any more, so there is no hash
+                // to try: ask which build endpoints still answer, once, and put it in the log
+                await ProbeBuildEndpointsAsync(skill, league, cancellationToken).ConfigureAwait(false);
+            }
+
+            foreach (var candidate in catalogue)
             {
                 if (candidate.Version.Length == 0 || tried.Contains(candidate.Version))
                 {
@@ -367,6 +375,43 @@ public sealed class SyncService
         {
             _client.Log?.Invoke($"ladder notables: {skill.Name} page {path} failed - {ex.Message}");
             return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Which build endpoints still answer. The catalogue stopped publishing version hashes, and every
+    /// builds request is addressed by one, so the alternatives are probed once and named in the log:
+    /// a league slug in the version slot, a version-less route, and the two plausible catalogue
+    /// endpoints. A 200 with bytes is the whole answer; a 404 says the route is gone.
+    /// </summary>
+    private async Task ProbeBuildEndpointsAsync(SkillStat skill, LeagueInfo league, CancellationToken cancellationToken)
+    {
+        var query = $"?overview={league.SnapshotName}&type=exp&sort=dps&skills={Uri.EscapeDataString(skill.Name)}";
+        var probes = new List<string>
+        {
+            $"poe1/api/builds/{league.Url}/search{query}",
+            $"poe1/api/builds/search{query}",
+            "poe1/api/data/build-league-versions",
+            "poe1/api/data/build-leagues",
+            "poe1/api/builds/versions",
+            "poe1/api/data/index-state?type=build",
+        };
+
+        foreach (var probe in probes)
+        {
+            try
+            {
+                var bytes = await _client.ProbeAsync(probe, cancellationToken).ConfigureAwait(false);
+                _client.Log?.Invoke($"ladder notables: probe {probe} -> 200, {bytes.Length:N0} bytes");
+            }
+            catch (RateLimitedException)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
+            {
+                _client.Log?.Invoke($"ladder notables: probe {probe} -> {ex.Message}");
+            }
         }
     }
 
