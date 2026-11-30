@@ -274,6 +274,21 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('and the title\'s gem art follows it',
     (q('.a-gem') || {}).src?.includes('assets/gems/'), (q('.a-gem') || {}).src);
 
+  /* A pick used to rebuild the whole frame: ~400 nodes parsed again and the gem row's pictures
+     re-requested for a switch that leaves the chrome, the backdrop and those tiles untouched. It was
+     a visible hitch between two gems. The row now survives the swap node for node — this is the
+     assertion that keeps it that way, since a redraw would be invisible in the markup. */
+  const pickedTile = qa('.a-picks .a-pick')[0];
+  const secondPick = qa('.a-picks .a-pick')[2];
+  const cardsBefore = qa('.a-card').map((c) => c.dataset.label).join('|');
+  click(secondPick);
+  check('picking another gem keeps the gem row\'s own nodes', qa('.a-picks .a-pick')[0] === secondPick &&
+    secondPick.classList.contains('on') && !pickedTile.classList.contains('on'),
+    `${qa('.a-picks .a-pick')[0].dataset.pick} first, ${secondPick.dataset.pick} on`);
+  check('and the rest of the screen is rebuilt under it',
+    txt('.a-titlerow h1') === secondPick.dataset.pick && qa('.a-card').map((c) => c.dataset.label).join('|') !== cardsBefore,
+    `${txt('.a-titlerow h1')}: ${qa('.a-card').length} cards`);
+
   /* ── the size chips re-aggregate ───────────────────────────────────────── */
   click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'Large'));
   check('the large chip switches the size', state().size === 'Large', state().size);

@@ -20,11 +20,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
+# Pictures and fonts are the only things a redraw re-requests in bulk: the gem rail, the cards' art,
+# the ascendancy faces. They may be revalidated rather than refused — a 304 costs a round trip on
+# localhost and keeps the decoded bitmap, where no-store made the browser fetch and decode every one
+# of them again mid-interaction. Everything else stays no-store, so a reload always shows the edit.
+ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf"}
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     """Static handler that never lets the browser serve a stale page."""
 
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-store, max-age=0")
+        path = self.path.split("?", 1)[0].lower()
+        asset = Path(path).suffix in ASSET_SUFFIXES
+        self.send_header("Cache-Control", "no-cache" if asset else "no-store, max-age=0")
         super().end_headers()
 
     def log_message(self, fmt: str, *args) -> None:  # quieter output

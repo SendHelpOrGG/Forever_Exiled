@@ -646,6 +646,41 @@ function draw() {
 
 const qs = (selector, root = document) => (root || document).querySelector(selector);
 
+/* Picking a gem changes the main column, the selected block, the uniques row and the routes — and
+   nothing else on the page. It used to rebuild the whole frame: ~400 nodes parsed again and thirty
+   pictures re-requested for a switch that leaves the chrome, the backdrop and the gem row exactly as
+   they were, which is the hitch you feel between two gems. Only the body is rebuilt now, and the gem
+   row is carried over node for node — tiles, pictures and all — with the picked one to the front,
+   which is the order picksHtml() would have produced anyway. */
+function swapSkill(name) {
+  const body = qs('.a-body');
+  const oldPicks = qs('.a-picks');
+  if (!name || state.tab !== 'clusters' || !body) {
+    selectSkill(name);
+    draw();
+    return;
+  }
+
+  selectSkill(name);
+  body.innerHTML = mainHtml() + panelHtml();
+
+  const picks = qs('.a-picks');
+  const tile = oldPicks && [...oldPicks.querySelectorAll('.a-pick')].find((b) => b.dataset.pick === name);
+  if (picks && tile) {
+    oldPicks.querySelectorAll('.a-pick').forEach((b) => b.classList.toggle('on', b === tile));
+    if (oldPicks.firstElementChild !== tile) oldPicks.insertBefore(tile, oldPicks.firstElementChild);
+    picks.replaceWith(oldPicks);
+  }
+
+  hideTip();
+
+  // not lit() again: that restarts the bar grow-in for every bar on the page — a 0.9s width
+  // transition, which is layout work on each frame — and the picked skill's bars come in at their
+  // width anyway, since the class is already on the frame
+  const mock = qs('#mock');
+  if (mock) mock.classList.add('lit');
+}
+
 /* ─────────────────────────── interaction ─────────────────────────── */
 
 let refreshTimer = null;
@@ -705,8 +740,7 @@ function onClick(event) {
   }
 
   if (node.dataset.pick) {
-    selectSkill(node.dataset.pick);
-    draw();
+    swapSkill(node.dataset.pick);
     return;
   }
 

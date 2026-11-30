@@ -137,6 +137,19 @@ synthetic demo snapshot and carries an unmissable banner saying so; drop a real 
 `preview/data/live-snapshot.json` and the banner disappears. See
 [`preview/README.md`](preview/README.md) for the real-vs-simulated breakdown.
 
+A gem pick used to redraw the whole frame, and that was the hitch you felt between two gems: every
+click parsed ~400 nodes again, re-inserted the backdrop plate, the bar and the gem rail, and — the
+server sent `no-store` for everything — made the browser fetch and decode all thirty pictures over
+again. A pick now rebuilds only the body's two columns and carries the gem rail over node for node
+(the picked tile to the front, which is the order `picksHtml()` produces anyway), so the backdrop is
+never repainted; it also no longer restarts `lit()`, whose grow-in is a 0.9 s *width* transition on
+every bar in the frame, i.e. layout on each frame for a second after every click. The server
+revalidates pictures and fonts instead (`no-cache`: a 304 on localhost, and the decoded bitmap
+survives) while the page, its code and the snapshot stay `no-store`, so a reload still shows an edit.
+In the headless harness the swap went from a 21 ms median to 13 ms and the gem rail stopped churning;
+the browser's half — no re-decode, no backdrop repaint — is the larger one, and the smoke test now
+asserts the rail's nodes survive a pick, since a redraw leaves no trace in the markup.
+
 ### Shell and tabs
 
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
