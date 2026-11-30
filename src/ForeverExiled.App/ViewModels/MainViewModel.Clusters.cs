@@ -153,6 +153,8 @@ public partial class MainViewModel
 
         CanAnalyze = !IsSampleData && total > 0;
         RebuildCombos();
+        // the notables ranking is this skill's, so it moves with the pick
+        RebuildTopNotables();
     }
 
     private void ClearSelection()
@@ -176,6 +178,8 @@ public partial class MainViewModel
         ShowComboEmptyState = true;
         ComboEmptyTitle = "Nothing matches that filter";
         ComboEmptyMessage = "Try a different skill, class or damage type.";
+        // no skill, so the ranking goes back to the league list rather than the last skill's
+        RebuildTopNotables();
     }
 
     private void RebuildCombos()

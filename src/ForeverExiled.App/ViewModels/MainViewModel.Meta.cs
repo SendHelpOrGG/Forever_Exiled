@@ -7,6 +7,55 @@ namespace ForeverExiled.App.ViewModels;
 /// <summary>Meta overview: league-wide statistic cards, notables and the crafting card.</summary>
 public partial class MainViewModel
 {
+    /// <summary>
+    /// The notables ranking, scoped to the skill on screen: what that skill's own builds put on
+    /// their cluster jewels, with this skill's sample as the denominator. It used to be the
+    /// league-wide list under a panel about one gem, so the rows named notables no build of this
+    /// skill runs — a second, unrelated page inside the panel. No skill selected falls back to the
+    /// league list, and a skill with no cluster data shows no ranking at all rather than someone
+    /// else's.
+    /// </summary>
+    private void RebuildTopNotables()
+    {
+        var profile = SelectedSkill is null ? null : _analysis.FindProfile(SelectedSkill.Stat.Name);
+        var rows = profile is not null
+            ? profile.Notables
+            : SelectedSkill is null ? _analysis.Global.TopNotables : new List<NotableStat>();
+
+        TopNotables.Clear();
+
+        // the card scrolls, so it can carry more of the trend without growing
+        foreach (var notable in rows.Take(14))
+        {
+            var pool = NotableWeights.BestPoolFor(notable.Name, notable.Size.ToString());
+            var weight = NotableWeights.WeightFor(notable.Name, pool);
+            // The row is one line: name, bar, share — the study's 54px/36px columns leave room for
+            // nothing else. The pool a notable rolls from and its weight are a sentence, and in that
+            // 36px column they ran off the card as "Dagger", "Armou", "Elemer", every row clipped
+            // mid-word; the sentence is the row's tooltip now, titled the way the preview titles its
+            // rows (name · size · builds) with the weight appended when the tables know one. The bar
+            // is drawn at the same share (designs.js `--p:${pc}%`): a bar scaled to the leader beside
+            // a figure that is not would be two answers to one question.
+            var share = Math.Clamp(notable.Percent, 0, 100);
+            var builds = notable.Count == 1 ? "1 build" : notable.Count + " builds";
+            var detail = $"{notable.Name} · {notable.Size} · {builds}";
+            if (weight > 0)
+            {
+                detail += $" · {NotableWeights.PoolLabel(pool)} pool · weight {weight:N0}";
+            }
+
+            TopNotables.Add(new LeaderItem(
+                notable.Name,
+                DpsFormatter.Share(share),
+                detail,
+                share,
+                Palette.ForClusterSize(notable.Size),
+                Palette.ImageForClusterSize(notable.Size)));
+        }
+
+        HasTopNotables = TopNotables.Count > 0;
+    }
+
     private void RebuildMetaView()
     {
         var global = _analysis.Global;
@@ -45,36 +94,8 @@ public partial class MainViewModel
             Palette.Fire,
             "cluster_medium.png"));
 
-        // ---- notables
-        TopNotables.Clear();
-        // the card scrolls, so it can carry more of the trend without growing
-        foreach (var notable in global.TopNotables.Take(14))
-        {
-            var pool = NotableWeights.BestPoolFor(notable.Name, notable.Size.ToString());
-            var weight = NotableWeights.WeightFor(notable.Name, pool);
-            // The row is one line: name, bar, share — the study's 54px/36px columns leave room for
-            // nothing else. The pool a notable rolls from and its weight are a sentence, and in that
-            // 36px column they ran off the card as "Dagger", "Armou", "Elemer", every row clipped
-            // mid-word; the sentence is the row's tooltip now, titled the way the preview titles its
-            // rows (name · size · builds) with the weight appended when the tables know one. The bar
-            // is drawn at the same share (designs.js `--p:${pc}%`): a bar scaled to the leader beside
-            // a figure that is not would be two answers to one question.
-            var share = Math.Clamp(notable.Percent, 0, 100);
-            var builds = notable.Count == 1 ? "1 build" : notable.Count + " builds";
-            var detail = $"{notable.Name} · {notable.Size} · {builds}";
-            if (weight > 0)
-            {
-                detail += $" · {NotableWeights.PoolLabel(pool)} pool · weight {weight:N0}";
-            }
-
-            TopNotables.Add(new LeaderItem(
-                notable.Name,
-                DpsFormatter.Share(share),
-                detail,
-                share,
-                Palette.ForClusterSize(notable.Size),
-                Palette.ImageForClusterSize(notable.Size)));
-        }
+        // ---- notables, for the skill on screen
+        RebuildTopNotables();
 
         // ---- popular combinations, each tap pricing it in the crafting card
         var maxCombo = global.TopCombos.Count > 0 ? global.TopCombos[0].BuildCount : 0;

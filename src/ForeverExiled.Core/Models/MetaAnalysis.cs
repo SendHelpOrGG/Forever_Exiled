@@ -131,6 +131,14 @@ public sealed class SkillClusterProfile
     /// </summary>
     public List<SizeShare> SizeMix { get; set; } = new();
 
+    /// <summary>
+    /// The notables this skill's own builds put on their cluster jewels, counted the way the
+    /// league-wide list counts them (a build once per notable per size, over this skill's sampled
+    /// builds). The panel is about one gem; a ranking of what the whole ladder wears under it read
+    /// as a second, unrelated page.
+    /// </summary>
+    public List<NotableStat> Notables { get; set; } = new();
+
     public DateTimeOffset AnalyzedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public bool HasData => Large.Count > 0 || Medium.Count > 0 || Small.Count > 0;

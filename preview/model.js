@@ -205,6 +205,10 @@ function buildProfile(skill, builds) {
     sampledBuilds: builds.length,
     pendingBuilds: pending,
     topBuilds: (skill.topBuilds || []).length,
+    // this skill's own notables, counted like the league list (a build once per notable per size,
+    // over this skill's sampled builds): the panel is about one gem, and a ranking of what the whole
+    // ladder wears under it was a second, unrelated page
+    notables: notableStats(builds),
     Large: combosBySize.Large,
     Medium: combosBySize.Medium,
     Small: combosBySize.Small,

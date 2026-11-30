@@ -155,6 +155,30 @@ public class MetaAnalyzerTests
     }
 
     [Fact]
+    public void Each_profile_ranks_the_notables_its_own_builds_wear()
+    {
+        var analysis = new MetaAnalyzer().Analyze(Snapshot());
+
+        // the panel is about one gem: the ranking under it is that gem's own notables, and the share
+        // is over its own sample - Sadist is on all three Molten Strike builds
+        var molten = analysis.FindProfile("Molten Strike of the Zenith")!;
+        var sadist = molten.Notables.Single(n => n.Name == "Sadist");
+        Assert.Equal(3, sadist.Count);
+        Assert.Equal(100d, sadist.Percent, 3);
+
+        // the fourth Molten Strike character is not among the ladder rows this skill tracks, so it is
+        // not a sample of it and its Large jewel's notables are not in this ranking
+        Assert.DoesNotContain(molten.Notables, n => n.Name == "Devastator");
+
+        // the league list still counts Winter Orb in its denominator: the same three builds are 3 of 4
+        var globalSadist = analysis.Global.TopNotables.Single(n => n.Name == "Sadist");
+        Assert.Equal(75d, globalSadist.Percent, 3);
+
+        // and a skill with no cluster jewel of its own ranks nothing rather than borrowing that list
+        Assert.Empty(analysis.FindProfile("Winter Orb")!.Notables);
+    }
+
+    [Fact]
     public void Pending_builds_reflect_unsampled_ladder_rows()
     {
         var analysis = new MetaAnalyzer().Analyze(Snapshot());

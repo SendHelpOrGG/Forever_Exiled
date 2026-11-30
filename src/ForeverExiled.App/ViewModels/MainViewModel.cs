@@ -169,6 +169,11 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<LeaderItem> TopNotables { get; } = new();
 
+    /// <summary>Whether anything is ranked: a skill with no cluster data has no notables, and a
+    /// header over an empty list reads as a panel that failed to load.</summary>
+    [ObservableProperty]
+    private bool _hasTopNotables = true;
+
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
 

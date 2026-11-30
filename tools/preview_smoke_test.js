@@ -289,6 +289,23 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     txt('.a-titlerow h1') === secondPick.dataset.pick && qa('.a-card').map((c) => c.dataset.label).join('|') !== cardsBefore,
     `${txt('.a-titlerow h1')}: ${qa('.a-card').length} cards`);
 
+  /* The ranking above the uniques is the selected skill's own, with that skill's sample as the
+     denominator. It used to be the league-wide list under a panel about one gem, so the rows named
+     notables this skill's builds never run - a second, unrelated page inside the panel. */
+  const rankedNames = qa('.a-notrow span').map((n) => n.textContent.trim());
+  const ownProfile = state().analysis.profiles.get(state().selectedSkill);
+  const ownNames = (ownProfile.notables || []).slice(0, 7).map((n) => n.name);
+  const leagueNames = (state().analysis.global.topNotables || []).slice(0, 7).map((n) => n.name);
+  check('the notables ranking is the selected skill\'s own',
+    rankedNames.length > 0 && rankedNames.join('|') === ownNames.join('|'),
+    `${rankedNames.join(' · ')} | own ${ownNames.join(' · ')}`);
+  check('and the league-wide ranking is not what a one-gem panel prints',
+    rankedNames.join('|') !== leagueNames.join('|'), `league: ${leagueNames.join(' · ')}`);
+  const firstOwn = (ownProfile.notables || [])[0];
+  check('with this skill\'s own builds behind the share',
+    !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '').includes(`${firstOwn.count} build`),
+    `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} builds`);
+
   /* ── the size chips re-aggregate ───────────────────────────────────────── */
   click(qa('.a-sizes .a-size').find((c) => c.dataset.size === 'Large'));
   check('the large chip switches the size', state().size === 'Large', state().size);

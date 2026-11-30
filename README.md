@@ -395,6 +395,20 @@ the browser preview, so the rule (a whole number from ten up, one decimal below)
 place, `DpsFormatter.Share`, with a test apiece for the rounding and for the width of the widest figure
 the column can hold.
 
+That ranking was also answering the wrong question. It listed the league's most-used notables — across
+every skill in the sample — under a panel that is about one gem, so the rows named notables that
+skill's builds never run ("Exposure Therapy · Medium · 94 builds" beneath an Ice Nova panel, whose own
+builds run Blanketed Snow and Eye to Eye). Each skill's profile now carries its own ranking
+(`SkillClusterProfile.Notables`, built by the same `BuildNotableStats` the league list uses, so the two
+cannot drift in method) and the panel prints that; the share is over the skill's own sample, and the
+row's tooltip says so with its build count. No skill selected falls back to the league list, and a
+skill with no cluster sample shows no ranking at all — the header goes with the list rather than
+sitting over a gap (`HasTopNotables`). `MetaAnalyzerTests` pins the distinction: Sadist is 100% of
+Molten Strike's three sampled builds and 75% of the league's four, and the fourth Molten Strike
+character — outside that skill's tracked ladder rows — contributes to neither. In the preview,
+`buildProfile()` carries `notables` and `notablesHtml()` ranks the selected profile's; the smoke test
+reads the seven rows and checks them against the profile's own list, which the league list fails.
+
 Adding a parameter to a constructor is invisible until something calls it, which is how this stretch
 landed three CS1503s in two files — one of them a file the change never touched. `tools/check_csharp.py`
 now counts: for every constructor the tree declares it records the argument range (defaults widen the

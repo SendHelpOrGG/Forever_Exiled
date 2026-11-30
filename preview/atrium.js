@@ -304,7 +304,11 @@ function notableTitle(n) {
 }
 
 function notablesHtml() {
-  const rows = (state.analysis.global.topNotables || []).slice(0, 7);
+  // the skill on screen's own notables, not the league's: with a skill selected and no cluster
+  // sample of its own the section goes away, rather than borrowing someone else's ranking
+  const profile = selectedProfile();
+  const ranked = profile ? (profile.notables || []) : (state.analysis.global.topNotables || []);
+  const rows = ranked.slice(0, 7);
   if (!rows.length) return '';
   return `
   <p class="a-cap">Most used notables</p>

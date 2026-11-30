@@ -90,6 +90,7 @@ public sealed class MetaAnalyzer
             Medium = BuildCombos(builds, ClusterSize.Medium, builds.Count, includeSkills: false),
             Small = BuildCombos(builds, ClusterSize.Small, builds.Count, includeSkills: false),
             SizeMix = BuildSizeMix(builds),
+            Notables = BuildNotableStats(builds),
             AnalyzedAt = DateTimeOffset.UtcNow,
         };
     }

@@ -103,48 +103,52 @@
                 </controls:WrapPanel>
 
                 <!-- ====================== the notables ranking ======================== -->
-                <Label Text="MOST USED NOTABLES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
-                <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Grid ColumnDefinitions="*,54,36" ColumnSpacing="8"
-                                ToolTipProperties.Text="{Binding DetailText}">
-                                <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
-                                    <Label.Behaviors>
-                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
-                                    </Label.Behaviors>
-                                </Label>
+                <!-- the ranking is the selected skill's, so it can be empty for a skill with no
+                     cluster sample: the header goes with the list rather than sitting over a gap -->
+                <VerticalStackLayout Spacing="3" IsVisible="{Binding HasTopNotables}">
+                    <Label Text="MOST USED NOTABLES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
+                    <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,54,36" ColumnSpacing="8"
+                                    ToolTipProperties.Text="{Binding DetailText}">
+                                    <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
+                                        <Label.Behaviors>
+                                            <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
+                                        </Label.Behaviors>
+                                    </Label>
 
-                                <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
-                                    <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="2" />
-                                        </Border.StrokeShape>
-                                    </Border>
-                                    <Border Background="{DynamicResource NotableMeterGradient}" StrokeThickness="0"
-                                        HorizontalOptions="Start"
-                                        WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=54}">
-                                        <Border.Behaviors>
-                                            <behaviors:GrowInBehavior Duration="700" Delay="40" />
-                                        </Border.Behaviors>
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="2" />
-                                        </Border.StrokeShape>
-                                    </Border>
+                                    <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
+                                        <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="2" />
+                                            </Border.StrokeShape>
+                                        </Border>
+                                        <Border Background="{DynamicResource NotableMeterGradient}" StrokeThickness="0"
+                                            HorizontalOptions="Start"
+                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=54}">
+                                            <Border.Behaviors>
+                                                <behaviors:GrowInBehavior Duration="700" Delay="40" />
+                                            </Border.Behaviors>
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="2" />
+                                            </Border.StrokeShape>
+                                        </Border>
+                                    </Grid>
+
+                                    <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
+                                        VerticalOptions="Center" LineBreakMode="NoWrap">
+                                        <Label.Behaviors>
+                                            <!-- rests on the key the style already asked for (Percent), not on a
+                                                 guess: an AccentSoft restore left the figure white forever after the
+                                                 first hover, because AccentSoft is not what this label wears -->
+                                            <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Percent" />
+                                        </Label.Behaviors>
+                                    </Label>
                                 </Grid>
-
-                                <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
-                                    VerticalOptions="Center" LineBreakMode="NoWrap">
-                                    <Label.Behaviors>
-                                        <!-- rests on the key the style already asked for (Percent), not on a
-                                             guess: an AccentSoft restore left the figure white forever after the
-                                             first hover, because AccentSoft is not what this label wears -->
-                                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Percent" />
-                                    </Label.Behaviors>
-                                </Label>
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
                 <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" Margin="0,4" />
