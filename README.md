@@ -332,6 +332,20 @@ own style states, and `tools/check_xaml.py` reads every label that carries a `Ho
 its colour through its own attribute or its style chain, and fails if the restore names a different key
 or none at all.
 
+Then the unique jewels were only names. `Voices 21` and `Megalomaniac 34` sat in the panel as text in a
+pill, which is the one place in this app where a reader is looking at an item and cannot see it — the
+combination cards above them each carry the jewel's picture. Both are cluster jewels but neither wears
+the base art: Voices is a large cluster jewel with three sockets (**purple gem, two gold rings, three
+orbs**) and Megalomaniac a medium one with three notables (**the blue crystal ring**), and the game
+gives each its own icon. Those two icons now ride inside the chips, at 15px, in the app and in the
+study and in the preview from the same table (`Palette.UniqueArt`, mirrored as `UNIQUE_ART` in
+`preview/model.js`); a unique the table does not name keeps the text-only chip it had, and a rolled
+jewel keeps the cluster base art. `tools/check_unique_art.py` holds the pair together — the two tables
+must name the same jewels, each name must have a file in both folders, an icon below 64px is a
+thumbnail rather than art, and the panel's chip must still bind `IconImage` — and the smoke test clicks
+the one demo skill whose sample has a unique, reads the drawn chip (`Megalomaniac 15% ←
+unique_megalomaniac.png`) and clicks back.
+
 The notables ranking put a sentence where the study puts a number. `LeaderItem` carried "Dagger pool ·
 weight 240" into the column `designs.css` gives 36px — the one the study fills with the share of builds
 — so every row was clipped mid-word and the panel read as a column of stumps: "Dagger", "Armou",
@@ -644,6 +658,11 @@ exactly like the game's own inventory icons:
   [PoE-Gems](https://github.com/MuffinsBeGreat/PoE-Gems) — 507 gems, shipped at two sizes;
 * cluster jewel icons (`preview/assets/cluster_*.png`, `Resources/Images/cluster_*.png`) come
   from [ExileCraft](https://github.com/jmduea/ExileCraft) (MIT);
+* unique cluster jewel icons (`preview/assets/unique_*.png`, `Resources/Images/unique_*.png`) —
+  Voices and Megalomaniac, the two unique cluster jewels the ladder samples, from the game's own
+  inventory icons as mirrored by [poe-vault](https://poe-vault.com) and lifted onto the 88px canvas
+  the cluster bases use. They are the jewels' icons, not the cluster base art: the panel's chips show
+  them beside the name, at 15px in both surfaces;
 * ascendancy and class portraits (`preview/assets/asc/`, `Resources/Images/asc_*.png`) — 29 plates,
   every one of them the game's own art, none drawn or generated for this project. Twenty-seven come
   from [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding) (GPL-3.0), whose

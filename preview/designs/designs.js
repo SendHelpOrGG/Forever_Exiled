@@ -28,6 +28,7 @@ const art = {
   asc: (n) => `${A}/asc/${n}.jpg`,
   ascIcon: (n) => `${A}/asc_icons/asc_${n}.png`,
   cluster: (n) => `${A}/${n}.png`,
+  unique: (n) => `${A}/unique_${n}.png`,
 };
 
 const D = {
@@ -74,7 +75,7 @@ const D = {
       tags: ['Cold', 'Resist'],
     },
   ],
-  uniques: [{ name: 'Voices', count: 21 }, { name: 'Megalomaniac', count: 34 }],
+  uniques: [{ name: 'Voices', art: 'voices', count: 21 }, { name: 'Megalomaniac', art: 'megalomaniac', count: 34 }],
   notables: [['Prism Weave', 68], ['Snowstorm', 61], ['Sadist', 44], ['Blanketed Snow', 38], ['Cold to the Core', 27]],
   routes: [
     { name: 'Alt + Augment', tries: '1 in 12', cost: '3.2 div' },
@@ -117,8 +118,10 @@ const notablesOf = (c) => `<span class="fx-notables">${c.notables.map((n) => `<i
 const modsOf = (c) => `<span class="fx-mods">${c.mods.map((m) => `<i class="fx-mod">${m}</i>`).join('')}</span>`;
 const tagsOf = (c) => `<span class="fx-tags">${c.tags.map((t) => `<i class="fx-tag">${t}</i>`).join('')}</span>`;
 const gearOf = (c) => `<span class="fx-gear">${c.size} · ${c.passives} passives · iLvl ${c.ilvl}+ · ${c.price}</span>`;
+/* the jewel's own icon, not the cluster base art: a unique is an item, and the two icons are
+   recognisable before the name is read */
 const uniquesOf = () => `<span class="fx-uniques">${D.uniques
-  .map((u) => `<i class="fx-un"><b>${u.name}</b><span>${u.count}</span></i>`).join('')}</span>`;
+  .map((u) => `<i class="fx-un"><img src="${art.unique(u.art)}" alt=""><b>${u.name}</b><span>${u.count}</span></i>`).join('')}</span>`;
 const routesOf = (cls) => `<span class="fx-routes ${cls || ''}">${D.routes
   .map((r, i) => `<i class="fx-route${i === 0 ? ' best' : ''}"><b>${r.name}</b><span>${r.tries}</span><span>${r.cost}</span></i>`).join('')}</span>`;
 

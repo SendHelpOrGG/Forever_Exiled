@@ -309,6 +309,14 @@ public sealed partial class ComboItem : ObservableObject
         AccentColor = Palette.ForClusterSize(combo.Size);
         SizeImage = Palette.ImageForClusterSize(combo.Size);
         SizeLabel = combo.Size.ToLabel();
+
+        // a unique jewel wears its own icon — Voices and Megalomaniac are items before they are a
+        // "combination", and the chip beside the name is where that reads; anything else in this
+        // list (a rolled jewel that happens to be unique due to its rarity) keeps the base art
+        IconImage = Palette.ImageForUnique(combo.Representative?.ItemName) is { Length: > 0 } unique
+            ? unique
+            : SizeImage;
+        HasIcon = IconImage.Length > 0;
         IsLeader = rank == 1;
         IsUnique = combo.IsUnique;
 
@@ -412,6 +420,11 @@ public sealed partial class ComboItem : ObservableObject
     public Color AccentColor { get; }
 
     public string SizeImage { get; }
+
+    /// <summary>The icon on the unique-jewel chip: the jewel's own art when it has any.</summary>
+    public string IconImage { get; }
+
+    public bool HasIcon { get; }
 
     public string SizeLabel { get; }
 

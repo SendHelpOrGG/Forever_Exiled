@@ -437,6 +437,22 @@ function ascIcon(name) {
   return base && ASC_ART[base] ? `assets/asc/${ASC_ART[base]}.jpg` : '';
 }
 
+/* The unique cluster jewels' own icons. A unique is an item before it is a combination, and the
+   cluster base art beside the name reads as a rolled jewel; these are the game's own icons for the
+   two the ladder samples. Palette.ImageForUnique is the app's half of this table. */
+const UNIQUE_ART = {
+  voices: 'assets/unique_voices.png',
+  megalomaniac: 'assets/unique_megalomaniac.png',
+};
+
+function uniqueIcon(name) {
+  const key = String(name || '').trim().toLowerCase();
+  if (!key) return '';
+  if (UNIQUE_ART[key]) return UNIQUE_ART[key];
+  // a combination label reads "Voices (3 sockets)", so the item name is the part before the bracket
+  return UNIQUE_ART[key.split(' (')[0]] || '';
+}
+
 function ascImg(name, extra = '') {
   const src = ascIcon(name);
   return src ? `<img class="asc ${extra}" src="${src}" alt="" loading="lazy">` : '';
@@ -1258,6 +1274,8 @@ window.FE_MODEL = {
   /* the class-portrait lookup, so the smoke test can prove every name a snapshot can print resolves
      to a file that was actually shipped */
   ascIcon,
+  uniqueIcon,
   get ASC_ART() { return ASC_ART; },
   get BASE_CLASS() { return BASE_CLASS; },
+  get UNIQUE_ART() { return UNIQUE_ART; },
 };

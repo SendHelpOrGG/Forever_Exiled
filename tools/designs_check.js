@@ -836,6 +836,17 @@ check('every mock counts the unique cluster jewels',
     && /21/.test(text(section(t.id).querySelector('.fx-uniques'))) && /34/.test(text(section(t.id).querySelector('.fx-uniques')))),
   uniques.map(([id, n]) => `${id}:${n}`).join(' '));
 
+/* a unique is an item before it is a combination: the chip carries the jewel's own icon, and the
+   study is where the app's chip is measured, so it cannot fall back to the cluster base art here */
+check('every unique chip carries the jewel\'s own icon',
+  THEMES.every((t) => [...section(t.id).querySelectorAll('.fx-un')].every((chip) => {
+    const img = chip.querySelector('img');
+    const name = (chip.querySelector('b')?.textContent || '').trim().toLowerCase();
+    return !!img && (img.getAttribute('src') || '').endsWith(`unique_${name}.png`);
+  })),
+  [...section(THEMES[0].id).querySelectorAll('.fx-un')].map((chip) =>
+    `${chip.querySelector('b').textContent} ← ${chip.querySelector('img')?.getAttribute('src') || 'no icon'}`).join(' · '));
+
 const routes = perMock('.fx-route');
 check('every mock lists all three crafting routes with tries and cost',
   routes.every(([, n]) => n === 3)

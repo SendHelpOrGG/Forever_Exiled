@@ -322,8 +322,10 @@ function uniquesHtml() {
     ? uniques.map((name) => {
       const match = inSize.filter((c) => (c.representative.itemName || c.label) === name);
       const share = match.reduce((n, c) => n + c.percentOfBuilds, 0);
+      const icon = uniqueIcon(name);
       return `<span class="fx-un" title="${esc(name)} — ${match.length} combination${
-        match.length === 1 ? '' : 's'}">${esc(name)}<span>${pctText(share)}</span></span>`;
+        match.length === 1 ? '' : 's'}">${icon ? `<img src="${icon}" alt="">` : ''}${
+        esc(name)}<span>${pctText(share)}</span></span>`;
     }).join('')
     : `<span class="fx-un" title="no unique cluster jewel in the sample">none sampled</span>`;
 

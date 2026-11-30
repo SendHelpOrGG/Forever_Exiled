@@ -52,6 +52,26 @@ public static class Palette
     };
 
     /// <summary>
+    /// The unique cluster jewels, by the name the item carries, and the icon each one wears.
+    ///
+    /// The base art is not theirs: Voices is a large cluster jewel with three sockets and
+    /// Megalomaniac a medium one with three notables, and the game gives both an icon of their own
+    /// (purple with a gold orbit, and the blue crystal ring). A chip with no icon beside the name
+    /// reads as a rolled jewel rather than a unique, which is exactly the wrong first impression.
+    /// Anything not named here falls back to the cluster base art, so a new unique still gets a
+    /// face rather than a hole.
+    /// </summary>
+    private static readonly Dictionary<string, string> UniqueArt = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Voices"] = "unique_voices.png",
+        ["Megalomaniac"] = "unique_megalomaniac.png",
+    };
+
+    /// <summary>The icon for a unique cluster jewel, or an empty string for anything else.</summary>
+    public static string ImageForUnique(string? itemName) =>
+        UniqueArt.TryGetValue((itemName ?? string.Empty).Trim(), out var file) ? file : string.Empty;
+
+    /// <summary>
     /// Ascendancy and base-class names that have portrait art in Resources/Images
     /// (asc_&lt;name&gt;.png). Returns an empty string for anything unknown so the
     /// views can simply hide the portrait.

@@ -313,6 +313,37 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('and switching them back shows them again', !q('.a-uniques').classList.contains('hidden'),
     txt('.a-uniques'));
 
+  /* a unique is an item before it is a combination: the chip beside its name carries the jewel's own
+     icon, not the cluster base art (Voices' purple, Megalomaniac's blue crystal). The table is one
+     thing; the chip actually drawing it is another, and only a skill whose sample has a unique fills
+     the section in — Ice Nova of Frostbolts is the demo's one, so click it, look, and click back. */
+  check('the unique icon table names both jewels',
+    window.FE_MODEL.uniqueIcon('Voices').endsWith('unique_voices.png') &&
+    window.FE_MODEL.uniqueIcon('Megalomaniac').endsWith('unique_megalomaniac.png'),
+    ['Voices', 'Megalomaniac'].map((n) => window.FE_MODEL.uniqueIcon(n).split('/').pop()).join(' · '));
+  check('both unique icons are in the preview\'s assets',
+    ['Voices', 'Megalomaniac'].every((n) => fs.existsSync(path.join(root, window.FE_MODEL.uniqueIcon(n)))),
+    ['Voices', 'Megalomaniac'].map((n) => window.FE_MODEL.uniqueIcon(n)).join(' · '));
+
+  const skillBefore = state().selectedSkill;
+  const uniquePick = qa('.a-picks .a-pick').find((b) => /^Ice Nova of Frostbolts/.test(b.dataset.pick || ''));
+  if (uniquePick) {
+    click(uniquePick);
+    await wait(150);
+    const drawn = qa('.a-uniques .fx-un').map((chip) => {
+      const img = chip.querySelector('img');
+      return `${chip.textContent.trim()} ← ${img ? img.getAttribute('src').split('/').pop() : 'no icon'}`;
+    });
+    check('a unique jewel chip draws the jewel\'s own icon',
+      drawn.length > 0 && drawn.every((line) => /unique_\w+\.png$/.test(line)), drawn.join(' · '));
+    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === skillBefore));
+    await wait(150);
+    check('and the picker goes back to the skill it was on', state().selectedSkill === skillBefore,
+      state().selectedSkill);
+  } else {
+    check('the demo sample has a skill with a unique jewel to look at', false, 'no Ice Nova pick');
+  }
+
   const routes = qa('.a-routes .fx-route');
   check('three crafting routes are priced', routes.length === 3, routes.length + ' rows');
   check('each route states tries and chaos',

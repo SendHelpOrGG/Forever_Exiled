@@ -176,6 +176,13 @@
                                     <TapGestureRecognizer Command="{Binding Command}" />
                                 </Border.GestureRecognizers>
                                 <HorizontalStackLayout Spacing="5">
+                                    <!-- the jewel's own icon: a unique is an item before it is a
+                                         combination, and Voices' purple or Megalomaniac's blue crystal
+                                         says which one this is faster than the name does -->
+                                    <!-- 15px, the size the study draws it at, so both surfaces match -->
+                                    <Image Source="{Binding IconImage}" WidthRequest="15" HeightRequest="15"
+                                        Aspect="AspectFit" IsVisible="{Binding HasIcon}"
+                                        VerticalOptions="Center" />
                                     <Label Text="{Binding Label}" Style="{StaticResource AText}" FontSize="10.5"
                                         Opacity="0.8" VerticalOptions="Center" />
                                     <Label Text="{Binding PercentText}" Style="{StaticResource ANotPct}" FontSize="10.5"
