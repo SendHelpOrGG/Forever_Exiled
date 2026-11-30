@@ -42,20 +42,35 @@
     tolerant: a source drop without git still builds, and the stamp reads "unknown" instead.
   -->
   <Target Name="AppendGitHead" BeforeTargets="GenerateAssemblyInfo">
-    <!-- Through a file: ConsoleToMSBuild hands back nothing under the Visual Studio host often enough
-         that the stamp read "unknown" on a build that was otherwise fine. -->
+    <!--
+      The short commit, three ways. Exec first; then the repository itself, because the MSBuild the IDE
+      hosts does not always inherit a PATH that has git on it, which is how the stamp ended up reading
+      "unknown" on a build that was otherwise fine; and "local" only when neither is available.
+    -->
     <PropertyGroup>
-      <GitHeadStampFile>$(IntermediateOutputPath)git-head.txt</GitHeadStampFile>
+      <GitHeadFile>$(IntermediateOutputPath)git-head.txt</GitHeadFile>
+      <GitHeadDir>$(MSBuildProjectDirectory)\..\..\.git\</GitHeadDir>
     </PropertyGroup>
-    <Exec Command="git rev-parse --short HEAD &gt; &quot;$(GitHeadStampFile)&quot;" IgnoreExitCode="true"
+
+    <Exec Command="git rev-parse --short HEAD &gt; &quot;$(GitHeadFile)&quot;" IgnoreExitCode="true"
           StandardOutputImportance="low" StandardErrorImportance="low" />
-    <ReadLinesFromFile File="$(GitHeadStampFile)" Condition="Exists('$(GitHeadStampFile)')">
-      <Output TaskParameter="Lines" ItemName="GitHeadLines" />
-    </ReadLinesFromFile>
+
     <PropertyGroup>
-      <GitHead>@(GitHeadLines)</GitHead>
-      <GitHead Condition="'$(GitHead)' == ''">unknown</GitHead>
+      <GitHead Condition="Exists('$(GitHeadFile)')">$([System.IO.File]::ReadAllText('$(GitHeadFile)').Trim())</GitHead>
     </PropertyGroup>
+
+    <PropertyGroup Condition="'$(GitHead)' == '' and Exists('$(GitHeadDir)HEAD')">
+      <GitHeadRef>$([System.IO.File]::ReadAllText('$(GitHeadDir)HEAD').Trim().Replace('ref: ', '').Replace('/', '\'))</GitHeadRef>
+      <GitHeadLoose>$(GitHeadDir)$(GitHeadRef)</GitHeadLoose>
+      <GitHead Condition="Exists('$(GitHeadLoose)')">$([System.IO.File]::ReadAllText('$(GitHeadLoose)').Trim())</GitHead>
+      <GitHead Condition="'$(GitHead)' == '' and !$([System.String]::Copy('$(GitHeadRef)').Contains('\'))">$([System.String]::Copy('$(GitHeadRef)').Substring(0, 7))</GitHead>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <GitHead Condition="'$(GitHead)' == ''">local</GitHead>
+      <GitHead Condition="'$(GitHead)' != 'local' and $([System.String]::Copy('$(GitHead)').Length) &gt; 7">$([System.String]::Copy('$(GitHead)').Substring(0, 7))</GitHead>
+    </PropertyGroup>
+
     <ItemGroup>
       <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
         <_Parameter1>GitHead</_Parameter1>
