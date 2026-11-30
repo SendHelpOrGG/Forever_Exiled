@@ -504,9 +504,12 @@ Once per gem per run, never for the demo, and never an error banner — the rank
 right either way.
 
 If nothing comes back the panel says so in the footer, because a card that silently keeps the sample is
-indistinguishable from broken arithmetic. The response is written beside the snapshot as
+indistinguishable from broken arithmetic. Every such read writes its response beside the snapshot as
 `diagnostics/<stamp>-ladder-notables-<gem>.txt` — every bucket's id, dictionary, entry count, how many
-entries the app recognised and the first few names — with the raw payload next to it. That is what tells
+entries the app recognised, the first few names and the verdict — with the raw payload next to it when
+nothing was usable. It is written on success too: "no file at all" and "a file that says the site sent
+nothing" are different bugs that look the same in the panel. Settings ▸ Data folder ▸ OPEN opens the
+folder that holds it. That is what tells
 "the site sent no passives for this query" apart from "the parser lost the bucket's dictionary", and it
 is how the reader gets fixed rather than guessed at. Names are the other half of it: a passives bucket
 may key a node as `storm_drinker` or `affliction_notable_storm_drinker` where the item text says

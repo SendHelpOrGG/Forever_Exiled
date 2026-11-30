@@ -111,9 +111,10 @@ character per row to draw it, and neither does this app.
   as `Storm Drinker`, `storm_drinker`, `StormDrinker` or `affliction_notable_storm_drinker`, so
   `LadderNotables.Displayable` reduces all four to the first form and `NotableWeights.Knows`
   compares case- and separator-insensitively as a second net.
-* When nothing matches, the app writes what the response *did* contain —
+* Every on-demand read writes what the response *did* contain —
   `diagnostics/<stamp>-ladder-notables-<gem>.txt` (one line per bucket: id, dictionary, entry
-  count, how many were recognised, the first few names) and the raw payload beside it. That file
+  count, how many were recognised, the first few names, and the verdict) — and a response with
+  nothing usable in it is dumped raw beside that file. That file
   is the only way to tell "the site sent no passives for this query" from "the parser lost the
   bucket's dictionary", and the card says where to find it.
 

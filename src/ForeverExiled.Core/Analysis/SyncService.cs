@@ -107,16 +107,22 @@ public sealed class SyncService
         }
 
         var index = LadderNotables.Read(response.Index, response.Dictionaries, IsClusterNotable);
+
+        // written on every ask, not only on the failures: "no file at all" and "a file that says the
+        // site sent nothing" are different bugs, and the panel looks the same either way
+        var report = new System.Text.StringBuilder();
+        report.AppendLine($"skill: {skill.Name}");
+        report.AppendLine($"version: {pinned.Version} (snapshot: {document.SnapshotVersion})");
+        report.AppendLine($"total builds: {response.Index.Total}");
+        report.AppendLine(index.Report);
+        report.AppendLine(index.HasRows
+            ? $"result: bucket \"{index.DimensionId}\" gave {index.Matched} notables, stored over {response.Index.Total} builds"
+            : "result: nothing in this response was recognised as cluster notables");
+        var text = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}", report.ToString());
+
         if (!index.HasRows)
         {
-            var report = new System.Text.StringBuilder();
-            report.AppendLine($"skill: {skill.Name}");
-            report.AppendLine($"version: {pinned.Version} (snapshot: {document.SnapshotVersion})");
-            report.AppendLine($"total builds: {response.Index.Total}");
-            report.AppendLine(index.Report);
-            var text = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}", report.ToString());
             var raw = _store.SaveDiagnostic($"ladder-notables-{skill.Name}", response.Raw);
-
             _client.Log?.Invoke(
                 $"ladder notables: {skill.Name} - nothing in the response was recognised as cluster " +
                 $"notables. Report: {(text.Length > 0 ? text : "(not written)")}" +
@@ -128,7 +134,7 @@ public sealed class SyncService
         skill.LadderBuilds = response.Index.Total > 0 ? response.Index.Total : skill.BuildCount;
         _client.Log?.Invoke(
             $"ladder notables: \"{index.DimensionId}\" gives {skill.Name} {index.Matched} notables over " +
-            $"{skill.LadderBuilds} builds");
+            $"{skill.LadderBuilds} builds - {(text.Length > 0 ? text : "report not written")}");
         _store.SaveSnapshot(document);
         return true;
     }

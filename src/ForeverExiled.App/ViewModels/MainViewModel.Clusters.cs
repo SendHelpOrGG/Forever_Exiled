@@ -173,7 +173,7 @@ public partial class MainViewModel
     /// </summary>
     private void QueueLadderNotables(SkillCardItem card)
     {
-        if (IsSampleData || _currentLeague is null || card.Stat.HasLadderNotables)
+        if (IsSampleData || card.Stat.HasLadderNotables)
         {
             return;
         }
@@ -186,11 +186,42 @@ public partial class MainViewModel
         _ = LoadLadderNotablesAsync(card);
     }
 
+    /// <summary>
+    /// The league to ask against: the live catalogue when it has been read, and the snapshot's own
+    /// identity when it has not. A cached snapshot already knows its league, its overview name and the
+    /// version it was written against, which is all a search needs — waiting for the league list to
+    /// arrive before the card can fill was a request that quietly never happened on a cold start.
+    /// </summary>
+    private LeagueInfo? LeagueForRequests()
+    {
+        if (_currentLeague is not null)
+        {
+            return _currentLeague;
+        }
+
+        if (string.IsNullOrWhiteSpace(_snapshot.SnapshotVersion))
+        {
+            return null;
+        }
+
+        return new LeagueInfo
+        {
+            Name = _snapshot.LeagueName,
+            Url = _snapshot.LeagueUrl,
+            SnapshotName = _snapshot.SnapshotName,
+            Version = _snapshot.SnapshotVersion,
+            Type = "exp",
+        };
+    }
+
     private async Task LoadLadderNotablesAsync(SkillCardItem card)
     {
-        var league = _currentLeague;
+        var league = LeagueForRequests();
         if (league is null)
         {
+            StatusMessage =
+                $"{card.Name}: this snapshot does not record the league version poe.ninja counts " +
+                "against, so its notables card has to stay on the sample.";
             return;
         }
 
@@ -207,7 +238,7 @@ public partial class MainViewModel
                 // can say which. What it held is written beside the snapshot as a text report
                 StatusMessage =
                     $"{card.Name}: poe.ninja sent no notables this app recognises, so the card stays on " +
-                    "the sample. What the response held is in the diagnostics folder.";
+                    "the sample. SETTINGS ▸ DATA FOLDER ▸ OPEN ▸ diagnostics has the report.";
                 return;
             }
 
