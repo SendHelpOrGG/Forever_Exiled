@@ -7,5 +7,5 @@ namespace ForeverExiled.App;
 /// <summary>Which commit this source tree is at, for the build stamp in the bar.</summary>
 internal static class BuildInfo
 {
-    public const string Head = "ef86b70";
+    public const string Head = "b2a6b8c";
 }

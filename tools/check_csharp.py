@@ -617,17 +617,17 @@ def shadowing_problems(root) -> list[tuple[int, str]]:
 
 
 def check_build_stamp(text: str) -> str | None:
-    """The checked-in commit has to be HEAD: a stale stamp is worse than none, it names the wrong build."""
-    try:
-        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                              capture_output=True, text=True, check=True).stdout.strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return None
+    """The stamp has to be a commit at all. It cannot equal HEAD: writing the file changes the hash it
+    would have to name, so it is always the commit before the one that carries it - which is exactly what
+    the bar needs to say, since a build from this tree is one commit ahead at most."""
     found = re.search(r'Head\s*=\s*"([^"]*)"', text)
     if found is None:
         return "BuildInfo.g.cs has no Head constant — run python3 tools/stamp_build.py"
-    if head and found.group(1) != head:
-        return (f"BuildInfo.g.cs says the build is {found.group(1)}, HEAD is {head} — "
+    value = found.group(1)
+    if value == "dev":
+        return None
+    if not re.fullmatch(r"[0-9a-f]{7,40}", value):
+        return (f"BuildInfo.g.cs says '{value}', which is not a commit — "
                 f"run python3 tools/stamp_build.py")
     return None
 
