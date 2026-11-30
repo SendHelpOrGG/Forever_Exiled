@@ -145,6 +145,28 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                             f"constructor (CS1503); use a plain list, or a HashSet/Dictionary when the "
                             f"comparer is what is wanted")
 
+    # CS0101: the same type declared twice in one namespace. A generated file and a hand-written one
+    # reached for the same name — BuildInfo — and nothing here noticed until the compiler did.
+    declared_types: dict[tuple[str, str], str] = {}
+    for _path, text in sources.items():
+        namespace = "global"
+        namespaced = re.search(r"^\s*namespace\s+([A-Za-z0-9_.]+)", text, re.M)
+        if namespaced is not None:
+            namespace = namespaced.group(1)
+        for match in re.finditer(r"^\s*(?!\s*//)[^\n]*?\b(class|record|struct|interface)\s+([A-Za-z_]\w*)",
+                                 text, re.M):
+            line = text[text.rfind("\n", 0, match.start()) + 1:match.end()]
+            if "partial" in line:
+                continue
+            key = (namespace, match.group(2))
+            other = declared_types.get(key)
+            if other is not None and other != _path:
+                problems.append(
+                    f"{_path}: '{match.group(2)}' is already declared in {other} — one namespace cannot "
+                    f"hold the same type twice (CS0101); rename one of them")
+                continue
+            declared_types.setdefault(key, _path)
+
     # a `params byte[][]` helper called with an array of parts. Select(...).ToArray() makes byte[][] and
     # the compiler puts it where a single part belongs (CS1503). The array on its own is fine - passing
     # an array to a params parameter uses it as the array - so what is flagged is a call with more than
@@ -622,12 +644,12 @@ def check_build_stamp(text: str) -> str | None:
     the bar needs to say, since a build from this tree is one commit ahead at most."""
     found = re.search(r'Head\s*=\s*"([^"]*)"', text)
     if found is None:
-        return "BuildInfo.g.cs has no Head constant — run python3 tools/stamp_build.py"
+        return "CommitStamp.g.cs has no Head constant — run python3 tools/stamp_build.py"
     value = found.group(1)
     if value == "dev":
         return None
     if not re.fullmatch(r"[0-9a-f]{7,40}", value):
-        return (f"BuildInfo.g.cs says '{value}', which is not a commit — "
+        return (f"CommitStamp.g.cs says '{value}', which is not a commit — "
                 f"run python3 tools/stamp_build.py")
     return None
 
@@ -646,7 +668,7 @@ def main() -> int:
             elif node.is_missing:
                 problems.append((node.start_point, f"missing {node.type}", b""))
         text = source.decode("utf-8", "replace")
-        if path.name == "BuildInfo.g.cs":
+        if path.name == "CommitStamp.g.cs":
             stamp_ok = check_build_stamp(text)
             if stamp_ok is not None:
                 problems.append(((0, 0), stamp_ok, b""))

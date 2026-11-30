@@ -28,7 +28,7 @@ public partial class MainViewModel : ObservableObject
     private SnapshotDocument _snapshot = new();
 
     /// <summary>Which build is running, in the bar beside Settings. Same text as the log's first line.</summary>
-    public string BuildStampText => "BUILD " + BuildStamp.Line;
+    public string BuildStampText => $"BUILD {BuildInfo.Commit} · {BuildInfo.Built}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
@@ -537,7 +537,7 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
-        Trace($"build: {BuildStamp.Line} from {AppContext.BaseDirectory}");
+        Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}");
 
         var cached = _store.LoadSnapshot(_settings.LeagueUrl);
         if (cached is { Skills.Count: > 0 })

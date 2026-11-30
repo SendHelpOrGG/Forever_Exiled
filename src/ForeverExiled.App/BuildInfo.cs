@@ -15,6 +15,18 @@ public static class BuildInfo
     /// </summary>
     public const int PipelineVersion = 9;
 
+    /// <summary>
+    /// The short commit this assembly was built from: the build target bakes it in when git is
+    /// reachable from MSBuild, and the checked-in CommitStamp is what answers when it is not - MSBuild
+    /// hosted by the IDE does not always inherit a PATH that has git on it.
+    /// </summary>
+    public static string Commit { get; } = ReadCommit();
+
+    /// <summary>When the assembly was written, as a short stamp. Empty when that cannot be read.</summary>
+    public static string Built { get; } = BuildTime(typeof(BuildInfo).Assembly) is { } stamp
+        ? stamp.ToString("yyyy-MM-dd HH:mm")
+        : string.Empty;
+
     public static string Label { get; } = Compose(includeTime: true);
 
     public static string Short { get; } = Compose(includeTime: false);
@@ -23,7 +35,7 @@ public static class BuildInfo
     {
         var assembly = typeof(BuildInfo).Assembly;
         var version = assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-        var parts = new List<string> { $"v{version}", $"pipeline {PipelineVersion}" };
+        var parts = new List<string> { $"v{version}", $"pipeline {PipelineVersion}", Commit };
 
         if (includeTime)
         {
@@ -35,6 +47,27 @@ public static class BuildInfo
         }
 
         return string.Join(" · ", parts);
+    }
+
+    private static string ReadCommit()
+    {
+        foreach (var attribute in typeof(BuildInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
+        {
+            if (!string.Equals(attribute.Key, "GitHead", StringComparison.Ordinal)
+                || string.IsNullOrWhiteSpace(attribute.Value))
+            {
+                continue;
+            }
+
+            var value = attribute.Value.Trim();
+            if (!string.Equals(value, "local", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(value, "unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                return value;
+            }
+        }
+
+        return CommitStamp.Head.Length > 0 ? CommitStamp.Head : "dev";
     }
 
     private static DateTimeOffset? BuildTime(Assembly assembly)

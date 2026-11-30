@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "src/ForeverExiled.App/BuildInfo.g.cs"
+TARGET = ROOT / "src/ForeverExiled.App/CommitStamp.g.cs"
 
 
 def head() -> str:
@@ -37,8 +37,8 @@ def write(sha: str) -> None:
         "\n"
         "namespace ForeverExiled.App;\n"
         "\n"
-        "/// <summary>Which commit this source tree is at, for the build stamp in the bar.</summary>\n"
-        "internal static class BuildInfo\n"
+        "/// <summary>The commit this source tree is at. Read by BuildInfo, shown in the bar.</summary>\n"
+        "internal static class CommitStamp\n"
         "{\n"
         f'    public const string Head = "{sha}";\n'
         "}\n",
@@ -59,16 +59,16 @@ def main() -> int:
             print("stamp: no git here, nothing to compare")
             return 0
         if stamped() != sha:
-            print(f"stamp: BuildInfo.g.cs says '{stamped()}', HEAD is '{sha}' - run tools/stamp_build.py")
+            print(f"stamp: CommitStamp.g.cs says '{stamped()}', HEAD is '{sha}' - run tools/stamp_build.py")
             return 1
-        print(f"stamp: BuildInfo.g.cs matches HEAD ({sha})")
+        print(f"stamp: CommitStamp.g.cs matches HEAD ({sha})")
         return 0
 
     if not sha:
         print("stamp: git did not answer, leaving BuildInfo.g.cs alone")
         return 1
     write(sha)
-    print(f"stamp: BuildInfo.g.cs -> {sha}")
+    print(f"stamp: CommitStamp.g.cs -> {sha}")
     return 0
 
 
