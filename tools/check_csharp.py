@@ -534,6 +534,87 @@ def check_constructor_arity(sources: dict[str, str]) -> list[str]:
     return problems
 
 
+def declared_names(block) -> list[tuple[str, int]]:
+    """Locals a block declares itself, with the byte offset each is declared at.
+
+    Only `local_declaration_statement` counts here: a local lives to the end of its block, while a
+    foreach or catch variable lives to the end of its own statement and must not be treated as
+    belonging to the block — doing that reported a legal pair of `foreach (var file ...)` loops."""
+    names: list[tuple[str, int]] = []
+    for child in block.children:
+        if child.type != "local_declaration_statement":
+            continue
+        for node in walk(child):
+            if node.type == "variable_declarator":
+                name = node.child_by_field_name("name")
+                if name is not None:
+                    names.append((name.text.decode("utf-8"), name.start_byte))
+    return names
+
+
+def statement_variables(statement) -> list[tuple[str, int]]:
+    """The variable a statement form introduces: `foreach (var x ...)`, `catch (T x)`, `for (var x`)..."""
+    names: list[tuple[str, int]] = []
+    if statement.type == "foreach_statement":
+        left = statement.child_by_field_name("left")
+        if left is not None:
+            for node in walk(left):
+                if node.type == "identifier" and left.type != "identifier":
+                    names.append((node.text.decode("utf-8"), node.start_byte))
+        if left is not None and left.type == "identifier":
+            names.append((left.text.decode("utf-8"), left.start_byte))
+        return names
+
+    for child in statement.children:
+        if child.type == "catch_declaration":
+            name = child.child_by_field_name("name")
+            if name is not None:
+                names.append((name.text.decode("utf-8"), name.start_byte))
+    return names
+
+
+def same_node(left, right) -> bool:
+    """tree-sitter hands out a fresh wrapper per access, so identity is the byte range, not `is`."""
+    return (left.type == right.type
+            and left.start_byte == right.start_byte
+            and left.end_byte == right.end_byte)
+
+
+def enclosing_names(block) -> set[str]:
+    """Everything in scope inside this block: enclosing blocks' earlier locals, and the variables of
+    the statements whose body this block is."""
+    names: set[str] = set()
+    node = block
+    while node is not None:
+        parent = node.parent
+        if parent is None:
+            break
+        if parent.type == "block":
+            names.update(name for name, offset in declared_names(parent) if offset < node.start_byte)
+        else:
+            names.update(name for name, _ in statement_variables(parent))
+        node = parent
+    return names
+
+
+def shadowing_problems(root) -> list[tuple[int, str]]:
+    """CS0136: a nested scope may not redeclare a name an enclosing scope already declared."""
+    problems: list[tuple[int, str]] = []
+    for block in walk(root):
+        if block.type != "block":
+            continue
+        inner = {name for name, _ in declared_names(block)}
+        if not inner:
+            continue
+        clash = inner & enclosing_names(block)
+        if clash:
+            problems.append((
+                block.start_point[0] + 1,
+                f"'{sorted(clash)[0]}' is declared here and in an enclosing scope (CS0136) - a "
+                f"nested scope cannot redeclare it; give one of them another name"))
+    return problems
+
+
 def main() -> int:
     parser = Parser(LANGUAGE)
     files = sorted(p for p in ROOT.rglob("*.cs") if "/obj/" not in str(p) and "/bin/" not in str(p))
@@ -548,6 +629,8 @@ def main() -> int:
             elif node.is_missing:
                 problems.append((node.start_point, f"missing {node.type}", b""))
         text = source.decode("utf-8", "replace")
+        for row, message in shadowing_problems(tree.root_node):
+            problems.append(((row - 1, 0), message, b""))
         for match in re.finditer(r"new\[\]\s*\{\s*\}", text):
             row = text.count("\n", 0, match.start())
             problems.append(

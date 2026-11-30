@@ -303,20 +303,23 @@ public sealed class SyncService
         // is spelled: reading them beats guessing a query parameter from here
         foreach (var link in page.ClusterLinks.Take(2))
         {
-            var path = link.StartsWith("/", StringComparison.Ordinal) ? link[1..] : link;
-            if (!path.StartsWith("poe1/", StringComparison.Ordinal) || path.Contains("://", StringComparison.Ordinal))
+            // not `path`: the page this method already fetched is called that, and C# refuses a nested
+            // declaration of a name the enclosing scope holds (CS0136)
+            var linkPath = link.StartsWith("/", StringComparison.Ordinal) ? link[1..] : link;
+            if (!linkPath.StartsWith("poe1/", StringComparison.Ordinal)
+                || linkPath.Contains("://", StringComparison.Ordinal))
             {
                 continue;
             }
 
-            var linked = await TryReadPageAsync(path, skill, cancellationToken).ConfigureAwait(false);
+            var linked = await TryReadPageAsync(linkPath, skill, cancellationToken).ConfigureAwait(false);
             if (linked.Length == 0)
             {
                 continue;
             }
 
             var retry = NotablesPageScraper.Read(linked, IsClusterNotable, CanonicalNotable, skill.BuildCount);
-            Debug.WriteLine($"[forever-exiled] ladder notables page report for {path}");
+            Debug.WriteLine($"[forever-exiled] ladder notables page report for {linkPath}");
             Debug.WriteLine(retry.Report);
             if (retry.Rows.Count > page.Rows.Count)
             {
