@@ -114,9 +114,19 @@ def main() -> int:
     if "TopNotables.Clear()" in ranking:
         fail("ViewModels/MainViewModel.Meta.cs: the ranking is cleared before it is rebuilt, which "
              "throws away the rows the pooling exists to keep")
-    if "TopNotables[i].Apply(" not in ranking:
-        fail("ViewModels/MainViewModel.Meta.cs: the ranking's rows are replaced rather than "
-             "re-pointed")
+    # the rows are re-pointed in one place now that two cards share them: follow the helper the
+    # ranking hands its rows to instead of insisting the loop sits in the ranking itself
+    if "SyncNotableRows(" not in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: the ranking no longer syncs through SyncNotableRows, "
+             "so its rows are replaced rather than re-pointed")
+    sync = meta[meta.find("private static void SyncNotableRows") :]
+    sync = sync[: sync.find("\n    private ")]
+    if "target[i].Apply(" not in sync:
+        fail("ViewModels/MainViewModel.Meta.cs: SyncNotableRows replaces the rows instead of "
+             "re-pointing them, which throws away what the pooling keeps")
+    if "target.Clear()" in sync or ".Clear()" in sync:
+        fail("ViewModels/MainViewModel.Meta.cs: SyncNotableRows clears a ranking before rebuilding "
+             "it, which throws away the rows the pooling exists to keep")
 
     # ── the hover card is built once per jewel, and not at all while the pointer sweeps ────────
     if "_built.TryGetValue" not in jewel_card:

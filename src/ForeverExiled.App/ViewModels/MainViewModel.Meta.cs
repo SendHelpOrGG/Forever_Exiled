@@ -41,15 +41,52 @@ public partial class MainViewModel
             ? $"of the {bench} build{(bench == 1 ? string.Empty : "s")} wearing a {scope}"
             : string.Empty;
 
-        // One row per notable. The list is keyed by size as well as name — the same notable can be
-        // rolled on a large and on a medium jewel — but the row prints name / bar / share and has
-        // nowhere to say which, so two lines reading "Wicked Pall 54%" looked like a rendering
-        // fault. The stronger entry is the one kept, and its tooltip names the size. The card
-        // scrolls, so it can still carry more of the trend without growing.
+        // One row per notable, over the chip's bench — see BuildNotableRows.
+        var phrase = ShowAllSizes
+            ? "wearing a cluster jewel"
+            : "wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel";
+        SyncNotableRows(TopNotables, BuildNotableRows(rows, bench, phrase));
+        HasTopNotables = TopNotables.Count > 0;
+
+        // ── the whole-gem ranking, under it ───────────────────────────────────────────────────────
+        // poe.ninja's passives card, cluster tab: every build of the gem, every jewel size together,
+        // and none of the size chips involved. The ranking above answers "what do they roll on a
+        // medium jewel"; this one answers "what do they run", which is the question a player asks
+        // before picking a jewel. Two lists rather than one because they answer different questions
+        // and the chips must not quietly change the meaning of the second.
+        var gemBench = profile?.BuildsWithJewels ?? 0;
+        AllNotablesTitle = profile is null
+            ? string.Empty
+            : $"MOST USED NOTABLES (ALL {profile.Skill.ToUpperInvariant()} BUILDS)";
+        AllNotablesScopeText = gemBench > 0
+            ? $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
+            : string.Empty;
+        SyncNotableRows(
+            AllNotables,
+            profile is null
+                ? new List<LeaderItem>()
+                : BuildNotableRows(profile.Notables, gemBench, "wearing a cluster jewel"));
+        HasAllNotables = AllNotables.Count > 0;
+    }
+
+    /// <summary>
+    /// Turns a ranked list of notables into rows: one per notable name, the stronger size winning (the
+    /// list is keyed by size as well as name, and the row prints name / bar / share with nowhere to
+    /// say which, so two lines reading "Wicked Pall 54%" looked like a rendering fault). The figure is
+    /// the row's own count over the bench it is handed, and the tooltip counts it out — name · size ·
+    /// builds — with the pool and weight appended when the tables know them. The bar is drawn at the
+    /// same share (`--p:${pc}%` in the study): a bar scaled to the leader beside a figure that is not
+    /// would be two answers to one question.
+    /// </summary>
+    private static List<LeaderItem> BuildNotableRows(
+        IReadOnlyList<NotableStat> source,
+        int bench,
+        string phrase)
+    {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var fresh = new List<LeaderItem>();
 
-        foreach (var notable in rows)
+        foreach (var notable in source)
         {
             // the cap counts the rows being built, not the rows on screen: the collection still holds
             // the last render's fourteen, and reading those stopped the loop at once and then trimmed
@@ -61,21 +98,11 @@ public partial class MainViewModel
 
             var pool = NotableWeights.BestPoolFor(notable.Name, notable.Size.ToString());
             var weight = NotableWeights.WeightFor(notable.Name, pool);
-            // The row is one line: name, bar, share — the study's 54px/36px columns leave room for
-            // nothing else. The pool a notable rolls from and its weight are a sentence, and in that
-            // 36px column they ran off the card as "Dagger", "Armou", "Elemer", every row clipped
-            // mid-word; the sentence is the row's tooltip now, titled the way the preview titles its
-            // rows (name · size · builds) with the weight appended when the tables know one. The bar
-            // is drawn at the same share (designs.js `--p:${pc}%`): a bar scaled to the leader beside
-            // a figure that is not would be two answers to one question.
-            // One bench for the whole panel, the same one the cards above it use: on All the rows
-            // come from three sizes, and a list where each row is a share of a different population
-            // reads as a fault. `notable.Percent` is the row's own size's share; this is the chip's.
+            // One bench for the whole panel: `notable.Percent` is the row's own size's share, this is
+            // the bench the card above it uses, so a panel never mixes populations.
             var share = bench > 0 ? Math.Clamp(notable.Count * 100d / bench, 0, 100) : 0;
             var builds = bench > 0
-                ? ShowAllSizes
-                    ? $"{notable.Count} of {bench} builds wearing a cluster jewel"
-                    : $"{notable.Count} of {bench} builds wearing a {CurrentSize.ToLabel().ToLowerInvariant()} jewel"
+                ? $"{notable.Count} of {bench} builds {phrase}"
                 : notable.Count == 1 ? "1 build" : notable.Count + " builds";
             var detail = $"{notable.Name} · {notable.Size} · {builds}";
             if (weight > 0)
@@ -92,28 +119,33 @@ public partial class MainViewModel
                 Palette.ImageForClusterSize(notable.Size)));
         }
 
-        // The panel keeps its rows, the way the card list does: a row is a name, a bar and two
-        // figures, so re-pointing the fourteen already on screen is cheaper than throwing them away
-        // and building fourteen more — and it is what every skill pick and size chip would do.
+        return fresh;
+    }
+
+    /// <summary>
+    /// The panel keeps its rows, the way the card list does: a row is a name, a bar and two figures,
+    /// so re-pointing the fourteen already on screen is cheaper than throwing them away and building
+    /// fourteen more — and it is what every skill pick and size chip would do.
+    /// </summary>
+    private static void SyncNotableRows(ObservableCollection<LeaderItem> target, List<LeaderItem> fresh)
+    {
         for (var i = 0; i < fresh.Count; i++)
         {
-            if (i < TopNotables.Count)
+            if (i < target.Count)
             {
                 var row = fresh[i];
-                TopNotables[i].Apply(row.Name, row.ValueText, row.DetailText, row.BarPercent, row.AccentColor, row.Image);
+                target[i].Apply(row.Name, row.ValueText, row.DetailText, row.BarPercent, row.AccentColor, row.Image);
             }
             else
             {
-                TopNotables.Add(fresh[i]);
+                target.Add(fresh[i]);
             }
         }
 
-        while (TopNotables.Count > fresh.Count)
+        while (target.Count > fresh.Count)
         {
-            TopNotables.RemoveAt(TopNotables.Count - 1);
+            target.RemoveAt(target.Count - 1);
         }
-
-        HasTopNotables = TopNotables.Count > 0;
     }
 
     /// <summary>

@@ -365,6 +365,59 @@ function notableTitle(n) {
   return esc(`${n.name} · ${n.size} · ${builds}${tail}`);
 }
 
+/* poe.ninja's passives card with its select set to Cluster: the same notables over every build of the
+   gem and every jewel size at once, so it answers "what do these builds run" rather than what the size
+   chip happens to be on. The select has one entry because that is all the snapshot holds — cluster
+   jewel notables — and a menu of categories we cannot fill would be a menu of empty lists. */
+const PASSIVE_KIND_HINT =
+  'Only cluster jewel notables are indexed: the snapshot does not fetch tree notables, keystones or masteries.';
+
+/* The whole gem's share: the row's count over the builds wearing any cluster jewel, which is the bench
+   the All chip uses. Nothing here reads state.size — the card is the same whichever chip is on. */
+function gemShare(n) {
+  const profile = selectedProfile();
+  const total = profile ? profile.buildsWithJewels || 0 : 0;
+  return total > 0 ? (n.count * 100) / total : 0;
+}
+
+function gemNotablesBench() {
+  const profile = selectedProfile();
+  return profile ? profile.buildsWithJewels || 0 : 0;
+}
+
+function passiveKindHtml() {
+  return `<select class="a-passkind" aria-label="Passive kinds indexed" title="${esc(PASSIVE_KIND_HINT)}">
+    <option>Cluster</option>
+  </select>`;
+}
+
+function allNotablesHtml() {
+  const profile = selectedProfile();
+  if (!profile) return '';
+  const seen = new Set();
+  const rows = (profile.notables || []).filter((n) => {
+    const key = n.name.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 7);
+  if (!rows.length) return '';
+  const total = gemNotablesBench();
+  const scope = total > 0
+    ? `<p class="a-scope">of the ${total} build${total === 1 ? '' : 's'} wearing a cluster jewel</p>`
+    : '';
+  return `
+  <div class="a-allnots">
+    <div class="a-captop">
+      <p class="a-cap">Most used notables (all ${esc(profile.skill)} builds)</p>${passiveKindHtml()}
+    </div>${scope}
+    <div class="a-notlist">${rows.map((n) => `
+      <div class="a-notrow" title="${esc(n.name)} · ${n.size} · ${n.count} of ${total} builds wearing a cluster jewel">
+        <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(gemShare(n)))}%"></i><b>${pctText(gemShare(n))}</b>
+      </div>`).join('')}</div>
+  </div>`;
+}
+
 function notablesHtml() {
   // the skill on screen's own notables, not the league's: with a skill selected and no cluster
   // sample of its own the section goes away, rather than borrowing someone else's ranking
@@ -392,7 +445,7 @@ function notablesHtml() {
     : '';
   return `
   <p class="a-cap">Most used notables</p>${scope}
-  <div class="a-notlist">${rows.map((n) => `
+  <div class="a-notlist a-chipnots">${rows.map((n) => `
     <div class="a-notrow" title="${notableTitle(n)}">
       <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(notableShare(n)))}%"></i><b>${pctText(notableShare(n))}</b>
     </div>`).join('')}</div>`;
@@ -504,6 +557,7 @@ function panelHtml() {
     </div>
     ${picksHtml()}
     ${notablesHtml()}
+    ${allNotablesHtml()}
     <div class="a-dotrule" aria-hidden="true"></div>
     ${uniquesHtml()}
     ${craftHtml()}

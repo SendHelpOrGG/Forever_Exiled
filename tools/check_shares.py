@@ -126,6 +126,31 @@ def main() -> int:
         fail("preview/atrium.js: the ranking has a second bench of its own — a panel must print one "
              "denominator")
 
+    # ── the whole-gem card: all sizes, its own bench, and a select that says Cluster ────────────
+    if "MOST USED NOTABLES (ALL {profile.Skill.ToUpperInvariant()} BUILDS)" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the second ranking no longer names the gem it covers")
+    if "BuildNotableRows(profile.Notables, gemBench," not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking no longer takes the profile's "
+             "notables — it is either size-filtered or gone")
+    if "var gemBench = profile?.BuildsWithJewels ?? 0;" not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking does not divide by the builds "
+             "wearing a cluster jewel")
+    if "SyncNotableRows(\n            AllNotables," not in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: nothing fills AllNotables, so the second card is empty")
+    if 'BindableLayout.ItemsSource="{Binding AllNotables}"' not in panel_view:
+        fail("Views/PanelView.xaml: the second ranking is not bound, so the card never draws")
+    if 'SelectedItem="{Binding PassiveKind}"' not in panel_view:
+        fail("Views/PanelView.xaml: the passives card has no selector")
+    if 'new[] { "Cluster" }' not in (APP / "ViewModels" / "MainViewModel.cs").read_text(encoding="utf-8"):
+        fail("ViewModels/MainViewModel.cs: the selector offers something the snapshot cannot fill — "
+             "cluster jewel notables are the only kind indexed")
+    if "function passiveKindHtml()" not in preview or 'class="a-passkind"' not in preview:
+        fail("preview/atrium.js: the preview's passives card has no selector")
+    if "function allNotablesHtml()" not in preview:
+        fail("preview/atrium.js: the preview has no whole-gem ranking")
+    if ".m-atrium .a-passkind {" not in (ROOT / "preview" / "atrium.css").read_text(encoding="utf-8"):
+        fail("preview/atrium.css: the selector has no rule, so it draws as the browser's own control")
+
     if failures:
         print(f"\n{len(failures)} problem(s):")
         for problem in failures:

@@ -457,6 +457,27 @@ runs from the chip handler as well as from the pick, and the preview filters on 
 demo, Molten Strike reads Cooked Alive / Feed the Fury / Exposure Therapy / Martial Prowess / Smite the
 Weak / Devastator / Fettle with All, four rows with Large, three with Medium and two with Small.
 
+### The whole gem's notables, under that one
+
+poe.ninja draws a passives card with a select on it — **Cluster** — over the builds of one skill. That
+card answers a different question from the ranking above it: not "what do these builds roll on a
+medium jewel" but "what do they run at all". So the panel carries both, the second one under the
+first, and the second one ignores the size chips on purpose: `AllNotables` is built from the profile's
+whole `Notables` list (one row per name, the stronger size winning, the size named in its tooltip) over
+`BuildsWithJewels`, and it is titled with what it covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF
+THE ZENITH BUILDS)`. In the demo that reads Cooked Alive 77%, Feed the Fury 77%, Exposure Therapy 69%,
+Martial Prowess 69%, Smite the Weak 46%, Devastator 38%, Fettle 38% while the Medium chip above it
+reads Cooked Alive 100%, Exposure Therapy 90%, Wasting Affliction 10%.
+
+The select beside the caption is a real one, and it holds exactly one entry because that is all the
+snapshot indexes: cluster jewel notables. Tree notables, keystones and masteries are never fetched —
+the character payload carries items, not the passive tree — so a longer menu would be a menu of empty
+lists; its tooltip says as much. Both rankings share one row `DataTemplate` (`NotableRow`), so the
+name/bar/figure row and the tooltip that counts it out cannot drift apart; the preview mirrors the
+card with `.a-allnots` / `.a-passkind`, and the smoke test checks that the two cards disagree on
+Medium, that the chips leave the second one alone, and that every figure there is the row's count over
+`buildsWithJewels`.
+
 ### What a percentage is a percentage of
 
 A share on this screen is of the **builds that run a jewel of the size being shown**, not of every

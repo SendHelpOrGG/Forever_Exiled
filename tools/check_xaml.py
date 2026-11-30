@@ -697,6 +697,23 @@ def check_notable_rows() -> None:
     section = text[start:end if end > 0 else len(text)]
     line = text[:start].count("\n") + 1
 
+    # The row may be hoisted into a shared DataTemplate so both rankings draw the same one; follow the
+    # key the list names rather than insisting the markup sits inline.
+    shared = re.search(r'BindableLayout\.ItemTemplate="\{StaticResource (\w+)\}"', section)
+    if shared:
+        opener = f'<DataTemplate x:Key="{shared.group(1)}">'
+        template_start = text.find(opener)
+        if template_start < 0:
+            fail(f"PanelView.xaml:{line}: the ranking names the row template {shared.group(1)} but "
+                 f"nothing defines it")
+            return
+        template_end = text.find("</DataTemplate>", template_start)
+        section = text[template_start:template_end]
+        line = text[:template_start].count("\n") + 1
+    else:
+        fail(f"PanelView.xaml:{line}: the ranking draws its row inline, so the second notables card "
+             f"would have to copy it — share one DataTemplate")
+
     row = re.search(r"<Grid ColumnDefinitions=\"([^\"]+)\"(?: ColumnSpacing=\"([\d.]+)\")?[^>]*>", section)
     if not row:
         fail(f"PanelView.xaml:{line}: the notables row is no longer a Grid with stated columns")

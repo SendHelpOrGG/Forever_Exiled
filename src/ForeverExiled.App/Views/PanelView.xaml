@@ -13,6 +13,50 @@
     xmlns:behaviors="clr-namespace:ForeverExiled.App.Behaviors"
     x:Class="ForeverExiled.App.Views.PanelView">
 
+    <ContentView.Resources>
+        <!-- One row per notable, shared by both rankings: name, bar, figure. Hoisted out of the
+             lists so the two cannot drift apart, and so the tooltip that counts the figure out is
+             written once. -->
+        <DataTemplate x:Key="NotableRow">
+            <Grid ColumnDefinitions="*,54,36" ColumnSpacing="8"
+                ToolTipProperties.Text="{Binding DetailText}">
+                <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
+                    <Label.Behaviors>
+                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
+                    </Label.Behaviors>
+                </Label>
+
+                <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
+                    <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="2" />
+                        </Border.StrokeShape>
+                    </Border>
+                    <Border Background="{DynamicResource NotableMeterGradient}" StrokeThickness="0"
+                        HorizontalOptions="Start"
+                        WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=54}">
+                        <Border.Behaviors>
+                            <behaviors:GrowInBehavior Duration="700" Delay="40" />
+                        </Border.Behaviors>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="2" />
+                        </Border.StrokeShape>
+                    </Border>
+                </Grid>
+
+                <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
+                    VerticalOptions="Center" LineBreakMode="NoWrap">
+                    <Label.Behaviors>
+                        <!-- rests on the key the style already asked for (Percent), not on a
+                             guess: an AccentSoft restore left the figure white forever after the
+                             first hover, because AccentSoft is not what this label wears -->
+                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Percent" />
+                    </Label.Behaviors>
+                </Label>
+            </Grid>
+        </DataTemplate>
+    </ContentView.Resources>
+
     <Border Style="{StaticResource APanel}" Padding="12">
         <ScrollView VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="7">
@@ -116,48 +160,36 @@
                          screen, so a 40% is not read as a share of the league -->
                     <Label Text="{Binding NotablesScopeText}" Style="{StaticResource AGear}"
                         TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
-                    <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate>
-                                <Grid ColumnDefinitions="*,54,36" ColumnSpacing="8"
-                                    ToolTipProperties.Text="{Binding DetailText}">
-                                    <Label Text="{Binding Name}" Style="{StaticResource ANotName}" VerticalOptions="Center">
-                                        <Label.Behaviors>
-                                            <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="TextSecondary" />
-                                        </Label.Behaviors>
-                                    </Label>
+                    <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}"
+                        BindableLayout.ItemTemplate="{StaticResource NotableRow}" />
+                </VerticalStackLayout>
 
-                                    <Grid Grid.Column="1" HeightRequest="5" VerticalOptions="Center">
-                                        <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
-                                            <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="2" />
-                                            </Border.StrokeShape>
-                                        </Border>
-                                        <Border Background="{DynamicResource NotableMeterGradient}" StrokeThickness="0"
-                                            HorizontalOptions="Start"
-                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=54}">
-                                            <Border.Behaviors>
-                                                <behaviors:GrowInBehavior Duration="700" Delay="40" />
-                                            </Border.Behaviors>
-                                            <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="2" />
-                                            </Border.StrokeShape>
-                                        </Border>
-                                    </Grid>
-
-                                    <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource ANotPct}"
-                                        VerticalOptions="Center" LineBreakMode="NoWrap">
-                                        <Label.Behaviors>
-                                            <!-- rests on the key the style already asked for (Percent), not on a
-                                                 guess: an AccentSoft restore left the figure white forever after the
-                                                 first hover, because AccentSoft is not what this label wears -->
-                                            <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Percent" />
-                                        </Label.Behaviors>
-                                    </Label>
-                                </Grid>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                <!-- ================== the whole gem's notables ===================
+                     poe.ninja's passives card with its select set to Cluster: the same notables, but
+                     over every build of the gem and every jewel size at once, so it answers "what do
+                     these builds run" rather than what the chip above happens to be on. The select
+                     has one entry because that is all the snapshot holds — cluster jewel notables —
+                     and a menu of categories we cannot fill would be a menu of empty lists. -->
+                <VerticalStackLayout Spacing="3" IsVisible="{Binding HasAllNotables}" Margin="0,7,0,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <!-- the gem's name is long, so the title wraps instead of running into the
+                             select or ending in an ellipsis it never needed -->
+                        <Label Text="{Binding AllNotablesTitle}" Style="{StaticResource ACap}"
+                            LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <!-- a real select, not a painted chip: the platform draws its box and chevron.
+                             No explicit height, because the platform's control has a minimum of its own
+                             and a shorter request clips its own text. -->
+                        <Picker Grid.Column="1" ItemsSource="{Binding PassiveKinds}"
+                            SelectedItem="{Binding PassiveKind}" Title="Cluster" WidthRequest="104"
+                            FontFamily="Inter" FontSize="11" TextColor="{DynamicResource TextPrimary}"
+                            BackgroundColor="Transparent" HorizontalTextAlignment="Start"
+                            ToolTipProperties.Text="{Binding PassiveKindHint}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="{Binding AllNotablesScopeText}" Style="{StaticResource AGear}"
+                        TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
+                    <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding AllNotables}"
+                        BindableLayout.ItemTemplate="{StaticResource NotableRow}" />
                 </VerticalStackLayout>
 
                 <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" Margin="0,4" />

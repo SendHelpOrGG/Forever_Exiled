@@ -339,7 +339,7 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
      gem, and then the skill's list regardless of the size chips — a second, unrelated page inside
      the panel either way. */
   const chipFor = (size) => qa('.a-sizes .a-size').find((c) => c.dataset.size === size);
-  const rankNames = () => qa('.a-notrow span').map((n) => n.textContent.trim());
+  const rankNames = () => qa('.a-chipnots .a-notrow span').map((n) => n.textContent.trim());
   const profileNow = () => state().analysis.profiles.get(state().selectedSkill);
   const ownFor = (size) => {
     const rows = (profileNow().notables || []).filter((n) => size === 'All' || n.size === size);
@@ -371,9 +371,9 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
       rankNames().join('|') !== leagueNames.join('|'), `league: ${leagueNames.join(' · ')}`);
     const firstOwn = (profileNow().notables || [])[0];
     check('with this skill\'s own builds behind the share',
-      !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '')
+      !!firstOwn && (q('.a-chipnots .a-notrow')?.getAttribute('title') || '')
         .includes(`${firstOwn.count} of ${benchNow()} builds`),
-      `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} of ${benchNow()} builds`);
+      `${q('.a-chipnots .a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} of ${benchNow()} builds`);
 
     /* the size chips scope the ranking the way they scope the list: a medium row under the Large
        chip is the same mistake one level down */
@@ -381,7 +381,7 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
       click(chipFor(size));
       await wait(150);
       const names = rankNames();
-      const titles = qa('.a-notrow').map((row) => row.getAttribute('title') || '');
+      const titles = qa('.a-chipnots .a-notrow').map((row) => row.getAttribute('title') || '');
       check(`the ranking follows the ${size} chip`,
         names.length > 0 && names.join('|') === ownFor(size).join('|') &&
         titles.every((t) => new RegExp(`· ${size} ·`).test(t)),
@@ -430,14 +430,16 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     txt('.a-kicker'));
 
   /* ── the panel's other blocks ──────────────────────────────────────────── */
-  check('most used notables are ranked', qa('.a-notrow').length > 0 && qa('.a-notrow b').every((b) => /%/.test(b.textContent)),
-    qa('.a-notrow').length + ' rows');
+  check('most used notables are ranked',
+    qa('.a-chipnots .a-notrow').length > 0 && qa('.a-allnots .a-notrow').length > 0
+      && qa('.a-notrow b').every((b) => /%/.test(b.textContent)),
+    `${qa('.a-chipnots .a-notrow').length} chip rows, ${qa('.a-allnots .a-notrow').length} gem rows`);
 
   /* The row is one line: name, a bar and the share. The pool and weight are a sentence, and in the
      app a sentence in that 36px column clipped every row mid-word, so it lives on the title here and
      on `LeaderItem.DetailText` there. The bar is drawn at the share too — a bar scaled to the leader
      beside a figure that is not would be two answers to one question. */
-  const notableRows = qa('.a-notrow').map((row) => ({
+  const notableRows = qa('.a-chipnots .a-notrow').map((row) => ({
     title: row.getAttribute('title') || '',
     figure: row.querySelector('b')?.textContent || '',
     bar: row.querySelector('i')?.style.getPropertyValue('--p') || '',
@@ -463,6 +465,73 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   check('the bar is drawn at the share it prints',
     notableRows.every((r) => Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure))),
     notableRows.map((r) => `${r.bar} vs ${r.figure}`).join(' · '));
+
+  /* ── the whole gem's ranking, poe.ninja's passives card ─────────────────── */
+  /* Every build of the gem, every jewel size, and none of the size chips: the card the site draws for
+     a skill with its select set to Cluster. It sits under the chip-scoped ranking and must not copy
+     it — the rows here are the profile's notables across all three sizes, deduped by name. */
+  const gemRows = () => qa('.a-allnots .a-notrow');
+  const gemRowData = () => gemRows().map((row) => ({
+    name: row.querySelector('span').textContent.trim(),
+    title: row.getAttribute('title') || '',
+    figure: row.querySelector('b').textContent,
+    bar: row.querySelector('i').style.getPropertyValue('--p'),
+  }));
+  const gemProfile = () => state().analysis.profiles.get(state().selectedSkill);
+  const gemExpected = () => {
+    const seen = new Set();
+    return (gemProfile().notables || [])
+      .filter((n) => (seen.has(n.name.toLowerCase()) ? false : seen.add(n.name.toLowerCase())))
+      .map((n) => n.name);
+  };
+
+  check('the second ranking is the whole gem, named in its caption',
+    txt('.a-captop .a-cap').toLowerCase() === `most used notables (all ${gemProfile().skill} builds)`.toLowerCase(),
+    `${txt('.a-captop .a-cap')} — want all ${gemProfile().skill} builds`);
+  check('its select is the site\'s, set to Cluster — the only kind the snapshot indexes',
+    (() => {
+      const pick = q('.a-passkind');
+      return pick && pick.tagName === 'SELECT' && pick.options.length === 1
+        && pick.options[0].textContent.trim() === 'Cluster' && pick.selectedIndex === 0
+        && /cluster jewel notables/i.test(pick.getAttribute('title') || '');
+    })(),
+    `${q('.a-passkind')?.tagName} · ${q('.a-passkind')?.options?.length} option(s) · ${q('.a-passkind')?.value}`);
+  const gemsAll = gemRowData();
+  check('its rows are the gem\'s notables across every size, one per name',
+    gemsAll.length > 0 && gemsAll.map((r) => r.name).join('|') === gemExpected().slice(0, gemsAll.length).join('|'),
+    `${gemsAll.map((r) => r.name).join(' · ')} | expected ${gemExpected().join(' · ')}`);
+  const gemCounted = (title) => {
+    const match = title.match(/(\d+) of (\d+) builds wearing a cluster jewel/);
+    return match ? { count: Number(match[1]), bench: Number(match[2]) } : null;
+  };
+  check('and each figure is that notable over the builds wearing any cluster jewel',
+    gemsAll.length > 0 && gemsAll.every((r) => {
+      const c = gemCounted(r.title);
+      return c && c.bench === gemProfile().buildsWithJewels
+        && Math.abs((c.count * 100) / c.bench - parseFloat(r.figure)) <= 0.5
+        && Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure));
+    }),
+    gemsAll.map((r) => `${r.name}: ${r.figure} | ${r.title} | bar ${r.bar}`).join('  ||  '));
+  check('it says what those figures are of, under its caption',
+    /^of the \d+ builds? wearing a cluster jewel$/.test(txt('.a-allnots .a-scope')),
+    txt('.a-allnots .a-scope'));
+
+  // and the chips leave it alone: that is the whole point of a second card
+  click(chipFor('Large'));
+  await wait(150);
+  const gemsLarge = gemRowData();
+  click(chipFor('Medium'));
+  await wait(150);
+  const gemsMedium = gemRowData();
+  check('the size chips do not move it',
+    gemsLarge.map((r) => `${r.name}${r.figure}`).join('|') === gemsAll.map((r) => `${r.name}${r.figure}`).join('|')
+      && gemsMedium.map((r) => `${r.name}${r.figure}`).join('|') === gemsAll.map((r) => `${r.name}${r.figure}`).join('|'),
+    `all ${gemsAll.length} · large ${gemsLarge.length} · medium ${gemsMedium.length}`);
+  check('while the ranking above it does follow them',
+    rankNames().join('|') !== gemsMedium.map((r) => r.name).join('|'),
+    `${rankNames().join(' · ')} vs ${gemsMedium.map((r) => r.name).join(' · ')}`);
+  click(chipFor('All'));
+  await wait(150);
   check('the unique switch reflects the state', q('.a-caprow .a-switch')?.getAttribute('aria-checked') === 'true');
   click(q('.a-caprow .a-switch'));
   check('switching uniques off hides the chips', q('.a-uniques').classList.contains('hidden'));

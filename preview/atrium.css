@@ -246,3 +246,15 @@ body {
 /* The picked combination's share, under its char line: the panel's only percentage, so it says in the
    same breath what it is a share of rather than sitting beside the league's own total unexplained. */
 .m-atrium .a-share { margin: 1px 0 0; font-size: 10.5px; color: var(--faint); letter-spacing: .01em; }
+
+/* The second ranking under the first: poe.ninja's passives card with its select on Cluster. The caption
+   and the select share a row, and the caption wraps rather than pushing the select off the card. */
+.m-atrium .a-allnots { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.m-atrium .a-captop { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.m-atrium .a-captop .a-cap { flex: 1 1 auto; min-width: 0; margin: 5px 0 2px; line-height: 1.35; }
+.m-atrium .a-passkind {
+  flex: 0 0 auto; margin-top: 3px; padding: 1px 4px; border-radius: 8px; border: 1px solid var(--line2);
+  background: var(--glass-hi); color: var(--text); font: inherit; font-size: 10.5px; cursor: pointer;
+}
+.m-atrium .a-passkind:hover { border-color: var(--line); color: var(--text); }
+.m-atrium .a-allnots .a-scope { margin: -1px 0 2px; }

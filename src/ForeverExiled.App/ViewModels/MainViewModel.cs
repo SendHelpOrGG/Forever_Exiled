@@ -181,6 +181,38 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _notablesScopeText = string.Empty;
 
+    /// <summary>
+    /// The whole gem's ranking, the way poe.ninja draws its passives card: every size together and
+    /// none of the size chips involved, so it answers "what do this gem's builds run" rather than
+    /// "...on a medium jewel". Sits under the chip-scoped ranking it does not replace.
+    /// </summary>
+    public ObservableCollection<LeaderItem> AllNotables { get; } = new();
+
+    [ObservableProperty]
+    private bool _hasAllNotables;
+
+    /// <summary>"MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)".</summary>
+    [ObservableProperty]
+    private string _allNotablesTitle = string.Empty;
+
+    /// <summary>"of the 12 builds wearing a cluster jewel" — the whole gem's bench, said out loud.</summary>
+    [ObservableProperty]
+    private string _allNotablesScopeText = string.Empty;
+
+    /// <summary>
+    /// What the passives card's selector can show. One entry, because the snapshot indexes cluster
+    /// jewel notables and nothing else: tree notables, keystones and masteries are never fetched, so
+    /// offering them would be a menu of empty lists.
+    /// </summary>
+    public IReadOnlyList<string> PassiveKinds { get; } = new[] { "Cluster" };
+
+    [ObservableProperty]
+    private string _passiveKind = "Cluster";
+
+    /// <summary>Why the selector has one entry, on its tooltip.</summary>
+    public string PassiveKindHint =>
+        "Only cluster jewel notables are indexed: the snapshot does not fetch tree notables, keystones or masteries.";
+
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
 
