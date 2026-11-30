@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -49,8 +50,15 @@ public partial class MainViewModel : ObservableObject
         _sync.Client.PreferCharacterPages = _settings.PreferCharacterPages;
         _sync.Client.DumpDirectory = System.IO.Path.Combine(_store.Root, "diagnostics");
 
-        // a crawl spends most of its time waiting on the server; say what it is waiting for
-        _sync.Client.Log = message => BusyDetail = message;
+        // a crawl spends most of its time waiting on the server; say what it is waiting for - and put
+        // the same line in the debugger's output, because a message that only ever lives in a status
+        // strip is gone before it can be read, and the interesting ones are the ones that arrive while
+        // nobody is watching the strip (Debug.WriteLine is compiled out of a release build by itself)
+        _sync.Client.Log = message =>
+        {
+            BusyDetail = message;
+            Debug.WriteLine($"[forever-exiled] {message}");
+        };
         _sync.Client.Pacer.Waiting += (_, wait) =>
         {
             if (wait.TotalSeconds >= 2)

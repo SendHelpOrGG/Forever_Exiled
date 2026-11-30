@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ForeverExiled.Core.Models;
 using ForeverExiled.Core.Net;
 
@@ -83,6 +84,7 @@ public sealed class SyncService
         }
 
         var pinned = PinnedToSnapshot(document, league);
+        _client.Log?.Invoke($"ladder notables: asking for {skill.Name} on {pinned.Version}");
         var response = await ReadNotablesResponseAsync(skill, pinned, cancellationToken).ConfigureAwait(false);
 
         if (response is null)
@@ -119,6 +121,11 @@ public sealed class SyncService
             ? $"result: bucket \"{index.DimensionId}\" gave {index.Matched} notables, stored over {response.Index.Total} builds"
             : "result: nothing in this response was recognised as cluster notables");
         var text = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}", report.ToString());
+
+        // the whole thing, not the path to it: the debugger's output is where this gets read, and a
+        // bucket list is exactly what a status strip has no room for
+        Debug.WriteLine("[forever-exiled] ladder notables report");
+        Debug.WriteLine(report.ToString());
 
         if (!index.HasRows)
         {
