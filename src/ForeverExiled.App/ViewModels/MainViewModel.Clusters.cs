@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
@@ -155,6 +156,62 @@ public partial class MainViewModel
         RebuildCombos();
         // the notables ranking is this skill's, so it moves with the pick
         RebuildTopNotables();
+        // and the whole-gem card under it may still be missing the site's counts (see the queue)
+        QueueLadderNotables(skill);
+    }
+
+    /// <summary>
+    /// Asks poe.ninja for this gem's census the first time it is picked, when the snapshot does not
+    /// already carry it.
+    ///
+    /// A snapshot written before the crawler read those counts has none, and a quick sync never asks
+    /// per skill at all - in both cases the whole-gem card fell back to dividing the sample, so a gem
+    /// with 1,437 builds read "17 of 17". The number is one search away and it is the same request
+    /// the grading pass makes, so it is fetched here instead of asking the reader to sync a whole
+    /// league again for a card. Cached in the snapshot once it arrives; the demo never asks, because
+    /// a synthetic snapshot has nothing live to ask about.
+    /// </summary>
+    private void QueueLadderNotables(SkillCardItem card)
+    {
+        if (IsSampleData || _currentLeague is null || card.Stat.HasLadderNotables)
+        {
+            return;
+        }
+
+        if (!_ladderAsked.Add(card.Name))
+        {
+            return;
+        }
+
+        _ = LoadLadderNotablesAsync(card);
+    }
+
+    private async Task LoadLadderNotablesAsync(SkillCardItem card)
+    {
+        var league = _currentLeague;
+        if (league is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var filled = await _sync
+                .ReadSkillNotablesAsync(_snapshot, league, card.Name, CancellationToken.None)
+                .ConfigureAwait(true);
+
+            if (filled && string.Equals(SelectedSkill?.Name, card.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                RebuildTopNotables();
+            }
+        }
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or JsonException)
+        {
+            // a card is not worth an error banner: the ranking above it is still right, the fallback
+            // under it still names its bench, and the next pick will try again
+            BusyDetail = $"ladder notables for {card.Name}: {ex.Message}";
+            _ladderAsked.Remove(card.Name);
+        }
     }
 
     private void ClearSelection()

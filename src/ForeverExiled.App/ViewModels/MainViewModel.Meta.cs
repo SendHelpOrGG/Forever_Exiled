@@ -97,16 +97,18 @@ public partial class MainViewModel
                 ? new List<NotableStat>()
                 : size is null ? profile.Notables : profile.Notables.Where(n => n.Size == size).ToList();
 
+            // the fallback says "sampled" where the ladder says nothing: the two cards otherwise print
+            // the same sentence over benches of 17 and 1,437, and the smaller one read as a mistake
             AllNotablesScopeText = gemBench > 0
                 ? ShowAllSizes
-                    ? $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
-                    : $"of the {gemBench} build{(gemBench == 1 ? string.Empty : "s")} wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel"
+                    ? $"of the {gemBench} sampled build{(gemBench == 1 ? string.Empty : "s")} wearing a cluster jewel"
+                    : $"of the {gemBench} sampled build{(gemBench == 1 ? string.Empty : "s")} wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel"
                 : string.Empty;
             SyncNotableRows(
                 AllNotables,
                 profile is null
                     ? new List<LeaderItem>()
-                    : BuildNotableRows(gemRows, gemBench, size is null ? "wearing a cluster jewel" : "wearing a " + CurrentSize.ToLabel().ToLowerInvariant() + " jewel"));
+                    : BuildNotableRows(gemRows, gemBench, "in this gem's sample"));
         }
 
         HasAllNotables = AllNotables.Count > 0;

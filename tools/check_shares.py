@@ -153,6 +153,18 @@ def main() -> int:
     if 'AllNotablesScopeText = $"of the {ladderBuilds}' not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem card does not print the bench its "
              "figures are of")
+    # a snapshot written before the crawler read the census - or one synced in quick mode - has none,
+    # so the card must be able to fetch it for the gem on screen instead of asking for a whole re-sync
+    if "public async Task<bool> ReadSkillNotablesAsync(" not in (
+            CORE / "Analysis" / "SyncService.cs").read_text(encoding="utf-8"):
+        fail("Analysis/SyncService.cs: nothing can read one gem's census on demand, so an older "
+             "snapshot's whole-gem card stays on the sample until the league is synced again")
+    clusters = (APP / "ViewModels" / "MainViewModel.Clusters.cs").read_text(encoding="utf-8")
+    if "QueueLadderNotables(skill);" not in clusters:
+        fail("ViewModels/MainViewModel.Clusters.cs: picking a gem does not ask for its census")
+    if "sampled build" not in meta or "sampled build" not in preview:
+        fail("the sampled fallback no longer says \"sampled\", so its bench of 17 reads as a wrong "
+             "answer beside the ladder's 1,437")
     if "var gemBench = Bench(profile);" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the sampled fallback does not divide by the builds "
              "wearing a jewel of the size on screen")

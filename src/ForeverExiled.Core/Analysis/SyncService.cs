@@ -47,6 +47,64 @@ public sealed class SyncService
     public Task<IndexState> GetLeaguesAsync(CancellationToken cancellationToken) =>
         _client.GetIndexStateAsync(cancellationToken);
 
+    /// <summary>
+    /// Reads poe.ninja's own per-notable counts for one skill and stores them on the snapshot.
+    ///
+    /// A snapshot written before the crawler read them - or one synced in quick mode, which groups a
+    /// single ladder page and never asks per skill - has none, and the whole-gem card would fall back
+    /// to the sample it happens to hold. The numbers are one search away: the same request the grading
+    /// pass makes, on the same pacer, filtered to this gem. It says nothing when the skill already has
+    /// them, so calling it on every pick costs one lookup and no request.
+    /// </summary>
+    /// <returns>True when the skill now has the census; false when the response carried none.</returns>
+    public async Task<bool> ReadSkillNotablesAsync(
+        SnapshotDocument document,
+        LeagueInfo league,
+        string skillName,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(league);
+        ArgumentException.ThrowIfNullOrWhiteSpace(skillName);
+
+        var skill = document.Skills.FirstOrDefault(s => string.Equals(s.Name, skillName, StringComparison.OrdinalIgnoreCase));
+        if (skill is null)
+        {
+            return false;
+        }
+
+        if (skill.HasLadderNotables)
+        {
+            return true;
+        }
+
+        var response = await _client.SearchAsync(
+            league,
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["skills"] = skill.Name },
+            cancellationToken).ConfigureAwait(false);
+
+        var dictionaries = response.DictionaryHashes.Count > 0
+            ? await _client.GetDictionariesAsync(response, cancellationToken).ConfigureAwait(false)
+            : new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+        var index = LadderNotables.Read(response, dictionaries, IsClusterNotable);
+        if (!index.HasRows)
+        {
+            _client.Log?.Invoke(
+                $"ladder notables: nothing in {skill.Name}'s response carried cluster notables, so its " +
+                $"whole-gem ranking stays on the sample. Response: {SearchResponseParser.Describe(response)}");
+            return false;
+        }
+
+        skill.LadderNotables = index.Rows.ToList();
+        skill.LadderBuilds = response.Total > 0 ? response.Total : skill.BuildCount;
+        _client.Log?.Invoke(
+            $"ladder notables: \"{index.DimensionId}\" gives {skill.Name} {index.Matched} notables over " +
+            $"{skill.LadderBuilds} builds");
+        _store.SaveSnapshot(document);
+        return true;
+    }
+
     /// <summary>Phase 1 - ladder + popularity + DPS grading.</summary>
     public async Task<SnapshotDocument> RefreshLadderAsync(
         LeagueInfo league,

@@ -561,6 +561,30 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   click(chipFor('All'));
   await wait(150);
 
+  /* The fallback: a snapshot written before the crawler read the site's counts - or one synced in
+     quick mode, which never asks per skill - has none, and the card divides the sample instead. It
+     must then say "sampled": the ladder card's bench is 1,437 and this one's is 17, and the same
+     sentence over both read as a mistake rather than as two populations. */
+  const fallbackProfile = gemProfile();
+  const keptLadder = { rows: fallbackProfile.ladderNotables, bench: fallbackProfile.ladderBuilds };
+  fallbackProfile.ladderNotables = [];
+  fallbackProfile.ladderBuilds = 0;
+  click(chipFor('Medium'));
+  await wait(150);
+  const fallbackRows = gemRowData();
+  const fallbackBench = (fallbackProfile.sizes || []).find((s) => s.size === 'Medium');
+  check('with no census in the snapshot the card divides the sample and says it did',
+    fallbackRows.length > 0
+      && fallbackBench && fallbackBench.adopters > 0
+      && txt('.a-allnots .a-scope') === `of the ${fallbackBench.adopters} sampled build${fallbackBench.adopters === 1 ? '' : 's'} wearing a medium jewel`
+      && fallbackRows.every((r) => r.title.includes(`builds in this gem's sample`)),
+    `${txt('.a-allnots .a-scope')} | ${fallbackRows[0]?.title || 'no rows'}`);
+
+  fallbackProfile.ladderNotables = keptLadder.rows;
+  fallbackProfile.ladderBuilds = keptLadder.bench;
+  click(chipFor('All'));
+  await wait(150);
+
   check('the unique switch reflects the state', q('.a-caprow .a-switch')?.getAttribute('aria-checked') === 'true');
   click(q('.a-caprow .a-switch'));
   check('switching uniques off hides the chips', q('.a-uniques').classList.contains('hidden'));

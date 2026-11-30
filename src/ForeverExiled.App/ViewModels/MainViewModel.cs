@@ -28,6 +28,12 @@ public partial class MainViewModel : ObservableObject
     private MetaAnalysis _analysis = new();
     private CancellationTokenSource? _cancellation;
     private LeagueInfo? _currentLeague;
+
+    /// <summary>
+    /// Gems whose ladder census has already been asked for, so clicking down the rail is one request
+    /// per gem and not one per click.
+    /// </summary>
+    private readonly HashSet<string> _ladderAsked = new(StringComparer.OrdinalIgnoreCase);
     private bool _initialized;
 
     public MainViewModel(SyncService sync, MetaAnalyzer analyzer, SnapshotStore store)
@@ -632,6 +638,13 @@ public partial class MainViewModel : ObservableObject
             if (_currentLeague is not null && LeagueNames.Contains(_currentLeague.Name))
             {
                 SelectedLeagueName = _currentLeague.Name;
+            }
+
+            // the league list is what a census request is made against, and it arrives after the first
+            // paint: the gem already on screen gets its ask now instead of waiting for another click
+            if (SelectedSkill is { } onScreen)
+            {
+                QueueLadderNotables(onScreen);
             }
         }
         catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)

@@ -496,6 +496,16 @@ character is opened, and `SkillStat.LadderNotables` / `LadderBuilds` carry the r
 and into the snapshot. When the site publishes nothing for a skill the card falls back to the sample
 it always had, and the scope line under it says which bench that is — it always names one.
 
+An older snapshot has none of these counts at all, and a quick sync never asks per skill, so picking a
+gem whose counts are missing makes one search for it: `SyncService.ReadSkillNotablesAsync` runs the
+same filtered query the grading pass runs, on the same pacer, and writes the answer into the snapshot.
+Once per gem per run, never for the demo, and never an error banner — the ranking above the card is
+right either way. Until it answers, and whenever the site publishes nothing, the fallback says
+**sampled**: `of the 17 sampled builds wearing a medium cluster jewel` against the ladder card's
+`of the 1,437 builds this gem has on the ladder`. Without that word the same sentence covered a bench
+of seventeen and a bench of fourteen hundred, and the smaller one read as a wrong answer rather than
+as a different population.
+
 In the demo, Molten Strike of the Zenith reads Cooked Alive 77%, Feed the Fury 77%, Exposure Therapy
 69%, Martial Prowess 69%, Smite the Weak 46%, Devastator 38%, Fettle 38% — of the 1,114 builds the gem
 has on the demo's ladder, where the sample only ever held twenty-two.

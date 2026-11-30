@@ -101,7 +101,10 @@ character per row to draw it, and neither does this app.
   they are matched.
 * A search filtered by `skills=` is therefore a *whole-gem* census: `total` is every build of
   that gem in the league, and the bucket's counts are how many of them run each notable. No
-  extra request is needed — the per-skill grading pass already makes exactly that query.
+  extra request is needed during a sync — the per-skill grading pass already makes exactly that
+  query. A snapshot that predates the pass (or one synced in quick mode, which groups a single
+  ladder page) has none, so the app repeats that one query the first time such a gem is picked:
+  one request, on the pacer, cached in the snapshot afterwards.
 * The counts carry no size. Which size a notable was rolled on is not part of the aggregate,
   so a surface that has to answer a size chip asks the mod tables (`NotableWeights.SizesFor`).
 

@@ -425,11 +425,13 @@ function gemRanking() {
     .filter((n) => (seen.has(n.name.toLowerCase()) ? false : seen.add(n.name.toLowerCase())));
   const total = bench();
   const unit = chip ? `${chip.toLowerCase()} jewel` : 'cluster jewel';
+  // "sampled" where the ladder says nothing: the two benches are 17 and 1,437 on the same sentence
+  // otherwise, and the smaller one reads as a mistake rather than as the sample it is
   return {
     rows,
     bench: total,
-    phrase: `wearing a ${unit}`,
-    scope: total > 0 ? `of the ${total} build${total === 1 ? '' : 's'} wearing a ${unit}` : '',
+    phrase: "in this gem's sample",
+    scope: total > 0 ? `of the ${total} sampled build${total === 1 ? '' : 's'} wearing a ${unit}` : '',
   };
 }
 
