@@ -132,12 +132,22 @@ public sealed class SkillClusterProfile
     public List<SizeShare> SizeMix { get; set; } = new();
 
     /// <summary>
+    /// Builds of this skill wearing at least one cluster jewel — the denominator of the "All" chip's
+    /// shares, and the number the header prints beside the sample size.
+    /// </summary>
+    public int BuildsWithJewels { get; set; }
+
+    /// <summary>
     /// The notables this skill's own builds put on their cluster jewels, counted the way the
-    /// league-wide list counts them (a build once per notable per size, over this skill's sampled
-    /// builds). The panel is about one gem; a ranking of what the whole ladder wears under it read
-    /// as a second, unrelated page.
+    /// league-wide list counts them: a build once per notable per size, over the builds that run a
+    /// jewel of that size. The panel is about one gem; a ranking of what the whole ladder wears under
+    /// it read as a second, unrelated page.
     /// </summary>
     public List<NotableStat> Notables { get; set; } = new();
+
+    /// <summary>Builds of this skill wearing a jewel of that size: the denominator of its shares.</summary>
+    public int BuildsUsing(ClusterSize size) =>
+        SizeMix.FirstOrDefault(share => share.Size == size)?.Count ?? 0;
 
     public DateTimeOffset AnalyzedAt { get; set; } = DateTimeOffset.UtcNow;
 
@@ -162,6 +172,9 @@ public sealed class GlobalStats
     public int SkillsTracked { get; set; }
 
     public int CharactersSampled { get; set; }
+
+    /// <summary>Characters wearing at least one cluster jewel — the league lists' All-chip bench.</summary>
+    public int BuildsWithJewels { get; set; }
 
     public int JewelsCatalogued { get; set; }
 

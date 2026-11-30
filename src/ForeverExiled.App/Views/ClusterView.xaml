@@ -15,61 +15,71 @@
 
     <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
 
-        <!-- ===================== kicker + the size switcher ===================== -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-            <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
-                <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
-                <Label Text="CLUSTER JEWELS" Style="{StaticResource AKicker}" VerticalOptions="Center" />
-                <Label Text="{Binding ComboHeaderText}" Style="{StaticResource AKicker}"
-                    TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
-            </HorizontalStackLayout>
+        <!-- ===================== kicker + the size switcher =====================
+             The kicker row, and under it the line saying what the list's shares are of. That line
+             spans the row rather than sitting in the kicker's Auto column: at league scale it reads
+             "3,951 of 4,195 sampled builds run a medium cluster jewel", and in the same Auto column
+             it stretched that column past the window and took the size chips with it. 35 = the 26px
+             rule plus the 9px gap, so the sentence hangs under the word, not under the line. -->
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
+                    <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
+                    <Label Text="CLUSTER JEWELS" Style="{StaticResource AKicker}" VerticalOptions="Center" />
+                    <Label Text="{Binding ComboHeaderText}" Style="{StaticResource AKicker}"
+                        TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
 
-            <FlexLayout Grid.Column="2" Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
-                BindableLayout.ItemsSource="{Binding SizePills}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{StaticResource ASizeChip}" Margin="3.6,0,0,0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Command}" />
-                                <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
-                                    PointerExitedCommand="{Binding LeaveCommand}" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
-                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
-                                </DataTrigger>
-                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
-                                </DataTrigger>
-                            </Border.Triggers>
+                <FlexLayout Grid.Column="2" Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
+                    BindableLayout.ItemsSource="{Binding SizePills}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ASizeChip}" Margin="3.6,0,0,0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                                        PointerExitedCommand="{Binding LeaveCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
 
-                            <HorizontalStackLayout Spacing="4.5">
-                                <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
-                                            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <Label Text="{Binding CountText}" Style="{StaticResource ASizeCount}"
-                                    IsVisible="{Binding HasCount}" VerticalOptions="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-                                            <Setter Property="Opacity" Value="0.72" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                            </HorizontalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </FlexLayout>
-        </Grid>
+                                <HorizontalStackLayout Spacing="4.5">
+                                    <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="{Binding CountText}" Style="{StaticResource ASizeCount}"
+                                        IsVisible="{Binding HasCount}" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                                                <Setter Property="Opacity" Value="0.72" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </Grid>
+            <Label Text="{Binding ComboHintText}" Style="{StaticResource AGear}"
+                TextColor="{DynamicResource TextFaint}" Margin="35,2,0,0"
+                ToolTipProperties.Text="{Binding ComboHintText}" />
+        </VerticalStackLayout>
 
         <!-- ============================= the title ============================== -->
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
@@ -241,7 +251,8 @@
 
                                 <VerticalStackLayout Grid.Column="2" Spacing="1.1" VerticalOptions="Center"
                                     HorizontalOptions="End" MinimumWidthRequest="94.6">
-                                    <Label Text="{Binding PercentText}" Style="{StaticResource APct}" />
+                                    <Label Text="{Binding PercentText}" Style="{StaticResource APct}"
+                                        ToolTipProperties.Text="{Binding PercentCaption}" />
                                     <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
                                 </VerticalStackLayout>
                             </Grid>

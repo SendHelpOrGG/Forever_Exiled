@@ -101,6 +101,10 @@ public class MetaAnalyzerTests
         Assert.Equal(3, profile!.TrackedBuilds);
         Assert.Equal(3, profile.SampledBuilds);
         Assert.Equal(2, profile.Medium.Count);
+        // every sampled build wears a medium jewel, so the medium shares are of those three
+        Assert.Equal(3, profile.BuildsWithJewels);
+        Assert.Equal(3, profile.BuildsUsing(ClusterSize.Medium));
+        Assert.Equal(0, profile.BuildsUsing(ClusterSize.Large));
 
         var top = profile.Medium[0];
         Assert.Equal("Cooked Alive + Sadist", top.Label);
@@ -139,7 +143,10 @@ public class MetaAnalyzerTests
         Assert.NotNull(global.LeaderCombo);
         Assert.Equal("Cooked Alive + Sadist", global.LeaderCombo!.Label);
         Assert.Equal(ClusterSize.Medium, global.LeaderCombo.Size);
-        Assert.Equal(50d, global.LeaderCombo.PercentOfBuilds, 3);
+
+        // two of the three characters wearing a medium jewel, not two of the four sampled: the Winter
+        // Orb build has no cluster jewel at all, so it is not a build that could have run this
+        Assert.Equal(66.667d, global.LeaderCombo.PercentOfBuilds, 3);
         Assert.Contains(global.LeaderCombo.Skills, s => s == "Molten Strike of the Zenith");
 
         Assert.NotEmpty(global.TopNotables);
@@ -170,9 +177,10 @@ public class MetaAnalyzerTests
         // not a sample of it and its Large jewel's notables are not in this ranking
         Assert.DoesNotContain(molten.Notables, n => n.Name == "Devastator");
 
-        // the league list still counts Winter Orb in its denominator: the same three builds are 3 of 4
+        // the league list puts the three builds over the characters that wear a cluster jewel, so the
+        // Winter Orb character - no jewel at all - no longer dilutes it
         var globalSadist = analysis.Global.TopNotables.Single(n => n.Name == "Sadist");
-        Assert.Equal(75d, globalSadist.Percent, 3);
+        Assert.Equal(100d, globalSadist.Percent, 3);
 
         // and a skill with no cluster jewel of its own ranks nothing rather than borrowing that list
         Assert.Empty(analysis.FindProfile("Winter Orb")!.Notables);

@@ -232,6 +232,29 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     /\d/.test(c.querySelector('.a-cardpct').textContent) &&
     c.querySelector('.a-cardchar').textContent.trim().length > 0 &&
     !!c.querySelector('.bar i')));
+  /* The share on a card is of the builds that run a jewel of the size the chips are on — not of every
+     sampled build, and not of the leader either. Recomputed here from the profile the model publishes,
+     so a denominator drifting back to the whole sample fails on the numbers rather than on the prose. */
+  const benchNow = () => {
+    const profile = state().analysis.profiles.get(state().selectedSkill);
+    if (!profile) return 0;
+    if (state().size === 'All') return profile.buildsWithJewels || 0;
+    const row = (profile.sizes || []).find((s) => s.size === state().size);
+    return row ? row.adopters : 0;
+  };
+  const cardShares = cards.map((c) => ({ combo: state().combos[Number(c.dataset.combo)], text: c.querySelector('.a-cardpct').textContent }));
+  check('a card\'s share is its builds over the builds that run that size',
+    cardShares.length > 0 && benchNow() > 0 && cardShares.every(({ combo, text }) =>
+      Math.abs((combo.buildCount * 100) / benchNow() - parseFloat(text)) <= 0.5),
+    cardShares.map(({ combo, text }) => `${combo.label}: ${combo.buildCount}/${benchNow()} = ${text}`).join(' · '));
+  check('and the bar is drawn at that figure, not at the leader\'s',
+    cards.every((c, i) => Math.abs(Math.round(parseFloat(c.querySelector('.bar i').parentElement.style.getPropertyValue('--pct')))
+      - Math.round(parseFloat(cards[i].querySelector('.a-cardpct').textContent))) <= 1),
+    cards.map((c) => `${c.querySelector('.bar i').parentElement.style.getPropertyValue('--pct')} vs ${c.querySelector('.a-cardpct').textContent}`).join(' · '));
+  check('the header says what those shares are of',
+    /\d+ of \d+ sampled builds run a .*cluster jewel$/.test(txt('.a-bench')),
+    txt('.a-bench'));
+
   check('the first card is the selected combination', cards[0].classList.contains('on'));
   check('the card names notables and modifiers',
     /[A-Za-z]/.test(cards[0].querySelector('.a-cardbody b').textContent) &&
@@ -269,8 +292,10 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     `${qa('.a-card').length} cards, ${qa('.a-card.on').length} lit`);
   check('and the three figures above re-read the chosen combination', txt('.a-stats') !== statBefore,
     `${statBefore} → ${txt('.a-stats')}`);
-  check('the panel\'s char line names a build and a share',
-    /top build · .+ · .+ build(s)? · .+/.test(txt('.a-charln')), txt('.a-charln'));
+  check('the panel\'s char line names a build and its count',
+    /top build · .+ · .+ build(s)?$/.test(txt('.a-charln')), txt('.a-charln'));
+  check('and the share under it says what it is a share of',
+    /^[\d.]+% of the builds wearing a (?:\w+ )?jewel$/.test(txt('.a-share')), txt('.a-share'));
   check('the panel lists the combination\'s notables', qa('.a-selected .fx-notable').length > 0,
     qa('.a-selected .fx-notable').map((n) => n.textContent).join(', '));
   check('the panel shows the jewel\'s level and passives', /iLvl \d+/.test(txt('.a-selgear')), txt('.a-selgear'));
@@ -346,8 +371,9 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
       rankNames().join('|') !== leagueNames.join('|'), `league: ${leagueNames.join(' · ')}`);
     const firstOwn = (profileNow().notables || [])[0];
     check('with this skill\'s own builds behind the share',
-      !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '').includes(`${firstOwn.count} build`),
-      `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} builds`);
+      !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '')
+        .includes(`${firstOwn.count} of ${benchNow()} builds`),
+      `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} of ${benchNow()} builds`);
 
     /* the size chips scope the ranking the way they scope the list: a medium row under the Large
        chip is the same mistake one level down */
@@ -416,10 +442,24 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     figure: row.querySelector('b')?.textContent || '',
     bar: row.querySelector('i')?.style.getPropertyValue('--p') || '',
   }));
-  check('a notable row states the share as a figure and the sentence as its title',
-    notableRows.length > 0 && notableRows.every((r) => /^[\d.]+%$/.test(r.figure)
-      && / · .*builds?$| · .*builds? · /.test(r.title)),
+  const counted = (title) => {
+    const match = title.match(/(\d+) of (\d+) builds? wearing a (\w+) jewel/);
+    return match ? { count: Number(match[1]), bench: Number(match[2]) } : null;
+  };
+  check('a notable row states the share as a figure and the count it came from as its title',
+    notableRows.length > 0 && notableRows.every((r) => /^[\d.]+%$/.test(r.figure) && counted(r.title)),
     notableRows.map((r) => `${r.figure} | ${r.title}`).join('  ||  '));
+  check('and that count over that bench is that figure',
+    notableRows.every((r) => {
+      const c = counted(r.title);
+      return c && Math.abs((c.count * 100) / c.bench - parseFloat(r.figure)) <= 0.5;
+    }),
+    notableRows.map((r) => {
+      const c = counted(r.title);
+      return c ? `${c.count}/${c.bench} = ${((c.count * 100) / c.bench).toFixed(1)} vs ${r.figure}` : r.title;
+    }).join(' · '));
+  check('the ranking says what its shares are of, under its caption',
+    /^of the \d+ builds? wearing a (?:\w+ )?cluster jewel$/.test(txt('.a-scope')), txt('.a-scope'));
   check('the bar is drawn at the share it prints',
     notableRows.every((r) => Math.round(parseFloat(r.bar)) === Math.round(parseFloat(r.figure))),
     notableRows.map((r) => `${r.bar} vs ${r.figure}`).join(' · '));

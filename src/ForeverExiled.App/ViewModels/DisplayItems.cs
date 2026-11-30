@@ -277,10 +277,10 @@ public sealed partial class SkillCardItem : ObservableObject
 /// <summary>A ranked cluster-jewel combination card.</summary>
 public sealed partial class ComboItem : ObservableObject
 {
-    public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, Action<ComboItem>? onSelected = null)
+    public ComboItem(ClusterCombo combo, int rank, int denominator, string percentCaption, bool showSkills, Action<ComboItem>? onSelected = null)
     {
         Command = new RelayCommand(() => onSelected?.Invoke(this));
-        Apply(combo, rank, sampleSize, maxBuildCount, showSkills);
+        Apply(combo, rank, denominator, percentCaption, showSkills);
     }
 
     /// <summary>
@@ -301,15 +301,20 @@ public sealed partial class ComboItem : ObservableObject
     /// labels and two chip rows, and thirteen of them thrown away and rebuilt is the hitch felt when
     /// a fat size tab opens. The bindings are told what moved rather than everything (see Announce).
     /// </summary>
-    public void Apply(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills)
+    public void Apply(ClusterCombo combo, int rank, int denominator, string percentCaption, bool showSkills)
     {
         var before = Snapshot();
         Combo = combo;
         Rank = rank;
         RankText = rank.ToString("00");
         Label = combo.Label;
-        PercentText = DpsFormatter.Percent(combo.PercentOfBuilds);
-        PercentCaption = sampleSize > 0 ? "of " + sampleSize + " sampled builds" : "of sampled builds";
+        // The share is of the builds that run a jewel of this size, not of every sampled build: the
+        // denominator arrives from the view model, which is the only place that knows which chip is
+        // on. Share() is the app's one way of printing a share, the same rule the panel's ranking
+        // uses, so a card and a row can no longer spell 2-in-19 two different ways.
+        var share = denominator > 0 ? combo.BuildCount * 100d / denominator : 0;
+        PercentText = DpsFormatter.Share(share);
+        PercentCaption = percentCaption;
         BuildsText = combo.BuildCount + (combo.BuildCount == 1 ? " build" : " builds");
         AverageDpsText = DpsFormatter.FormatWithUnit(combo.AverageDps);
         PeakDpsText = DpsFormatter.Format(combo.PeakDps);
@@ -331,7 +336,9 @@ public sealed partial class ComboItem : ObservableObject
                 : combo.TopBuildClass.ToUpperInvariant();
         SkillsText = showSkills ? string.Join("  ·  ", combo.Skills) : string.Empty;
         ShowSkills = showSkills && combo.Skills.Count > 0;
-        BarPercent = maxBuildCount > 0 ? combo.BuildCount * 100d / maxBuildCount : 0;
+        // the bar is the number beside it, the way the study draws it: a bar scaled to the leader
+        // under a figure that is not was two answers to one question
+        BarPercent = share;
         AccentColor = Palette.ForClusterSize(combo.Size);
 
         // the jewel's own art, one rule for the card and the chip: Voices and Megalomaniac are items

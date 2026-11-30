@@ -444,8 +444,9 @@ cannot drift in method) and the panel prints that; the share is over the skill's
 row's tooltip says so with its build count. No skill selected falls back to the league list, and a
 skill with no cluster sample shows no ranking at all — the header goes with the list rather than
 sitting over a gap (`HasTopNotables`). `MetaAnalyzerTests` pins the distinction: Sadist is 100% of
-Molten Strike's three sampled builds and 75% of the league's four, and the fourth Molten Strike
-character — outside that skill's tracked ladder rows — contributes to neither. In the preview,
+Molten Strike's three sampled builds and 100% of the league's three characters that wear a cluster
+jewel, while the fourth Molten Strike character — outside that skill's tracked ladder rows —
+contributes to neither. In the preview,
 `buildProfile()` carries `notables` and `notablesHtml()` ranks the selected profile's; the smoke test
 reads the seven rows and checks them against the profile's own list, which the league list fails.
 
@@ -455,6 +456,33 @@ large jewels. `RebuildTopNotables` now filters on `CurrentSize` (all three when 
 runs from the chip handler as well as from the pick, and the preview filters on `state.size`. In the
 demo, Molten Strike reads Cooked Alive / Feed the Fury / Exposure Therapy / Martial Prowess / Smite the
 Weak / Devastator / Fettle with All, four rows with Large, three with Medium and two with Small.
+
+### What a percentage is a percentage of
+
+A share on this screen is of the **builds that run a jewel of the size being shown**, not of every
+build in the sample. A player with no medium cluster jewel was never a candidate for a medium
+combination, and counting them made five players who all run exactly the same jewel read as 10% each:
+two of nineteen. `CountAdopters` builds that bench once per profile (`SkillClusterProfile.BuildsUsing`,
+`BuildsWithJewels`), `BuildCombos` is handed it as its denominator, and `BuildNotableStats` uses the
+same one per size. On the All chip both the cards and the ranking are of the builds wearing any jewel
+at all, so a panel never mixes populations: with ten of thirteen sampled builds running a medium
+jewel, nine of them on Cooked Alive + Exposure Therapy, the card reads 90% and the ranking's Cooked
+Alive reads 100% — and the four combinations of the Large chip add up to the eleven builds that run
+one.
+
+The bench is **said out loud**, because a 90% beside a league total of 4,195 reads as a share of the
+league otherwise: the list header prints `10 of 13 sampled builds run a medium cluster jewel`, the
+panel prints `of the 10 builds wearing a medium cluster jewel` under the ranking's caption, and every
+row's tooltip counts its share out (`Cooked Alive · Medium · 10 of 10 builds wearing a medium jewel`),
+and the picked combination prints `90% of the builds wearing a medium cluster jewel` under its char
+line — the panel's only percentage, said with its bench for the same reason.
+The bars are drawn at the figure beside them on both surfaces — the study's own mock draws its cards
+that way, and the app had been scaling bars to the leader under absolute percentages; and both
+figures go through `DpsFormatter.Share`, so a card and a row can no longer spell 2-in-19 as two
+different numbers. `MetaAnalyzerTests` holds the rule from the Core side
+(`A_build_with_no_cluster_jewel_is_not_in_the_denominator`), `preview_smoke_test` recomputes every
+card's and row's figure from the model's own counts, and `tools/check_shares.py` fails if either
+surface stops printing the bench or starts scaling a bar to the leader again.
 
 Scoping it also made a flaw in the row visible: the list is keyed by size as well as name, because a
 notable can be rolled on a large jewel and on a medium one, and the row prints name / bar / share with
@@ -986,6 +1014,9 @@ python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen
                                   # colours, and that switching them is actually wired up
                                   # — in the MAUI app and in the browser preview
+python3 tools/check_shares.py     # that every percentage is of the builds that run a jewel of
+                                  # that size, that a bar is drawn at the figure beside it, and
+                                  # that both surfaces print the bench they divide by
 node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
 ```

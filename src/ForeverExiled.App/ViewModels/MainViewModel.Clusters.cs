@@ -198,15 +198,26 @@ public partial class MainViewModel
 
         RefreshSizePills(profile);
 
-        var maxBuilds = combos.Count > 0 ? combos.Max(c => c.BuildCount) : 0;
         var sample = profile?.SampledBuilds ?? 0;
         var cards = combos.Take(10).ToList();
+
+        // The bench every share on this screen is measured against: the builds that run a jewel of
+        // the size being shown (or, on All, of any size). A build with no medium jewel in it could
+        // not have run a medium combination, so it does not belong in that denominator — counting it
+        // turned five players who all run the same jewel into 10% each.
+        var bench = ShowAllSizes
+            ? profile?.BuildsWithJewels ?? 0
+            : profile?.BuildsUsing(CurrentSize) ?? 0;
+        var scope = ShowAllSizes ? "cluster jewel" : CurrentSize.ToLabel().ToLowerInvariant() + " cluster jewel";
+        var caption = bench > 0
+            ? $"of the {bench} sampled build{(bench == 1 ? string.Empty : "s")} wearing a {scope}"
+            : "of the sampled builds";
 
         // Pooled rather than replaced: the rows that are already on screen are re-pointed at the new
         // combinations, so the stack keeps its card views instead of destroying and rebuilding one
         // per row. A shorter list drops its tail; only a longer one builds anything.
-        SyncRows(Combos, cards, sample, maxBuilds, ranked: true);
-        SyncRows(UniqueCombos, combos.Where(combo => combo.IsUnique).ToList(), sample, maxBuilds, ranked: false);
+        SyncRows(Combos, cards, bench, caption, ranked: true);
+        SyncRows(UniqueCombos, combos.Where(combo => combo.IsUnique).ToList(), bench, caption, ranked: false);
 
         RefreshUniqueEmptyState(profile);
 
@@ -223,11 +234,11 @@ public partial class MainViewModel
             ? $"{sizeLabel} {sizeWord}"
             : $"{sizeLabel} clusters";
 
-        ComboHintText = skill is null
+        // what the shares are of, in the header where the chips are: without it a 40% reads as a
+        // share of the whole sample, and the panel's own footer says 4,195 builds
+        ComboHintText = skill is null || bench == 0
             ? string.Empty
-            : HasCombos
-                ? "Ranked by how many sampled builds run the combination"
-                : string.Empty;
+            : $"{bench} of {sample} sampled builds run a {scope}";
 
         if (HasCombos)
         {
@@ -265,8 +276,8 @@ public partial class MainViewModel
     private void SyncRows(
         ObservableCollection<ComboItem> rows,
         IReadOnlyList<ClusterCombo> combos,
-        int sampleSize,
-        int maxBuildCount,
+        int denominator,
+        string percentCaption,
         bool ranked)
     {
         for (var i = 0; i < combos.Count; i++)
@@ -275,11 +286,11 @@ public partial class MainViewModel
             var rank = ranked ? i + 1 : 0;
             if (i < rows.Count)
             {
-                rows[i].Apply(combos[i], rank, sampleSize, maxBuildCount, showSkills: false);
+                rows[i].Apply(combos[i], rank, denominator, percentCaption, showSkills: false);
             }
             else
             {
-                rows.Add(new ComboItem(combos[i], rank, sampleSize, maxBuildCount, false, SelectCraftCombo));
+                rows.Add(new ComboItem(combos[i], rank, denominator, percentCaption, false, SelectCraftCombo));
             }
         }
 
@@ -353,6 +364,19 @@ public partial class MainViewModel
 
     partial void OnPickedComboChanged(ComboItem? value) => OnPropertyChanged(nameof(HasPickedCombo));
 
+    /// <summary>
+    /// The picked combination's share, and the population it is a share of — "90% of the builds
+    /// wearing a medium cluster jewel". The panel's only percentage: beside the league's own 4,195 it
+    /// read as a share of the league, so it carries its bench in the same breath.
+    /// </summary>
+    [ObservableProperty]
+    private string _pickedComboShareText = string.Empty;
+
+    public bool HasPickedComboShare => PickedComboShareText.Length > 0;
+
+    partial void OnPickedComboShareTextChanged(string value)
+        => OnPropertyChanged(nameof(HasPickedComboShare));
+
     /// <summary>Voices and Megalomaniac — the uniques, kept apart from the rollable combinations.</summary>
     public ObservableCollection<ComboItem> UniqueCombos { get; } = new();
 
@@ -360,6 +384,13 @@ public partial class MainViewModel
     {
         _craftedCombo = item?.Combo;
         PickedCombo = item;
+
+        // the figure arrives re-pointed by SyncRows a moment earlier, so it is already the share of
+        // the chip's bench; the scope names that bench. Mirrors `scopeSentence()` in the preview.
+        var scopeText = ShowAllSizes ? "cluster" : CurrentSize.ToLabel().ToLowerInvariant();
+        PickedComboShareText = item is null || item.PercentText.Length == 0
+            ? string.Empty
+            : $"{item.PercentText} of the builds wearing a {scopeText} jewel";
 
         foreach (var combo in Combos)
         {

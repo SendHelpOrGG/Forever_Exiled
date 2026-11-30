@@ -79,6 +79,7 @@ public sealed class MetaAnalyzer
     {
         var sampledKeys = new HashSet<string>(builds.Select(b => b.Key), StringComparer.OrdinalIgnoreCase);
         var pending = skill.TopBuilds.Count(b => !sampledKeys.Contains($"{b.Account}/{b.Name}"));
+        var adopters = CountAdopters(builds);
 
         return new SkillClusterProfile
         {
@@ -86,13 +87,33 @@ public sealed class MetaAnalyzer
             SampledBuilds = builds.Count,
             TrackedBuilds = skill.TopBuilds.Count,
             PendingBuilds = pending,
-            Large = BuildCombos(builds, ClusterSize.Large, builds.Count, includeSkills: false),
-            Medium = BuildCombos(builds, ClusterSize.Medium, builds.Count, includeSkills: false),
-            Small = BuildCombos(builds, ClusterSize.Small, builds.Count, includeSkills: false),
+            BuildsWithJewels = builds.Count(build => build.HasClusterJewels),
+            // each size's shares are of the builds that run that size: a medium jewel build is the
+            // only kind of build that could have run a medium combination
+            Large = BuildCombos(builds, ClusterSize.Large, adopters[ClusterSize.Large], includeSkills: false),
+            Medium = BuildCombos(builds, ClusterSize.Medium, adopters[ClusterSize.Medium], includeSkills: false),
+            Small = BuildCombos(builds, ClusterSize.Small, adopters[ClusterSize.Small], includeSkills: false),
             SizeMix = BuildSizeMix(builds),
-            Notables = BuildNotableStats(builds),
+            Notables = BuildNotableStats(builds, adopters),
             AnalyzedAt = DateTimeOffset.UtcNow,
         };
+    }
+
+    /// <summary>
+    /// How many of these builds wear at least one jewel of each size. The denominators of every
+    /// share the app prints: a build with no medium jewel could not have run a medium combination,
+    /// so counting it there made five players who all run the same jewel read as 10%.
+    /// </summary>
+    private static Dictionary<ClusterSize, int> CountAdopters(IReadOnlyList<CharacterSnapshot> builds)
+    {
+        var adopters = new Dictionary<ClusterSize, int>();
+
+        foreach (var size in new[] { ClusterSize.Large, ClusterSize.Medium, ClusterSize.Small })
+        {
+            adopters[size] = builds.Count(build => build.ClusterJewels.Any(jewel => jewel.Size == size));
+        }
+
+        return adopters;
     }
 
     private static GlobalStats BuildGlobalStats(
@@ -106,6 +127,7 @@ public sealed class MetaAnalyzer
             TotalBuildsInLeague = snapshot.TotalBuildsInLeague,
             SkillsTracked = skills.Count,
             CharactersSampled = characters.Count,
+            BuildsWithJewels = characters.Count(character => character.HasClusterJewels),
             JewelsCatalogued = characters.Sum(c => c.ClusterJewels.Count),
         };
 
@@ -120,8 +142,11 @@ public sealed class MetaAnalyzer
 
         stats.CombosFound = comboKeys.Count;
 
-        var large = BuildCombos(characters, ClusterSize.Large, characters.Count, includeSkills: true);
-        var medium = BuildCombos(characters, ClusterSize.Medium, characters.Count, includeSkills: true);
+        // the whole league is counted the same way the per-skill lists are: shares are of the builds
+        // that run that size, not of every character the snapshot happens to hold
+        var adopters = CountAdopters(characters);
+        var large = BuildCombos(characters, ClusterSize.Large, adopters[ClusterSize.Large], includeSkills: true);
+        var medium = BuildCombos(characters, ClusterSize.Medium, adopters[ClusterSize.Medium], includeSkills: true);
         var combined = large.Concat(medium)
             .OrderByDescending(c => c.BuildCount)
             .ThenByDescending(c => c.PercentOfBuilds)
@@ -131,7 +156,7 @@ public sealed class MetaAnalyzer
         stats.TopCombos = combined.Take(12).ToList();
         stats.LeaderCombo = combined.FirstOrDefault();
 
-        stats.TopNotables = BuildNotableStats(characters);
+        stats.TopNotables = BuildNotableStats(characters, adopters);
         stats.SizeMix = BuildSizeMix(characters);
 
         stats.ClassMix = characters
@@ -249,7 +274,9 @@ public sealed class MetaAnalyzer
             .ToList();
     }
 
-    private static List<NotableStat> BuildNotableStats(IReadOnlyList<CharacterSnapshot> builds)
+    private static List<NotableStat> BuildNotableStats(
+        IReadOnlyList<CharacterSnapshot> builds,
+        IReadOnlyDictionary<ClusterSize, int> adopters)
     {
         var counts = new Dictionary<string, (ClusterSize Size, HashSet<string> Builds)>(StringComparer.OrdinalIgnoreCase);
 
@@ -277,7 +304,10 @@ public sealed class MetaAnalyzer
                 Name = pair.Key[(pair.Key.IndexOf('|') + 1)..],
                 Size = pair.Value.Size,
                 Count = pair.Value.Builds.Count,
-                Percent = builds.Count > 0 ? pair.Value.Builds.Count * 100.0 / builds.Count : 0,
+                Percent = adopters.TryGetValue(pair.Value.Size, out var run)
+                          && run > 0
+                    ? pair.Value.Builds.Count * 100.0 / run
+                    : 0,
             })
             .OrderByDescending(n => n.Count)
             .ThenBy(n => n.Name, StringComparer.OrdinalIgnoreCase)

@@ -76,6 +76,46 @@ function activeCombo() {
   return selectedCombo() || null;
 }
 
+/* What a share on this screen is a share of: the builds wearing a jewel of the size the chips are
+   on (or of any size, on All). A build with no medium jewel in it could not have run a medium
+   combination, so counting it in the denominator turned five players who all run the same jewel
+   into 10% each. The app's `Bench` reads the same numbers off the same profile. */
+function bench() {
+  const profile = selectedProfile();
+  if (!profile) {
+    // no skill picked: the panel is showing the league's own list, so its bench is the league's
+    const g = state.analysis ? state.analysis.global : null;
+    if (!g) return 0;
+    if (state.size === 'All') return g.buildsWithJewels || 0;
+    const row = (g.sizeMix || []).find((s) => s.size === state.size);
+    return row ? row.count : 0;
+  }
+  if (state.size === 'All') return profile.buildsWithJewels || 0;
+  const row = (profile.sizes || []).find((s) => s.size === state.size);
+  return row ? row.adopters : 0;
+}
+
+function shareOf(combo) {
+  const total = bench();
+  return total > 0 ? (combo.buildCount * 100) / total : 0;
+}
+
+/* "of the builds wearing a medium cluster jewel" — the population a share is a share of, as a phrase,
+   for the places that print a figure without room for the whole sentence. */
+function scopeSentence() {
+  return `of the builds wearing a ${state.size === 'All' ? 'cluster' : state.size.toLowerCase()} jewel`;
+}
+
+/* The sentence the header prints so a 40% beside a league total of 4,195 cannot be misread. */
+function benchSentence() {
+  const profile = selectedProfile();
+  if (!profile) return '';
+  const total = bench();
+  if (!total) return '';
+  const unit = state.size === 'All' ? 'cluster jewel' : `${state.size.toLowerCase()} cluster jewel`;
+  return `${total} of ${profile.sampledBuilds} sampled build${profile.sampledBuilds === 1 ? '' : 's'} run a ${unit}`;
+}
+
 function combosFor(size) {
   const profile = selectedProfile();
   if (!profile) return [];
@@ -152,8 +192,15 @@ function kickerHtml() {
   const combos = listCombos();
   const level = state.size === 'All' ? 'every size' : `${state.size.toLowerCase()} clusters`;
   const n = combos.length;
-  return `<p class="a-kicker">Cluster Jewels · ${level} · ${n} combination${n === 1 ? '' : 's'}${
-    profile ? ` · ${profile.sampledBuilds} sampled build${profile.sampledBuilds === 1 ? '' : 's'}` : ''}</p>`;
+  return `<p class="a-kicker">Cluster Jewels · ${level} · ${n} combination${n === 1 ? '' : 's'}</p>`;
+}
+
+/* What the shares below are of, on its own line: `3,951 of 4,195 sampled builds run a medium cluster
+   jewel` does not fit beside the chips at any window this screen is used at, and a header that ends
+   in an ellipsis half-way through the denominator is worse than no denominator. */
+function benchLineHtml() {
+  const sentence = benchSentence();
+  return sentence ? `<p class="a-bench">${sentence}</p>` : '';
 }
 
 // A gem's tags, in the game's order, from the table tools/build_gem_tags.py writes for both the app
@@ -246,10 +293,10 @@ function cardHtml(combo, index) {
       <b>${esc(combo.label)}</b>
       <span class="fx-mods">${mods.join('')}</span>
       <span class="fx-gear">${gear}</span>
-      <span class="bar" style="--pct:${Math.min(100, Math.round(combo.percentOfBuilds))}%"><i></i></span>
+      <span class="bar" style="--pct:${Math.min(100, Math.round(shareOf(combo)))}%"><i></i></span>
     </span>
     <span class="a-cardright">
-      <b class="a-cardpct">${pctText(combo.percentOfBuilds)}</b>
+      <b class="a-cardpct" title="${benchSentence()}">${pctText(shareOf(combo))}</b>
       <em class="a-cardchar" title="the build running this combination">${esc(combo.topBuildName || '—')}</em>
     </span>
   </button>`;
@@ -272,6 +319,7 @@ function mainHtml() {
   return `
   <section class="a-main">
     <div class="a-headline">${kickerHtml()}${sizeChipsHtml()}</div>
+    ${benchLineHtml()}
     ${titleHtml()}
     ${statsHtml()}
     <div class="a-list">${combos.length ? combos.map(cardHtml).join('') : emptyHtml()}</div>
@@ -294,9 +342,23 @@ function picksHtml() {
 /* What a notable row says on hover. The row itself is one line: the name, a bar drawn at the share
    and the share — the study's 54/36px columns leave room for nothing else, and a sentence in the
    figure's column was clipped mid-word in the app. The sentence lives here, and the app's
-   `LeaderItem.DetailText` is built to the same shape so the two read alike. */
+   `LeaderItem.DetailText` is built to the same shape so the two read alike.
+
+   The share it prints is over the same bench the cards use — the builds wearing a jewel of the chip's
+   size, or of any size on All — so one panel never answers with two populations. */
+
+function notableShare(n) {
+  const total = bench();
+  return total > 0 ? (n.count * 100) / total : 0;
+}
+
 function notableTitle(n) {
-  const builds = `${n.count} build${n.count === 1 ? '' : 's'}`;
+  const total = bench();
+  const builds = total > 0
+    ? state.size === 'All'
+      ? `${n.count} of ${total} build${total === 1 ? '' : 's'} wearing a cluster jewel`
+      : `${n.count} of ${total} build${total === 1 ? '' : 's'} wearing a ${state.size.toLowerCase()} jewel`
+    : `${n.count} build${n.count === 1 ? '' : 's'}`;
   const pool = notablePool(n.name, n.size);
   const weight = pool ? notableWeight(n.name, pool.tag) : null;
   const tail = pool && weight ? ` · ${pool.label} pool · weight ${Number(weight).toLocaleString('en-US')}` : '';
@@ -323,11 +385,16 @@ function notablesHtml() {
     return true;
   }).slice(0, 7);
   if (!rows.length) return '';
+  const total = bench();
+  const unit = state.size === 'All' ? 'cluster jewel' : `${state.size.toLowerCase()} cluster jewel`;
+  const scope = total > 0
+    ? `<p class="a-scope">of the ${total} build${total === 1 ? '' : 's'} wearing a ${unit}</p>`
+    : '';
   return `
-  <p class="a-cap">Most used notables</p>
+  <p class="a-cap">Most used notables</p>${scope}
   <div class="a-notlist">${rows.map((n) => `
     <div class="a-notrow" title="${notableTitle(n)}">
-      <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(n.percent))}%"></i><b>${pctText(n.percent)}</b>
+      <span>${esc(n.name)}</span><i style="--p:${Math.min(100, Math.round(notableShare(n)))}%"></i><b>${pctText(notableShare(n))}</b>
     </div>`).join('')}</div>`;
 }
 
@@ -428,12 +495,12 @@ function panelHtml() {
       <h2>${esc(combo.label)}</h2>
       <p class="a-charln">top build · <b>${esc(combo.topBuildName || '—')}</b>${
         combo.topBuildClass ? ` · ${esc(combo.topBuildClass)}` : ''} · ${countText(combo.buildCount)} ${
-        combo.buildCount === 1 ? 'build' : 'builds'}${skill ? ` · ${pctText(combo.percentOfBuilds)} of ${
-        esc(skill.name)}` : ''}</p>
+        combo.buildCount === 1 ? 'build' : 'builds'}</p>
+      ${skill ? `<p class="a-share">${pctText(shareOf(combo))} ${scopeSentence()}</p>` : ''}
       <span class="fx-notables">${(combo.notables || []).map((n) => `<i class="fx-notable">${esc(n)}</i>`).join('')}</span>
       <span class="fx-mods">${mods.join('')}</span>
       <span class="a-selgear fx-gear">${gear}</span>
-      <span class="a-selbar"><span class="bar" style="--pct:${Math.min(100, Math.round(combo.percentOfBuilds))}%"><i></i></span></span>
+      <span class="a-selbar"><span class="bar" style="--pct:${Math.min(100, Math.round(shareOf(combo)))}%"><i></i></span></span>
     </div>
     ${picksHtml()}
     ${notablesHtml()}

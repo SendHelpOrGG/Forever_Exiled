@@ -32,6 +32,15 @@ public partial class MainViewModel
         var size = ShowAllSizes ? (ClusterSize?)null : CurrentSize;
         var rows = size is null ? ranked : ranked.Where(n => n.Size == size).ToList();
 
+        // What the shares below are of: the builds wearing a jewel of the size on screen, so the
+        // ranking and the list above it answer with the same bench. Said out loud under the caption,
+        // because a 40% beside a league total of 4,195 reads as a share of the league otherwise.
+        var scope = ShowAllSizes ? "cluster jewel" : CurrentSize.ToLabel().ToLowerInvariant() + " cluster jewel";
+        var bench = Bench(profile);
+        NotablesScopeText = bench > 0
+            ? $"of the {bench} build{(bench == 1 ? string.Empty : "s")} wearing a {scope}"
+            : string.Empty;
+
         // One row per notable. The list is keyed by size as well as name — the same notable can be
         // rolled on a large and on a medium jewel — but the row prints name / bar / share and has
         // nowhere to say which, so two lines reading "Wicked Pall 54%" looked like a rendering
@@ -59,8 +68,15 @@ public partial class MainViewModel
             // rows (name · size · builds) with the weight appended when the tables know one. The bar
             // is drawn at the same share (designs.js `--p:${pc}%`): a bar scaled to the leader beside
             // a figure that is not would be two answers to one question.
-            var share = Math.Clamp(notable.Percent, 0, 100);
-            var builds = notable.Count == 1 ? "1 build" : notable.Count + " builds";
+            // One bench for the whole panel, the same one the cards above it use: on All the rows
+            // come from three sizes, and a list where each row is a share of a different population
+            // reads as a fault. `notable.Percent` is the row's own size's share; this is the chip's.
+            var share = bench > 0 ? Math.Clamp(notable.Count * 100d / bench, 0, 100) : 0;
+            var builds = bench > 0
+                ? ShowAllSizes
+                    ? $"{notable.Count} of {bench} builds wearing a cluster jewel"
+                    : $"{notable.Count} of {bench} builds wearing a {CurrentSize.ToLabel().ToLowerInvariant()} jewel"
+                : notable.Count == 1 ? "1 build" : notable.Count + " builds";
             var detail = $"{notable.Name} · {notable.Size} · {builds}";
             if (weight > 0)
             {
@@ -98,6 +114,23 @@ public partial class MainViewModel
         }
 
         HasTopNotables = TopNotables.Count > 0;
+    }
+
+    /// <summary>
+    /// The builds the ranking's shares are of: the ones wearing a jewel of the size on screen, which
+    /// is the same bench the combination list uses. A build with no medium jewel in it never had the
+    /// chance to run a medium notable, so it is not in the denominator.
+    /// </summary>
+    private int Bench(SkillClusterProfile? profile)
+    {
+        if (profile is not null)
+        {
+            return ShowAllSizes ? profile.BuildsWithJewels : profile.BuildsUsing(CurrentSize);
+        }
+
+        return ShowAllSizes
+            ? _analysis.Global.BuildsWithJewels
+            : _analysis.Global.SizeMix.FirstOrDefault(share => share.Size == CurrentSize)?.Count ?? 0;
     }
 
     private void RebuildMetaView()

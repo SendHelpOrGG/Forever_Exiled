@@ -39,6 +39,11 @@
                             </Label.FormattedText>
                         </Label>
 
+                        <!-- the share, and the population it is of: the panel's only percentage, and
+                             beside the league's own total it read as a share of the league -->
+                        <Label Text="{Binding PickedComboShareText}" Style="{StaticResource AGear}"
+                            IsVisible="{Binding HasPickedComboShare}" Margin="0,-1,0,0" />
+
                         <controls:WrapPanel ColumnSpacing="10" Margin="0,3,0,0"
                             BindableLayout.ItemsSource="{Binding PickedCombo.Chips}">
                             <BindableLayout.ItemTemplate>
@@ -107,6 +112,10 @@
                      cluster sample: the header goes with the list rather than sitting over a gap -->
                 <VerticalStackLayout Spacing="3" IsVisible="{Binding HasTopNotables}">
                     <Label Text="MOST USED NOTABLES" Style="{StaticResource ACap}" Margin="0,4,0,0" />
+                    <!-- what the shares under it are of: of the builds wearing a jewel of the size on
+                         screen, so a 40% is not read as a share of the league -->
+                    <Label Text="{Binding NotablesScopeText}" Style="{StaticResource AGear}"
+                        TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
                     <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding TopNotables}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>

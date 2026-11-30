@@ -229,3 +229,20 @@ body {
 /* The picker holds every gem, not a top-eight: it wraps under the panel at the study's tile size
    rather than running off the side. */
 .m-atrium .a-picks { flex-wrap: wrap; row-gap: 6px; align-content: flex-start; }
+
+/* The line under a caption that says what the shares beside it are of — the ranking's bench, said in
+   the same faint voice as the caption so it reads as a footnote rather than a row. */
+.m-atrium .a-scope { margin: -1px 0 3px; font-size: 9.5px; color: var(--faint); letter-spacing: .04em; }
+
+/* The line under the kicker saying what the list's shares are of. It gets the whole row rather than the
+   kicker's column: at league scale it reads "3,951 of 4,195 sampled builds run a medium cluster jewel",
+   and sharing the row with the chips left it ending in an ellipsis through its own denominator. 35px is
+   the 26px rule plus the 9px gap, so it hangs under the word and not under the line. */
+.m-atrium .a-bench {
+  margin: 2px 0 0 35px; font-size: 10.5px; color: var(--faint); letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* The picked combination's share, under its char line: the panel's only percentage, so it says in the
+   same breath what it is a share of rather than sitting beside the league's own total unexplained. */
+.m-atrium .a-share { margin: 1px 0 0; font-size: 10.5px; color: var(--faint); letter-spacing: .01em; }

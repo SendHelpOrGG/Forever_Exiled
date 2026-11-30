@@ -177,6 +177,10 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasTopNotables = true;
 
+    /// <summary>"of the 5 builds wearing a medium cluster jewel" — what the ranking's shares are of.</summary>
+    [ObservableProperty]
+    private string _notablesScopeText = string.Empty;
+
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
 

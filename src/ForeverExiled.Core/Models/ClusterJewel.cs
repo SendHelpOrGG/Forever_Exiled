@@ -133,7 +133,12 @@ public sealed class ClusterCombo
     /// <summary>Builds (of the analysed sample) running this combination.</summary>
     public int BuildCount { get; set; }
 
-    /// <summary>Percent of the analysed sample, 0-100.</summary>
+    /// <summary>
+    /// Percent of the builds that run a jewel of this size, 0-100 — not of every sampled build. A
+    /// build with no medium cluster jewel is not a build that could have run this combination, and
+    /// counting it in the denominator answered a question nobody asked: two players out of nineteen
+    /// sampled reads 10.5%, when both of the five players who run a medium jewel ran exactly this.
+    /// </summary>
     public double PercentOfBuilds { get; set; }
 
     /// <summary>Average DPS of the builds that run this combination.</summary>
@@ -183,8 +188,10 @@ public sealed class NotableStat
 
     public ClusterSize Size { get; set; }
 
+    /// <summary>Builds (of the analysed sample) wearing this notable on a jewel of this size.</summary>
     public int Count { get; set; }
 
+    /// <summary>Percent of the builds that run a jewel of this size, 0-100.</summary>
     public double Percent { get; set; }
 }
 

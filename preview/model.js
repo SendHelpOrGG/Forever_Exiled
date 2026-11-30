@@ -189,20 +189,34 @@ function buildCombos(characters, size, denominator, includeSkills) {
   return combos;
 }
 
+/* The benches, per size: how many of these builds wear a jewel of it. Every share the app prints is
+   over one of these, not over every build in the sample - a build with no medium jewel in it is not a
+   build that could have run a medium combination. */
+function adoptersBySize(builds) {
+  const counts = {};
+  for (const size of SIZES) {
+    counts[size] = builds.filter((b) => (b.clusterJewels || []).some((j) => j.size === size)).length;
+  }
+  return counts;
+}
+
 function buildProfile(skill, builds) {
   const sampledKeys = new Set(builds.map((b) => `${b.account}/${b.name}`.toLowerCase()));
   const pending = (skill.topBuilds || [])
     .filter((b) => !sampledKeys.has(`${b.account}/${b.name}`.toLowerCase())).length;
 
+  const adopters = adoptersBySize(builds);
   const combosBySize = {
-    Large: buildCombos(builds, 'Large', builds.length, false),
-    Medium: buildCombos(builds, 'Medium', builds.length, false),
-    Small: buildCombos(builds, 'Small', builds.length, false),
+    Large: buildCombos(builds, 'Large', adopters.Large, false),
+    Medium: buildCombos(builds, 'Medium', adopters.Medium, false),
+    Small: buildCombos(builds, 'Small', adopters.Small, false),
   };
 
   return {
     skill: skill.name,
     sampledBuilds: builds.length,
+    // builds wearing at least one cluster jewel: the denominator of the All chip's shares
+    buildsWithJewels: builds.filter((b) => (b.clusterJewels || []).length > 0).length,
     pendingBuilds: pending,
     topBuilds: (skill.topBuilds || []).length,
     // this skill's own notables, counted like the league list (a build once per notable per size,
@@ -230,6 +244,7 @@ function buildProfile(skill, builds) {
 }
 
 function notableStats(characters) {
+  const adopters = adoptersBySize(characters);
   const counts = new Map();
   for (const build of characters) {
     for (const jewel of build.clusterJewels || []) {
@@ -244,7 +259,7 @@ function notableStats(characters) {
   return [...counts.values()]
     .map((e) => ({
       name: e.name, size: e.size, count: e.builds.size,
-      percent: characters.length ? (e.builds.size * 100) / characters.length : 0,
+      percent: adopters[e.size] ? (e.builds.size * 100) / adopters[e.size] : 0,
     }))
     .sort((a, b) => b.count - a.count || a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
     .slice(0, 24);
@@ -312,8 +327,9 @@ function analyze(snapshot, floor) {
   const allKeys = new Set();
   for (const c of characters) for (const j of c.clusterJewels || []) allKeys.add(comboKey(j));
 
-  const large = buildCombos(characters, 'Large', characters.length, true);
-  const medium = buildCombos(characters, 'Medium', characters.length, true);
+  const adopters = adoptersBySize(characters);
+  const large = buildCombos(characters, 'Large', adopters.Large, true);
+  const medium = buildCombos(characters, 'Medium', adopters.Medium, true);
   const combined = [...large, ...medium].sort((a, b) =>
     b.buildCount - a.buildCount ||
     b.percentOfBuilds - a.percentOfBuilds ||
@@ -343,6 +359,7 @@ function analyze(snapshot, floor) {
       totalBuildsInLeague: snapshot.totalBuildsInLeague,
       skillsTracked: skills.length,
       charactersSampled: characters.length,
+      buildsWithJewels: characters.filter((c) => (c.clusterJewels || []).length > 0).length,
       jewelsCatalogued: characters.reduce((n, c) => n + (c.clusterJewels || []).length, 0),
       combosFound: allKeys.size,
       topCombos: combined.slice(0, 12),
