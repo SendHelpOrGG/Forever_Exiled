@@ -117,7 +117,8 @@ public sealed class PoeNinjaClient : IDisposable
         // shape that changed, and the answer is in the names it did not expect
         LastCatalogueSummary =
             $"{payload.Length:N0} bytes, keys [{string.Join(", ", TopLevelKeys(payload))}]: " +
-            $"{index.Snapshots.Count} snapshot versions, {index.BuildLeagues.Count} build leagues, " +
+            $"{index.Snapshots.Count} snapshot versions, {index.BuildLeagues.Count} build leagues " +
+            $"({index.BuildLeagues.Count(league => league.Version.Length > 0)} with a version), " +
             $"{index.EconomyLeagues.Count} economy leagues";
         Log?.Invoke("catalogue: " + LastCatalogueSummary);
         return index;
@@ -239,10 +240,41 @@ public sealed class PoeNinjaClient : IDisposable
         {
             foreach (var entry in buildLeagues.EnumerateArray())
             {
-                if (entry.ValueKind == JsonValueKind.Object)
+                if (entry.ValueKind != JsonValueKind.Object)
                 {
-                    AddLeague(ReadString(entry, "name"), ReadString(entry, "url"), isChallenge: true);
+                    continue;
                 }
+
+                var url = ReadString(entry, "url");
+                if (url.Length == 0 || !seen.Add(url))
+                {
+                    continue;
+                }
+
+                // the entry carries its own version now. The league list used to be assembled by
+                // matching each league against a snapshotVersions array, and the catalogue stopped
+                // publishing that array — so every league was dropped for want of a snapshot that is
+                // no longer sent, and the app was left asking a retired hash.
+                var snapshot = snapshots.FirstOrDefault(s =>
+                    string.Equals(s.Url, url, StringComparison.OrdinalIgnoreCase));
+
+                var version = ReadString(entry, "version");
+                var name = ReadString(entry, "name");
+                var type = ReadString(entry, "type");
+                leagues.Add(new LeagueInfo
+                {
+                    Name = name.Length > 0 ? name : snapshot?.Name ?? url,
+                    Url = url,
+                    SnapshotName = ReadString(entry, "snapshotName", fallback: snapshot?.SnapshotName ?? url),
+                    Version = version.Length > 0 ? version : snapshot?.Version ?? string.Empty,
+                    Type = type.Length > 0 ? type : "exp",
+                    PassiveTree = ReadString(entry, "passiveTree", fallback: snapshot?.PassiveTree ?? string.Empty),
+                    TimeMachineLabels = snapshot?.TimeMachineLabels ?? new List<string>(),
+                    IsChallenge = true,
+                    IsHardcore = url.Contains("hc", StringComparison.OrdinalIgnoreCase),
+                    IsSsf = url.Contains("ssf", StringComparison.OrdinalIgnoreCase),
+                    IsRuthless = url.EndsWith('r') && !url.Contains("standard", StringComparison.OrdinalIgnoreCase),
+                });
             }
         }
 
