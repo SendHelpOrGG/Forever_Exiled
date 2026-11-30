@@ -537,7 +537,12 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
-        Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}");
+        // both halves, because the app and the core are separate assemblies and this bug has been a
+        // stale core under a fresh app three times now
+        var core = typeof(ForeverExiled.Core.Analysis.SyncService).Assembly;
+        Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}; " +
+              $"core {ForeverExiled.Core.CommitStamp.Head} " +
+              $"{(File.Exists(core.Location) ? File.GetLastWriteTime(core.Location).ToString("yyyy-MM-dd HH:mm") : "unknown")}");
 
         var cached = _store.LoadSnapshot(_settings.LeagueUrl);
         if (cached is { Skills.Count: > 0 })

@@ -4,8 +4,9 @@
 
 namespace ForeverExiled.App;
 
-/// <summary>The commit this source tree is at. Read by BuildInfo, shown in the bar.</summary>
+/// <summary>The commit this source tree is at. Shown in the bar, and logged against the
+/// core assembly too, because a stale Core next to a fresh App looks like a bug.</summary>
 internal static class CommitStamp
 {
-    public const string Head = "ca4099e";
+    public const string Head = "1eb0926";
 }
