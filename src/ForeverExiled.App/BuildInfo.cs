@@ -13,7 +13,7 @@ public static class BuildInfo
     /// Bumped by hand whenever the sync pipeline changes behaviour, so a diagnosis can start
     /// from "is this build new enough to have the fix" instead of assuming it.
     /// </summary>
-    public const int PipelineVersion = 10;
+    public const int PipelineVersion = 11;
 
     /// <summary>
     /// The short commit this assembly was built from: the build target bakes it in when git is
@@ -21,6 +21,13 @@ public static class BuildInfo
     /// hosted by the IDE does not always inherit a PATH that has git on it.
     /// </summary>
     public static string Commit { get; } = ReadCommit();
+
+    /// <summary>
+    /// The repository's commit count when the source was stamped. Unlike the commit hash it is written
+    /// by the tool from HEAD itself, so "is this build older than the tree" is a number to compare and
+    /// not a judgement - the hash names the previous commit by construction.
+    /// </summary>
+    public static int Build => CommitStamp.Build;
 
     /// <summary>When the assembly was written, as a short stamp. Empty when that cannot be read.</summary>
     public static string Built { get; } = BuildTime(typeof(BuildInfo).Assembly) is { } stamp

@@ -34,8 +34,8 @@ public partial class MainViewModel : ObservableObject
     /// by hand with the code, and "is this build new enough" is answered by reading one integer.
     /// </summary>
     public string BuildStampText =>
-        $"BUILD p{BuildInfo.PipelineVersion} · {BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · " +
-        $"{BuildInfo.Built}";
+        $"BUILD b{BuildInfo.Build} · p{BuildInfo.PipelineVersion} · " +
+        $"{BuildInfo.Commit}/{ForeverExiled.Core.CommitStamp.Head} · {BuildInfo.Built}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so

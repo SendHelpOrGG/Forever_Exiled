@@ -23,6 +23,17 @@ TARGETS = [
 ]
 
 
+def count() -> int:
+    """How many commits this repository has. A number that changes on every commit cannot be forgotten
+    the way a hand-bumped one can."""
+    try:
+        return int(subprocess.run(
+            ["git", "rev-list", "--count", "HEAD"],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip())
+    except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
+        return 0
+
+
 def head() -> str:
     try:
         return subprocess.run(
@@ -33,6 +44,7 @@ def head() -> str:
 
 
 def write(sha: str) -> None:
+    build = count()
     for target, namespace in TARGETS:
         # public in both: the app reads the core's stamp for the bar, and an internal class in another
         # assembly is CS0122 the moment one looks at it
@@ -48,6 +60,8 @@ def write(sha: str) -> None:
             "public static class CommitStamp\n"
             "{\n"
             f'    public const string Head = "{sha}";\n'
+            "\n"
+            f"    public const int Build = {build};\n"
             "}\n",
             encoding="utf-8")
 
