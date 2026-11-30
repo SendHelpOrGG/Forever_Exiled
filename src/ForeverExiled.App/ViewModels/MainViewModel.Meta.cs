@@ -60,8 +60,8 @@ public partial class MainViewModel
         // no size-split of its counts to divide by instead. Only when the site publishes nothing for a
         // skill does the card fall back to the sample, and then it says so: the scope line under it
         // always names the bench the shares are of.
-        var ladder = SelectedSkill?.LadderNotables ?? new List<LadderNotable>();
-        var ladderBuilds = SelectedSkill?.LadderBuilds ?? 0;
+        var ladder = SelectedSkill?.Stat.LadderNotables ?? new List<LadderNotable>();
+        var ladderBuilds = SelectedSkill?.Stat.LadderBuilds ?? 0;
         var onLadder = ladder.Count > 0 && ladderBuilds > 0;
 
         AllNotablesTitle = profile is null

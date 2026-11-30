@@ -142,7 +142,9 @@ def main() -> int:
         fail("ViewModels/MainViewModel.Meta.cs: the second ranking no longer names the gem it covers")
     # the site counts over every build of a gem; dividing those counts by the sample would print
     # shares of a population the numbers were never counted against
-    if "var ladder = SelectedSkill?.LadderNotables ?? new List<LadderNotable>();" not in meta:
+    # the ladder counts live on the skill's stat, not on the rail's card item: the first version read
+    # them off SelectedSkill and three CS1061s came back from a build this sandbox cannot run
+    if "var ladder = SelectedSkill?.Stat.LadderNotables ?? new List<LadderNotable>();" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking does not read the ladder counts "
              "poe.ninja publishes for the gem")
     if 'BuildNotableRows(gemRows, ladderBuilds, "on this gem\'s ladder")' not in meta:
@@ -159,6 +161,21 @@ def main() -> int:
     if "NotableWeights.SizesFor(row.Name)" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the ladder rows are not narrowed by the size chips, "
              "so the second card answers a different chip from the first")
+    # the model, the reader and the crawler are three files that have to agree about a name, and the
+    # compiler is not always in the room (this repository is developed from a Linux sandbox): renaming
+    # either side is caught here instead, along with reading the counts off the rail's card item
+    skill_stat = (CORE / "Models" / "SkillStat.cs").read_text(encoding="utf-8")
+    if "public List<LadderNotable> LadderNotables" not in skill_stat or "public int LadderBuilds" not in skill_stat:
+        fail("Models/SkillStat.cs: the skill no longer carries the ladder counts, so the whole-gem "
+             "ranking has nowhere to read them from")
+    if not (CORE / "Net" / "LadderNotables.cs").exists():
+        fail("Net/LadderNotables.cs: nothing reads the passives bucket out of a search response")
+    if "LadderNotables = ladderNotables.Rows.ToList()" not in (
+            CORE / "Analysis" / "SyncService.cs").read_text(encoding="utf-8"):
+        fail("Analysis/SyncService.cs: the crawler reads the bucket but never hands it to the skill")
+    if "public SkillStat Stat { get; }" not in items:
+        fail("ViewModels/DisplayItems.cs: SkillCardItem no longer exposes its SkillStat, so "
+             "SelectedSkill?.Stat.LadderNotables has nothing to read")
     if "SyncNotableRows(AllNotables," not in meta or "AllNotables" not in panel_view:
         fail("ViewModels/MainViewModel.Meta.cs or Views/PanelView.xaml: nothing fills AllNotables, so "
              "the second card is empty")
