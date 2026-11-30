@@ -97,13 +97,26 @@ def main() -> int:
         fail("ViewModels/DisplayItems.cs: LeaderItem cannot be re-pointed with a notification, so "
              "the ranking's fourteen rows are rebuilt instead of updated")
 
-    # ── the ranking waits for the pane that shows it ─────────────────────────────────────────
-    if "if (!force && !IsMetaPaneActive)" not in meta:
-        fail("ViewModels/MainViewModel.Meta.cs: RebuildTopNotables no longer defers off the meta "
-             "pane — every pick and size chip builds fourteen rows nobody is looking at")
-    if "RebuildTopNotables(force: true)" not in shell:
-        fail("ViewModels/MainViewModel.Shell.cs: the meta pane does not rebuild the ranking on "
-             "arrival, so it shows what was true before the last pick")
+    # ── the ranking is built where it is shown, and counts what it is building ────────────────
+    ranking = meta[meta.find("private void RebuildTopNotables") :]
+    ranking = ranking[: ranking.find("\n    private void ")]
+    if "IsMetaPaneActive" in ranking or "IsLabPaneActive" in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: RebuildTopNotables is gated on a pane. The ranking "
+             "is in the inspector panel on the Cluster Jewels screen, which is up on every pane — "
+             "the gate left the panel with a header and no data under it")
+    if "fresh.Count >= 14" not in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: the ranking's cap counts TopNotables.Count, which "
+             "still holds the last render's rows — the loop stops at once and the list is trimmed "
+             "to nothing")
+    if "TopNotables.Count >= 14" in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: the ranking's cap reads the pooled collection "
+             "instead of the rows being built")
+    if "TopNotables.Clear()" in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: the ranking is cleared before it is rebuilt, which "
+             "throws away the rows the pooling exists to keep")
+    if "TopNotables[i].Apply(" not in ranking:
+        fail("ViewModels/MainViewModel.Meta.cs: the ranking's rows are replaced rather than "
+             "re-pointed")
 
     # ── the hover card is built once per jewel, and not at all while the pointer sweeps ────────
     if "_built.TryGetValue" not in jewel_card:
@@ -130,8 +143,8 @@ def main() -> int:
             print("  " + problem)
         return 1
 
-    print("list reuse: cards and the ranking keep their rows, the ranking waits for its pane, the "
-          "hover card is built once per jewel and not at all while the pointer sweeps")
+    print("list reuse: cards and the ranking keep their rows, the ranking is built where it is "
+          "shown, the hover card is built once per jewel and not at all while the pointer sweeps")
     return 0
 
 

@@ -169,12 +169,14 @@ the row already prints, so a nested layout is not rebuilt either. The published 
 read off the type once by reflection, so a property added later is announced without anyone
 remembering this file.
 
-The ranking on the right also moved out of the way: it lives in the meta pane, and the size chips
-are in the cluster pane's header, so rebuilding it there built fourteen rows for a panel nobody was
-looking at and then built them again on arrival. It marks itself stale and builds when the pane is
-shown. `tools/check_reuse.py` guards all of it — a `Combos = ...` assignment, a list typed as a
-plain `IReadOnlyList`, an `Apply` that announces nothing, or a pane that shows a ranking built before
-the last pick each fail the gate.
+The ranking is rebuilt with every pick and every size chip — it has to be, since it is in the
+inspector panel that stands beside the list — and pooling is what makes that affordable rather than
+deferring it. Deferring is the trap: the panel is the Cluster Jewels screen's right-hand column, not
+the meta pane, so a rebuild gated on the meta pane leaves the panel with its header and no rows under
+it, which is exactly what one cut of this shipped. `tools/check_reuse.py` guards all of it — a
+`Combos = ...` assignment, a list typed as a plain `IReadOnlyList`, an `Apply` that announces nothing,
+a ranking gated on a pane or cleared before it is rebuilt, a cap that counts the rows on screen
+instead of the rows being built, and the hover card's cache and delays each fail the gate.
 
 The hover card was the same problem wearing a different hat. Every time the pointer entered a row it
 threw away the floating jewel card — head, eight labels, the hairlines, the tag row, the art, and a

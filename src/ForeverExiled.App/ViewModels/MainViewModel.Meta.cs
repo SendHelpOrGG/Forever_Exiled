@@ -8,14 +8,6 @@ namespace ForeverExiled.App.ViewModels;
 public partial class MainViewModel
 {
     /// <summary>
-    /// Whether the ranking on screen is out of date with the pick or the size chips. The ranking only
-    /// exists in the meta pane, and the chips live in the cluster pane's header: rebuilding it there
-    /// built fourteen rows for a panel nobody was looking at, and then built fourteen again on
-    /// arrival. Nothing is lost by waiting — the pane rebuilds the moment it is shown.
-    /// </summary>
-    private bool _topNotablesStale = true;
-
-    /// <summary>
     /// The notables ranking, scoped to the skill on screen: what that skill's own builds put on
     /// their cluster jewels, with this skill's sample as the denominator. It used to be the
     /// league-wide list under a panel about one gem, so the rows named notables no build of this
@@ -23,17 +15,12 @@ public partial class MainViewModel
     /// league list, and a skill with no cluster data shows no ranking at all rather than someone
     /// else's.
     /// </summary>
-    private void RebuildTopNotables(bool force = false)
+    private void RebuildTopNotables()
     {
-        _topNotablesStale = true;
-
-        if (!force && !IsMetaPaneActive)
-        {
-            return;
-        }
-
-        _topNotablesStale = false;
-
+        // This runs on the Cluster Jewels screen, not on a pane of it: the inspector panel that holds
+        // the ranking is the screen's right-hand column and is up whichever pane is showing. Gating it
+        // on the Meta pane left the panel with a header and nothing under it. It is cheap to run
+        // because the rows are pooled — fourteen re-pointed, none built (see the loop at the foot).
         var profile = SelectedSkill is null ? null : _analysis.FindProfile(SelectedSkill.Stat.Name);
         var ranked = profile is not null
             ? profile.Notables
@@ -55,7 +42,10 @@ public partial class MainViewModel
 
         foreach (var notable in rows)
         {
-            if (TopNotables.Count >= 14 || !seen.Add(notable.Name))
+            // the cap counts the rows being built, not the rows on screen: the collection still holds
+            // the last render's fourteen, and reading those stopped the loop at once and then trimmed
+            // the list to nothing — a panel with a header and no data under it
+            if (fresh.Count >= 14 || !seen.Add(notable.Name))
             {
                 continue;
             }
