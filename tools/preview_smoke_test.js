@@ -289,42 +289,86 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     txt('.a-titlerow h1') === secondPick.dataset.pick && qa('.a-card').map((c) => c.dataset.label).join('|') !== cardsBefore,
     `${txt('.a-titlerow h1')}: ${qa('.a-card').length} cards`);
 
-  /* The ranking above the uniques is the selected skill's own, with that skill's sample as the
-     denominator. It used to be the league-wide list under a panel about one gem, so the rows named
-     notables this skill's builds never run - a second, unrelated page inside the panel. */
-  const rankedNames = qa('.a-notrow span').map((n) => n.textContent.trim());
-  const ownProfile = state().analysis.profiles.get(state().selectedSkill);
-  const ownNames = [...new Map((ownProfile.notables || []).map((n) => [n.name.toLowerCase(), n.name])).values()]
-    .slice(0, 7);
-  const leagueNames = (state().analysis.global.topNotables || []).slice(0, 7).map((n) => n.name);
-  check('the notables ranking is the selected skill\'s own',
-    rankedNames.length > 0 && rankedNames.join('|') === ownNames.join('|'),
-    `${rankedNames.join(' · ')} | own ${ownNames.join(' · ')}`);
-  check('and the league-wide ranking is not what a one-gem panel prints',
-    rankedNames.join('|') !== leagueNames.join('|'), `league: ${leagueNames.join(' · ')}`);
-  const firstOwn = (ownProfile.notables || [])[0];
-  check('with this skill\'s own builds behind the share',
-    !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '').includes(`${firstOwn.count} build`),
-    `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} builds`);
+  /* The ranking above the uniques is the selected skill's own AND the selected size's own, with that
+     skill's sample as the denominator. It used to be the league-wide list under a panel about one
+     gem, and then the skill's list regardless of the size chips — a second, unrelated page inside
+     the panel either way. */
+  const chipFor = (size) => qa('.a-sizes .a-size').find((c) => c.dataset.size === size);
+  const rankNames = () => qa('.a-notrow span').map((n) => n.textContent.trim());
+  const profileNow = () => state().analysis.profiles.get(state().selectedSkill);
+  const ownFor = (size) => {
+    const rows = (profileNow().notables || []).filter((n) => size === 'All' || n.size === size);
+    const seen = new Set();
+    const names = [];
+    for (const row of rows) {
+      const key = row.name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      names.push(row.name);
+      if (names.length === 7) break;
+    }
+    return names;
+  };
 
-  /* A notable is keyed by size as well as name, so the same one can sit twice in a skill's list —
-     two rows reading "Wicked Pall 54%" under a row that prints no size looked like a rendering
-     fault. One row per name, and the seventh slot goes to the next notable rather than to a
-     duplicate. */
-  const repeatsWithin = (rows) => rows.length - new Set(rows.map((n) => n.name.toLowerCase())).size;
-  const dupSkill = [...state().analysis.profiles.keys()].find((name) =>
-    repeatsWithin((state().analysis.profiles.get(name).notables || []).slice(0, 7)) > 0);
-  check('the sample has a skill whose top notables repeat across sizes', !!dupSkill, dupSkill || 'none');
-  if (dupSkill) {
-    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === dupSkill));
+  const skillBeforeRank = state().selectedSkill;
+  const sizeBeforeRank = state().size;
+  const zenithPick = qa('.a-picks .a-pick').find((b) => /^Molten Strike of the Zenith/.test(b.dataset.pick || ''));
+  if (zenithPick) {
+    click(zenithPick);
+    click(chipFor('All'));
     await wait(150);
-    const names = qa('.a-notrow span').map((n) => n.textContent.trim().toLowerCase());
-    const expected = [...new Map((state().analysis.profiles.get(dupSkill).notables || [])
-      .map((n) => [n.name.toLowerCase(), n.name])).keys()].slice(0, 7);
-    check('one row per notable, not one per size',
-      new Set(names).size === names.length && names.join('|') === expected.join('|'),
-      `${names.join(' · ')} | own ${expected.join(' · ')}`);
-    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === state().selectedSkill));
+
+    check('the notables ranking is the selected skill\'s own',
+      rankNames().length > 0 && rankNames().join('|') === ownFor('All').join('|'),
+      `${rankNames().join(' · ')} | own ${ownFor('All').join(' · ')}`);
+    const leagueNames = (state().analysis.global.topNotables || []).slice(0, 7).map((n) => n.name);
+    check('and the league-wide ranking is not what a one-gem panel prints',
+      rankNames().join('|') !== leagueNames.join('|'), `league: ${leagueNames.join(' · ')}`);
+    const firstOwn = (profileNow().notables || [])[0];
+    check('with this skill\'s own builds behind the share',
+      !!firstOwn && (q('.a-notrow')?.getAttribute('title') || '').includes(`${firstOwn.count} build`),
+      `${q('.a-notrow')?.getAttribute('title')} — want ${firstOwn && firstOwn.count} builds`);
+
+    /* the size chips scope the ranking the way they scope the list: a medium row under the Large
+       chip is the same mistake one level down */
+    for (const size of ['Large', 'Medium', 'Small']) {
+      click(chipFor(size));
+      await wait(150);
+      const names = rankNames();
+      const titles = qa('.a-notrow').map((row) => row.getAttribute('title') || '');
+      check(`the ranking follows the ${size} chip`,
+        names.length > 0 && names.join('|') === ownFor(size).join('|') &&
+        titles.every((t) => new RegExp(`· ${size} ·`).test(t)),
+        `${names.join(' · ')} | own ${ownFor(size).join(' · ')}`);
+    }
+
+    /* A notable is keyed by size as well as name, so with the three folded together the same one can
+       sit twice — two rows reading "Wicked Pall 54%" under a row that prints no size looks like a
+       rendering fault. One row per name, and the seventh slot goes to the next notable. */
+    click(chipFor('All'));
+    await wait(150);
+    const repeatsWithin = (rows) => rows.length - new Set(rows.map((n) => n.name.toLowerCase())).size;
+    const dupSkill = [...state().analysis.profiles.keys()].find((name) =>
+      repeatsWithin((state().analysis.profiles.get(name).notables || []).slice(0, 7)) > 0);
+    check('the sample has a skill whose top notables repeat across sizes', !!dupSkill, dupSkill || 'none');
+    if (dupSkill) {
+      click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === dupSkill));
+      await wait(150);
+      const names = rankNames().map((n) => n.toLowerCase());
+      const expected = ownFor('All');
+      check('one row per notable, not one per size',
+        new Set(names).size === names.length && names.join('|') === expected.join('|').toLowerCase(),
+        `${names.join(' · ')} | own ${expected.join(' · ')}`);
+    }
+
+    click(qa('.a-picks .a-pick').find((b) => b.dataset.pick === skillBeforeRank));
+    click(chipFor(sizeBeforeRank));
+    await wait(150);
+    check('and the ranking panel goes back to the skill and size it was on',
+      state().selectedSkill === skillBeforeRank && state().size === sizeBeforeRank,
+      `${state().selectedSkill} · ${state().size}`);
+  } else {
+    check('the demo sample has a skill with notables at every size', false, 'no Molten Strike pick');
   }
 
   /* ── the size chips re-aggregate ───────────────────────────────────────── */

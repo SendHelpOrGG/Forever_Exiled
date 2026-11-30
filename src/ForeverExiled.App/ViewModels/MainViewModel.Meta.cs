@@ -18,9 +18,15 @@ public partial class MainViewModel
     private void RebuildTopNotables()
     {
         var profile = SelectedSkill is null ? null : _analysis.FindProfile(SelectedSkill.Stat.Name);
-        var rows = profile is not null
+        var ranked = profile is not null
             ? profile.Notables
             : SelectedSkill is null ? _analysis.Global.TopNotables : new List<NotableStat>();
+
+        // and it follows the size chips the way the list does: Medium prints what the skill's builds
+        // roll on medium jewels, All folds the three sizes together. A medium-only ranking under a
+        // Large panel was the same mistake one level down.
+        var size = ShowAllSizes ? (ClusterSize?)null : CurrentSize;
+        var rows = size is null ? ranked : ranked.Where(n => n.Size == size).ToList();
 
         TopNotables.Clear();
 

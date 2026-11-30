@@ -307,7 +307,10 @@ function notablesHtml() {
   // the skill on screen's own notables, not the league's: with a skill selected and no cluster
   // sample of its own the section goes away, rather than borrowing someone else's ranking
   const profile = selectedProfile();
-  const ranked = profile ? (profile.notables || []) : (state.analysis.global.topNotables || []);
+  const ranked = (profile ? (profile.notables || []) : (state.analysis.global.topNotables || []))
+    // the size chips scope it the way they scope the list: Large prints what this skill rolls on
+    // large jewels, All folds the three together
+    .filter((n) => state.size === 'All' || n.size === state.size);
   // One row per notable. The list is keyed by size as well as name — the same notable can be rolled
   // on a large and on a medium jewel — but the row prints name / bar / share and has nowhere to say
   // which, so two lines reading "Wicked Pall 54%" looked like a rendering fault. The stronger entry

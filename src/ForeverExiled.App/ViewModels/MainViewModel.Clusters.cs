@@ -488,6 +488,8 @@ public partial class MainViewModel
         }
 
         RebuildCombos();
+        // the notables ranking is per size too, so it moves with the chips
+        RebuildTopNotables();
     }
 
     private void SelectSortPill(PillItem pill)

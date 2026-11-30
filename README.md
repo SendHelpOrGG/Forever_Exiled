@@ -409,6 +409,13 @@ character — outside that skill's tracked ladder rows — contributes to neithe
 `buildProfile()` carries `notables` and `notablesHtml()` ranks the selected profile's; the smoke test
 reads the seven rows and checks them against the profile's own list, which the league list fails.
 
+It follows the size chips too, which it did not at first: the panel's chips re-scope the combination
+list but the ranking kept printing every size, so **Large** showed medium notables above a list of
+large jewels. `RebuildTopNotables` now filters on `CurrentSize` (all three when the All chip is on) and
+runs from the chip handler as well as from the pick, and the preview filters on `state.size`. In the
+demo, Molten Strike reads Cooked Alive / Feed the Fury / Exposure Therapy / Martial Prowess / Smite the
+Weak / Devastator / Fettle with All, four rows with Large, three with Medium and two with Small.
+
 Scoping it also made a flaw in the row visible: the list is keyed by size as well as name, because a
 notable can be rolled on a large jewel and on a medium one, and the row prints name / bar / share with
 nowhere to say which — so a skill showed "Wicked Pall 54%" twice and looked broken. Both surfaces print
