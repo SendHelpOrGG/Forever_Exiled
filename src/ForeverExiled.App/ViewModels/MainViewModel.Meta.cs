@@ -8,6 +8,14 @@ namespace ForeverExiled.App.ViewModels;
 public partial class MainViewModel
 {
     /// <summary>
+    /// Whether the ranking on screen is out of date with the pick or the size chips. The ranking only
+    /// exists in the meta pane, and the chips live in the cluster pane's header: rebuilding it there
+    /// built fourteen rows for a panel nobody was looking at, and then built fourteen again on
+    /// arrival. Nothing is lost by waiting — the pane rebuilds the moment it is shown.
+    /// </summary>
+    private bool _topNotablesStale = true;
+
+    /// <summary>
     /// The notables ranking, scoped to the skill on screen: what that skill's own builds put on
     /// their cluster jewels, with this skill's sample as the denominator. It used to be the
     /// league-wide list under a panel about one gem, so the rows named notables no build of this
@@ -15,8 +23,17 @@ public partial class MainViewModel
     /// league list, and a skill with no cluster data shows no ranking at all rather than someone
     /// else's.
     /// </summary>
-    private void RebuildTopNotables()
+    private void RebuildTopNotables(bool force = false)
     {
+        _topNotablesStale = true;
+
+        if (!force && !IsMetaPaneActive)
+        {
+            return;
+        }
+
+        _topNotablesStale = false;
+
         var profile = SelectedSkill is null ? null : _analysis.FindProfile(SelectedSkill.Stat.Name);
         var ranked = profile is not null
             ? profile.Notables
@@ -28,14 +45,13 @@ public partial class MainViewModel
         var size = ShowAllSizes ? (ClusterSize?)null : CurrentSize;
         var rows = size is null ? ranked : ranked.Where(n => n.Size == size).ToList();
 
-        TopNotables.Clear();
-
         // One row per notable. The list is keyed by size as well as name — the same notable can be
         // rolled on a large and on a medium jewel — but the row prints name / bar / share and has
         // nowhere to say which, so two lines reading "Wicked Pall 54%" looked like a rendering
         // fault. The stronger entry is the one kept, and its tooltip names the size. The card
         // scrolls, so it can still carry more of the trend without growing.
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var fresh = new List<LeaderItem>();
 
         foreach (var notable in rows)
         {
@@ -61,13 +77,34 @@ public partial class MainViewModel
                 detail += $" · {NotableWeights.PoolLabel(pool)} pool · weight {weight:N0}";
             }
 
-            TopNotables.Add(new LeaderItem(
+            fresh.Add(new LeaderItem(
                 notable.Name,
                 DpsFormatter.Share(share),
                 detail,
                 share,
                 Palette.ForClusterSize(notable.Size),
                 Palette.ImageForClusterSize(notable.Size)));
+        }
+
+        // The panel keeps its rows, the way the card list does: a row is a name, a bar and two
+        // figures, so re-pointing the fourteen already on screen is cheaper than throwing them away
+        // and building fourteen more — and it is what every skill pick and size chip would do.
+        for (var i = 0; i < fresh.Count; i++)
+        {
+            if (i < TopNotables.Count)
+            {
+                var row = fresh[i];
+                TopNotables[i].Apply(row.Name, row.ValueText, row.DetailText, row.BarPercent, row.AccentColor, row.Image);
+            }
+            else
+            {
+                TopNotables.Add(fresh[i]);
+            }
+        }
+
+        while (TopNotables.Count > fresh.Count)
+        {
+            TopNotables.RemoveAt(TopNotables.Count - 1);
         }
 
         HasTopNotables = TopNotables.Count > 0;

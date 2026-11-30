@@ -156,6 +156,26 @@ the browser's half — no re-decode of the gem rail, no repaint of the full-wind
 larger one, and the smoke test asserts the rail's and the cards' nodes survive their clicks, since a
 redraw leaves no trace in the markup.
 
+The app had the same shape of problem from the other end. Its card list was a plain
+`IReadOnlyList` replaced in one assignment — which did spare the stack a layout pass per card, but
+meant that every size chip, every gem pick and every swap back destroyed ten to thirteen card view
+trees and built ten to thirteen more. A card is a border, a grid, two images, eight labels and two
+chip rows; rebuilding them is the spike felt when a fat **Large** tab opens. Both lists now keep
+their rows: `Combos` and `TopNotables` are `ObservableCollection`s that are never reassigned, and
+`ComboItem.Apply` / `LeaderItem.Apply` re-point a row at a new combination and tell its bindings
+**only what moved** (a row that re-set its two art bindings would have the file read and decoded
+again, which is most of what the pooling saves). The chip row is kept when the notables are the ones
+the row already prints, so a nested layout is not rebuilt either. The published property names are
+read off the type once by reflection, so a property added later is announced without anyone
+remembering this file.
+
+The ranking on the right also moved out of the way: it lives in the meta pane, and the size chips
+are in the cluster pane's header, so rebuilding it there built fourteen rows for a panel nobody was
+looking at and then built them again on arrival. It marks itself stale and builds when the pane is
+shown. `tools/check_reuse.py` guards all of it — a `Combos = ...` assignment, a list typed as a
+plain `IReadOnlyList`, an `Apply` that announces nothing, or a pane that shows a ranking built before
+the last pick each fail the gate.
+
 ### Shell and tabs
 
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a

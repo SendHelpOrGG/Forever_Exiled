@@ -114,6 +114,13 @@ public partial class MainViewModel
             pill.IsSelected = string.Equals(pill.Key, value.ToString(), StringComparison.OrdinalIgnoreCase);
         }
 
+        // the ranking is only on screen here, so a pick or a size chip made from another pane left it
+        // stale on purpose rather than building fourteen rows for a panel nobody was looking at
+        if (value == ClusterPane.Meta && _topNotablesStale)
+        {
+            RebuildTopNotables(force: true);
+        }
+
         UpdateCrumb();
     }
 

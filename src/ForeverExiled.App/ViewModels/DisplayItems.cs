@@ -1,3 +1,4 @@
+using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
@@ -278,6 +279,31 @@ public sealed partial class ComboItem : ObservableObject
 {
     public ComboItem(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills, Action<ComboItem>? onSelected = null)
     {
+        Command = new RelayCommand(() => onSelected?.Invoke(this));
+        Apply(combo, rank, sampleSize, maxBuildCount, showSkills);
+    }
+
+    /// <summary>
+    /// Every property a row publishes, read off the type once. Pooling re-writes a dozen of them at a
+    /// time (see Apply), and a list kept by hand would go stale the first time a property was added
+    /// without anyone remembering this file. The item card is left out: it is built on first hover
+    /// from the combination, so reading it here would build one for every row on every render.
+    /// </summary>
+    private static readonly PropertyInfo[] Published = typeof(ComboItem)
+        .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+        .Where(property => property.CanRead && property.Name != nameof(ItemCard))
+        .ToArray();
+
+    /// <summary>
+    /// Re-points a row at another combination. The list keeps its items between renders, so a size
+    /// chip or a new gem re-writes the rows that are already on screen instead of asking the stack
+    /// to destroy every card view and build it again — a card is a border, a grid, two images, eight
+    /// labels and two chip rows, and thirteen of them thrown away and rebuilt is the hitch felt when
+    /// a fat size tab opens. The bindings are told what moved rather than everything (see Announce).
+    /// </summary>
+    public void Apply(ClusterCombo combo, int rank, int sampleSize, int maxBuildCount, bool showSkills)
+    {
+        var before = Snapshot();
         Combo = combo;
         Rank = rank;
         RankText = rank.ToString("00");
@@ -330,20 +356,61 @@ public sealed partial class ComboItem : ObservableObject
             combo.PassivesLabel,
             combo.BuildCount + (combo.BuildCount == 1 ? " build" : " builds"),
         }.Where(part => part.Length > 0));
-        _comboForCard = combo;
 
-        Chips = combo.Notables.Count > 0
+        // a pooled row may be re-pointed at another jewel, so the card built for the old one goes
+        _itemCard = null;
+
+        // Keeping the list when the notables are the ones the row already prints means the chip row
+        // is not rebuilt: a nested layout rebuilt per card was the other half of the per-click cost.
+        var chips = combo.Notables.Count > 0
             ? combo.Notables.Select(n => new ChipItem(n)).ToList()
             : new List<ChipItem> { new(combo.Label) };
+        if (!chips.Select(chip => chip.Label).SequenceEqual(Chips.Select(chip => chip.Label)))
+        {
+            Chips = chips;
+        }
 
-        Tags = TagChipItem.ForNotables(combo.Notables);
+        var tags = TagChipItem.ForNotables(combo.Notables);
+        if (!tags.Select(tag => tag.Label).SequenceEqual(Tags.Select(tag => tag.Label)))
+        {
+            Tags = tags;
+        }
 
-        Command = new RelayCommand(() => onSelected?.Invoke(this));
+        // a pooled row may arrive still lit by the combination it showed a moment ago
+        IsHovered = false;
 
-        // (hover state is declared below, on the class)
+        Announce(before);
     }
 
-    public ClusterCombo Combo { get; }
+    private object?[] Snapshot()
+    {
+        var values = new object?[Published.Length];
+        for (var i = 0; i < Published.Length; i++)
+        {
+            values[i] = Published[i].GetValue(this);
+        }
+
+        return values;
+    }
+
+    /// <summary>
+    /// Tells the bindings what actually moved. Announcing all of them would re-set the card's two
+    /// art bindings on every click, and a Windows image source set again is the file read and decoded
+    /// again — ten cards of that is most of what the pooling was meant to save.
+    /// </summary>
+    private void Announce(object?[] before)
+    {
+        var after = Snapshot();
+        for (var i = 0; i < Published.Length; i++)
+        {
+            if (!Equals(before[i], after[i]))
+            {
+                OnPropertyChanged(Published[i].Name);
+            }
+        }
+    }
+
+    public ClusterCombo Combo { get; private set; } = null!;
 
     /// <summary>
     /// True while the pointer is over this row. The hover lives here rather than in a behaviour
@@ -360,78 +427,78 @@ public sealed partial class ComboItem : ObservableObject
     private void LeaveRow() => IsHovered = false;
 
     /// <summary>True for Voices and Megalomaniac: uniques, not rollable combinations.</summary>
-    public bool IsUnique { get; }
+    public bool IsUnique { get; private set; }
 
     /// <summary>The cluster's own modifier line — what the jewel grants — in the modifier hue.</summary>
-    public string ModLine { get; }
+    public string ModLine { get; private set; } = string.Empty;
 
-    public bool HasModLine { get; }
+    public bool HasModLine { get; private set; }
 
     /// <summary>"Large · 5 passives · 12 builds" — the jewel's gear line under the modifier.</summary>
-    public string GearText { get; }
+    public string GearText { get; private set; } = string.Empty;
 
-    public int Rank { get; }
+    public int Rank { get; private set; }
 
-    public string RankText { get; }
+    public string RankText { get; private set; } = string.Empty;
 
-    public string Label { get; }
+    public string Label { get; private set; } = string.Empty;
 
-    public string PercentText { get; }
+    public string PercentText { get; private set; } = string.Empty;
 
-    public string PercentCaption { get; }
+    public string PercentCaption { get; private set; } = string.Empty;
 
-    public string BuildsText { get; }
+    public string BuildsText { get; private set; } = string.Empty;
 
-    public string AverageDpsText { get; }
+    public string AverageDpsText { get; private set; } = string.Empty;
 
-    public string PeakDpsText { get; }
+    public string PeakDpsText { get; private set; } = string.Empty;
 
-    public string GrantText { get; }
+    public string GrantText { get; private set; } = string.Empty;
 
     public bool HasGrant => GrantText.Length > 0;
 
-    public string PassivesText { get; }
+    public string PassivesText { get; private set; } = string.Empty;
 
-    public string EffectText { get; }
+    public string EffectText { get; private set; } = string.Empty;
 
-    public bool HasEffect { get; }
+    public bool HasEffect { get; private set; }
 
-    public string TopBuildText { get; }
+    public string TopBuildText { get; private set; } = string.Empty;
 
     public bool HasTopBuild => TopBuildText.Length > 0;
 
-    public string TopBuildClassText { get; }
+    public string TopBuildClassText { get; private set; } = string.Empty;
 
-    public string TopBuildClassImage { get; }
+    public string TopBuildClassImage { get; private set; } = string.Empty;
 
     public bool HasTopBuildClassImage => TopBuildClassImage.Length > 0;
 
     /// <summary>"SLAYER · LVL 97" — the faint caps line beside the character's name.</summary>
-    public string TopBuildMeta { get; }
+    public string TopBuildMeta { get; private set; } = string.Empty;
 
-    public string SkillsText { get; }
+    public string SkillsText { get; private set; } = string.Empty;
 
-    public bool ShowSkills { get; }
+    public bool ShowSkills { get; private set; }
 
-    public double BarPercent { get; }
+    public double BarPercent { get; private set; }
 
-    public Color AccentColor { get; }
+    public Color AccentColor { get; private set; } = Colors.Transparent;
 
-    public string SizeImage { get; }
+    public string SizeImage { get; private set; } = string.Empty;
 
     /// <summary>The icon on the unique-jewel chip: the jewel's own art when it has any.</summary>
-    public string IconImage { get; }
+    public string IconImage { get; private set; } = string.Empty;
 
-    public bool HasIcon { get; }
+    public bool HasIcon { get; private set; }
 
-    public string SizeLabel { get; }
+    public string SizeLabel { get; private set; } = string.Empty;
 
-    public bool IsLeader { get; }
+    public bool IsLeader { get; private set; }
 
     public RelayCommand Command { get; }
 
     /// <summary>The mod tags the combination's notables are gated by, coloured.</summary>
-    public IReadOnlyList<TagChipItem> Tags { get; }
+    public IReadOnlyList<TagChipItem> Tags { get; private set; } = new List<TagChipItem>();
 
     public bool HasTags => Tags.Count > 0;
 
@@ -439,7 +506,6 @@ public sealed partial class ComboItem : ObservableObject
     [ObservableProperty]
     private bool _isCrafted;
 
-    private readonly ClusterCombo _comboForCard;
     private JewelCard? _itemCard;
 
     /// <summary>
@@ -447,9 +513,9 @@ public sealed partial class ComboItem : ObservableObject
     /// the mods as coloured lines. Built on first hover: a list rebuild creates a dozen of
     /// these rows, and none of them needs a card until one is actually pointed at.
     /// </summary>
-    public JewelCard ItemCard => _itemCard ??= JewelCard.For(_comboForCard);
+    public JewelCard ItemCard => _itemCard ??= JewelCard.For(Combo);
 
-    public List<ChipItem> Chips { get; }
+    public List<ChipItem> Chips { get; private set; } = new();
 }
 
 /// <summary>A build row (ladder table / highest DPS lists).</summary>
@@ -576,37 +642,75 @@ public sealed class StatCardItem
 }
 
 /// <summary>A compact ranked row (meta leaders, notable frequency).</summary>
-public sealed class LeaderItem
+public sealed class LeaderItem : ObservableObject
 {
     public LeaderItem(string name, string valueText, string detailText, double barPercent, Color accent, string image)
+        => Apply(name, valueText, detailText, barPercent, accent, image);
+
+    /// <summary>
+    /// Re-points a pooled row. The ranking is rebuilt on every pick and every size chip, and its rows
+    /// live in a panel that is on screen half the time; replacing the objects made the panel throw
+    /// fourteen rows away and build fourteen again for a change of a few strings.
+    /// </summary>
+    public void Apply(string name, string valueText, string detailText, double barPercent, Color accent, string image)
     {
-        Name = name;
-        ValueText = valueText;
-        DetailText = detailText;
-        BarPercent = barPercent;
-        AccentColor = accent;
-        Image = image;
-        HasImage = image.Length > 0;
+        if (Name != name)
+        {
+            Name = name;
+            OnPropertyChanged(nameof(Name));
+        }
+
+        if (ValueText != valueText)
+        {
+            ValueText = valueText;
+            OnPropertyChanged(nameof(ValueText));
+        }
+
+        if (DetailText != detailText)
+        {
+            DetailText = detailText;
+            OnPropertyChanged(nameof(DetailText));
+        }
+
+        if (BarPercent != barPercent)
+        {
+            BarPercent = barPercent;
+            OnPropertyChanged(nameof(BarPercent));
+        }
+
+        if (AccentColor != accent)
+        {
+            AccentColor = accent;
+            OnPropertyChanged(nameof(AccentColor));
+        }
+
+        if (Image != image)
+        {
+            Image = image;
+            HasImage = image.Length > 0;
+            OnPropertyChanged(nameof(Image));
+            OnPropertyChanged(nameof(HasImage));
+        }
     }
 
-    public string Name { get; }
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>The figure at the end of the row, in the column the study gives the share — a few
     /// characters wide, so it has to be a number and nothing else.</summary>
-    public string ValueText { get; }
+    public string ValueText { get; private set; } = string.Empty;
 
     /// <summary>What would not fit on the line: the builds behind the share, the pool the notable
     /// rolls from and its weight. It is the row's tooltip rather than a second line, because the
     /// study draws one line per notable and the panel is 316px wide.</summary>
-    public string DetailText { get; }
+    public string DetailText { get; private set; } = string.Empty;
 
-    public double BarPercent { get; }
+    public double BarPercent { get; private set; }
 
-    public Color AccentColor { get; }
+    public Color AccentColor { get; private set; } = Colors.Transparent;
 
-    public string Image { get; }
+    public string Image { get; private set; } = string.Empty;
 
-    public bool HasImage { get; }
+    public bool HasImage { get; private set; }
 }
 
 /// <summary>

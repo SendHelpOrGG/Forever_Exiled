@@ -172,7 +172,7 @@ public partial class MainViewModel
         SelectedSkillTags = string.Empty;
         SelectedSkillSubLine = string.Empty;
         CanAnalyze = false;
-        Combos = Array.Empty<ComboItem>();
+        Combos.Clear();
         SelectCraftCombo(null);
         HasCombos = false;
         ShowComboEmptyState = true;
@@ -199,28 +199,22 @@ public partial class MainViewModel
         RefreshSizePills(profile);
 
         var maxBuilds = combos.Count > 0 ? combos.Max(c => c.BuildCount) : 0;
-        var rank = 1;
-        var cards = combos
-            .Take(10)
-            .Select(combo => new ComboItem(
-                combo, rank++, profile?.SampledBuilds ?? 0, maxBuilds, showSkills: false, SelectCraftCombo))
-            .ToList();
+        var sample = profile?.SampledBuilds ?? 0;
+        var cards = combos.Take(10).ToList();
 
-        // one assignment, so the stack lays out once rather than once per card
-        Combos = cards;
-
-        UniqueCombos.Clear();
-        foreach (var unique in combos.Where(combo => combo.IsUnique))
-        {
-            UniqueCombos.Add(new ComboItem(unique, 0, profile?.SampledBuilds ?? 0, maxBuilds, false, SelectCraftCombo));
-        }
+        // Pooled rather than replaced: the rows that are already on screen are re-pointed at the new
+        // combinations, so the stack keeps its card views instead of destroying and rebuilding one
+        // per row. A shorter list drops its tail; only a longer one builds anything.
+        SyncRows(Combos, cards, sample, maxBuilds, ranked: true);
+        SyncRows(UniqueCombos, combos.Where(combo => combo.IsUnique).ToList(), sample, maxBuilds, ranked: false);
 
         RefreshUniqueEmptyState(profile);
 
-        // the first combination is priced until another one is picked
-        SelectCraftCombo(cards.FirstOrDefault());
+        // the first combination is priced until another one is picked — the row on screen, not a
+        // fresh object, so the lit card and the priced jewel are the same combination
+        SelectCraftCombo(Combos.FirstOrDefault());
 
-        HasCombos = cards.Count > 0;
+        HasCombos = Combos.Count > 0;
         ShowComboEmptyState = !HasCombos;
 
         var sizeLabel = ShowAllSizes ? "All" : CurrentSize.ToLabel();
@@ -259,6 +253,39 @@ public partial class MainViewModel
         {
             ComboEmptyTitle = $"No {sizeLabel} cluster jewels";
             ComboEmptyMessage = $"{profile.SampledBuilds} sampled builds run other cluster sizes only.";
+        }
+    }
+
+    /// <summary>
+    /// Re-points the rows already in the list, then adds or drops the difference. A card view is the
+    /// expensive half of this screen and the combination behind it is a dozen strings, so the rows
+    /// outlive the data: replacing the collection made every card view be destroyed and built again
+    /// on each size chip, each gem pick, each swap back and forth.
+    /// </summary>
+    private void SyncRows(
+        ObservableCollection<ComboItem> rows,
+        IReadOnlyList<ClusterCombo> combos,
+        int sampleSize,
+        int maxBuildCount,
+        bool ranked)
+    {
+        for (var i = 0; i < combos.Count; i++)
+        {
+            // uniques carry no rank: they are the row above the ranking, not a place in it
+            var rank = ranked ? i + 1 : 0;
+            if (i < rows.Count)
+            {
+                rows[i].Apply(combos[i], rank, sampleSize, maxBuildCount, showSkills: false);
+            }
+            else
+            {
+                rows.Add(new ComboItem(combos[i], rank, sampleSize, maxBuildCount, false, SelectCraftCombo));
+            }
+        }
+
+        while (rows.Count > combos.Count)
+        {
+            rows.RemoveAt(rows.Count - 1);
         }
     }
 

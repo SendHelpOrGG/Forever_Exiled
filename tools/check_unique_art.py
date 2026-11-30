@@ -119,11 +119,14 @@ def main() -> int:
 
     # the property has to live on the class the chip binds: written onto a neighbour it compiles into
     # nothing the panel can see, which is how the first cut of this put it on PillItem by accident
-    declarations = items.count("public string IconImage { get; }")
+    # the getter may carry a private setter: the card list pools its rows and re-points them, so the
+    # properties it publishes are settable inside the class
+    property_pattern = re.compile(r"public string IconImage \{ get;(?: private set;)? \}")
+    declarations = len(property_pattern.findall(items))
     if declarations != 1:
         fail(f"ViewModels/DisplayItems.cs: {declarations} IconImage declarations — the combination "
              f"item needs exactly one")
-    elif items.find("public string IconImage { get; }") < items.find("class ComboItem"):
+    elif property_pattern.search(items).start() < items.find("class ComboItem"):
         fail("ViewModels/DisplayItems.cs: IconImage is declared before ComboItem, so it belongs to "
              "another item class and the unique chip binds nothing")
 

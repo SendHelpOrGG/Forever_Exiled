@@ -131,12 +131,15 @@ public partial class MainViewModel : ObservableObject
     private IReadOnlyList<SkillCardItem> _skills = Array.Empty<SkillCardItem>();
 
     /// <summary>
-    /// The combination cards on screen. A plain list replaced in one assignment: with an
-    /// observable collection every add re-lays-out the stack, and each card is a heavy template
-    /// (two images, chips, tags, a bar), so ten adds meant ten layout passes.
+    /// The combination cards on screen. One collection that keeps its rows for the life of the
+    /// screen: assigning a fresh list made the stack destroy every card view and build it again, and
+    /// a card is a heavy template (two images, eight labels, chips, tags, a bar) — thirteen of them
+    /// rebuilt is the hitch felt when a fat size tab opens. The rows are re-pointed at the new
+    /// combinations instead (ComboItem.Apply) and only the tail is added or dropped, so the stack
+    /// lays out against views it already has. The old plain list avoided ten layout passes per add;
+    /// this avoids ten rebuilt cards per click.
     /// </summary>
-    [ObservableProperty]
-    private IReadOnlyList<ComboItem> _combos = Array.Empty<ComboItem>();
+    public ObservableCollection<ComboItem> Combos { get; } = new();
 
     public ObservableCollection<PillItem> SizePills { get; }
 
