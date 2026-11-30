@@ -515,7 +515,12 @@ nothing was usable. It is written on success too: "no file at all" and "a file t
 nothing" are different bugs that look the same in the panel. Settings ▸ Data folder ▸ OPEN opens the
 folder that holds it. Under a debugger the same lines go to the Output window as well — the crawler's
 log is mirrored to `Debug.WriteLine` with a `[forever-exiled]` prefix, and the census read prints its
-whole bucket report there, which is where it gets read: a status strip cannot hold a bucket list, and
+whole bucket report there, which is where it gets read. Every interaction says what it decided: one
+`snapshot:` line at startup (name, version, how many gems already carry a census), one `select:` line
+per gem picked, one `census:` line saying asked or skipped-and-why, and one `notables:` line per
+panel rebuild naming the bench the all-gem card took (`ladder=true ladderRows=87` or
+`ladder=false sampleBench=17`). Hovering the rail never asked for anything — the census is the picked
+gem's, and picking is a click.: a status strip cannot hold a bucket list, and
 the interesting messages arrive when nobody is watching it. That is what tells
 "the site sent no passives for this query" apart from "the parser lost the bucket's dictionary", and it
 is how the reader gets fixed rather than guessed at. Names are the other half of it: a passives bucket

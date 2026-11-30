@@ -103,6 +103,10 @@ public partial class MainViewModel
             return;
         }
 
+        Trace($"select: {skill.Name}, {skill.Stat.BuildCount} ladder builds, " +
+              $"{skill.Stat.LadderNotables.Count} census notables over {skill.Stat.LadderBuilds} builds " +
+              $"(version {(skill.Stat.LadderVersion.Length > 0 ? skill.Stat.LadderVersion : "none")})");
+
         foreach (var item in _allSkillCards)
         {
             item.IsSelected = ReferenceEquals(item, skill);
@@ -173,15 +177,25 @@ public partial class MainViewModel
     /// </summary>
     private void QueueLadderNotables(SkillCardItem card)
     {
-        if (IsSampleData || card.Stat.HasLadderNotables)
+        if (IsSampleData)
         {
+            Trace($"census: {card.Name} skipped - demo data");
+            return;
+        }
+
+        if (card.Stat.HasLadderNotables)
+        {
+            Trace($"census: {card.Name} skipped - the snapshot already carries it");
             return;
         }
 
         if (!_ladderAsked.Add(card.Name))
         {
+            Trace($"census: {card.Name} skipped - already asked this session");
             return;
         }
+
+        Trace($"census: {card.Name} queued");
 
         _ = LoadLadderNotablesAsync(card);
     }
@@ -219,6 +233,7 @@ public partial class MainViewModel
         var league = LeagueForRequests();
         if (league is null)
         {
+            Trace($"census: {card.Name} has no league to ask against");
             StatusMessage =
                 $"{card.Name}: this snapshot does not record the league version poe.ninja counts " +
                 "against, so its notables card has to stay on the sample.";
@@ -230,6 +245,7 @@ public partial class MainViewModel
             var filled = await _sync
                 .ReadSkillNotablesAsync(_snapshot, league, card.Name, CancellationToken.None)
                 .ConfigureAwait(true);
+            Trace($"census: {card.Name} {(filled ? "filled from the ladder" : "stayed on the sample")}");
 
             if (!filled)
             {

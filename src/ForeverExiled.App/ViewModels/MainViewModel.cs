@@ -26,6 +26,15 @@ public partial class MainViewModel : ObservableObject
     private List<SkillCardItem> _allSkillCards = new();
 
     private SnapshotDocument _snapshot = new();
+
+    /// <summary>
+    /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
+    /// a single filter in the Output window isolates the app's trail from the framework's - and the
+    /// trail is the point: a card that quietly picks the wrong bench looks identical to one that never
+    /// asked, and only the decision line tells them apart. Debug.WriteLine is compiled out of a release
+    /// build by itself.
+    /// </summary>
+    private static void Trace(string message) => Debug.WriteLine("[forever-exiled] " + message);
     private MetaAnalysis _analysis = new();
     private CancellationTokenSource? _cancellation;
     private LeagueInfo? _currentLeague;
@@ -529,6 +538,9 @@ public partial class MainViewModel : ObservableObject
         if (cached is { Skills.Count: > 0 })
         {
             _snapshot = cached;
+            Trace($"snapshot: {cached.SnapshotName} {cached.SnapshotVersion} " +
+                  $"(version of {cached.LeagueUrl}), {cached.Skills.Count} skills, " +
+                  $"{cached.Skills.Count(skill => skill.HasLadderNotables)} carrying ladder notables");
             Publish();
             StatusMessage = "Cached snapshot loaded. Press Sync to refresh from poe.ninja.";
         }
@@ -536,6 +548,7 @@ public partial class MainViewModel : ObservableObject
         {
             _snapshot = SampleData.LoadCopy();
             _settings.LeagueUrl = _snapshot.LeagueUrl;
+            Trace("snapshot: bundled demo data - the census is never asked for in the demo");
             Publish();
             StatusMessage = "Showing the bundled demo snapshot: skill shares, DPS and character names are generated for the demo, not scraped. Press Sync to pull the real ladder.";
         }

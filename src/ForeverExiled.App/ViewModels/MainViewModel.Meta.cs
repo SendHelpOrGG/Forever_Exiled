@@ -74,7 +74,7 @@ public partial class MainViewModel
             foreach (var row in ladder)
             {
                 var sizes = NotableWeights.SizesFor(row.Name);
-                if (size is not null && Array.IndexOf(sizes, size.Value.ToString()) < 0)
+                if (size is not null && sizes.Length > 0 && Array.IndexOf(sizes, size.Value.ToString()) < 0)
                 {
                     continue;
                 }
@@ -120,6 +120,9 @@ public partial class MainViewModel
         }
 
         HasAllNotables = AllNotables.Count > 0;
+        Trace($"notables: {(profile is null ? "no gem" : profile.Skill)} chip={size?.ToString() ?? "all"} " +
+              $"ladder={onLadder} ladderRows={ladder.Count} shown={AllNotables.Count} " +
+              $"ladderBuilds={ladderBuilds} sampleBench={Bench(profile)} :: \"{AllNotablesScopeText}\"");
     }
 
     /// <summary>
