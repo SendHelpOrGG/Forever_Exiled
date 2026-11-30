@@ -71,6 +71,9 @@ public partial class MainViewModel : ObservableObject
         {
             BusyDetail = message;
             Debug.WriteLine($"[forever-exiled] {message}");
+            // and to a file: the Output window scrolls, and a paste that starts halfway through a
+            // sequence of log lines reads as a missing step rather than as an excerpt
+            _store.AppendLog("census", message);
         };
         _sync.Client.Pacer.Waiting += (_, wait) =>
         {
@@ -540,6 +543,7 @@ public partial class MainViewModel : ObservableObject
 
         // both halves, because the app and the core are separate assemblies and this bug has been a
         // stale core under a fresh app three times now
+        _store.AppendLog("census", $"build: {BuildStampText} from {AppContext.BaseDirectory}");
         var core = typeof(ForeverExiled.Core.Analysis.SyncService).Assembly;
         Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}; " +
               $"core {ForeverExiled.Core.CommitStamp.Head} " +

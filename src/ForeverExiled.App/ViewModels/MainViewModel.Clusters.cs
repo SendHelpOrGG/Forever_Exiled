@@ -254,8 +254,8 @@ public partial class MainViewModel
                 // can say which. What it held is written beside the snapshot as a text report
                 StatusMessage =
                     $"{card.Name}: neither the site's page nor the search API carries a notable " +
-                    "ranking this app recognises, so the card stays on the sample. SETTINGS ▸ DATA " +
-                    "FOLDER ▸ OPEN ▸ diagnostics has the report and the page.";
+                    "ranking this app recognises, so the card stays on the sample. The whole trail is " +
+                    "in SETTINGS ▸ DATA FOLDER ▸ OPEN ▸ logs ▸ census.log.";
                 return;
             }
 

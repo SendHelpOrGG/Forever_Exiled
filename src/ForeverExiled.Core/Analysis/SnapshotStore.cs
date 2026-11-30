@@ -120,6 +120,36 @@ public sealed class SnapshotStore
     /// what a response contained is not visible anywhere else, and a card that quietly falls back to
     /// the sample is exactly the kind of thing that looks like a bug in the arithmetic.
     /// </summary>
+    /// <summary>
+    /// Appends one line to a running log under the data folder. The debugger's output is where these
+    /// get read, but a console that scrolls and a paste that starts halfway are how a diagnosis turns
+    /// into a guess; a file has neither problem.
+    /// </summary>
+    public string AppendLog(string name, string line)
+    {
+        var folder = Path.Combine(_root, "logs");
+        var path = Path.Combine(folder, Sanitize(name) + ".log");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            if (File.Exists(path) && new FileInfo(path).Length > 512 * 1024)
+            {
+                File.Delete(path);
+            }
+
+            File.AppendAllText(path, $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
+        }
+        catch (IOException)
+        {
+            return string.Empty;
+        }
+
+        return path;
+    }
+
+    /// <summary>Where <see cref="AppendLog"/> writes, for a message that has to name it.</summary>
+    public string LogFolder => Path.Combine(_root, "logs");
+
     public string SaveDiagnosticText(string name, string text)
     {
         var safeName = Sanitize(name);
