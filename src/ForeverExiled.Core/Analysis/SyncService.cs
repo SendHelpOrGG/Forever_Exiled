@@ -563,7 +563,7 @@ public sealed class SyncService
             var printed = string.Join(", ", counts
                 .OrderByDescending(c => c.Percent)
                 .Take(5)
-                .Select(c => $"{c.Name} {c.Percent:0.0}%"));
+                .Select(c => $"{c.Name} {c.Percent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}%"));
 
             throw new PoeDataException(
                 $"the league page printed no main skills above {DpsFormatter.Percent(settings.MinPopularityPercent)} " +

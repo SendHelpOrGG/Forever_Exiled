@@ -207,15 +207,32 @@ public sealed class BrowserPageReader : IPageReader
               const head = document.querySelector('h2[title="{{title}}"]');
               const section = head ? head.closest('section') : null;
               if (!section) { return '0'; }
-              let host = section.querySelector('#forever-exiled-rail');
+
+              // inside the rail's own scrolling body, not beside it: the reader's window onto the rail is
+              // that element, so rows appended to the section are rows it never sees - which is how the
+              // bottom of the rail, fifteen gems at nought point two percent, came back as the whole list
+              let box = null;
+              for (const element of section.querySelectorAll('div')) {
+                const style = getComputedStyle(element);
+                if ((style.overflowY === 'auto' || style.overflowY === 'scroll')
+                    && element.scrollHeight >= element.clientHeight) { box = element; break; }
+              }
+              // the list element itself is what the parsers bound their read to, so that is where the rows
+              // go: appended to a scrolling parent instead they sit outside the very window being read
+              const list = section.querySelector('[data-filter-list]') || box || section;
+
+              // back to the top first, so the rows the page is showing are the ones it opened with
+              if (box) { box.scrollTop = 0; }
+
+              let host = list.querySelector('#forever-exiled-rail');
               if (!host) {
                 host = document.createElement('div');
                 host.id = 'forever-exiled-rail';
-                section.appendChild(host);
+                list.appendChild(host);
               }
               let added = 0;
               for (const name of Object.keys(pairs)) {
-                if (section.querySelector('[data-filter-key="' + CSS.escape(name) + '"]')) { continue; }
+                if (list.querySelector('[data-filter-key="' + CSS.escape(name) + '"]')) { continue; }
                 const row = document.createElement('div');
                 row.className = 'filter-list-item';
                 row.setAttribute('data-filter-key', name);
