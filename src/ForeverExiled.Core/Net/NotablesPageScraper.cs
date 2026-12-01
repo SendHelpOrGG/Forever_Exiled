@@ -453,24 +453,32 @@ public static class NotablesPageScraper
     /// </summary>
     private static string PassivesSection(string html)
     {
-        var start = html.IndexOf("title=\"Passives\"", StringComparison.OrdinalIgnoreCase);
-        if (start < 0)
+        // the rail's own list, found by the heading that titles it: bounding it from the following
+        // heading out instead is how the passives read swallowed the anointed rail, whose percentages
+        // are of a different population
+        const string marker = "data-filter-list";
+        var at = 0;
+        while ((at = html.IndexOf(marker, at, StringComparison.OrdinalIgnoreCase)) >= 0)
         {
-            start = html.IndexOf(">Passives<", StringComparison.OrdinalIgnoreCase);
+            var open = html.IndexOf((char)62, at);
+            if (open < 0)
+            {
+                return string.Empty;
+            }
+
+            var next = html.IndexOf(marker, open, StringComparison.OrdinalIgnoreCase);
+            var block = html[open..(next > open ? next : html.Length)];
+
+            var from = Math.Max(0, at - 4000);
+            if (html[from..at].Contains("title=\"Passives\"", StringComparison.OrdinalIgnoreCase))
+            {
+                return block;
+            }
+
+            at = open;
         }
 
-        if (start < 0)
-        {
-            return string.Empty;
-        }
-
-        var end = html.IndexOf("Anointed", start, StringComparison.OrdinalIgnoreCase);
-        if (end < 0)
-        {
-            end = Math.Min(html.Length, start + 200_000);
-        }
-
-        return html[start..end];
+        return string.Empty;
     }
 
     /// <summary>

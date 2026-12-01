@@ -70,7 +70,7 @@ public static partial class BuildsPageScraper
             return skills;
         }
 
-        var section = Section(html, "Main Skills", "Ascendancy");
+        var section = Rail(html, "Main Skills");
         if (section.Length == 0)
         {
             return skills;
@@ -130,6 +130,14 @@ public static partial class BuildsPageScraper
                 continue;
             }
 
+            // a gem's name is words: anything carrying a placeholder or a figure is affix text from a
+            // rail that is not this one, and a sampling pass that visits those is visiting nothing
+            if (name.Any(character => char.IsDigit(character) || character == '#' || character == '%')
+                || name.Length < 2)
+            {
+                continue;
+            }
+
             var count = (int)Math.Round(share / 100.0 * total);
             if (count > 0)
             {
@@ -140,27 +148,40 @@ public static partial class BuildsPageScraper
         return skills;
     }
 
-    /// <summary>One rail of the page, bounded by the heading that follows it.</summary>
-    private static string Section(string html, string heading, string next)
+    /// <summary>
+    /// One rail's own list, found by the heading that titles it rather than by the heading that follows
+    /// it. Bounding a rail from the next heading out is how the main-skill rail swallowed the passives
+    /// and item rails - and their keys are notables, item names and affix text, which is how a sampling
+    /// pass came to be reading a line about allies and cold damage as if it were a skill gem.
+    /// </summary>
+    private static string Rail(string html, string heading)
     {
-        var start = html.IndexOf(">" + heading + "<", StringComparison.OrdinalIgnoreCase);
-        if (start < 0)
+        var marker = "data-filter-list";
+        var at = 0;
+        while ((at = html.IndexOf(marker, at, StringComparison.OrdinalIgnoreCase)) >= 0)
         {
-            start = html.IndexOf(heading, StringComparison.OrdinalIgnoreCase);
+            var open = html.IndexOf('>', at);
+            if (open < 0)
+            {
+                break;
+            }
+
+            var next = html.IndexOf(marker, open, StringComparison.OrdinalIgnoreCase);
+            var block = html[open..(next > open ? next : html.Length)];
+
+            // the heading is the nearest title="<heading>" before this list, and it has to be near:
+            // a page away is a different rail
+            var from = Math.Max(0, at - 4000);
+            var header = html[from..at];
+            if (header.LastIndexOf("title=\"" + heading + "\"", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return block;
+            }
+
+            at = open;
         }
 
-        if (start < 0)
-        {
-            return string.Empty;
-        }
-
-        var end = html.IndexOf(next, start + heading.Length, StringComparison.OrdinalIgnoreCase);
-        if (end < 0)
-        {
-            end = Math.Min(html.Length, start + 200_000);
-        }
-
-        return html[start..end];
+        return string.Empty;
     }
 
     /// <summary>The page as words: tags become spaces, so a number wrapped in &lt;b&gt; still reads.</summary>
