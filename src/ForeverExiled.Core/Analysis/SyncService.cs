@@ -630,6 +630,15 @@ public sealed class SyncService
             // its builds; a page of ladder rows is a hundred of them and reads 47% where the site says 80
             var pageClasses = BuildsPageScraper.ReadClasses(skillHtml);
 
+            // the builds this gem will be sampled from, named with the number that ranked them: the sample
+            // is only ever as good as this list, and a list nobody can read is a list nobody can check
+            var depth = Math.Clamp(settings.SampleDepth, 1, 200);
+            _client.Log?.Invoke(
+                $"ladder builds: {candidate.Name} - top {Math.Min(orderable.Count, depth)} of {buildCount:N0} " +
+                $"by DPS: " +
+                string.Join(", ", orderable.Take(depth).Select(build =>
+                    $"{build.Name} {DpsFormatter.Format(build.Dps)}")));
+
             var stat = new SkillStat
             {
                 Name = candidate.Name,
@@ -640,7 +649,7 @@ public sealed class SyncService
                 MedianDps = Median(dpsValues),
                 DamageType = DamageTypes.Classify(candidate.Name),
                 Classes = ClassShares.From(orderable),
-                TopBuilds = orderable.Take(Math.Clamp(settings.SampleDepth, 1, 200)).ToList(),
+                TopBuilds = orderable.Take(depth).ToList(),
                 LadderNotables = notables,
                 LadderBuilds = ladderBuilds,
                 LadderReadBuilds = 0,
