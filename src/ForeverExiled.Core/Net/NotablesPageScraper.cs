@@ -283,17 +283,17 @@ public static class NotablesPageScraper
 
         // the rail's rows carry the name in an attribute and the share in its own span, so the
         // markup can be read exactly instead of inferred from word runs
-        var rows = ReadFilterRows(html, bench);
-        if (rows.Count > 0)
+        var marked = ReadFilterRows(html, bench);
+        if (marked.Count > 0)
         {
-            var report = new StringBuilder();
-            report.AppendLine($"passives: bench {bench:N0}, {rows.Count} rows from data-filter-key");
-            foreach (var row in rows.Take(5))
+            var markedReport = new StringBuilder();
+            markedReport.AppendLine($"passives: bench {bench:N0}, {marked.Count} rows from data-filter-key");
+            foreach (var row in marked.Take(5))
             {
-                report.AppendLine($"  {row.Name}: {row.Count}");
+                markedReport.AppendLine($"  {row.Name}: {row.Count}");
             }
 
-            return new PageRead(rows, bench, Array.Empty<string>(), report.ToString());
+            return new PageRead(marked, bench, Array.Empty<string>(), markedReport.ToString());
         }
 
         var window = PassivesWindow(text);
