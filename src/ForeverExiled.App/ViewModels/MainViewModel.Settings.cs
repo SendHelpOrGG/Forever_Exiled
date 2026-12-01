@@ -47,8 +47,44 @@ public partial class MainViewModel
     [ObservableProperty]
     private bool _themesPaneActive;
 
-    /// <summary>The leagues the ladder card offers, as segments — the same names the picker used.</summary>
-    public ObservableCollection<PillItem> LeaguePills { get; } = new();
+    /// <summary>
+    /// The league the settings card shows, in the card's own case. A dropdown, because the list is two
+    /// hundred and forty leagues long and three segments of it were never a choice: the league a
+    /// reader wants is usually their own private one, and that was the one the segments could not show.
+    /// </summary>
+    public string SelectedLeagueText =>
+        string.IsNullOrWhiteSpace(SelectedLeagueName) ? "CHOOSE" : SelectedLeagueName.ToUpperInvariant();
+
+    [RelayCommand]
+    private async Task PickLeagueAsync()
+    {
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (page is null)
+        {
+            return;
+        }
+
+        if (LeagueNames.Count == 0)
+        {
+            await RefreshLeaguesSilentlyAsync().ConfigureAwait(true);
+        }
+
+        if (LeagueNames.Count == 0)
+        {
+            StatusMessage = "No leagues listed yet — press SYNC once, then pick.";
+            return;
+        }
+
+        var chosen = await page
+            .DisplayActionSheetAsync("League", "Cancel", null, LeagueNames.ToArray())
+            .ConfigureAwait(true);
+
+        if (!string.IsNullOrEmpty(chosen) && !string.Equals(chosen, "Cancel", StringComparison.Ordinal))
+        {
+            SelectedLeagueName = chosen;
+            StatusMessage = $"League set to {chosen} — press SYNC to load its ladder.";
+        }
+    }
 
     /// <summary>
     /// What the settings were when the page was opened. Save keeps the edits, Cancel puts this back:
@@ -106,38 +142,6 @@ public partial class MainViewModel
         Publish();
     }
 
-    /// <summary>Fills the ladder card's segments from whatever league list the index holds.</summary>
-    private void RebuildLeaguePills()
-    {
-        var wanted = LeagueNames.Take(3).ToArray();
-        var current = string.Join("|", LeaguePills.Select(pill => pill.Key));
-
-        if (current == string.Join("|", wanted))
-        {
-            foreach (var pill in LeaguePills)
-            {
-                pill.IsSelected = string.Equals(pill.Key, SelectedLeagueName, StringComparison.OrdinalIgnoreCase);
-            }
-
-            return;
-        }
-
-        LeaguePills.Clear();
-        foreach (var name in wanted)
-        {
-            LeaguePills.Add(new PillItem(name, Short(name), string.Empty, SelectLeaguePill));
-        }
-
-        foreach (var pill in LeaguePills)
-        {
-            pill.IsSelected = string.Equals(pill.Key, SelectedLeagueName, StringComparison.OrdinalIgnoreCase);
-        }
-
-        static string Short(string name) =>
-            name.Length <= 10 ? name.ToUpperInvariant() : name[..9].ToUpperInvariant() + "\u2026";
-    }
-
-    private void SelectLeaguePill(PillItem pill) => SelectedLeagueName = pill.Key;
 
     [RelayCommand]
     private void ShowGeneralPane() => ThemesPaneActive = false;
@@ -218,7 +222,6 @@ public partial class MainViewModel
             pill.IsSelected = pill.Key == popularityKey;
         }
 
-        RebuildLeaguePills();
 
         RefreshThemeSelection();
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
@@ -291,6 +294,8 @@ public partial class MainViewModel
 
     partial void OnSelectedLeagueNameChanged(string value)
     {
+        OnPropertyChanged(nameof(SelectedLeagueText));
+
         if (_lastIndexState is null || string.IsNullOrWhiteSpace(value))
         {
             return;

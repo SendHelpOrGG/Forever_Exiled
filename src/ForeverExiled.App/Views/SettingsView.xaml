@@ -103,9 +103,17 @@
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
                             <Label Text="League" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding LeaguePills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                            <Border Grid.Column="1" Style="{StaticResource ASeg}" Padding="10,4">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PickLeagueCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Behaviors>
+                                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
+                                </Border.Behaviors>
+                                <HorizontalStackLayout Spacing="7" VerticalOptions="Center">
+                                    <Label Text="{Binding SelectedLeagueText}" Style="{StaticResource ASegLabel}" />
+                                    <Label Text="▾" Style="{StaticResource ASegLabel}" FontSize="9" />
+                                </HorizontalStackLayout>
                             </Border>
                         </Grid>
 
