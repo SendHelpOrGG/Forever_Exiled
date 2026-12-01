@@ -464,9 +464,12 @@ public sealed class PoeNinjaClient : IDisposable
                 ? await reader.ReadAsync(path, cancellationToken).ConfigureAwait(false)
                 : await ReadPageAsync(path, cancellationToken).ConfigureAwait(false);
 
+            // the payload inside the page when it carries one, then the item tooltips the reader copied in:
+            // these pages render their items and hold no model at all
             var scraped = html.Length == 0
                 ? null
-                : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps);
+                : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps)
+                  ?? CharacterPageScraper.ParseItems(html, build.Account, build.Name, build.MainSkill, build.Dps);
 
             if (scraped is not null)
             {

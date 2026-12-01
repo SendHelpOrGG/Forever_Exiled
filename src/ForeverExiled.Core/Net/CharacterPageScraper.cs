@@ -78,6 +78,133 @@ public static partial class CharacterPageScraper
     }
 
     /// <summary>
+    /// Reads the character out of the item tooltips the reader copied into the document. The page draws
+    /// its jewels as tiles and keeps their affixes in a tooltip that only exists while the pointer rests
+    /// on one, so this reads what the site drew: a jewel's name and size from the tooltip's first line,
+    /// and its notables from the "1 Added Passive Skill is ..." lines inside it.
+    /// </summary>
+    public static CharacterSnapshot? ParseItems(
+        string html,
+        string account,
+        string name,
+        string mainSkill = "",
+        double dps = 0)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return null;
+        }
+
+        var jewels = new List<ClusterJewel>();
+
+        foreach (Match block in ItemBlock().Matches(html))
+        {
+            var text = WebUtility.HtmlDecode(block.Groups["text"].Value);
+            var lines = text
+                .Split('\n')
+                .Select(line => line.Trim())
+                .Where(line => line.Length > 0)
+                .ToList();
+
+            var title = lines.FirstOrDefault(line => line.Contains("Cluster Jewel", StringComparison.OrdinalIgnoreCase));
+            if (title is null)
+            {
+                continue;
+            }
+
+            var jewel = new ClusterJewel
+            {
+                ItemName = TitleName(title),
+                BaseType = BaseOf(title),
+                Size = SizeOf(title),
+            };
+
+            foreach (var line in lines)
+            {
+                var notable = NotableLine().Match(line);
+                if (notable.Success)
+                {
+                    var found = notable.Groups["name"].Value.Trim();
+                    if (found.Length > 0 && !jewel.Notables.Contains(found, StringComparer.OrdinalIgnoreCase))
+                    {
+                        jewel.Notables.Add(found);
+                    }
+                }
+
+                var sockets = JewelSocketsLine().Match(line);
+                if (sockets.Success && int.TryParse(sockets.Groups["count"].Value, out var socketCount))
+                {
+                    jewel.JewelSockets = socketCount;
+                }
+            }
+
+            jewels.Add(jewel);
+        }
+
+        if (jewels.Count == 0)
+        {
+            return null;
+        }
+
+        return new CharacterSnapshot
+        {
+            Account = account,
+            Name = name,
+            MainSkill = mainSkill,
+            Dps = dps,
+            ClusterJewels = jewels,
+        };
+    }
+
+    /// <summary>The rare name on a jewel's title line, empty for a plain base.</summary>
+    private static string TitleName(string title)
+    {
+        var at = title.IndexOf("Cluster Jewel", StringComparison.OrdinalIgnoreCase);
+        var head = at > 0 ? title[..at].Trim() : string.Empty;
+        var size = SizeWord(title);
+        return size.Length > 0 && head.EndsWith(size, StringComparison.OrdinalIgnoreCase)
+            ? string.Empty
+            : head;
+    }
+
+    /// <summary>"Large Cluster Jewel", "Medium Cluster Jewel", "Small Cluster Jewel".</summary>
+    private static string BaseOf(string title)
+    {
+        var size = SizeWord(title);
+        return size.Length == 0 ? "Cluster Jewel" : size + " Cluster Jewel";
+    }
+
+    private static string SizeWord(string title)
+    {
+        foreach (var word in new[] { "Large", "Medium", "Small" })
+        {
+            if (title.Contains(word + " Cluster Jewel", StringComparison.OrdinalIgnoreCase))
+            {
+                return word;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static ClusterSize SizeOf(string title) => SizeWord(title) switch
+    {
+        "Large" => ClusterSize.Large,
+        "Medium" => ClusterSize.Medium,
+        "Small" => ClusterSize.Small,
+        _ => ClusterSize.Unknown,
+    };
+
+    [GeneratedRegex(@"<pre class=""fe-item"">(?<text>.*?)</pre>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex ItemBlock();
+
+    [GeneratedRegex(@"Added Passive Skill(?:s)? (?:is|are) (?<name>[^\n]+)", RegexOptions.IgnoreCase)]
+    private static partial Regex NotableLine();
+
+    [GeneratedRegex(@"(?<count>\d+) Added Passive Skills? (?:is|are) Jewel Sockets?", RegexOptions.IgnoreCase)]
+    private static partial Regex JewelSocketsLine();
+
+    /// <summary>
     /// What a character page is made of, in a few lines: how many scripts it carries, which of them hold a
     /// payload this app would recognise, and where the words "Cluster Jewel" actually sit. A page that
     /// renders nineteen cluster jewels and yields no model is a question about its shape, and this answers

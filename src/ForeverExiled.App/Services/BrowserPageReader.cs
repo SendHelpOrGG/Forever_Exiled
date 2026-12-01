@@ -97,6 +97,7 @@ public sealed class BrowserPageReader : IPageReader
                 // that lists hundreds of gems hands back the dozen it happens to be showing - which is
                 // how a league with more than twelve gems at one percent reads as exactly twelve
                 await HarvestRailsAsync(view, cancellationToken).ConfigureAwait(false);
+                await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
 
                 var html = await MainThread.InvokeOnMainThreadAsync(
                     () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
@@ -315,6 +316,117 @@ public sealed class BrowserPageReader : IPageReader
             return (0, rows, 0);
         }
     }
+
+    /// <summary>
+    /// Reads the item tooltips on a character page. The page draws its jewels as tiles and keeps what
+    /// they are in a tooltip that only exists while the pointer is over one - there is no payload in the
+    /// document at all, which is why nineteen cluster jewels rendered and the model was never found.
+    ///
+    /// Each tile is hovered in turn and its tooltip text copied into the document, where the parsers can
+    /// read it: the app reads what the site draws, it does not call anything to get it.
+    /// </summary>
+    private async Task HarvestItemTextsAsync(WebView view, CancellationToken cancellationToken)
+    {
+        var tiles = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync("String(document.querySelectorAll('img[alt*=\"Cluster Jewel\"]').length)"))
+            .ConfigureAwait(false));
+
+        if (!int.TryParse(tiles, out var count) || count == 0)
+        {
+            return;
+        }
+
+        var texts = new List<string>();
+        for (var index = 0; index < Math.Min(count, 24); index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(HoverTile(index))).ConfigureAwait(false);
+
+            // the tooltip is drawn a frame or two after the pointer arrives, and reading it before it
+            // exists is the difference between an empty list and a full one
+            await Task.Delay(220, cancellationToken).ConfigureAwait(false);
+
+            var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(TooltipText())).ConfigureAwait(false));
+
+            if (text.Length > 0 && !texts.Contains(text, StringComparer.Ordinal))
+            {
+                texts.Add(text);
+            }
+        }
+
+        if (texts.Count == 0)
+        {
+            Log?.Invoke($"items: {count} cluster jewel tiles, no tooltip text appeared on hover");
+            return;
+        }
+
+        var literal = JsonSerializer.Serialize(texts);
+        await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync(InjectItemTexts(literal))).ConfigureAwait(false);
+
+        var first = texts[0].Replace("\n", " / ").Replace("\r", " ");
+        Log?.Invoke(
+            $"items: {count} cluster jewel tiles, {texts.Count} tooltips read; first: " +
+            (first.Length > 240 ? first[..240] + "…" : first));
+    }
+
+    /// <summary>Points the pointer at one jewel tile, the way a reader's mouse would.</summary>
+    private static string HoverTile(int index) => $$"""
+        (() => {
+          const tiles = [...document.querySelectorAll('img[alt*="Cluster Jewel"]')]
+            .map(image => image.closest('[data-tooltip-trigger]') || image.parentElement);
+          const tile = tiles[{{index}}];
+          if (!tile) { return '0'; }
+          const box = tile.getBoundingClientRect();
+          const at = {
+            bubbles: true, cancelable: true, view: window,
+            clientX: box.left + box.width / 2, clientY: box.top + box.height / 2,
+            pointerType: 'mouse', pointerId: 1, isPrimary: true,
+          };
+          for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) {
+            tile.dispatchEvent(type.startsWith('pointer') ? new PointerEvent(type, at) : new MouseEvent(type, at));
+          }
+          return '1';
+        })()
+        """;
+
+    /// <summary>Whatever tooltip the page is showing, as text.</summary>
+    private static string TooltipText() => """
+        (() => {
+          const boxes = [
+            ...document.querySelectorAll('[role="tooltip"], [data-radix-popper-content-wrapper], [data-tooltip-content], .tooltip')
+          ];
+          const shown = boxes.filter(box => box.getBoundingClientRect().height > 0);
+          const text = shown.map(box => box.innerText).join('
+').trim();
+          return text;
+        })()
+        """;
+
+    /// <summary>The tooltip text put into the document, one block per jewel.</summary>
+    private static string InjectItemTexts(string literal) => $$"""
+        (() => {
+          const texts = {{literal}};
+          let host = document.getElementById('forever-exiled-items');
+          if (!host) {
+            host = document.createElement('div');
+            host.id = 'forever-exiled-items';
+            host.style.display = 'none';
+            document.body.appendChild(host);
+          }
+          host.innerHTML = '';
+          for (const text of texts) {
+            const block = document.createElement('pre');
+            block.className = 'fe-item';
+            block.textContent = text;
+            host.appendChild(block);
+          }
+          return String(texts.length);
+        })()
+        """;
 
     /// <summary>
     /// Switches the Passives rail to Cluster, which is the ranking this app reads: the rail defaults to
