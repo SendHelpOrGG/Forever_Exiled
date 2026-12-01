@@ -350,6 +350,49 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// The log this run is writing, opened where it lives. The reader who needs it is usually reading
+    /// it back to somebody, so it opens the document itself and falls back to showing it in its folder
+    /// when Windows has no editor associated with the extension.
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenLogFileAsync()
+    {
+        var path = _store.LogFile("census");
+        try
+        {
+            if (File.Exists(path))
+            {
+                await Launcher.Default.OpenAsync(new OpenFileRequest("census.log", new ReadOnlyFile(path))).ConfigureAwait(true);
+                StatusMessage = "Log file opened.";
+                return;
+            }
+
+            await Launcher.Default.OpenAsync(new Uri(_store.LogFolder)).ConfigureAwait(true);
+            StatusMessage = "No log yet this run — opened the folder it will be written to.";
+        }
+        catch (Exception ex)
+        {
+            // no editor is associated with .log on plenty of machines; showing the file in its folder
+            // is still "here it is", where a dialog saying so is not
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    // quoted, because a folder name with a space in it is the normal case
+                    Arguments = "/select," + (char)34 + path + (char)34,
+                    UseShellExecute = true,
+                });
+                StatusMessage = "Opened the log's folder.";
+            }
+            catch (Exception inner)
+            {
+                StatusMessage = $"Could not open the log file: {ex.Message} · {inner.Message}";
+            }
+        }
+    }
+
     [RelayCommand]
     private void CopyDataPath()
     {

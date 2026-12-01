@@ -17,14 +17,19 @@ public partial class App : Application
 
         // before the window exists, so the first frame is already in the user's palette: the XAML
         // layer asks for every colour as a DynamicResource, and this is the dictionary it finds
-        ThemeManager.Initialize(this, services.GetRequiredService<SnapshotStore>().LoadSettings().Theme);
+        var store = services.GetRequiredService<SnapshotStore>();
+        ThemeManager.Initialize(this, store.LoadSettings().Theme);
+
+        // and once more on the way in: a run that was killed rather than closed never reached the
+        // close handler, and its log would otherwise sit at the top of this run's
+        store.RollLogs();
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var page = _services.GetRequiredService<MainPage>();
 
-        return new Window(page)
+        var window = new Window(page)
         {
             Title = "Forever Exiled — PoE 1 Cluster Meta",
             Width = 1500,
@@ -34,5 +39,11 @@ public partial class App : Application
             MinimumWidth = 1280,
             MinimumHeight = 760,
         };
+
+        // the log is one run's, not the installation's: closing the window ends it, and the run that
+        // ended is kept as previous.log rather than thrown away
+        window.Destroying += (_, _) =>
+            _services.GetRequiredService<SnapshotStore>().RollLogs();
+        return window;
     }
 }

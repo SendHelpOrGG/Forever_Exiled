@@ -150,6 +150,59 @@ public sealed class SnapshotStore
     /// <summary>Where <see cref="AppendLog"/> writes, for a message that has to name it.</summary>
     public string LogFolder => Path.Combine(_root, "logs");
 
+    /// <summary>
+    /// The file <see cref="AppendLog"/> writes to for one named log, for the settings row that opens it.
+    /// Named rather than guessed at the call site, so the button and the writer cannot drift apart.
+    /// </summary>
+    public string LogFile(string name) => Path.Combine(LogFolder, Sanitize(name) + ".log");
+
+    /// <summary>
+    /// Ends the run's log when the window closes, so the next launch starts with an empty one. The run
+    /// that just ended is kept beside it as <c>previous.log</c>: a log that spans every launch turns
+    /// "which run said that" into a question about timestamps, and a log thrown away on exit is one
+    /// the reader cannot consult after closing the window to read it.
+    /// </summary>
+    public void RollLogs()
+    {
+        try
+        {
+            if (!Directory.Exists(LogFolder))
+            {
+                return;
+            }
+
+            foreach (var file in Directory.EnumerateFiles(LogFolder, "*.log"))
+            {
+                if (file.EndsWith(".previous.log", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    if (new FileInfo(file).Length > 0)
+                    {
+                        File.Copy(file, Path.ChangeExtension(file, ".previous.log"), overwrite: true);
+                    }
+
+                    // truncate instead of delete: a delete leaves the path gone until the next line is
+                    // written, and the settings row points at that path
+                    using var stream = new FileStream(file, FileMode.Truncate, FileAccess.Write, FileShare.ReadWrite);
+                }
+                catch (IOException)
+                {
+                    // a file another process holds open is not worth failing a shutdown over
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
+        }
+        catch (IOException)
+        {
+        }
+    }
+
     public string SaveDiagnosticText(string name, string text)
     {
         var safeName = Sanitize(name);
