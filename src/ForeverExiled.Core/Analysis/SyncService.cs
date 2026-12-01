@@ -307,6 +307,32 @@ public sealed class SyncService
     /// <summary>One page read: what it yielded, and the builds it links to.</summary>
     private sealed record PageResult(NotablesPageScraper.PageRead Page, IReadOnlyList<string> Characters);
 
+    /// <summary>The first words of a page, on one line, for a log that has no room for a document.</summary>
+    private static string Opening(string text)
+    {
+        var slice = text.Length <= 200 ? text : text[..200];
+        var builder = new System.Text.StringBuilder(slice.Length);
+        var space = false;
+        foreach (var character in slice)
+        {
+            if (char.IsWhiteSpace(character))
+            {
+                space = true;
+                continue;
+            }
+
+            if (space && builder.Length > 0)
+            {
+                builder.Append(' ');
+            }
+
+            space = false;
+            builder.Append(character);
+        }
+
+        return builder.ToString();
+    }
+
     /// <summary>How many times a literal appears in a page, for a log line that has to be counted.</summary>
     private static int CountOf(string text, string needle)
     {
@@ -381,6 +407,13 @@ public sealed class SyncService
             if (rendered.Length == 0)
             {
                 _client.Log?.Invoke($"ladder page {path} did not render in the browser");
+            }
+            else
+            {
+                // what the browser actually handed back, in its own first words: a document that opens
+                // with markup is the page, one that opens with a challenge or a shell is not, and the
+                // character count alone cannot tell the two apart
+                _client.Log?.Invoke($"ladder page {path}: {rendered.Length:N0} chars, opens with: {Opening(rendered)}");
             }
 
             return rendered;

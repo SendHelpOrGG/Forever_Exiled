@@ -125,6 +125,72 @@ public sealed class BrowserPageReader : IPageReader
     }
 
     /// <summary>
+    /// A document that arrived with its markup still escaped is a document no parser will recognise:
+    /// every tag is a literal backslash-u sequence and every angle bracket is text. The escapes are
+    /// undone here rather than in each reader, so a page read once is a page read properly.
+    /// </summary>
+    private static string Unescape(string text)
+    {
+        if (text.IndexOf("\\u003", StringComparison.Ordinal) < 0
+            && text.IndexOf("\\\"", StringComparison.Ordinal) < 0)
+        {
+            return text;
+        }
+
+        var builder = new System.Text.StringBuilder(text.Length);
+        for (var index = 0; index < text.Length; index++)
+        {
+            var character = text[index];
+            if (character != (char)92 || index + 1 >= text.Length)
+            {
+                builder.Append(character);
+                continue;
+            }
+
+            var next = text[index + 1];
+            if (next == (char)34 || next == (char)92 || next == (char)47)
+            {
+                builder.Append(next);
+                index++;
+                continue;
+            }
+
+            if (next == 'n')
+            {
+                builder.Append('\n');
+                index++;
+                continue;
+            }
+
+            if (next == 'r')
+            {
+                builder.Append('\r');
+                index++;
+                continue;
+            }
+
+            if (next == 't')
+            {
+                builder.Append('\t');
+                index++;
+                continue;
+            }
+
+            if (next == 'u' && index + 5 < text.Length
+                && ushort.TryParse(text[(index + 2)..(index + 6)], System.Globalization.NumberStyles.HexNumber, null, out var code))
+            {
+                builder.Append((char)code);
+                index += 5;
+                continue;
+            }
+
+            builder.Append(character);
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
     /// Waits for the ladder to exist rather than for the load event: the table is built by the page's
     /// own script, so the document is complete while it is still empty.
     /// </summary>
@@ -166,11 +232,11 @@ public sealed class BrowserPageReader : IPageReader
 
         try
         {
-            return JsonSerializer.Deserialize<string>(text, UnquoteOptions) ?? string.Empty;
+            return Unescape(JsonSerializer.Deserialize<string>(text, UnquoteOptions) ?? string.Empty);
         }
         catch (JsonException)
         {
-            return text.Trim((char)34);
+            return Unescape(text.Trim((char)34));
         }
     }
 }
