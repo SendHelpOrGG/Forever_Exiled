@@ -55,6 +55,14 @@ public static class NotablesPageScraper
         new(@"(?:href|data-href|data-url|value)=""([^""]*(?:cluster|jewel)[^""]*)""",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    /// <summary>
+    /// The builds this page links to. A ladder row is a link to the character behind it, and those
+    /// pages are where a build's jewels are actually written down: the ladder itself carries the
+    /// keystones and the numbers, never the cluster notables.
+    /// </summary>
+    private static readonly Regex CharacterPattern =
+        new("href=\"(/?poe1/builds/[^\"]*/character/[^\"#?]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
     /// <param name="isKnown">Whether a run of words is a cluster notable — the app's own table.</param>
     /// <param name="canonical">The table's spelling of a name, so the rows key the size table later.</param>
     /// <param name="bench">What to divide by when the page prints percentages and not counts.</param>
@@ -246,4 +254,64 @@ public static class NotablesPageScraper
 
         return builder.ToString();
     }
+    /// <summary>The character pages a ladder page links to, in the order it lists them.</summary>
+    public static IReadOnlyList<string> CharacterLinks(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return Array.Empty<string>();
+        }
+
+        var links = new List<string>();
+        foreach (Match match in CharacterPattern.Matches(html))
+        {
+            var value = WebUtility.HtmlDecode(match.Groups[1].Value).TrimStart('/');
+            if (value.Length > 0 && !links.Contains(value, StringComparer.OrdinalIgnoreCase))
+            {
+                links.Add(value);
+            }
+        }
+
+        return links;
+    }
+
+    /// <summary>
+    /// The cluster notables a page mentions, each counted once. Presence, not a figure: one character
+    /// page says which jewels that build wears, and how many builds wear a notable is a tally this
+    /// side does across pages.
+    /// </summary>
+    public static IReadOnlyList<string> NamesIn(string html, Func<string, bool>? isKnown)
+    {
+        if (string.IsNullOrWhiteSpace(html) || isKnown is null)
+        {
+            return Array.Empty<string>();
+        }
+
+        var words = WordPattern.Matches(PlainText(html));
+        var names = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        for (var index = 0; index < words.Count; index++)
+        {
+            for (var length = Math.Min(5, words.Count - index); length >= 1; length--)
+            {
+                var candidate = Join(words, index, length);
+                if (!isKnown(candidate))
+                {
+                    continue;
+                }
+
+                if (seen.Add(candidate))
+                {
+                    names.Add(candidate);
+                }
+
+                index += length - 1;
+                break;
+            }
+        }
+
+        return names;
+    }
+
 }

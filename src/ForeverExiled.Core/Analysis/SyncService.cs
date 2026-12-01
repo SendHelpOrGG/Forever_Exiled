@@ -56,6 +56,13 @@ public sealed class SyncService
     private const int PageRowFloor = 3;
 
     /// <summary>
+    /// How many character pages one gem's tally opens. Each is a browser navigation, so this is the
+    /// difference between a card in a minute and a card that never arrives; the share says how many
+    /// were read, which is the only honest thing to print when it is not all of them.
+    /// </summary>
+    private const int CharacterPageCap = 60;
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -106,7 +113,9 @@ public sealed class SyncService
         // The page, and only the page: it carries no version, so it cannot go stale, and it is the
         // same table the reader sees - the API is what 404s the moment the version a snapshot was
         // written against is retired, and that is every snapshot by the next day.
-        var page = await ReadPageNotablesAsync(skill, league, cancellationToken).ConfigureAwait(false);
+        var read = await ReadPageNotablesAsync(skill, league, cancellationToken).ConfigureAwait(false);
+        var page = read.Page;
+
         if (page.Rows.Count >= PageRowFloor)
         {
             // the page's own count and nothing else: the gem's build count from the snapshot belongs to
@@ -114,6 +123,7 @@ public sealed class SyncService
             // ends up saying 100% of 1,923 when it read ten builds
             skill.LadderNotables = page.Rows.ToList();
             skill.LadderBuilds = page.Bench;
+            skill.LadderReadBuilds = 0;
             skill.LadderVersion = LivePageVersion;
             _client.Log?.Invoke(
                 $"ladder notables: {skill.Name} page gives {page.Rows.Count} notables over " +
@@ -122,20 +132,90 @@ public sealed class SyncService
             return true;
         }
 
+        // No ranking on the ladder itself - it never had one: its columns are the keystones and the
+        // numbers. The notables are on the character pages it links to, one build each, so the tally
+        // is read page by page. The bench stays the ladder's own count; the shares are of the builds
+        // actually opened, which is a number the card prints rather than one it rounds away.
+        if (page.Bench > 0)
+        {
+            var tally = await TallyCharacterNotablesAsync(skill, read.Characters, cancellationToken)
+                .ConfigureAwait(false);
+            if (tally.Rows.Count > 0)
+            {
+                skill.LadderNotables = tally.Rows;
+                skill.LadderBuilds = page.Bench;
+                skill.LadderReadBuilds = tally.Read;
+                skill.LadderVersion = LivePageVersion;
+                _client.Log?.Invoke(
+                    $"ladder notables: {skill.Name} {tally.Rows.Count} notables over {tally.Read} of " +
+                    $"{page.Bench} builds read page by page");
+                _store.SaveSnapshot(document);
+                return true;
+            }
+        }
+
         // Nothing else is asked. Every builds route is addressed by a version hash the site stopped
         // publishing, so a call built from one is a 404 by construction - and the ladder page is the
-        // page the reader is looking at anyway. What the page yields is what the card shows.
+        // page the reader is looking at anyway. What the pages yield is what the card shows.
         _client.Log?.Invoke(
-            $"ladder notables: {skill.Name} - the page gave {page.Rows.Count} notables, short of the " +
-            $"{PageRowFloor} a ranking needs, and no other route is asked");
+            $"ladder notables: {skill.Name} - the ladder gave {page.Rows.Count} notables and its " +
+            $"{read.Characters.Count} character pages gave none, so the card keeps the sample");
         return false;
+    }
+
+    /// <summary>
+    /// Counts cluster notables across the builds the ladder links to. One page per build, each read in
+    /// the browser, each notable counted once per build - the only place the site writes a build's
+    /// jewels down. Capped, because a gem can list thousands of builds and the card needs a ranking,
+    /// not a census; the cap is printed beside the share so nobody reads a sample as a total.
+    /// </summary>
+    private async Task<(List<LadderNotable> Rows, int Read)> TallyCharacterNotablesAsync(
+        SkillStat skill,
+        IReadOnlyList<string> characters,
+        CancellationToken cancellationToken)
+    {
+        var tally = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var read = 0;
+
+        foreach (var link in characters.Take(CharacterPageCap))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var html = await TryReadPageAsync(link, skill, cancellationToken).ConfigureAwait(false);
+            if (html.Length == 0)
+            {
+                continue;
+            }
+
+            read++;
+            foreach (var name in NotablesPageScraper.NamesIn(html, IsClusterNotable))
+            {
+                tally[name] = tally.GetValueOrDefault(name) + 1;
+            }
+
+            // one line every ten, so a crawl that takes a minute is not a window with nothing in it
+            if (read % 10 == 0)
+            {
+                _client.Log?.Invoke(
+                    $"ladder notables: {skill.Name} read {read} character pages, " +
+                    $"{tally.Count} notables so far");
+            }
+        }
+
+        var rows = tally
+            .OrderByDescending(pair => pair.Value)
+            .ThenBy(pair => pair.Key, StringComparer.Ordinal)
+            .Select(pair => new LadderNotable { Name = pair.Key, Count = pair.Value })
+            .ToList();
+
+        return (rows, read);
     }
 
     /// <summary>
     /// The notable ranking out of the site's own page for this gem, and — when the table is only there
     /// once a cluster size is chosen — a second read of whichever link on that page says so.
     /// </summary>
-    private async Task<NotablesPageScraper.PageRead> ReadPageNotablesAsync(
+    private async Task<PageResult> ReadPageNotablesAsync(
         SkillStat skill,
         LeagueInfo league,
         CancellationToken cancellationToken)
@@ -164,9 +244,11 @@ public sealed class SyncService
         Debug.WriteLine("[forever-exiled] ladder notables page report");
         Debug.WriteLine(page.Report);
 
+        var characters = NotablesPageScraper.CharacterLinks(html);
+
         if (page.Rows.Count >= PageRowFloor)
         {
-            return page;
+            return new PageResult(page, characters);
         }
 
         // the table may only be rendered once a size is picked, and the page's own links say how that
@@ -199,7 +281,7 @@ public sealed class SyncService
 
             if (page.Rows.Count >= PageRowFloor)
             {
-                return page;
+                return new PageResult(page, NotablesPageScraper.CharacterLinks(html));
             }
         }
 
@@ -210,8 +292,11 @@ public sealed class SyncService
             $"ladder notables: {skill.Name} - no notable ranking in the page this app recognises." +
             $"{(saved.Length > 0 ? " Markup saved to " + saved : string.Empty)}" +
             $" {page.Report.Replace(Environment.NewLine, " ")}");
-        return page;
+        return new PageResult(page, characters);
     }
+
+    /// <summary>One page read: what it yielded, and the builds it links to.</summary>
+    private sealed record PageResult(NotablesPageScraper.PageRead Page, IReadOnlyList<string> Characters);
 
     /// <summary>How many times a literal appears in a page, for a log line that has to be counted.</summary>
     private static int CountOf(string text, string needle)

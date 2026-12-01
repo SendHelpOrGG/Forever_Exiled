@@ -115,6 +115,13 @@ public sealed class SkillStat
     public int LadderBuilds { get; set; }
 
     /// <summary>
+    /// How many builds the counts were actually read from, when they came from reading the ladder's
+    /// character pages rather than from a ranking the site printed. The shares are of this number;
+    /// the sentence under the card names the ladder, and this is the part of it that was looked at.
+    /// </summary>
+    public int LadderReadBuilds { get; set; }
+
+    /// <summary>
     /// The snapshot version the counts were taken from. poe.ninja retires a version when it
     /// re-snapshots, so a stale snapshot's census has to be asked for against the live one instead;
     /// the panel then says "live ladder" beside figures that describe a newer ladder than the rail.
