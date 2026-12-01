@@ -827,14 +827,31 @@ public sealed class SyncService
             .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
-        // the page just read, and nothing older: its links first, in its order, then its rows by the DPS
-        // column it printed. Whatever is sampled here is a build the reader can see on that page
-        var refs = BuildsPageScraper.ReadCharacterRefs(html);
+        // The page just read, and nothing older - but by the DPS column, never by the order the rows sit
+        // in. The table's first row is not its fastest: a character the reader added to the ladder is
+        // pinned above the ranking, so opening rows in document order opens that one first, which is
+        // exactly the build that is not on the list the reader is looking at.
+        var refs = BuildsPageScraper.ParseBuilds(html, skill.Name)
+            .OrderByDescending(build => build.Dps)
+            .ToList();
+
+        // the links carry the page address the site actually serves, which the row's own text cannot be
+        // rebuilt into; they are matched by account and name, and the ranked rows are what gets sampled
+        var paths = BuildsPageScraper.ReadCharacterRefs(html)
+            .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First().PagePath, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var build in refs)
+        {
+            if (build.PagePath.Length == 0 && paths.TryGetValue($"{build.Account}/{build.Name}", out var path))
+            {
+                build.PagePath = path;
+            }
+        }
+
         if (refs.Count == 0)
         {
-            refs = BuildsPageScraper.ParseBuilds(html, skill.Name)
-                .OrderByDescending(build => build.Dps)
-                .ToList();
+            refs = BuildsPageScraper.ReadCharacterRefs(html);
         }
 
         var page = refs
@@ -867,7 +884,8 @@ public sealed class SyncService
         var alreadyRead = refs.Count(build => sampled.Contains($"{build.Account}/{build.Name}"));
         _client.Log?.Invoke(
             $"sampling {skill.Name}: {refs.Count} builds on its page, {alreadyRead} already read, " +
-            $"{page.Count} to open; first {string.Join(", ", page.Take(3).Select(build => build.Name))}; " +
+            $"{page.Count} to open; first " +
+            $"{string.Join(", ", page.Take(3).Select(build => $"{build.Name} ({DpsFormatter.Format(build.Dps)})"))}; " +
             $"page states {BuildsPageScraper.ReadTotal(html):N0} characters");
 
         return page;
