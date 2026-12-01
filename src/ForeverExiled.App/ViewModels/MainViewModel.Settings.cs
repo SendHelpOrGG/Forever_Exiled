@@ -351,45 +351,87 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// The log this run is writing, opened where it lives. The reader who needs it is usually reading
-    /// it back to somebody, so it opens the document itself and falls back to showing it in its folder
-    /// when Windows has no editor associated with the extension.
+    /// The log this run is writing, opened in Notepad++. Notepad++ by request, and it earns the
+    /// request: the log is read by searching it and by looking at the same lines twice, which the
+    /// stock Windows editor makes harder than it needs to be.
+    ///
+    /// The install is looked for in the two places it is put and then handed to the shell, so a copy
+    /// that lives somewhere else - or one registered through App Paths - still opens. When there is
+    /// no Notepad++ at all the file goes to whatever Windows would open it with, and failing that it
+    /// is shown selected in its folder.
     /// </summary>
     [RelayCommand]
     private async Task OpenLogFileAsync()
     {
         var path = _store.LogFile("census");
-        try
+        if (!File.Exists(path))
         {
-            if (File.Exists(path))
-            {
-                await Launcher.Default.OpenAsync(new OpenFileRequest("census.log", new ReadOnlyFile(path))).ConfigureAwait(true);
-                StatusMessage = "Log file opened.";
-                return;
-            }
-
             await Launcher.Default.OpenAsync(new Uri(_store.LogFolder)).ConfigureAwait(true);
             StatusMessage = "No log yet this run — opened the folder it will be written to.";
+            return;
         }
-        catch (Exception ex)
+
+        var arguments = (char)34 + path + (char)34;
+
+        if (StartEditor(FindNotepadPlusPlus() ?? "notepad++.exe", arguments))
         {
-            // no editor is associated with .log on plenty of machines; showing the file in its folder
-            // is still "here it is", where a dialog saying so is not
-            try
+            StatusMessage = "Log file opened in Notepad++.";
+            return;
+        }
+
+        try
+        {
+            await Launcher.Default.OpenAsync(new OpenFileRequest("census.log", new ReadOnlyFile(path))).ConfigureAwait(true);
+            StatusMessage = "Log file opened.";
+            return;
+        }
+        catch (Exception)
+        {
+            // no Notepad++ and nothing associated with .log; showing the file is still "here it is"
+        }
+
+        if (StartEditor("explorer.exe", "/select," + arguments))
+        {
+            StatusMessage = "Opened the log's folder — Notepad++ was not found.";
+        }
+        else
+        {
+            StatusMessage = "Could not open the log file.";
+        }
+    }
+
+    /// <summary>Where Notepad++ puts itself, newest installer first. Null when neither place has it.</summary>
+    private static string? FindNotepadPlusPlus()
+    {
+        var folders = new[]
+        {
+            Environment.GetEnvironmentVariable("ProgramFiles"),
+            Environment.GetEnvironmentVariable("ProgramFiles(x86)"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"),
+        };
+
+        return folders
+            .Where(folder => !string.IsNullOrWhiteSpace(folder))
+            .Select(folder => Path.Combine(folder!, "Notepad++", "notepad++.exe"))
+            .FirstOrDefault(File.Exists);
+    }
+
+    /// <summary>One process start that reports whether it happened, so the caller can try the next.</summary>
+    private static bool StartEditor(string fileName, string arguments)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    // quoted, because a folder name with a space in it is the normal case
-                    Arguments = "/select," + (char)34 + path + (char)34,
-                    UseShellExecute = true,
-                });
-                StatusMessage = "Opened the log's folder.";
-            }
-            catch (Exception inner)
-            {
-                StatusMessage = $"Could not open the log file: {ex.Message} · {inner.Message}";
-            }
+                FileName = fileName,
+                Arguments = arguments,
+                UseShellExecute = true,
+            });
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 
