@@ -433,7 +433,9 @@ public static partial class BuildsPageScraper
     /// <summary>The figure printed in one cell, as a number. Zero when the cell carries none.</summary>
     private static double DpsFromCell(string cell)
     {
-        var last = 0.0;
+        // the largest figure in the cell: it also holds the skill's icon and its inline widths, and the
+        // damage figure is the only number in it large enough to be one
+        var best = 0.0;
         foreach (Match match in TextToken().Matches(cell))
         {
             var value = match.Groups["value"].Value.Trim();
@@ -443,13 +445,13 @@ public static partial class BuildsPageScraper
             }
 
             var parsed = DpsParser.Parse(value);
-            if (parsed > 0)
+            if (parsed > best)
             {
-                last = parsed;
+                best = parsed;
             }
         }
 
-        return last;
+        return best;
     }
 
     /// <summary>
@@ -497,13 +499,20 @@ public static partial class BuildsPageScraper
         // the icon", which is only the same thing when the figure and the icon share a cell - and when
         // they do not, the token before the icon is the previous column, so the ladder was ranked by
         // effective hit points and read 235K where the page prints 426M.
-        // the header's own column first: that is the cell the page labels DPS, wherever it sits
+        // The cell that carries a gem icon is the DPS cell: the site serves gem art from web.poecdn.com and
+        // every other icon in a row - class, keystones - from assets.poe.ninja. That is a fact about the
+        // row rather than a position, which is what the previous readings kept getting wrong: the figure
+        // was take from the cell beside an icon that has a column of its own, and read as 235K next to a
+        // page printing 176B.
         var cells = Cells(rowHtml);
-        var fromHeader = dpsColumn >= 0 && dpsColumn < cells.Count
-            ? DpsFromCell(cells[dpsColumn])
-            : 0;
+        var iconCell = cells.FindIndex(cell =>
+            cell.Contains("web.poecdn.com", StringComparison.OrdinalIgnoreCase));
 
-        double dps = fromHeader;
+        double dps = iconCell >= 0 ? DpsFromCell(cells[iconCell]) : 0;
+        if (dps <= 0 && dpsColumn >= 0 && dpsColumn < cells.Count)
+        {
+            dps = DpsFromCell(cells[dpsColumn]);
+        }
         if (dps <= 0 && gemIndex >= 0)
         {
             var cellStart = rowHtml.LastIndexOf("</td>", Math.Max(0, gemIndex - 1), StringComparison.OrdinalIgnoreCase);

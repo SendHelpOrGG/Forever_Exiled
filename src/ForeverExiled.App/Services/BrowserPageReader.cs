@@ -228,7 +228,7 @@ public sealed class BrowserPageReader : IPageReader
         var literal = JsonSerializer.Serialize(rows);
         return $$"""
             (() => { try {
-              const data = JSON.parse({{literal}});
+              const data = {{literal}};
               const lists = [...document.querySelectorAll('[data-filter-list]')];
               let added = 0;
               for (const key of Object.keys(data)) {
