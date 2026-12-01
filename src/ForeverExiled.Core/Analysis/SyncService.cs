@@ -706,7 +706,8 @@ public sealed class SyncService
             document.Characters.Select(c => c.Key),
             StringComparer.OrdinalIgnoreCase);
 
-        var targets = NextSampleTargets(skill.TopBuilds, sampled, depth);
+        var targets = await NextTargetsAsync(skill, ToLeague(document), sampled, depth, cancellationToken)
+            .ConfigureAwait(false);
 
         if (targets.Count == 0)
         {
@@ -714,7 +715,6 @@ public sealed class SyncService
             return document;
         }
 
-        var league = ToLeague(document);
         var sinceSave = 0;
         var completed = 0;
         var added = 0;
@@ -732,12 +732,31 @@ public sealed class SyncService
 
             try
             {
-                var character = await _client.GetCharacterAsync(league, target, cancellationToken).ConfigureAwait(false);
+                var character = await _client.GetCharacterAsync(ToLeague(document), target, cancellationToken).ConfigureAwait(false);
                 character.MainSkill = skillName;
                 character.League = document.LeagueName;
                 if (character.Dps <= 0)
                 {
                     character.Dps = target.Dps;
+                }
+
+                if (character.ClassName.Length == 0)
+                {
+                    character.ClassName = target.ClassName;
+                }
+
+                if (character.Level == 0)
+                {
+                    character.Level = target.Level;
+                }
+
+                // and the build is on the skill's tracking list, because it came off that skill's own
+                // page - the cards scope their sample to those builds, and a build read from the page
+                // but absent from the list is a sample the panel then refuses to count
+                if (!skill.TopBuilds.Any(build =>
+                        string.Equals($"{build.Account}/{build.Name}", $"{target.Account}/{target.Name}", StringComparison.OrdinalIgnoreCase)))
+                {
+                    skill.TopBuilds.Add(target);
                 }
 
                 document.Characters.RemoveAll(c =>
@@ -785,6 +804,58 @@ public sealed class SyncService
 
         progress?.Report(new SyncProgress("Sampling", $"{skillName} sampled", targets.Count, targets.Count));
         return document;
+    }
+
+    /// <summary>
+    /// The builds to open for one gem: the rows of the gem's own ladder page, in the order the page
+    /// prints them. That page is the one the reader is looking at, sorted the way its own sort says, so a
+    /// build taken from its front is a top build of that gem by construction - where the rows the league
+    /// page happened to hold were a hundred builds of everything, and the one that got picked could sit
+    /// nowhere near the gem's own ranking. Falls back to the rows the sync already holds when the page
+    /// links to nobody.
+    /// </summary>
+    private async Task<List<BuildRef>> NextTargetsAsync(
+        SkillStat skill,
+        LeagueInfo league,
+        ISet<string> sampled,
+        int depth,
+        CancellationToken cancellationToken)
+    {
+        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken).ConfigureAwait(false);
+
+        var known = skill.TopBuilds
+            .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
+        var page = BuildsPageScraper.ReadCharacterRefs(html)
+            .Where(build => !sampled.Contains($"{build.Account}/{build.Name}"))
+            .Take(Math.Max(1, depth))
+            .ToList();
+
+        if (page.Count == 0)
+        {
+            _client.Log?.Invoke(
+                $"sampling {skill.Name}: its page listed no builds this app can open, using the rows it holds");
+            return NextSampleTargets(skill.TopBuilds, sampled, depth);
+        }
+
+        // the page prints a DPS column; the rows the sync already parsed carry it, and a build matched to
+        // one of them inherits its numbers so the card can say what it sampled rather than only who
+        foreach (var build in page)
+        {
+            if (known.TryGetValue($"{build.Account}/{build.Name}", out var row))
+            {
+                build.Dps = row.Dps;
+                build.ClassName = row.ClassName;
+                build.Level = row.Level;
+            }
+        }
+
+        _client.Log?.Invoke(
+            $"sampling {skill.Name}: {page.Count} builds from its own top-DPS page, first {page[0].Name} " +
+            $"({page[0].Dps:N0} DPS), page states {BuildsPageScraper.ReadTotal(html):N0} characters");
+
+        return page;
     }
 
     /// <summary>Samples several skills in sequence (used by "analyse everything").</summary>

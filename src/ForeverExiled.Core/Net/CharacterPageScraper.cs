@@ -64,9 +64,16 @@ public static partial class CharacterPageScraper
             }
         }
 
-        // a page that yields the character but no jewels is not better than the endpoint: the
-        // jewel sections are exactly what this scraper exists for
-        return best is { ClusterJewels.Count: > 0 } ? best : null;
+        // a page that yields the character and no jewels is an answer, not a failure: plenty of builds
+        // run none, and a caller that reads silence as "unreadable" throws away the one fact the page
+        // gave it. Only a page carrying nothing at all is null.
+        return best is { } found
+               && (found.ClusterJewels.Count > 0
+                   || found.ClassName.Length > 0
+                   || found.Level > 0
+                   || found.Dps > 0)
+            ? found
+            : null;
     }
 
     /// <summary>The page the site itself links each ladder row to.</summary>

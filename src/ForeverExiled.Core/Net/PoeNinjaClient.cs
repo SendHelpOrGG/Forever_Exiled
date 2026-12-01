@@ -326,6 +326,20 @@ public sealed class PoeNinjaClient : IDisposable
     /// <summary>Where unreadable pages are saved for diagnosis; empty means do not save.</summary>
     public string DumpDirectory { get; set; } = string.Empty;
 
+    /// <summary>How many times a word occurs, for a log line that says what a page was made of.</summary>
+    private static int CountIn(string text, string needle)
+    {
+        var count = 0;
+        var at = 0;
+        while ((at = text.IndexOf(needle, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            count++;
+            at += needle.Length;
+        }
+
+        return count;
+    }
+
     private static string Slug(string text) =>
         new(text.Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray());
 
@@ -431,11 +445,17 @@ public sealed class PoeNinjaClient : IDisposable
             if (scraped is not null)
             {
                 Log?.Invoke(
-                    $"character {build.Name}: scraped its page ({scraped.ClusterJewels.Count} cluster jewels)");
+                    $"character {build.Name}: page {path} gave {scraped.ClusterJewels.Count} cluster jewels " +
+                    $"(level {scraped.Level}, {scraped.ClassName}), {html.Length:N0} chars, " +
+                    $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
+                    $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels");
                 return scraped;
             }
 
-            Log?.Invoke($"character {build.Name}: page {path} carried no cluster jewels");
+            Log?.Invoke(
+                $"character {build.Name}: page {path} rendered {html.Length:N0} chars but no character model in " +
+                $"it ({CountIn(html, "clusterJewels")} clusterJewels keys, " +
+                $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels)");
             return null;
         }
         catch (RateLimitedException)

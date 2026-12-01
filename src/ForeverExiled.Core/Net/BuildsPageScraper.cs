@@ -457,6 +457,41 @@ public static partial class BuildsPageScraper
     [GeneratedRegex(@"/character/(?<account>[^/"":?#]+)/(?<name>[^/"":?#]+)", RegexOptions.IgnoreCase)]
     private static partial Regex CharacterLink();
 
+    /// <summary>
+    /// The builds a ladder page links to, in the order the page prints them. The page is served in the
+    /// order its sort asked for, so this list is the ranking itself and not a sample of it: a build
+    /// taken from the front of it is on the page the reader is looking at, in the row they can see.
+    /// </summary>
+    public static List<BuildRef> ReadCharacterRefs(string html)
+    {
+        var refs = new List<BuildRef>();
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return refs;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (Match match in CharacterLink().Matches(html))
+        {
+            var account = WebUtility.HtmlDecode(match.Groups["account"].Value).Trim();
+            var name = WebUtility.HtmlDecode(match.Groups["name"].Value).Trim();
+
+            if (account.Length == 0 || name.Length == 0 || name.Contains('/', StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (!seen.Add($"{account}/{name}"))
+            {
+                continue;
+            }
+
+            refs.Add(new BuildRef { Account = account, Name = name });
+        }
+
+        return refs;
+    }
+
     /// <summary>The visible text between two tags - one cell's worth of markup.</summary>
     [GeneratedRegex(@">\s*(?<value>[^<>]+?)\s*<", RegexOptions.Singleline)]
     private static partial Regex TextToken();
