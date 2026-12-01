@@ -68,6 +68,7 @@ public static class MauiProgram
             // the crawl: one seam, lent twice, so a character is never asked for over a route the site
             // answers with a 403 or a 404
             sync.Client.PageReader = BrowserPageReader.Shared;
+            BrowserPageReader.Shared.Log = message => sync.Client.Log?.Invoke(message);
             return sync;
         });
         builder.Services.AddSingleton<MetaAnalyzer>();

@@ -39,6 +39,13 @@ public sealed class BrowserPageReader : IPageReader
 
     public bool IsReady => _view is not null;
 
+    /// <summary>
+    /// Where the reads are reported: the path asked for, where the navigation went, and what came back.
+    /// A page that answers 404 or bounces to a login renders like any other, so the destination and the
+    /// document's own title are the only things that tell a read of the wrong page from an empty one.
+    /// </summary>
+    public Action<string>? Log { get; set; }
+
     /// <summary>Hands the reader the frame's hidden view. Called from the frame's constructor.</summary>
     public void Attach(WebView view) => _view = view ?? throw new ArgumentNullException(nameof(view));
 
@@ -73,11 +80,13 @@ public sealed class BrowserPageReader : IPageReader
                 {
                     // a page that never lands is empty, not fatal: the caller reports what it read and
                     // a sync of thirty skills must not die because one navigation hung
+                    Log?.Invoke($"page {relativePath}: never landed within {NavigationTimeout.TotalSeconds:0}s");
                     return string.Empty;
                 }
 
                 if (result != WebNavigationResult.Success)
                 {
+                    Log?.Invoke($"page {relativePath}: navigation said {result}");
                     return string.Empty;
                 }
 
@@ -87,7 +96,14 @@ public sealed class BrowserPageReader : IPageReader
                 var html = await MainThread.InvokeOnMainThreadAsync(
                     () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
 
-                return Unquote(html);
+                var landedOn = await MainThread.InvokeOnMainThreadAsync(
+                    () => view.EvaluateJavaScriptAsync("location.href + ' | ' + document.title")).ConfigureAwait(false);
+
+                var document = Unquote(html);
+                Log?.Invoke(
+                    $"page {relativePath}: landed on {Unquote(landedOn)}, {document.Length:N0} chars");
+
+                return document;
             }
             finally
             {

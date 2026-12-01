@@ -61,6 +61,14 @@ public sealed class BuildRef
 
     public string League { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The character page as the ladder printed it, verbatim. It is the only spelling known to resolve:
+    /// the site's own links carry an account id after the account (<c>name-1234</c>) that cannot be
+    /// rebuilt from the row's text, and a URL assembled without it is a 404 whose page still renders -
+    /// so the read fails as "no data" rather than as "not found".
+    /// </summary>
+    public string PagePath { get; set; } = string.Empty;
+
     /// <summary>Number of cluster jewels the character runs (0 when not sampled yet).</summary>
     public int ClusterJewelCount { get; set; }
 

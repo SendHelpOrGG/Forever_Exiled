@@ -457,6 +457,10 @@ public static partial class BuildsPageScraper
     [GeneratedRegex(@"/character/(?<account>[^/"":?#]+)/(?<name>[^/"":?#]+)", RegexOptions.IgnoreCase)]
     private static partial Regex CharacterLink();
 
+    /// <summary>A row's link to a character page, whole: the id after the account lives in the path.</summary>
+    [GeneratedRegex(@"href=""(?<path>[^""]*?/character/[^""#?]*)""", RegexOptions.IgnoreCase)]
+    private static partial Regex CharacterHref();
+
     /// <summary>
     /// The builds a ladder page links to, in the order the page prints them. The page is served in the
     /// order its sort asked for, so this list is the ranking itself and not a sample of it: a build
@@ -471,22 +475,44 @@ public static partial class BuildsPageScraper
         }
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (Match match in CharacterLink().Matches(html))
+        foreach (Match match in CharacterHref().Matches(html))
         {
-            var account = WebUtility.HtmlDecode(match.Groups["account"].Value).Trim();
-            var name = WebUtility.HtmlDecode(match.Groups["name"].Value).Trim();
-
-            if (account.Length == 0 || name.Length == 0 || name.Contains('/', StringComparison.Ordinal))
+            var href = WebUtility.HtmlDecode(match.Groups["path"].Value).Trim();
+            if (href.Length == 0)
             {
                 continue;
             }
 
-            if (!seen.Add($"{account}/{name}"))
+            // the id after the account is part of the path and none of the row's text: keep the whole
+            // href and read the two names back out of it for display only
+            var at = href.IndexOf("/character/", StringComparison.OrdinalIgnoreCase);
+            if (at < 0)
             {
                 continue;
             }
 
-            refs.Add(new BuildRef { Account = account, Name = name });
+            var rest = href[(at + "/character/".Length)..];
+            var parts = rest.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2)
+            {
+                continue;
+            }
+
+            var account = parts[0].Trim();
+            var name = parts[1].Trim();
+            if (account.Length == 0 || name.Length == 0 || !seen.Add($"{account}/{name}"))
+            {
+                continue;
+            }
+
+            refs.Add(new BuildRef
+            {
+                Account = account,
+                Name = name,
+                PagePath = href.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                    ? new Uri(href).PathAndQuery.TrimStart('/')
+                    : href.TrimStart('/'),
+            });
         }
 
         return refs;

@@ -871,8 +871,14 @@ public sealed class SyncService
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            // the bar is the whole run, not the gem in front of it: a per-gem count restarts at zero
+            // eleven times, which reads as a crawl that never gets past its first gem
             var inner = new Progress<SyncProgress>(tick => progress?.Report(
-                new SyncProgress("Sampling", $"[{i + 1}/{skills.Count}] {tick.Message}", tick.Completed, tick.Total)));
+                new SyncProgress(
+                    "Sampling",
+                    $"[{i + 1}/{skills.Count}] {tick.Message}",
+                    (i * Math.Max(1, depth)) + tick.Completed,
+                    skills.Count * Math.Max(1, depth))));
 
             try
             {

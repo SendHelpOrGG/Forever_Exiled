@@ -364,7 +364,10 @@ public sealed class PoeNinjaClient : IDisposable
             return scraped;
         }
 
-        throw new PoeDataException($"Character page for {build.Name} carried no cluster jewels.");
+        // no cluster jewels is an answer and comes back above; here the page itself was unusable, and
+        // which of the two it was is exactly what the log line for this character says
+        throw new PoeDataException(
+            $"character page for {build.Name} did not come back readable - see the log line above");
     }
 
     /// <summary>
@@ -430,7 +433,12 @@ public sealed class PoeNinjaClient : IDisposable
         BuildRef build,
         CancellationToken cancellationToken)
     {
-        var path = CharacterPageScraper.PagePath(LeagueSlug(league), build.Account, build.Name);
+        // the href the ladder printed first, because it is the only URL known to resolve: the site puts
+        // an account id after the account name, and a path assembled without it answers 404 - whose page
+        // still renders, so the failure reads as "no data on this character" instead of "not found"
+        var path = build.PagePath.Length > 0
+            ? build.PagePath
+            : CharacterPageScraper.PagePath(LeagueSlug(league), build.Account, build.Name);
 
         try
         {
