@@ -149,6 +149,67 @@ public static partial class BuildsPageScraper
     }
 
     /// <summary>
+    /// The class shares the page prints above its ladder, for the filter it is showing: on a page
+    /// filtered to one gem these are that gem's classes, not the league's. Read as the site prints
+    /// them - a class name and the share beside it - because a page of a hundred ladder rows is not
+    /// the population those percentages are of.
+    /// </summary>
+    public static List<(string Name, double Percent)> ReadClasses(string html)
+    {
+        var classes = new List<(string Name, double Percent)>();
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return classes;
+        }
+
+        var text = Loose(html);
+        var stop = FoundPattern().Match(text) is { Success: true } found ? found.Index : Math.Min(text.Length, 60_000);
+        var header = text[..stop];
+
+        // the rail is the page's whole class list with a share after each: a name at the head of the
+        // document that no percentage follows is a filter label, not a share
+        var names = new[]
+        {
+            "Slayer", "Gladiator", "Champion", "Assassin", "Saboteur", "Trickster", "Deadeye",
+            "Pathfinder", "Warden", "Elementalist", "Necromancer", "Occultist", "Inquisitor",
+            "Hierophant", "Guardian", "Chieftain", "Berserker", "Juggernaut", "Ascendant",
+            "Reliquarian", "Luminary",
+        };
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names)
+        {
+            var at = header.IndexOf(name, StringComparison.OrdinalIgnoreCase);
+            if (at < 0)
+            {
+                continue;
+            }
+
+            var tail = header[(at + name.Length)..Math.Min(header.Length, at + name.Length + 40)];
+            var percent = System.Text.RegularExpressions.Regex.Match(
+                tail.ToString(), @"([0-9]{1,3}(?:\.[0-9]{1,2})?)\s*%");
+
+            if (!percent.Success
+                || !double.TryParse(
+                    percent.Groups[1].Value,
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var share)
+                || share <= 0)
+            {
+                continue;
+            }
+
+            if (seen.Add(name))
+            {
+                classes.Add((name, share));
+            }
+        }
+
+        return classes.OrderByDescending(entry => entry.Percent).ToList();
+    }
+
+    /// <summary>
     /// One rail's own list, found by the heading that titles it rather than by the heading that follows
     /// it. Bounding a rail from the next heading out is how the main-skill rail swallowed the passives
     /// and item rails - and their keys are notables, item names and affix text, which is how a sampling

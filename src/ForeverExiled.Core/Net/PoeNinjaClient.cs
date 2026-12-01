@@ -51,13 +51,8 @@ public sealed class PoeNinjaClient : IDisposable
     /// </summary>
     private static readonly TimeSpan MaxRateLimitWait = TimeSpan.FromMinutes(10);
 
-    private static readonly string[] CharacterOverviewCandidates = { "snapshot", "slug" };
-    private static readonly string[] CharacterTypeCandidates = { "exp", "0" };
-
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
-    private readonly Dictionary<string, string[]> _dictionaries = new(StringComparer.Ordinal);
-    private readonly object _dictionaryLock = new();
 
     public PoeNinjaClient(HttpClient? httpClient = null, TimeSpan? minInterval = null)
     {
@@ -101,9 +96,6 @@ public sealed class PoeNinjaClient : IDisposable
 
     /// <summary>Optional free-form diagnostics sink (HTTP status codes, retries, ...).</summary>
     public Action<string>? Log { get; set; }
-
-    /// <summary>Remembers which (overview, type) pair the character endpoint accepted.</summary>
-    private (string OverviewMode, string Type)? _characterContract;
 
     public async Task<IndexState> GetIndexStateAsync(CancellationToken cancellationToken)
     {
@@ -309,60 +301,6 @@ public sealed class PoeNinjaClient : IDisposable
         };
     }
 
-    /// <summary>Runs a ladder search and decodes the protobuf envelope.</summary>
-    /// <param name="overviewOverride">
-    /// Value for the <c>overview</c> query parameter. Defaults to the snapshot name; the
-    /// league slug is the other value the site answers to, and the only way to tell which
-    /// one a deployment wants is to ask for both.
-    /// </param>
-    public async Task<SearchResponse> SearchAsync(
-        LeagueInfo league,
-        IReadOnlyDictionary<string, string>? filters,
-        CancellationToken cancellationToken,
-        string? overviewOverride = null)
-    {
-        var payload = await SearchRawAsync(league, filters, cancellationToken, overviewOverride).ConfigureAwait(false);
-        return SearchResponseParser.Parse(payload);
-    }
-
-    /// <param name="sort">
-    /// Value for the <c>sort</c> query parameter. The site's own builds page uses
-    /// <c>sort=dps</c>; without it the server answers in no particular order and a
-    /// 100-row page can easily contain none of the league's top-DPS builds.
-    /// </param>
-    public async Task<byte[]> SearchRawAsync(
-        LeagueInfo league,
-        IReadOnlyDictionary<string, string>? filters,
-        CancellationToken cancellationToken,
-        string? overviewOverride = null,
-        string? sort = "dps")
-    {
-        var query = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["overview"] = string.IsNullOrWhiteSpace(overviewOverride) ? league.SnapshotName : overviewOverride,
-            ["type"] = string.IsNullOrEmpty(league.Type) ? "exp" : league.Type,
-        };
-
-        if (!string.IsNullOrWhiteSpace(sort))
-        {
-            query["sort"] = sort;
-        }
-
-        if (filters is not null)
-        {
-            foreach (var pair in filters)
-            {
-                if (!string.IsNullOrWhiteSpace(pair.Value))
-                {
-                    query[pair.Key] = pair.Value;
-                }
-            }
-        }
-
-        var path = $"poe1/api/builds/{league.Version}/search{ToQueryString(query)}";
-        return await GetBytesAsync(path, null, cancellationToken, pacer: SearchPacer).ConfigureAwait(false);
-    }
-
     /// <summary>
     /// The site's own HTML for a page path, as text. The builds page is server-rendered, which is what
     /// makes it a source at all where the search API refuses a version.
@@ -379,58 +317,11 @@ public sealed class PoeNinjaClient : IDisposable
         return System.Text.Encoding.UTF8.GetString(payload);
     }
 
-    /// <summary>Resolves every dictionary referenced by a search response.</summary>
-    public async Task<Dictionary<string, string[]>> GetDictionariesAsync(
-        SearchResponse response,
-        CancellationToken cancellationToken)
-    {
-        var resolved = new Dictionary<string, string[]>(StringComparer.Ordinal);
-
-        foreach (var pair in response.DictionaryHashes)
-        {
-            try
-            {
-                resolved[pair.Key] = await GetDictionaryAsync(pair.Value, cancellationToken).ConfigureAwait(false);
-            }
-            catch (PoeDataException ex)
-            {
-                Log?.Invoke($"dictionary {pair.Key} ({pair.Value}) failed: {ex.Message}");
-            }
-        }
-
-        return resolved;
-    }
-
-    public async Task<string[]> GetDictionaryAsync(string hash, CancellationToken cancellationToken)
-    {
-        // every per-skill response references the same handful of dictionaries; fetching and
-        // decoding them again per skill is a request per skill spent on data we already hold
-        lock (_dictionaryLock)
-        {
-            if (_dictionaries.TryGetValue(hash, out var known))
-            {
-                return known;
-            }
-        }
-
-        var payload = await GetBytesAsync($"poe1/api/builds/dictionary/{hash}", null, cancellationToken, pacer: SearchPacer)
-            .ConfigureAwait(false);
-
-        var entries = DictionaryDecoder.Decode(payload, Log);
-
-        lock (_dictionaryLock)
-        {
-            _dictionaries[hash] = entries;
-        }
-
-        return entries;
-    }
-
     /// <summary>
-    /// Whether a character is read from its own page before the JSON endpoint. The page route
-    /// is cached and served far more freely, and the item sections are the same data.
+    /// The browser the character pages are read through. Without it the read is a plain HTTP request,
+    /// which the site refuses for a page, so a character is only ever as readable as this is attached.
     /// </summary>
-    public bool PreferCharacterPages { get; set; } = true;
+    public IPageReader? PageReader { get; set; }
 
     /// <summary>Where unreadable pages are saved for diagnosis; empty means do not save.</summary>
     public string DumpDirectory { get; set; } = string.Empty;
@@ -438,7 +329,11 @@ public sealed class PoeNinjaClient : IDisposable
     private static string Slug(string text) =>
         new(text.Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray());
 
-    /// <summary>Fetches one character sheet. Reads the character page first, then the JSON endpoint.</summary>
+    /// <summary>
+    /// Fetches one character sheet, out of its own page and nothing else. The page is what the site
+    /// renders to a browser and the only route that answers at all: the JSON endpoint is addressed by a
+    /// version hash the site stopped publishing, so a call built from one is a 404 by construction.
+    /// </summary>
     public async Task<CharacterSnapshot> GetCharacterAsync(
         LeagueInfo league,
         BuildRef build,
@@ -449,92 +344,13 @@ public sealed class PoeNinjaClient : IDisposable
             throw new PoeDataException("Character reference is missing an account or name.");
         }
 
-        if (PreferCharacterPages)
+        var scraped = await TryReadCharacterPageAsync(league, build, cancellationToken).ConfigureAwait(false);
+        if (scraped is not null)
         {
-            var scraped = await TryReadCharacterPageAsync(league, build, cancellationToken).ConfigureAwait(false);
-            if (scraped is not null)
-            {
-                return scraped;
-            }
+            return scraped;
         }
 
-        var modes = _characterContract is null
-            ? CharacterOverviewCandidates
-            : new[] { _characterContract.Value.OverviewMode };
-
-        var types = _characterContract is null
-            ? CharacterTypeCandidates
-            : new[] { _characterContract.Value.Type };
-
-        PoeDataException? lastError = null;
-
-        foreach (var overviewMode in modes)
-        {
-            foreach (var type in types)
-            {
-                var overview = string.Equals(overviewMode, "slug", StringComparison.Ordinal)
-                    ? league.Url
-                    : league.SnapshotName;
-
-                var query = new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["account"] = build.Account,
-                    ["name"] = build.Name,
-                    ["overview"] = overview,
-                    ["type"] = type,
-                };
-
-                var path = $"poe1/api/builds/{league.Version}/character{ToQueryString(query)}";
-                Log?.Invoke($"character {build.Name}: asking overview={overviewMode} type={type}");
-
-                try
-                {
-                    var payload = await GetBytesAsync(
-                        path,
-                        "application/json",
-                        cancellationToken,
-                        tolerateClientErrors: true).ConfigureAwait(false);
-
-                    using var document = JsonDocument.Parse(payload);
-                    var snapshot = CharacterJsonParser.Parse(
-                        document.RootElement,
-                        build.Account,
-                        build.Name,
-                        build.MainSkill,
-                        build.Dps);
-
-                    if (snapshot.Account.Length == 0)
-                    {
-                        snapshot.Account = build.Account;
-                    }
-
-                    if (snapshot.Name.Length == 0)
-                    {
-                        snapshot.Name = build.Name;
-                    }
-
-                    if (snapshot.ClassName.Length == 0)
-                    {
-                        snapshot.ClassName = build.ClassName;
-                    }
-
-                    if (snapshot.Level == 0)
-                    {
-                        snapshot.Level = build.Level;
-                    }
-
-                    _characterContract = (overviewMode, type);
-                    return snapshot;
-                }
-                catch (PoeDataException ex)
-                {
-                    lastError = ex;
-                    Log?.Invoke($"character {build.Name}: {ex.Message} (overview={overviewMode}, type={type})");
-                }
-            }
-        }
-
-        throw lastError ?? new PoeDataException($"Could not fetch character {build.Name}.");
+        throw new PoeDataException($"Character page for {build.Name} carried no cluster jewels.");
     }
 
     /// <summary>
@@ -591,8 +407,9 @@ public sealed class PoeNinjaClient : IDisposable
     }
 
     /// <summary>
-    /// Scrapes the character's own page. Returns null when the page cannot be read or carries
-    /// no items, which is the signal to fall back to the JSON endpoint.
+    /// Scrapes the character's own page, read by the browser when the app has one attached - the site
+    /// answers a rendered tab and 403s an HTTP client, so a plain request here only ever returned null.
+    /// Returns null when the page cannot be read or carries no cluster jewels.
     /// </summary>
     private async Task<CharacterSnapshot?> TryReadCharacterPageAsync(
         LeagueInfo league,
@@ -603,15 +420,13 @@ public sealed class PoeNinjaClient : IDisposable
 
         try
         {
-            var payload = await GetBytesAsync(
-                path,
-                "text/html",
-                cancellationToken,
-                tolerateClientErrors: true,
-                pacer: PagePacer).ConfigureAwait(false);
+            var html = PageReader is { IsReady: true } reader
+                ? await reader.ReadAsync(path, cancellationToken).ConfigureAwait(false)
+                : await ReadPageAsync(path, cancellationToken).ConfigureAwait(false);
 
-            var html = System.Text.Encoding.UTF8.GetString(payload);
-            var scraped = CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps);
+            var scraped = html.Length == 0
+                ? null
+                : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps);
 
             if (scraped is not null)
             {
@@ -620,7 +435,7 @@ public sealed class PoeNinjaClient : IDisposable
                 return scraped;
             }
 
-            Log?.Invoke($"character {build.Name}: page carried no item data, asking the JSON endpoint");
+            Log?.Invoke($"character {build.Name}: page {path} carried no cluster jewels");
             return null;
         }
         catch (RateLimitedException)
@@ -629,7 +444,7 @@ public sealed class PoeNinjaClient : IDisposable
         }
         catch (PoeDataException ex)
         {
-            Log?.Invoke($"character {build.Name}: page failed ({ex.Message}), asking the JSON endpoint");
+            Log?.Invoke($"character {build.Name}: page {path} failed - {ex.Message}");
             return null;
         }
     }
@@ -777,18 +592,6 @@ public sealed class PoeNinjaClient : IDisposable
         }
 
         return TimeSpan.FromSeconds(30);
-    }
-
-    private static string ToQueryString(IReadOnlyDictionary<string, string> query)
-    {
-        if (query.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        var parts = query.Select(pair =>
-            $"{Uri.EscapeDataString(pair.Key)}={Uri.EscapeDataString(pair.Value)}");
-        return "?" + string.Join('&', parts);
     }
 
     private static string ReadString(JsonElement element, string name, string fallback = "")

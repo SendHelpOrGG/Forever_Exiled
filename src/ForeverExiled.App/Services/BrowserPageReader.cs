@@ -107,21 +107,38 @@ public sealed class BrowserPageReader : IPageReader
     /// </summary>
     private static async Task SelectClusterAsync(WebView view, CancellationToken cancellationToken)
     {
+        // the select is the one in the Passives section, not whichever rail has a dropdown first, and
+        // it is set through the prototype's own setter: React keeps its own copy of the value, and a
+        // plain assignment updates the element while the page goes on showing - and reporting - All
         const string select = """
             (() => {
-              const pick = document.querySelector('select[aria-label="Only show items of type"]');
-              if (!pick || pick.value === 'Cluster') { return 'as-is'; }
-              pick.value = 'Cluster';
+              const head = document.querySelector('h2[title="Passives"]');
+              const section = head ? head.closest('section') : null;
+              const pick = section ? section.querySelector('select') : null;
+              if (!pick) { return 'none'; }
+              if (pick.value === 'Cluster') { return 'cluster'; }
+              const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+              setter.call(pick, 'Cluster');
+              pick.dispatchEvent(new Event('input', { bubbles: true }));
               pick.dispatchEvent(new Event('change', { bubbles: true }));
-              return 'cluster';
+              return pick.value;
             })()
             """;
 
         await MainThread.InvokeOnMainThreadAsync(() => view.EvaluateJavaScriptAsync(select)).ConfigureAwait(false);
 
-        // the rail re-renders from the site's own state, so the rows below are the new ones only after
-        // it has painted once
-        await Task.Delay(1200, cancellationToken).ConfigureAwait(false);
+        // and the rows are read back until the rail has actually changed, because the answer the site
+        // gives before it repaints is the keystones the panel is not about
+        var first = await FirstKeyAsync(view).ConfigureAwait(false);
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            await Task.Delay(350, cancellationToken).ConfigureAwait(false);
+            var now = await FirstKeyAsync(view).ConfigureAwait(false);
+            if (now.Length > 0 && !string.Equals(now, first, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+        }
     }
 
     /// <summary>
@@ -188,6 +205,17 @@ public sealed class BrowserPageReader : IPageReader
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>The first row key on the page, which is how a repaint of the rail is noticed.</summary>
+    private static async Task<string> FirstKeyAsync(WebView view)
+    {
+        var key = await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync(
+                "(() => { const row = document.querySelector('[data-filter-key]'); " +
+                "return row ? row.getAttribute('data-filter-key') : ''; })()")).ConfigureAwait(false);
+
+        return Unquote(key);
     }
 
     /// <summary>

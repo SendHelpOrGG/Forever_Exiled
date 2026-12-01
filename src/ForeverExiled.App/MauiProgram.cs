@@ -64,6 +64,10 @@ public static class MauiProgram
             // and the browser the pages are read in: poe.ninja refuses the HTTP client outright, and
             // a page that renders for the reader has to be read by something that renders
             sync.PageReader = BrowserPageReader.Shared;
+            // and the same browser for the character pages, which are read by the client rather than by
+            // the crawl: one seam, lent twice, so a character is never asked for over a route the site
+            // answers with a 403 or a 404
+            sync.Client.PageReader = BrowserPageReader.Shared;
             return sync;
         });
         builder.Services.AddSingleton<MetaAnalyzer>();

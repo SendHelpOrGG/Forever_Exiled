@@ -21,13 +21,6 @@ public sealed class AppSettings
     public bool GradeEverySkill { get; set; } = true;
 
     /// <summary>
-    /// Read each character from its own page (server-rendered HTML, cached, lightly limited)
-    /// instead of the JSON endpoint that rate-limits a crawl. Falls back to the endpoint by
-    /// itself when a page carries no item data.
-    /// </summary>
-    public bool PreferCharacterPages { get; set; } = true;
-
-    /// <summary>
     /// Whether the unique cluster jewels (Voices, Megalomaniac) are listed alongside the rolled
     /// ones. They are not combinations anyone can craft, so a reader comparing rollable bases
     /// often wants them out - but they are also what some builds actually run.

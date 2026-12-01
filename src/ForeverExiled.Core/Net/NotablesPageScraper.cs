@@ -283,11 +283,30 @@ public static class NotablesPageScraper
 
         // the rail's rows carry the name in an attribute and the share in its own span, so the
         // markup can be read exactly instead of inferred from word runs
-        var marked = ReadFilterRows(html, bench);
+        // the rail reports whichever variant its selector is showing, and the page opens that selector
+        // on the keystones - so a row counts only when it names a cluster notable. This is the reading
+        // that keeps "Supreme Ostentation" out of a jewel's notables: no jewel can roll a keystone.
+        var rowsInRail = ReadFilterRows(html, bench);
+        var marked = rowsInRail
+            .Where(row => isKnown(row.Name))
+            .GroupBy(row => canonical?.Invoke(row.Name) ?? row.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new LadderNotable
+            {
+                Name = group.Key,
+                // the same notable can be printed twice under two spellings; its share is the larger
+                // of the two, never their sum, because a sum can pass the bench the page states
+                Count = group.Max(row => row.Count),
+            })
+            .OrderByDescending(row => row.Count)
+            .ThenBy(row => row.Name, StringComparer.Ordinal)
+            .ToList();
+
         if (marked.Count > 0)
         {
             var markedReport = new StringBuilder();
-            markedReport.AppendLine($"passives: bench {bench:N0}, {marked.Count} rows from data-filter-key");
+            markedReport.AppendLine(
+                $"passives: bench {bench:N0}, {marked.Count} notables from data-filter-key, " +
+                $"{rowsInRail.Count - marked.Count} rows that are not cluster notables dropped");
             foreach (var row in marked.Take(5))
             {
                 markedReport.AppendLine($"  {row.Name}: {row.Count}");

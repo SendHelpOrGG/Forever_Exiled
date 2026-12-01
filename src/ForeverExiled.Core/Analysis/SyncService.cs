@@ -479,7 +479,9 @@ public sealed class SyncService
                 c.Count,
                 Share = totalBuilds > 0 ? c.Count * 100.0 / totalBuilds : 0,
             })
-            .Where(c => c.Share >= settings.MinPopularityPercent && c.Name.Length > 0)
+            // the share is rebuilt from a rounded count, so a gem the page prints at exactly the floor
+            // arrives a hair under it; half a point of slack keeps the floor inclusive of itself
+            .Where(c => c.Share + 0.5 >= settings.MinPopularityPercent && c.Name.Length > 0)
             .OrderByDescending(c => c.Count)
             .Take(Math.Max(1, settings.MaxSkills))
             .ToList();
@@ -559,7 +561,11 @@ public sealed class SyncService
             var orderable = graded.Count > 0 ? graded : skillRows;
             var dpsValues = graded.Select(r => r.Dps).ToList();
 
-            skills.Add(new SkillStat
+            // the class rail on a gem's own page is that gem's classes, printed by the site over all of
+            // its builds; a page of ladder rows is a hundred of them and reads 47% where the site says 80
+            var pageClasses = BuildsPageScraper.ReadClasses(skillHtml);
+
+            var stat = new SkillStat
             {
                 Name = candidate.Name,
                 BuildCount = buildCount,
@@ -574,7 +580,21 @@ public sealed class SyncService
                 LadderBuilds = ladderBuilds,
                 LadderReadBuilds = 0,
                 LadderVersion = notables.Count > 0 ? LivePageVersion : string.Empty,
-            });
+            };
+
+            if (pageClasses.Count > 0)
+            {
+                stat.Classes = pageClasses
+                    .Select(entry => new ClassShare
+                    {
+                        Name = entry.Name,
+                        Count = (int)Math.Round(entry.Percent / 100.0 * buildCount),
+                        Percent = entry.Percent,
+                    })
+                    .ToList();
+            }
+
+            skills.Add(stat);
         }
 
         BorrowBaseGemDps(skills);
@@ -624,10 +644,12 @@ public sealed class SyncService
             LadderResponseSummary =
                 $"page: {html.Length:N0} chars, {rows.Count} rows, {totalBuilds:N0} characters, " +
                 $"{counts.Count} skills",
+            // the rail is a popularity ranking: a gem listed last because its best build is slower is
+            // a gem the reader cannot find, whatever the column beside it says
             Skills = skills
-                .OrderByDescending(s => s.PeakDps)
-                .ThenByDescending(s => s.AverageDps)
+                .OrderByDescending(s => s.PopularityPercent)
                 .ThenByDescending(s => s.BuildCount)
+                .ThenByDescending(s => s.PeakDps)
                 .ToList(),
             Characters = previous?.Characters ?? new List<CharacterSnapshot>(),
         };

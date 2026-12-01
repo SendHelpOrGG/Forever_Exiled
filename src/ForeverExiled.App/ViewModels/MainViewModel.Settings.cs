@@ -124,7 +124,6 @@ public partial class MainViewModel
         _settings.MinPopularityPercent = draft.MinPopularityPercent;
         _settings.MaxSkills = draft.MaxSkills;
         _settings.GradeEverySkill = draft.GradeEverySkill;
-        _settings.PreferCharacterPages = draft.PreferCharacterPages;
         _settings.ShowUniqueJewels = draft.ShowUniqueJewels;
         _settings.SampleDepth = draft.SampleDepth;
         _settings.PacingSeconds = draft.PacingSeconds;
