@@ -827,15 +827,28 @@ public sealed class SyncService
             .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
-        var page = BuildsPageScraper.ReadCharacterRefs(html)
+        // the page just read, and nothing older: its links first, in its order, then its rows by the DPS
+        // column it printed. Whatever is sampled here is a build the reader can see on that page
+        var refs = BuildsPageScraper.ReadCharacterRefs(html);
+        if (refs.Count == 0)
+        {
+            refs = BuildsPageScraper.ParseBuilds(html, skill.Name)
+                .OrderByDescending(build => build.Dps)
+                .ToList();
+        }
+
+        var page = refs
+            .Where(build => build.Name.Length > 0)
             .Where(build => !sampled.Contains($"{build.Account}/{build.Name}"))
             .Take(Math.Max(1, depth))
             .ToList();
 
-        if (page.Count == 0)
+        if (refs.Count == 0)
         {
             _client.Log?.Invoke(
-                $"sampling {skill.Name}: its page listed no builds this app can open, using the rows it holds");
+                $"sampling {skill.Name}: neither links nor rows came back from its page " +
+                $"({html.Length:N0} chars, {CountOf(html, "/character/")} character links) - " +
+                "using the builds the snapshot already holds");
             return NextSampleTargets(skill.TopBuilds, sampled, depth);
         }
 
@@ -851,9 +864,11 @@ public sealed class SyncService
             }
         }
 
+        var alreadyRead = refs.Count(build => sampled.Contains($"{build.Account}/{build.Name}"));
         _client.Log?.Invoke(
-            $"sampling {skill.Name}: {page.Count} builds from its own top-DPS page, first {page[0].Name} " +
-            $"({page[0].Dps:N0} DPS), page states {BuildsPageScraper.ReadTotal(html):N0} characters");
+            $"sampling {skill.Name}: {refs.Count} builds on its page, {alreadyRead} already read, " +
+            $"{page.Count} to open; first {string.Join(", ", page.Take(3).Select(build => build.Name))}; " +
+            $"page states {BuildsPageScraper.ReadTotal(html):N0} characters");
 
         return page;
     }

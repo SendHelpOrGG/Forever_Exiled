@@ -446,6 +446,26 @@ public static partial class BuildsPageScraper
         return match.Success ? match.Groups["value"].Value : string.Empty;
     }
 
+    /// <summary>
+    /// The path part of a link, so the reader can navigate it: a page hands back absolute URLs with a
+    /// fragment and a query on them, and neither belongs in a navigation this app builds itself.
+    /// </summary>
+    private static string ServerPath(string href)
+    {
+        var trimmed = href.Trim().TrimStart('/');
+        try
+        {
+            return href.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? new Uri(href).AbsolutePath.TrimStart('/')
+                : trimmed.Split('#')[0].Split('?')[0];
+        }
+        catch (UriFormatException)
+        {
+            // a link this app cannot parse is a link it cannot navigate; the caller sees no path
+            return trimmed.Split('#')[0].Split('?')[0];
+        }
+    }
+
     private static string Clean(string text) =>
         Regex.Replace(WebUtility.HtmlDecode(text).Replace('\u00A0', ' '), @"\s+", " ").Trim();
 
@@ -509,9 +529,7 @@ public static partial class BuildsPageScraper
             {
                 Account = account,
                 Name = name,
-                PagePath = href.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                    ? new Uri(href).PathAndQuery.TrimStart('/')
-                    : href.TrimStart('/'),
+                PagePath = ServerPath(href),
             });
         }
 
