@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -75,6 +76,94 @@ public static partial class CharacterPageScraper
             ? found
             : null;
     }
+
+    /// <summary>
+    /// What a character page is made of, in a few lines: how many scripts it carries, which of them hold a
+    /// payload this app would recognise, and where the words "Cluster Jewel" actually sit. A page that
+    /// renders nineteen cluster jewels and yields no model is a question about its shape, and this answers
+    /// it without shipping a quarter of a megabyte of markup around.
+    /// </summary>
+    public static string Shape(string html)
+    {
+        var note = new StringBuilder();
+        if (string.IsNullOrEmpty(html))
+        {
+            return "page was empty";
+        }
+
+        var scripts = ScriptTag().Matches(html);
+        var json = 0;
+        var flight = 0;
+        var items = 0;
+        var cluster = 0;
+
+        foreach (Match script in scripts)
+        {
+            var attributes = script.Groups["attrs"].Value;
+            var body = script.Groups["body"].Value;
+
+            if (attributes.Contains("application/json", StringComparison.OrdinalIgnoreCase))
+            {
+                json++;
+            }
+
+            if (body.Contains("__next_f", StringComparison.Ordinal) || body.Contains("self.__next", StringComparison.Ordinal))
+            {
+                flight++;
+            }
+
+            if (body.Contains("items", StringComparison.OrdinalIgnoreCase))
+            {
+                items++;
+            }
+
+            if (body.Contains("Cluster Jewel", StringComparison.OrdinalIgnoreCase))
+            {
+                cluster++;
+            }
+        }
+
+        note.AppendLine(
+            $"scripts {scripts.Count}: application/json {json}, next-flight {flight}, mention items {items}, " +
+            $"mention cluster {cluster}");
+
+        note.AppendLine(
+            $"markers: astro-island {Count(html, "astro-island")}, __NEXT_DATA__ {Count(html, "__NEXT_DATA__")}, " +
+            $"data-tooltip {Count(html, "data-tooltip")}, itemprop {Count(html, "itemprop")}, " +
+            $"data-item {Count(html, "data-item")}");
+
+        var at = 0;
+        var shown = 0;
+        while (shown < 3 && (at = html.IndexOf("Cluster Jewel", at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var from = Math.Max(0, at - 220);
+            var to = Math.Min(html.Length, at + 260);
+            note.AppendLine($"  near: {Squash(html[from..to])}");
+            at += 13;
+            shown++;
+        }
+
+        return note.ToString();
+    }
+
+    private static string Squash(string text) =>
+        Regex.Replace(text.Replace('\n', ' ').Replace('\r', ' '), @"\s+", " ").Trim();
+
+    private static int Count(string text, string needle)
+    {
+        var count = 0;
+        var at = 0;
+        while ((at = text.IndexOf(needle, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            count++;
+            at += needle.Length;
+        }
+
+        return count;
+    }
+
+    [GeneratedRegex(@"<script\b(?<attrs>[^>]*)>(?<body>.*?)</script>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex ScriptTag();
 
     /// <summary>The page the site itself links each ladder row to.</summary>
     public static string PagePath(string leagueSlug, string account, string name)

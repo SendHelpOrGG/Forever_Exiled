@@ -340,6 +340,24 @@ public sealed class PoeNinjaClient : IDisposable
         return count;
     }
 
+    /// <summary>Keeps one unreadable character page, so its shape can be read without a screenshot.</summary>
+    private string SavePage(string name, string html)
+    {
+        try
+        {
+            Directory.CreateDirectory(DumpDirectory);
+            var file = Path.Combine(
+                DumpDirectory,
+                $"character-{Slug(name)}-{DateTimeOffset.Now:HHmmss}.html");
+            File.WriteAllText(file, html);
+            return file;
+        }
+        catch (IOException)
+        {
+            return string.Empty;
+        }
+    }
+
     private static string Slug(string text) =>
         new(text.Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray());
 
@@ -460,10 +478,17 @@ public sealed class PoeNinjaClient : IDisposable
                 return scraped;
             }
 
+            // what the page is made of, not just that it did not parse: scripts, payloads, and the markup
+            // around the words the items are actually labelled with
+            var shape = CharacterPageScraper.Shape(html);
+            var saved = DumpDirectory.Length > 0 ? SavePage(build.Name, html) : string.Empty;
+
             Log?.Invoke(
                 $"character {build.Name}: page {path} rendered {html.Length:N0} chars but no character model in " +
                 $"it ({CountIn(html, "clusterJewels")} clusterJewels keys, " +
-                $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels)");
+                $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels). Shape: " +
+                shape.Replace(Environment.NewLine, " | ") +
+                (saved.Length > 0 ? $" | page kept in {saved}" : string.Empty));
             return null;
         }
         catch (RateLimitedException)
