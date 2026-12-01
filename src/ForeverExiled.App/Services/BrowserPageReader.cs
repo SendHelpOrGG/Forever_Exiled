@@ -199,11 +199,12 @@ public sealed class BrowserPageReader : IPageReader
               const percent = row.querySelector('.filter-percentage');
               rows.push([index, row.getAttribute('data-filter-key'), percent ? percent.textContent.trim() : '']);
             }
+            // the nearest element that is actually taller than it shows, whatever its overflow says: the
+            // rails scroll, and a list whose overflow is pronounced hidden still answers scrollTop - the
+            // test for "can this scroll" is the content, not the style
             let box = list;
-            for (let up = 0; up < 6 && box; up++) {
-              const style = getComputedStyle(box);
-              if ((style.overflowY === 'auto' || style.overflowY === 'scroll')
-                  && box.scrollHeight > box.clientHeight + 8) { break; }
+            for (let up = 0; up < 12 && box; up++) {
+              if (box.scrollHeight > box.clientHeight + 8) { break; }
               box = box.parentElement;
             }
             if (!box || (box === list && list.scrollHeight <= list.clientHeight + 8)) {
@@ -258,10 +259,8 @@ public sealed class BrowserPageReader : IPageReader
               }
               for (const list of lists) {
                 let box = list;
-                for (let up = 0; up < 6 && box; up++) {
-                  const style = getComputedStyle(box);
-                  if ((style.overflowY === 'auto' || style.overflowY === 'scroll')
-                      && box.scrollHeight > box.clientHeight + 8) { break; }
+                for (let up = 0; up < 12 && box; up++) {
+                  if (box.scrollHeight > box.clientHeight + 8) { break; }
                   box = box.parentElement;
                 }
                 if (box) { box.scrollTop = 0; }
