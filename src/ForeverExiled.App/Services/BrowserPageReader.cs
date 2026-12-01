@@ -1,0 +1,140 @@
+using System.Text.Json;
+using ForeverExiled.Core.Net;
+
+namespace ForeverExiled.App.Services;
+
+/// <summary>
+/// Reads poe.ninja's pages in the app's own browser, and hands back the document it settled on.
+/// </summary>
+/// <remarks>
+/// The site refuses a script and serves a browser, and the difference is the engine - not the user
+/// agent, not the client hints, both of which are already sent by the HTTP client and both of which
+/// have been tried. So the page is loaded by a real one: a WebView2 on Windows, which is the same
+/// engine a tab is, and which also runs the script that builds the table after the document lands.
+///
+/// The view is attached by the frame once its handler exists; nothing here creates UI. Reads are
+/// serialised because one view is one tab, and two navigations on one tab is how a read returns the
+/// page before it.
+/// </remarks>
+public sealed class BrowserPageReader : IPageReader
+{
+    /// <summary>
+    /// The one reader. It is a static instance rather than a container registration because the view
+    /// it drives is built by a page, and a page cannot be asked for at composition time.
+    /// </summary>
+    public static BrowserPageReader Shared { get; } = new();
+
+    /// <summary>Case-insensitive by contract, so this file never depends on the default being one.</summary>
+    private static readonly JsonSerializerOptions UnquoteOptions = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>How long a navigation may take before the read gives up and says so.</summary>
+    private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(45);
+
+    /// <summary>How long the script gets to build the table after the document lands.</summary>
+    private static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(15);
+
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    private WebView? _view;
+
+    public bool IsReady => _view is not null;
+
+    /// <summary>Hands the reader the frame's hidden view. Called from the frame's constructor.</summary>
+    public void Attach(WebView view) => _view = view ?? throw new ArgumentNullException(nameof(view));
+
+    public async Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken)
+    {
+        if (_view is not { } view)
+        {
+            return string.Empty;
+        }
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var url = "https://poe.ninja/" + relativePath.TrimStart('/');
+            var landed = new TaskCompletionSource<WebNavigationResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            void OnNavigated(object? sender, WebNavigatedEventArgs args) => landed.TrySetResult(args.Result);
+
+            view.Navigated += OnNavigated;
+            try
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => view.Source = url).ConfigureAwait(false);
+
+                var result = await landed.Task
+                    .WaitAsync(NavigationTimeout, cancellationToken)
+                    .ConfigureAwait(false);
+                if (result != WebNavigationResult.Success)
+                {
+                    return string.Empty;
+                }
+
+                await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
+
+                var html = await MainThread.InvokeOnMainThreadAsync(
+                    () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
+
+                return Unquote(html);
+            }
+            finally
+            {
+                view.Navigated -= OnNavigated;
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Waits for the ladder to exist rather than for the load event: the table is built by the page's
+    /// own script, so the document is complete while it is still empty.
+    /// </summary>
+    private static async Task WaitForTableAsync(WebView view, CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + RenderTimeout;
+        while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
+        {
+            var rows = await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync("document.querySelectorAll('table tr').length")).ConfigureAwait(false);
+
+            if (int.TryParse(Unquote(rows), out var count) && count > 1)
+            {
+                return;
+            }
+
+            // not a poll for its own sake: the page renders when it renders, and asking again is the
+            // only way to know it did
+            await Task.Delay(400, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Undoes the JSON quoting the Windows handler puts around an evaluated value, so a document does
+    /// not come back wrapped in one escaped string literal.
+    /// </summary>
+    private static string Unquote(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        var text = value!;
+        if (text[0] != (char)34)
+        {
+            return text;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<string>(text, UnquoteOptions) ?? string.Empty;
+        }
+        catch (JsonException)
+        {
+            return text.Trim((char)34);
+        }
+    }
+}

@@ -3,6 +3,7 @@ using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
 using ForeverExiled.Core.Analysis;
+using ForeverExiled.App.Services;
 using ForeverExiled.Core.Net;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Storage;
@@ -59,6 +60,10 @@ public static class MauiProgram
             // knows them is the one behind the item card, so it is lent to the crawler from here
             sync.IsClusterNotable = NotableWeights.Knows;
             sync.CanonicalNotable = NotableWeights.Canonical;
+
+            // and the browser the pages are read in: poe.ninja refuses the HTTP client outright, and
+            // a page that renders for the reader has to be read by something that renders
+            sync.PageReader = BrowserPageReader.Shared;
             return sync;
         });
         builder.Services.AddSingleton<MetaAnalyzer>();

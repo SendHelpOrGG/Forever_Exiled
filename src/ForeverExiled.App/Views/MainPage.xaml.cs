@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ForeverExiled.App.Diagnostics;
+using ForeverExiled.App.Services;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
 using ForeverExiled.Core.Analysis;
@@ -39,6 +40,9 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+
+        // the reader needs a browser to read with, and the only one in the app is this frame's
+        BrowserPageReader.Shared.Attach(PageReaderView);
 
         // one painting per destination, all six loaded by the frame and never re-pointed
         _plates = new Dictionary<string, Image>(StringComparer.Ordinal)

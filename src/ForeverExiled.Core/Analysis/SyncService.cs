@@ -63,6 +63,13 @@ public sealed class SyncService
 
     public SnapshotStore Store => _store;
 
+    /// <summary>
+    /// The browser that reads the site's pages, when the app has one. Set by the frame; null in a
+    /// headless run, where the plain HTTP client is the only thing that can be asked and the page
+    /// routes answer it with a 403.
+    /// </summary>
+    public IPageReader? PageReader { get; set; }
+
     public Task<IndexState> GetLeaguesAsync(CancellationToken cancellationToken) =>
         _client.GetIndexStateAsync(cancellationToken);
 
@@ -145,6 +152,17 @@ public sealed class SyncService
             _client.Log?.Invoke($"ladder notables: {skill.Name} - the builds page came back empty");
         }
 
+        if (html.Length > 0)
+        {
+            // what a page that rendered actually contains, counted rather than described: a page with
+            // characters on it and no notables is a different problem from a page that never loaded,
+            // and both look like "0 notables" unless the read says which it was
+            _client.Log?.Invoke(
+                $"ladder notables: {skill.Name} page rendered {html.Length:N0} chars, " +
+                $"{CountOf(html, "/character/")} character links, " +
+                $"{CountOf(html, "Cluster")} cluster mentions, {CountOf(html, "Notable")} notable mentions");
+        }
+
         var page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
         _client.Log?.Invoke(
             $"ladder notables: {skill.Name} page: {page.Rows.Count} notables, " +
@@ -193,6 +211,11 @@ public sealed class SyncService
 
         // a page we cannot read is the only witness to why: keep it, and say where
         var saved = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}-page", html);
+        if (html.Length > 0)
+        {
+            _client.Log?.Invoke($"ladder notables: {skill.Name} rendered page saved to {saved}");
+        }
+
         _client.Log?.Invoke(
             $"ladder notables: {skill.Name} - no notable ranking in the page this app recognises." +
             $"{(saved.Length > 0 ? " Markup saved to " + saved : string.Empty)}" +
@@ -200,10 +223,43 @@ public sealed class SyncService
         return page;
     }
 
+    /// <summary>How many times a literal appears in a page, for a log line that has to be counted.</summary>
+    private static int CountOf(string text, string needle)
+    {
+        if (text.Length == 0 || needle.Length == 0)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        var at = 0;
+        while ((at = text.IndexOf(needle, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            count++;
+            at += needle.Length;
+        }
+
+        return count;
+    }
+
     private async Task<string> TryReadPageAsync(string path, SkillStat skill, CancellationToken cancellationToken)
     {
         try
         {
+            if (PageReader is { IsReady: true } reader)
+            {
+                var rendered = await reader.ReadAsync(path, cancellationToken).ConfigureAwait(false);
+
+                // the browser says nothing about why a page came back empty, and an empty page reads
+                // exactly like a parser that found nothing in a full one
+                if (rendered.Length == 0)
+                {
+                    _client.Log?.Invoke($"ladder notables: {skill.Name} page {path} did not render in the browser");
+                }
+
+                return rendered;
+            }
+
             return await _client.ReadPageAsync(path, cancellationToken).ConfigureAwait(false);
         }
         catch (RateLimitedException)
