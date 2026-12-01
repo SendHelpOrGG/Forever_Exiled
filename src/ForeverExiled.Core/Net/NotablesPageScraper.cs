@@ -389,6 +389,60 @@ public static class NotablesPageScraper
     /// share. Only the Passives section is looked at, because the item and main-skill rails use the
     /// same two attributes for populations that are not notables at all.
     /// </summary>
+    /// <summary>
+    /// Every row the passives section currently prints, unfiltered: the name and the share beside it,
+    /// exactly as the document holds them. This is the rail as the page handed it over, which is the only
+    /// thing that can settle whether a short list is the viewport's or this app's filtering.
+    /// </summary>
+    public static List<(string Name, string Percent)> RailNames(string html)
+    {
+        var rows = new List<(string, string)>();
+        var section = PassivesSection(html);
+        if (section.Length == 0)
+        {
+            return rows;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var at = 0;
+        while ((at = section.IndexOf("data-filter-key=", at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var open = section.IndexOf((char)34, at);
+            var close = open < 0 ? -1 : section.IndexOf((char)34, open + 1);
+            if (open < 0 || close < 0)
+            {
+                break;
+            }
+
+            var name = WebUtility.HtmlDecode(section[(open + 1)..close]).Trim();
+            var next = section.IndexOf("data-filter-key=", close, StringComparison.OrdinalIgnoreCase);
+            var span = next > close ? next : section.Length;
+            var row = section[close..span];
+            at = span;
+
+            if (name.Length == 0 || !seen.Add(name))
+            {
+                continue;
+            }
+
+            var percentAt = row.IndexOf("filter-percentage", StringComparison.OrdinalIgnoreCase);
+            var percent = string.Empty;
+            if (percentAt >= 0)
+            {
+                var digits = row.IndexOf((char)62, percentAt);
+                var end = digits < 0 ? -1 : row.IndexOf((char)60, digits + 1);
+                if (digits >= 0 && end > digits)
+                {
+                    percent = WebUtility.HtmlDecode(row[(digits + 1)..end]).Trim();
+                }
+            }
+
+            rows.Add((name, percent));
+        }
+
+        return rows;
+    }
+
     private static List<LadderNotable> ReadFilterRows(string html, int bench)
     {
         var rows = new List<LadderNotable>();

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ForeverExiled.Core.Formatting;
+using System.Text;
 using ForeverExiled.Core.Models;
 using ForeverExiled.Core.Net;
 
@@ -247,9 +248,15 @@ public sealed class SyncService
             page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
         }
 
+        // one small file per gem, every time: the rail as the page handed it over, the rows this app
+        // kept, and the rows it dropped with the reason. A screenshot can be argued with; a list of names
+        // beside their own percentages cannot - either it matches the page or the parse is wrong.
+        var railPath = _store.SaveDiagnosticText($"rail-{skill.Name}", RailReport(skill.Name, html, page));
+
         _client.Log?.Invoke(
             $"ladder notables: {skill.Name} page: {page.Rows.Count} notables, " +
-            $"bench {page.Bench}, {page.ClusterLinks.Count} cluster links");
+            $"bench {page.Bench}, {page.ClusterLinks.Count} cluster links; " +
+            (railPath.Length > 0 ? $"the rail as read is in {railPath}" : "the rail could not be saved"));
         Debug.WriteLine("[forever-exiled] ladder notables page report");
         Debug.WriteLine(page.Report);
 
@@ -302,6 +309,51 @@ public sealed class SyncService
             $"{(saved.Length > 0 ? " Markup saved to " + saved : string.Empty)}" +
             $" {page.Report.Replace(Environment.NewLine, " ")}");
         return new PageResult(page, characters);
+    }
+
+    /// <summary>
+    /// The passives rail in text: the page's own count, every row the document held with the share printed
+    /// beside it, the rows that survived the cluster-notable check, and the ones that did not. Written for
+    /// every gem so the numbers on the card can be checked against one file instead of a screenshot.
+    /// </summary>
+    private static string RailReport(string skillName, string html, NotablesPageScraper.PageRead page)
+    {
+        var report = new StringBuilder();
+        report.AppendLine($"gem: {skillName}");
+        report.AppendLine($"page states: {BuildsPageScraper.ReadTotal(html):N0} characters");
+        report.AppendLine($"bench read: {page.Bench:N0}");
+        report.AppendLine($"notables kept: {page.Rows.Count}");
+
+        var raw = NotablesPageScraper.RailNames(html);
+        report.AppendLine($"rows in the passives section: {raw.Count}");
+        report.AppendLine();
+        report.AppendLine("rows as the page printed them:");
+        foreach (var (name, percent) in raw)
+        {
+            report.AppendLine($"  {name} | {percent}");
+        }
+
+        report.AppendLine();
+        report.AppendLine("kept as cluster notables, with their share of the bench:");
+        foreach (var row in page.Rows)
+        {
+            var share = page.Bench > 0 ? row.Count * 100.0 / page.Bench : 0;
+            report.AppendLine($"  {row.Name} | {share:0.0}% | {row.Count:N0}");
+        }
+
+        report.AppendLine();
+        report.AppendLine("dropped, because the name is not a cluster notable:");
+        foreach (var (name, percent) in raw)
+        {
+            if (page.Rows.Any(kept => string.Equals(kept.Name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            report.AppendLine($"  {name} | {percent}");
+        }
+
+        return report.ToString();
     }
 
     /// <summary>One page read: what it yielded, and the builds it links to.</summary>
