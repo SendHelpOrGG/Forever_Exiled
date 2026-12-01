@@ -886,7 +886,8 @@ public sealed class SyncService
             $"sampling {skill.Name}: {refs.Count} builds on its page, {alreadyRead} already read, " +
             $"{page.Count} to open; first " +
             $"{string.Join(", ", page.Take(3).Select(build => $"{build.Name} ({DpsFormatter.Format(build.Dps)})"))}; " +
-            $"page states {BuildsPageScraper.ReadTotal(html):N0} characters");
+            $"{refs.Count(build => build.Dps <= 0)} of {refs.Count} rows carried no DPS reading, so the " +
+            $"rank is short by them; page states {BuildsPageScraper.ReadTotal(html):N0} characters");
 
         return page;
     }
