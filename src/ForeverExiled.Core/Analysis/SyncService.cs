@@ -524,9 +524,14 @@ public sealed class SyncService
             _client.Log?.Invoke(ladderWarning);
         }
 
+        // one row's own markup beside the rail: a figure that disagrees with the page is a question about
+        // that row's cells, and the cells answer it better than another screenshot
+        var rowSample = _store.SaveDiagnosticText("ladder-first-row", BuildsPageScraper.FirstRowHtml(html));
+
         _client.Log?.Invoke(
             $"ladder rail: {string.Join(", ", BuildsPageScraper.SkillRailNames(html).Take(24).Select(row =>
-                $"{row.Name} {(row.Percent.Length == 0 ? "no figure" : row.Percent + "%")}"))}");
+                $"{row.Name} {(row.Percent.Length == 0 ? "no figure" : row.Percent + "%")}"))}; " +
+            (rowSample.Length > 0 ? $"the first ladder row is in {rowSample}" : "the first row could not be saved"));
 
         var readable = counts
             .Select(c => new

@@ -385,13 +385,36 @@ public static partial class BuildsPageScraper
             .Where(token => token.Value.Length > 0)
             .ToList();
 
+        // The DPS is the figure in the cell that carries the gem icon. It used to be "the token before
+        // the icon", which is only the same thing when the figure and the icon share a cell - and when
+        // they do not, the token before the icon is the previous column, so the ladder was ranked by
+        // effective hit points and read 235K where the page prints 426M.
         double dps = 0;
         if (gemIndex >= 0)
         {
-            var before = tokens.LastOrDefault(token => token.Index < gemIndex);
-            if (before is not null)
+            var cellStart = rowHtml.LastIndexOf("</td>", Math.Max(0, gemIndex - 1), StringComparison.OrdinalIgnoreCase);
+            var cellEnd = rowHtml.IndexOf("</td>", gemIndex, StringComparison.OrdinalIgnoreCase);
+            var cell = cellStart < 0
+                ? rowHtml[..(cellEnd < 0 ? rowHtml.Length : cellEnd)]
+                : rowHtml[(cellStart + 5)..(cellEnd < 0 ? rowHtml.Length : cellEnd)];
+
+            var inCell = TextToken().Matches(cell)
+                .Select(match => match.Groups["value"].Value.Trim())
+                .Where(value => value.Length > 0)
+                .ToList();
+
+            // the figure sits beside the icon in its own cell; when the icon's cell holds no figure, the
+            // column before it is that row's number, which is the same reading the old anchor made
+            var figure = inCell.LastOrDefault(value => UnitSuffix().IsMatch(value) || char.IsDigit(value[0]));
+            if (figure is null && cellStart > 0)
             {
-                dps = DpsParser.Parse(before.Value);
+                var previous = tokens.LastOrDefault(token => token.Index < cellStart);
+                figure = previous?.Value;
+            }
+
+            if (figure is not null)
+            {
+                dps = DpsParser.Parse(figure);
             }
         }
 
@@ -541,6 +564,22 @@ public static partial class BuildsPageScraper
     /// <summary>A row's link to a character page, whole: the id after the account lives in the path.</summary>
     [GeneratedRegex(@"href=""(?<path>[^""]*?/character/[^""#?]*)""", RegexOptions.IgnoreCase)]
     private static partial Regex CharacterHref();
+
+    /// <summary>
+    /// The first ladder row's own markup. A figure that does not match the page is a question about one
+    /// row's cells, and a few hundred characters of that row answer it without a screenshot.
+    /// </summary>
+    public static string FirstRowHtml(string html, int length = 1800)
+    {
+        var link = CharacterLink().Match(html);
+        if (!link.Success)
+        {
+            return string.Empty;
+        }
+
+        var start = Math.Max(0, link.Index - 400);
+        return html[start..Math.Min(html.Length, start + length)];
+    }
 
     /// <summary>
     /// The builds a ladder page links to, in the order the page prints them. The page is served in the

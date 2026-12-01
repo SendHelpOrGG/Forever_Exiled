@@ -137,6 +137,8 @@ public sealed class BrowserPageReader : IPageReader
         var seen = new Dictionary<int, Dictionary<string, string>>();
         var lists = 0;
         var steps = 0;
+        var stalled = 0;
+        var before = 0;
 
         for (var step = 0; step < 18; step++)
         {
@@ -158,7 +160,13 @@ public sealed class BrowserPageReader : IPageReader
 
             steps++;
 
-            if (moved == 0)
+            // the walk ends when the page stops handing over new rows, not when a scroll position
+            // changes: a list that scrolls by wheel, or not at all, still says whether it has more
+            var now = seen.Sum(pair => pair.Value.Count);
+            stalled = now == before ? stalled + 1 : 0;
+            before = now;
+
+            if (stalled >= 2 || moved == 0 && stalled >= 1)
             {
                 break;
             }
@@ -198,7 +206,13 @@ public sealed class BrowserPageReader : IPageReader
                   && box.scrollHeight > box.clientHeight + 8) { break; }
               box = box.parentElement;
             }
-            if (!box || box === list && list.scrollHeight <= list.clientHeight + 8) { return; }
+            if (!box || (box === list && list.scrollHeight <= list.clientHeight + 8)) {
+              // a list that cannot be scrolled by its own offset may still answer a wheel: the rails are
+              // desktop lists, and this is what a reader's own wheel does to them
+              list.dispatchEvent(new WheelEvent('wheel', { deltaY: 600, bubbles: true }));
+              moved++;
+              return;
+            }
             const before = box.scrollTop;
             box.scrollTop = Math.min(box.scrollHeight, before + Math.max(140, box.clientHeight - 30));
             box.dispatchEvent(new Event('scroll', { bubbles: true }));
@@ -213,7 +227,7 @@ public sealed class BrowserPageReader : IPageReader
     {
         var literal = JsonSerializer.Serialize(rows);
         return $$"""
-            (() => {
+            (() => { try {
               const data = JSON.parse({{literal}});
               const lists = [...document.querySelectorAll('[data-filter-list]')];
               let added = 0;
@@ -253,6 +267,7 @@ public sealed class BrowserPageReader : IPageReader
                 if (box) { box.scrollTop = 0; }
               }
               return String(added);
+              } catch (error) { return 'error: ' + error.message; }
             })()
             """;
     }
