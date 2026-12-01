@@ -237,10 +237,18 @@ public sealed class SyncService
                 $"{CountOf(html, "Cluster")} cluster mentions, {CountOf(html, "Notable")} notable mentions");
         }
 
-        var page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
+        // the rail's own panel first: PASSIVES with the Cluster selector is the ranking, printed with
+        // the page's own build count beside it. The word scan stays as the fallback for a page whose
+        // rail is spelled differently.
+        var page = NotablesPageScraper.ReadPassives(html, IsClusterNotable, CanonicalNotable);
+        if (page.Rows.Count < PageRowFloor)
+        {
+            page = NotablesPageScraper.Read(html, IsClusterNotable, CanonicalNotable, skill.BuildCount);
+        }
+
         _client.Log?.Invoke(
             $"ladder notables: {skill.Name} page: {page.Rows.Count} notables, " +
-            $"bench {(page.Bench > 0 ? page.Bench : skill.BuildCount)}, {page.ClusterLinks.Count} cluster links");
+            $"bench {page.Bench}, {page.ClusterLinks.Count} cluster links");
         Debug.WriteLine("[forever-exiled] ladder notables page report");
         Debug.WriteLine(page.Report);
 

@@ -254,6 +254,130 @@ public static class NotablesPageScraper
 
         return builder.ToString();
     }
+    /// <summary>The page's own count of the builds it is showing: "Found 5,834 characters."</summary>
+    private static readonly Regex FoundPattern =
+        new(@"Found[\s\u00a0]+([0-9][0-9,\s]*?)[\s\u00a0]*characters", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// The notable ranking the builds page prints down its left rail: a PASSIVES block with a
+    /// "Cluster" selector in it, one name and one percentage per row, and an ANOINTED PASSIVES block
+    /// underneath that is a different population and must not be read as one of them.
+    /// </summary>
+    public static PageRead ReadPassives(
+        string html,
+        Func<string, bool>? isKnown,
+        Func<string, string?>? canonical)
+    {
+        if (string.IsNullOrWhiteSpace(html) || isKnown is null)
+        {
+            return Empty;
+        }
+
+        var text = PlainText(html);
+        var bench = 0;
+        var found = FoundPattern.Match(text);
+        if (found.Success && int.TryParse(Replace(found.Groups[1].Value), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) && parsed > 1)
+        {
+            bench = parsed;
+        }
+
+        var window = PassivesWindow(text);
+        if (window.Length == 0)
+        {
+            return new PageRead(Array.Empty<LadderNotable>(), bench, Array.Empty<string>(), "passives: no PASSIVES block on the page");
+        }
+
+        var words = WordPattern.Matches(window);
+        var best = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var rowsRead = 0;
+
+        for (var index = 0; index < words.Count; index++)
+        {
+            for (var length = Math.Min(5, words.Count - index); length >= 1; length--)
+            {
+                var candidate = Join(words, index, length);
+                if (!isKnown(candidate))
+                {
+                    continue;
+                }
+
+                var after = words[index + length - 1].Index + words[index + length - 1].Length;
+                var tail = window[after..Math.Min(window.Length, after + 60)];
+                var percent = PercentPattern.Match(tail);
+                if (!percent.Success
+                    || !double.TryParse(percent.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var share)
+                    || share <= 0
+                    || share > 100
+                    || bench <= 0)
+                {
+                    continue;
+                }
+
+                var count = (int)Math.Round(share / 100.0 * bench);
+                if (count <= 0 || count >= bench)
+                {
+                    // 100% of the ladder is the page's denominator being read back, not a tally
+                    index += length - 1;
+                    break;
+                }
+
+                rowsRead++;
+                var label = canonical?.Invoke(candidate) ?? candidate;
+                if (!best.TryGetValue(label, out var known) || count > known)
+                {
+                    best[label] = count;
+                }
+
+                index += length - 1;
+                break;
+            }
+        }
+
+        var rows = best
+            .Select(pair => new LadderNotable { Name = pair.Key, Count = pair.Value })
+            .OrderByDescending(row => row.Count)
+            .ThenBy(row => row.Name, StringComparer.Ordinal)
+            .ToList();
+
+        var report = new StringBuilder();
+        report.AppendLine($"passives: bench {bench:N0}, {rowsRead} rows with a share, {rows.Count} named");
+        foreach (var row in rows.Take(5))
+        {
+            report.AppendLine($"  {row.Name}: {row.Count}");
+        }
+
+        return new PageRead(rows, bench, Array.Empty<string>(), report.ToString());
+    }
+
+    /// <summary>
+    /// The text between the PASSIVES heading and the block that follows it. Bounded because the rest
+    /// of the rail - anointed passives, items, main skills - prints percentages of its own, and a
+    /// window that ran on would credit the notables with somebody else's shares.
+    /// </summary>
+    private static string PassivesWindow(string text)
+    {
+        var start = text.IndexOf("PASSIVES", StringComparison.OrdinalIgnoreCase);
+        if (start < 0)
+        {
+            return string.Empty;
+        }
+
+        var end = text.Length;
+        foreach (var stop in new[] { "ANOINTED PASSIVES", "ITEMS", "MAIN SKILLS" })
+        {
+            var at = text.IndexOf(stop, start + 8, StringComparison.OrdinalIgnoreCase);
+            if (at > start && at < end)
+            {
+                end = at;
+            }
+        }
+
+        // the block is a rail: a few hundred characters is a full panel, and a page whose headings
+        // never repeat would otherwise hand the whole document to the scan
+        end = Math.Min(end, start + 4000);
+        return text[start..end];
+    }
+
     /// <summary>The character pages a ladder page links to, in the order it lists them.</summary>
     public static IReadOnlyList<string> CharacterLinks(string html)
     {
