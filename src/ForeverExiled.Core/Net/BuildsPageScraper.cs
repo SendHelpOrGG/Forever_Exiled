@@ -348,6 +348,10 @@ public static partial class BuildsPageScraper
             return builds;
         }
 
+        // the column the page calls DPS, counted off its own header: the cells are not in a fixed order
+        // across pages, and guessing a position is how a ranking ends up sorted by hit points
+        var dpsColumn = DpsColumn(html);
+
         var links = CharacterLink().Matches(html);
         for (var index = 0; index < links.Count; index++)
         {
@@ -362,7 +366,7 @@ public static partial class BuildsPageScraper
                 continue;
             }
 
-            var build = ParseRow(html[start..end], link, skillFallback);
+            var build = ParseRow(html[start..end], link, skillFallback, dpsColumn);
             if (build is not null)
             {
                 builds.Add(build);
@@ -374,7 +378,111 @@ public static partial class BuildsPageScraper
             .ToList();
     }
 
-    private static BuildRef? ParseRow(string rowHtml, Match link, string? skillFallback)
+    /// <summary>The column the page's own header calls DPS, or -1 when the header cannot be read.</summary>
+    private static int DpsColumn(string html)
+    {
+        var open = html.IndexOf("<thead", StringComparison.OrdinalIgnoreCase);
+        var close = open < 0 ? -1 : html.IndexOf("</thead", open, StringComparison.OrdinalIgnoreCase);
+        if (open < 0 || close < 0)
+        {
+            return -1;
+        }
+
+        var header = html[open..close];
+        var cells = Cells(header);
+        for (var index = 0; index < cells.Count; index++)
+        {
+            var text = Clean(cells[index]);
+            if (text.StartsWith("DPS", StringComparison.OrdinalIgnoreCase)
+                || text.EndsWith("DPS", StringComparison.OrdinalIgnoreCase))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>The row's cells, in order, as markup.</summary>
+    private static List<string> Cells(string html)
+    {
+        var cells = new List<string>();
+        var at = 0;
+        while (true)
+        {
+            var open = html.IndexOf("<td", at, StringComparison.OrdinalIgnoreCase);
+            if (open < 0)
+            {
+                break;
+            }
+
+            var head = html.IndexOf('>', open);
+            var close = head < 0 ? -1 : html.IndexOf("</td", head, StringComparison.OrdinalIgnoreCase);
+            if (head < 0 || close < 0)
+            {
+                break;
+            }
+
+            cells.Add(html[(head + 1)..close]);
+            at = close;
+        }
+
+        return cells;
+    }
+
+    /// <summary>The figure printed in one cell, as a number. Zero when the cell carries none.</summary>
+    private static double DpsFromCell(string cell)
+    {
+        var last = 0.0;
+        foreach (Match match in TextToken().Matches(cell))
+        {
+            var value = match.Groups["value"].Value.Trim();
+            if (value.Length == 0)
+            {
+                continue;
+            }
+
+            var parsed = DpsParser.Parse(value);
+            if (parsed > 0)
+            {
+                last = parsed;
+            }
+        }
+
+        return last;
+    }
+
+    /// <summary>
+    /// The first ladder row's cells as text, one per line. A figure that disagrees with the page is a
+    /// question about which cell it came from, and this is the answer in five lines.
+    /// </summary>
+    public static string RowCells(string html)
+    {
+        var link = CharacterLink().Match(html);
+        if (!link.Success)
+        {
+            return string.Empty;
+        }
+
+        var start = link.Index + link.Length;
+        var end = Math.Min(html.Length, start + 1600);
+        var cells = Cells(html[start..end]);
+        if (cells.Count == 0)
+        {
+            return $"no <td> cells in the first row; markup begins: {Clean(html[start..Math.Min(end, start + 300)])}";
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine($"header says DPS is column {DpsColumn(html)} (0-based)");
+        for (var index = 0; index < cells.Count; index++)
+        {
+            builder.AppendLine($"  [{index}] {Clean(cells[index])}");
+        }
+
+        return builder.ToString();
+    }
+
+    private static BuildRef? ParseRow(string rowHtml, Match link, string? skillFallback, int dpsColumn)
     {
         // the gem icon sits at the end of the DPS cell, so the number just before it is the
         // DPS - the life / ES / EHP cells also carry "8.6k" style values and come first
@@ -389,8 +497,14 @@ public static partial class BuildsPageScraper
         // the icon", which is only the same thing when the figure and the icon share a cell - and when
         // they do not, the token before the icon is the previous column, so the ladder was ranked by
         // effective hit points and read 235K where the page prints 426M.
-        double dps = 0;
-        if (gemIndex >= 0)
+        // the header's own column first: that is the cell the page labels DPS, wherever it sits
+        var cells = Cells(rowHtml);
+        var fromHeader = dpsColumn >= 0 && dpsColumn < cells.Count
+            ? DpsFromCell(cells[dpsColumn])
+            : 0;
+
+        double dps = fromHeader;
+        if (dps <= 0 && gemIndex >= 0)
         {
             var cellStart = rowHtml.LastIndexOf("</td>", Math.Max(0, gemIndex - 1), StringComparison.OrdinalIgnoreCase);
             var cellEnd = rowHtml.IndexOf("</td>", gemIndex, StringComparison.OrdinalIgnoreCase);

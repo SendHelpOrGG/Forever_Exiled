@@ -526,7 +526,11 @@ public sealed class SyncService
 
         // one row's own markup beside the rail: a figure that disagrees with the page is a question about
         // that row's cells, and the cells answer it better than another screenshot
-        var rowSample = _store.SaveDiagnosticText("ladder-first-row", BuildsPageScraper.FirstRowHtml(html));
+        var cells = BuildsPageScraper.RowCells(html);
+        var rowSample = _store.SaveDiagnosticText("ladder-first-row", cells);
+        _client.Log?.Invoke(
+            $"ladder row: {(cells.Length > 600 ? cells[..600] + "…" : cells).Replace(Environment.NewLine, " | ")}");
+
 
         _client.Log?.Invoke(
             $"ladder rail: {string.Join(", ", BuildsPageScraper.SkillRailNames(html).Take(24).Select(row =>
