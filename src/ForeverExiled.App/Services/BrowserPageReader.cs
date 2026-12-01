@@ -400,8 +400,7 @@ public sealed class BrowserPageReader : IPageReader
             ...document.querySelectorAll('[role="tooltip"], [data-radix-popper-content-wrapper], [data-tooltip-content], .tooltip')
           ];
           const shown = boxes.filter(box => box.getBoundingClientRect().height > 0);
-          const text = shown.map(box => box.innerText).join('
-').trim();
+          const text = shown.map(box => box.innerText).join(String.fromCharCode(10)).trim();
           return text;
         })()
         """;
