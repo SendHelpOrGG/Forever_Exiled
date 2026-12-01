@@ -22,6 +22,19 @@
 
     <Grid RowDefinitions="64,*,30">
 
+        <!--
+            The browser the page reads happen in: poe.ninja serves a rendered tab and 403s a script, so
+            the builds page is loaded by an engine and the document taken from it.
+
+            It is the first child - behind the plate, behind every control - because a WebView on top of
+            a window swallows the taps meant for what is underneath, and a Sync button that never fires
+            is exactly what that looks like. It has a real viewport rather than a pixel, because a site
+            laid out for a reader collapses its side rails at one, and one of those rails is the only
+            place the ranking is written down.
+        -->
+        <WebView x:Name="PageReaderView" Grid.Row="0" Grid.RowSpan="3" ZIndex="0"
+                 Opacity="0"
+                 HorizontalOptions="Fill" VerticalOptions="Fill" />
         <!-- ============================== the plate ============================== -->
         <Grid Grid.Row="0" Grid.RowSpan="3" InputTransparent="True">
             <!-- One painting per destination, all six loaded once and never re-pointed, exactly as
@@ -242,17 +255,6 @@
                 IsVisible="{Binding IsItemCardVisible}">
             <controls:ClusterJewelCard x:Name="JewelCardView" Card="{Binding ItemCard}" />
         </Border>
-
-        <!--
-            The browser the page reads happen in. poe.ninja serves a rendered tab and 403s a script,
-            so the builds page is loaded here and the document taken from it. It is one pixel and
-            never seen; it cannot be IsVisible="False", because a view that is not laid out has no
-            browser behind it to navigate.
-        -->
-        <WebView x:Name="PageReaderView" Grid.Row="0" Grid.RowSpan="3" ZIndex="300"
-                 Opacity="0" InputTransparent="True"
-                 WidthRequest="1400" HeightRequest="900"
-                 HorizontalOptions="Start" VerticalOptions="Start" />
     </Grid>
 
 </ContentPage>

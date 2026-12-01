@@ -62,9 +62,20 @@ public sealed class BrowserPageReader : IPageReader
             {
                 await MainThread.InvokeOnMainThreadAsync(() => view.Source = url).ConfigureAwait(false);
 
-                var result = await landed.Task
-                    .WaitAsync(NavigationTimeout, cancellationToken)
-                    .ConfigureAwait(false);
+                WebNavigationResult result;
+                try
+                {
+                    result = await landed.Task
+                        .WaitAsync(NavigationTimeout, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (TimeoutException)
+                {
+                    // a page that never lands is empty, not fatal: the caller reports what it read and
+                    // a sync of thirty skills must not die because one navigation hung
+                    return string.Empty;
+                }
+
                 if (result != WebNavigationResult.Success)
                 {
                     return string.Empty;

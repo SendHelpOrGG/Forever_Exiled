@@ -349,7 +349,7 @@ public sealed class SyncService
         {
             throw;
         }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or TimeoutException)
         {
             _client.Log?.Invoke($"ladder notables: {skill.Name} page {path} failed - {ex.Message}");
             return string.Empty;

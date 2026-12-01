@@ -590,6 +590,10 @@ public partial class MainViewModel : ObservableObject
         BeginBusy("SYNCING LADDER", "Contacting poe.ninja…");
         ClearError();
 
+        // the button and the work are different things, and a run that never starts reads exactly like
+        // one that fails instantly: this line is the difference
+        _store.AppendLog("census", $"sync: pressed, league {_settings.LeagueUrl}");
+
         var progress = new Progress<SyncProgress>(OnSyncProgress);
 
         try
@@ -651,10 +655,12 @@ public partial class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            _store.AppendLog("census", "sync: cancelled");
             StatusMessage = "Sync cancelled. Whatever was sampled is saved.";
         }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or TimeoutException or JsonException or InvalidOperationException)
         {
+            _store.AppendLog("census", $"sync: failed - {ex.GetType().Name}: {ex.Message}");
             ReportError("Sync failed", ex);
         }
         finally
