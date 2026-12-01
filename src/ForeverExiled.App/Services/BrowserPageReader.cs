@@ -227,7 +227,9 @@ public sealed class BrowserPageReader : IPageReader
         var text = value!;
         if (text[0] != (char)34)
         {
-            return text;
+            // not a JSON string literal, but possibly still escaped: the Windows handler hands back
+            // \u003C for every '<' on some pages, and an escaped document parses as nothing at all
+            return Unescape(text);
         }
 
         try
