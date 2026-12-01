@@ -15,11 +15,11 @@ public sealed class MetaAnalyzer
 
         var minimum = minPopularityPercent ?? snapshot.MinPopularityPercent;
 
-        // the same half point the sync uses: a gem's share is rebuilt from a rounded count, so one the
-        // page prints at exactly the floor is stored a hair under it, and a strict comparison here drops
-        // the 1% gems the 1% setting asked for
+        // the same slack the sync uses: a gem's share is rebuilt from a rounded count, so one the page
+        // prints at exactly the floor is stored a hair under it, and a strict comparison here drops the
+        // 1% gems the 1% setting asked for
         var skills = snapshot.Skills
-            .Where(s => s.PopularityPercent + 0.5 >= minimum)
+            .Where(s => s.PopularityPercent + 0.05 >= minimum)
             .OrderByDescending(s => s.AverageDps)
             .ThenByDescending(s => s.BuildCount)
             .ToList();

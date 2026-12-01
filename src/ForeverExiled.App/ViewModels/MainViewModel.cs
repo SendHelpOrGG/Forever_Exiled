@@ -618,7 +618,7 @@ public partial class MainViewModel : ObservableObject
 
             StatusMessage = _snapshot.HasLadderWarning
                 ? _snapshot.LadderWarning
-                : $"{_snapshot.Skills.Count} skills above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, sorted by peak DPS.";
+                : $"{_snapshot.Skills.Count} skills graded, from the {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity floor up, sorted by popularity.";
 
             // the ladder is only half the data, and asking for a second click to fetch the
             // other half is a design mistake: sync means sync

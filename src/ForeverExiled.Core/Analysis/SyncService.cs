@@ -472,7 +472,7 @@ public sealed class SyncService
             _client.Log?.Invoke(ladderWarning);
         }
 
-        var candidates = counts
+        var readable = counts
             .Select(c => new
             {
                 c.Name,
@@ -480,11 +480,23 @@ public sealed class SyncService
                 Share = totalBuilds > 0 ? c.Count * 100.0 / totalBuilds : 0,
             })
             // the share is rebuilt from a rounded count, so a gem the page prints at exactly the floor
-            // arrives a hair under it; half a point of slack keeps the floor inclusive of itself
-            .Where(c => c.Share + 0.5 >= settings.MinPopularityPercent && c.Name.Length > 0)
+            // arrives a hair under it; a twentieth of a point absorbs that rounding and nothing else,
+            // where half a point also let every gem printed at half the floor through
+            .Where(c => c.Share + 0.05 >= settings.MinPopularityPercent && c.Name.Length > 0)
             .OrderByDescending(c => c.Count)
-            .Take(Math.Max(1, settings.MaxSkills))
             .ToList();
+
+        // how many the floor actually admitted, before any cap: a list that stops at a round number is
+        // the cap talking, and a window that only says "12 skills above 1%" cannot be read any other way
+        var aboveFloor = readable.Count;
+
+        var candidates = readable.Take(Math.Max(1, settings.MaxSkills)).Where(c => c.Name.Length > 0).ToList();
+
+        _client.Log?.Invoke(
+            $"ladder: {counts.Count} gems on the league page, {aboveFloor} at or above " +
+            $"{DpsFormatter.Percent(settings.MinPopularityPercent)} popularity, " +
+            $"{candidates.Count} kept (MaxSkills {settings.MaxSkills}); " +
+            $"top: {string.Join(", ", candidates.Take(3).Select(c => $"{c.Name} {c.Share:0.0}%"))}");
 
         if (candidates.Count == 0)
         {
@@ -781,18 +793,14 @@ public sealed class SyncService
             {
                 _client.Log?.Invoke($"character {target.Name}: {ex.Message}");
 
+                // a build that cannot be read is skipped, not fatal: stopping on the third one is how a
+                // run of twelve builds ended at a quarter of its bar and moved to the next gem with
+                // nothing said about the nine it never tried
                 failedInARow++;
-                if (failedInARow >= 3 && added == 0)
+                if (failedInARow == 3)
                 {
-                    // every contract for this endpoint is failing: stop before the rate
-                    // limit punishes the app for requests that cannot succeed anyway
-                    LastSamplingError = ex.Message;
-                    progress?.Report(new SyncProgress(
-                        "Sampling",
-                        $"{skillName}: character sheets unreadable ({ex.Message})",
-                        targets.Count,
-                        targets.Count));
-                    return document;
+                    _client.Log?.Invoke(
+                        $"{skillName}: {failedInARow} builds in a row could not be read; carrying on with the rest");
                 }
             }
 
