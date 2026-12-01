@@ -627,10 +627,15 @@ public sealed class SyncService
                     ladderBuilds = passives.Bench;
                 }
 
+                // the names, not just the count: twelve notables means nothing on its own, twelve named
+                // notables with their shares can be checked against the rail the reader is looking at
+                var named = string.Join(", ", notables.Take(6).Select(row =>
+                    $"{row.Name} {(ladderBuilds > 0 ? row.Count * 100.0 / ladderBuilds : 0):0.0}%"));
+
                 _client.Log?.Invoke(
                     $"ladder notables: {candidate.Name} - {notables.Count} cluster notables on its passives " +
                     $"rail, each a share of the {ladderBuilds:N0} builds its page states" +
-                    $"{(notables.Count == 0 ? " (no passives rail in the page)" : string.Empty)}");
+                    $"{(notables.Count == 0 ? " (no passives rail in the page)" : ": " + named)}");
             }
 
             foreach (var row in skillRows)
