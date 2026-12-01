@@ -145,7 +145,10 @@ public static class NotablesPageScraper
                 }
             }
 
-            if (count == 0)
+            // a figure equal to the bench is the page's own denominator ("1,923 builds") being read
+            // back as a notable's count, or a 100% that no ranking prints - either way it is the
+            // number this pass exists to avoid inventing, so it is dropped rather than shown
+            if (count == 0 || (effective > 0 && count >= effective))
             {
                 continue;
             }

@@ -109,9 +109,11 @@ public sealed class SyncService
         var page = await ReadPageNotablesAsync(skill, league, cancellationToken).ConfigureAwait(false);
         if (page.Rows.Count >= PageRowFloor)
         {
-            var bench = page.Bench > 0 ? page.Bench : skill.BuildCount;
+            // the page's own count and nothing else: the gem's build count from the snapshot belongs to
+            // a ladder the site has already replaced, and dividing a live count by it is how a card
+            // ends up saying 100% of 1,923 when it read ten builds
             skill.LadderNotables = page.Rows.ToList();
-            skill.LadderBuilds = bench > 0 ? bench : page.Rows.Sum(row => row.Count);
+            skill.LadderBuilds = page.Bench;
             skill.LadderVersion = LivePageVersion;
             _client.Log?.Invoke(
                 $"ladder notables: {skill.Name} page gives {page.Rows.Count} notables over " +
@@ -142,16 +144,8 @@ public sealed class SyncService
         slug = slug.Contains('/') ? slug[(slug.LastIndexOf('/') + 1)..] : slug;
 
         var path = BuildsPageScraper.PagePath(slug, skill.Name);
-        _client.Log?.Invoke($"ladder notables: {skill.Name} - the table should be on {path}");
 
         var html = await TryReadPageAsync(path, skill, cancellationToken).ConfigureAwait(false);
-        if (html.Length == 0)
-        {
-            // say it: an empty page used to return here in silence, which read exactly like the page
-            // reader not existing at all
-            _client.Log?.Invoke($"ladder notables: {skill.Name} - the builds page came back empty");
-        }
-
         if (html.Length > 0)
         {
             // what a page that rendered actually contains, counted rather than described: a page with
@@ -211,10 +205,6 @@ public sealed class SyncService
 
         // a page we cannot read is the only witness to why: keep it, and say where
         var saved = _store.SaveDiagnosticText($"ladder-notables-{skill.Name}-page", html);
-        if (html.Length > 0)
-        {
-            _client.Log?.Invoke($"ladder notables: {skill.Name} rendered page saved to {saved}");
-        }
 
         _client.Log?.Invoke(
             $"ladder notables: {skill.Name} - no notable ranking in the page this app recognises." +

@@ -244,7 +244,13 @@ public sealed partial class SkillCardItem : ObservableObject
 
     public string PopText => DpsFormatter.Percent(Stat.PopularityPercent);
 
-    public string BuildsText => DpsFormatter.Count(Stat.BuildCount) + " builds";
+    /// <summary>
+    /// The gem's ladder count, from the page when the page has been read for it. The snapshot's own
+    /// count belongs to a ladder the site has already replaced, and quoting it in the header beside a
+    /// card that quotes the page is two numbers for one thing.
+    /// </summary>
+    public string BuildsText =>
+        DpsFormatter.Count(Stat.LadderBuilds > 0 ? Stat.LadderBuilds : Stat.BuildCount) + " builds";
 
     public string ClassText { get; }
 

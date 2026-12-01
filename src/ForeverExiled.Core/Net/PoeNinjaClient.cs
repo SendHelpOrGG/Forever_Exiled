@@ -120,7 +120,13 @@ public sealed class PoeNinjaClient : IDisposable
             $"{index.Snapshots.Count} snapshot versions, {index.BuildLeagues.Count} build leagues " +
             $"({index.BuildLeagues.Count(league => league.Version.Length > 0)} with a version), " +
             $"{index.EconomyLeagues.Count} economy leagues";
-        Log?.Invoke("catalogue: " + LastCatalogueSummary);
+        // said only when the catalogue came back unusable: a successful read is the normal case, and
+        // a line about it pushed the page read off the top of the log every run
+        if (index.BuildLeagues.Count == 0)
+        {
+            Log?.Invoke("catalogue: " + LastCatalogueSummary);
+        }
+
         return index;
     }
 
