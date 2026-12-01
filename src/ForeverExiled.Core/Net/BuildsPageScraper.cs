@@ -38,6 +38,161 @@ public static partial class BuildsPageScraper
     }
 
     /// <summary>
+    /// How many characters the page says it found: "Found 5,834 characters." above the table. This is
+    /// the site's own count of the population, and the only denominator any share on the page means.
+    /// </summary>
+    public static int ReadTotal(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return 0;
+        }
+
+        var match = FoundPattern().Match(Loose(html));
+        return match.Success
+               && int.TryParse(match.Groups[1].Value.Replace(",", string.Empty), out var total)
+               && total > 1
+            ? total
+            : 0;
+    }
+
+    /// <summary>
+    /// The main skills the page counts, with the builds behind each: the rail prints a share of the
+    /// found characters per gem, and a share times that count is a count. Read from the markup the rail
+    /// is built with - a data-filter-key naming the gem and a filter-percentage carrying its share -
+    /// inside the Main Skills section only.
+    /// </summary>
+    public static List<(string Name, int Count)> ReadSkills(string html, int total)
+    {
+        var skills = new List<(string Name, int Count)>();
+        if (string.IsNullOrWhiteSpace(html) || total <= 0)
+        {
+            return skills;
+        }
+
+        var section = Section(html, "Main Skills", "Ascendancy");
+        if (section.Length == 0)
+        {
+            return skills;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var at = 0;
+        while ((at = section.IndexOf("data-filter-key=", at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var open = section.IndexOf((char)34, at);
+            var close = open < 0 ? -1 : section.IndexOf((char)34, open + 1);
+            if (open < 0 || close < 0)
+            {
+                break;
+            }
+
+            var name = System.Net.WebUtility.HtmlDecode(section[(open + 1)..close]).Trim();
+            var next = section.IndexOf("data-filter-key=", close, StringComparison.OrdinalIgnoreCase);
+            var span = next > close ? next : section.Length;
+            var row = section[close..span];
+            at = span;
+
+            if (name.Length == 0 || !seen.Add(name))
+            {
+                continue;
+            }
+
+            var percentAt = row.IndexOf("filter-percentage", StringComparison.OrdinalIgnoreCase);
+            if (percentAt < 0)
+            {
+                continue;
+            }
+
+            var digits = row.IndexOf((char)62, percentAt);
+            var value = new System.Text.StringBuilder();
+            for (var index = digits + 1; index >= 1 && index < row.Length; index++)
+            {
+                var character = row[index];
+                if (char.IsDigit(character) || character == '.')
+                {
+                    value.Append(character);
+                }
+                else if (value.Length > 0)
+                {
+                    break;
+                }
+            }
+
+            if (value.Length == 0
+                || !double.TryParse(
+                    value.ToString(),
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var share)
+                || share <= 0)
+            {
+                continue;
+            }
+
+            var count = (int)Math.Round(share / 100.0 * total);
+            if (count > 0)
+            {
+                skills.Add((name, count));
+            }
+        }
+
+        return skills;
+    }
+
+    /// <summary>One rail of the page, bounded by the heading that follows it.</summary>
+    private static string Section(string html, string heading, string next)
+    {
+        var start = html.IndexOf(">" + heading + "<", StringComparison.OrdinalIgnoreCase);
+        if (start < 0)
+        {
+            start = html.IndexOf(heading, StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (start < 0)
+        {
+            return string.Empty;
+        }
+
+        var end = html.IndexOf(next, start + heading.Length, StringComparison.OrdinalIgnoreCase);
+        if (end < 0)
+        {
+            end = Math.Min(html.Length, start + 200_000);
+        }
+
+        return html[start..end];
+    }
+
+    /// <summary>The page as words: tags become spaces, so a number wrapped in &lt;b&gt; still reads.</summary>
+    private static string Loose(string html)
+    {
+        var builder = new System.Text.StringBuilder(html.Length);
+        var inTag = false;
+        foreach (var character in html)
+        {
+            if (character == '<')
+            {
+                inTag = true;
+                builder.Append(' ');
+                continue;
+            }
+
+            if (character == '>')
+            {
+                inTag = false;
+                continue;
+            }
+
+            if (!inTag)
+            {
+                builder.Append(character);
+            }
+        }
+
+        return System.Net.WebUtility.HtmlDecode(builder.ToString());
+    }
+
+    /// <summary>
     /// The ladder rows in the page, highest DPS first. A row whose DPS cannot be identified is
     /// dropped rather than guessed: a list sorted on a wrong number is worse than a short one.
     /// </summary>
@@ -214,7 +369,10 @@ public static partial class BuildsPageScraper
 
     private sealed record Token(string Value, int Index);
 
-    [GeneratedRegex(@"/character/(?<account>[^/""#?]+)/(?<name>[^/""#?]+)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"Found[\s\u00a0]+([0-9][0-9,\s]*?)[\s\u00a0]*characters", RegexOptions.IgnoreCase)]
+    private static partial Regex FoundPattern();
+
+    [GeneratedRegex(@"/character/(?<account>[^/"":?#]+)/(?<name>[^/"":?#]+)", RegexOptions.IgnoreCase)]
     private static partial Regex CharacterLink();
 
     /// <summary>The visible text between two tags - one cell's worth of markup.</summary>

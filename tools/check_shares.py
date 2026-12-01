@@ -185,9 +185,11 @@ def main() -> int:
              "ranking has nowhere to read them from")
     if not (CORE / "Net" / "LadderNotables.cs").exists():
         fail("Net/LadderNotables.cs: nothing reads the passives bucket out of a search response")
-    if "LadderNotables = ladderNotables.Rows.ToList()" not in (
+    # the counts now come from the builds page's own passives rail, so the hand-off to the skill is
+    # the page read's rows rather than a search response's bucket
+    if "LadderNotables = notables" not in (
             CORE / "Analysis" / "SyncService.cs").read_text(encoding="utf-8"):
-        fail("Analysis/SyncService.cs: the crawler reads the bucket but never hands it to the skill")
+        fail("Analysis/SyncService.cs: the crawler reads the passives rail but never hands it to the skill")
     if "public SkillStat Stat { get; }" not in items:
         fail("ViewModels/DisplayItems.cs: SkillCardItem no longer exposes its SkillStat, so "
              "SelectedSkill?.Stat.LadderNotables has nothing to read")

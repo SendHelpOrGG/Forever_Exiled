@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
 using ForeverExiled.Core.Net;
 
@@ -356,6 +357,39 @@ public sealed class SyncService
         }
     }
 
+    /// <summary>The league slug the site puts in its own URLs.</summary>
+    private static string LeagueSlug(LeagueInfo league)
+    {
+        var slug = league.Url.Trim('/');
+        return slug.Contains('/') ? slug[(slug.LastIndexOf('/') + 1)..] : slug;
+    }
+
+    /// <summary>
+    /// The builds page for a league, or for one of its gems. Read by the browser when the app has one,
+    /// because the site answers a rendered tab and 403s an HTTP client outright.
+    /// </summary>
+    private async Task<string> ReadLadderPageAsync(
+        LeagueInfo league,
+        string? skill,
+        CancellationToken cancellationToken)
+    {
+        var path = BuildsPageScraper.PagePath(LeagueSlug(league), skill);
+
+        if (PageReader is { IsReady: true } reader)
+        {
+            var rendered = await reader.ReadAsync(path, cancellationToken).ConfigureAwait(false);
+            if (rendered.Length == 0)
+            {
+                _client.Log?.Invoke($"ladder page {path} did not render in the browser");
+            }
+
+            return rendered;
+        }
+
+        _client.Log?.Invoke($"ladder page {path}: no browser attached, asking over HTTP");
+        return await _client.ReadPageAsync(path, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Phase 1 - ladder + popularity + DPS grading.</summary>
     public async Task<SnapshotDocument> RefreshLadderAsync(
         LeagueInfo league,
@@ -366,106 +400,45 @@ public sealed class SyncService
         ArgumentNullException.ThrowIfNull(league);
         ArgumentNullException.ThrowIfNull(settings);
 
-        progress?.Report(new SyncProgress("Ladder", "Reading league aggregate", 0, 1));
+        progress?.Report(new SyncProgress("Ladder", "Reading the league page", 0, 1));
 
-        var first = await _client.SearchAsync(league, null, cancellationToken).ConfigureAwait(false);
-        var dictionaries = await _client.GetDictionariesAsync(first, cancellationToken).ConfigureAwait(false);
-        var unfilteredRows = SearchResponseParser.ExtractRows(first, dictionaries, _client.Log);
-
-        // poe.ninja answers the same call with the aggregate buckets only when the
-        // `overview` value it wants is not the one we sent, and the site's own pages use
-        // the league slug. Try that before concluding the ladder has no rows.
-        var overview = league.SnapshotName;
+        // The page, once, for the whole league: it prints every build it found, the skills those
+        // builds run and a page of the ladder itself. The API used to answer this and no longer does -
+        // its routes are addressed by a version hash the site stopped publishing, which is why the
+        // ladder went quiet with a 404 whose URL had two slashes in it.
+        var html = await ReadLadderPageAsync(league, null, cancellationToken).ConfigureAwait(false);
+        var rows = BuildsPageScraper.ParseBuilds(html);
+        var totalBuilds = BuildsPageScraper.ReadTotal(html);
+        var counts = BuildsPageScraper.ReadSkills(html, totalBuilds);
         var ladderWarning = string.Empty;
 
-        if (unfilteredRows.Count == 0 && first.Total > 0 &&
-            !string.Equals(league.SnapshotName, league.Url, StringComparison.OrdinalIgnoreCase))
+        if (rows.Count == 0)
         {
-            _client.Log?.Invoke(
-                $"no ladder rows for overview={league.SnapshotName}: {SearchResponseParser.Describe(first)}");
-
-            var retry = await _client.SearchAsync(league, null, cancellationToken, league.Url).ConfigureAwait(false);
-            var retryDictionaries = retry.DictionaryHashes.Count > 0
-                ? await _client.GetDictionariesAsync(retry, cancellationToken).ConfigureAwait(false)
-                : dictionaries;
-            var retryRows = SearchResponseParser.ExtractRows(retry, retryDictionaries, _client.Log);
-
-            if (retryRows.Count > 0)
-            {
-                _client.Log?.Invoke($"ladder rows arrived with overview={league.Url}");
-                overview = league.Url;
-                first = retry;
-                dictionaries = retryDictionaries;
-                unfilteredRows = retryRows;
-            }
-            else
-            {
-                ladderWarning =
-                    $"poe.ninja reported {first.Total:N0} builds but returned no ladder rows, " +
-                    $"so there are no per-build DPS values or characters to sample. " +
-                    $"Response: {SearchResponseParser.Describe(retry)}. " +
-                    "Run the capture tool with --diagnose to dump the payload.";
-            }
-        }
-        else if (unfilteredRows.Count == 0 && first.Total > 0)
-        {
-            ladderWarning =
-                $"poe.ninja reported {first.Total:N0} builds but returned no ladder rows, " +
-                $"so there are no per-build DPS values or characters to sample. " +
-                $"Response: {SearchResponseParser.Describe(first)}. " +
-                "Run the capture tool with --diagnose to dump the payload.";
-        }
-
-        if (unfilteredRows.Count == 0)
-        {
-            try
-            {
-                var scraped = await _client.ScrapeBuildsAsync(league, null, cancellationToken).ConfigureAwait(false);
-                if (scraped.Count > 0)
-                {
-                    unfilteredRows = scraped;
-                    ladderWarning = string.Empty;
-                    _client.Log?.Invoke($"ladder read from the league page ({scraped.Count} rows)");
-                }
-            }
-            catch (RateLimitedException)
-            {
-                throw;
-            }
-            catch (PoeDataException ex)
-            {
-                _client.Log?.Invoke($"builds page failed: {ex.Message}");
-            }
-        }
-
-        // the ordering the whole app leans on is the ladder's own DPS. Without it the
-        // sample is just the site's row order, and saying "top-DPS" would be a lie.
-        var rowsWithDps = unfilteredRows.Count(row => row.Dps > 0);
-        var dpsMissing = unfilteredRows.Count > 0 && rowsWithDps == 0;
-
-        if (dpsMissing)
-        {
-            var detail = $"no ladder row carried a DPS value ({unfilteredRows.Count} rows read), " +
-                         $"so builds are sampled in poe.ninja's order instead of by DPS. " +
-                         $"Response: {SearchResponseParser.Describe(first)}";
-            ladderWarning = ladderWarning.Length > 0 ? ladderWarning : detail;
-            _client.Log?.Invoke(detail);
-        }
-        else if (unfilteredRows.Count > 0)
-        {
-            _client.Log?.Invoke(
-                $"ladder rows: {unfilteredRows.Count}, with DPS: {rowsWithDps}, " +
-                $"highest {unfilteredRows.Max(r => r.Dps):N0} (sort=dps)");
-        }
-
-        if (ladderWarning.Length > 0)
-        {
+            ladderWarning = html.Length == 0
+                ? "the league page did not render, so there is no ladder to grade"
+                : $"the league page rendered ({html.Length:N0} chars) but carried no ladder rows this app recognises";
             _client.Log?.Invoke(ladderWarning);
         }
 
-        var totalBuilds = first.Total > 0 ? first.Total : unfilteredRows.Count;
+        _client.Log?.Invoke(
+            $"ladder page: {html.Length:N0} chars, {rows.Count} rows, {totalBuilds:N0} characters, " +
+            $"{counts.Count} skills");
 
-        var counts = ReadSkillCounts(first, dictionaries, unfilteredRows);
+        if (totalBuilds <= 0)
+        {
+            totalBuilds = rows.Count;
+        }
+
+        var rowsWithDps = rows.Count(row => row.Dps > 0);
+        if (rows.Count > 0 && rowsWithDps == 0)
+        {
+            ladderWarning = ladderWarning.Length > 0
+                ? ladderWarning
+                : $"no ladder row carried a DPS value ({rows.Count} rows read), so builds are sampled " +
+                  "in the site's order instead of by DPS";
+            _client.Log?.Invoke(ladderWarning);
+        }
+
         var candidates = counts
             .Select(c => new
             {
@@ -481,176 +454,63 @@ public sealed class SyncService
         if (candidates.Count == 0)
         {
             throw new PoeDataException(
-                "poe.ninja returned no skills above the popularity threshold. The snapshot format may have changed - try refreshing, or switch to another league.");
+                $"the league page printed no main skills above {DpsFormatter.Percent(settings.MinPopularityPercent)} " +
+                "popularity, so there is nothing to grade. Try another league, or sync again in a minute.");
         }
 
         var denominator = candidates.Count + 1;
         var skills = new List<SkillStat>(candidates.Count);
-
-        // a skill whose request failed or was rate limited has no builds and no DPS; staying
-        // quiet about that is how the rail ends up full of dashes with no explanation
-        var ungraded = new List<string>();
-        RateLimitedException? pause = null;
-
-        // Quick mode: one request already returned every ladder row poe.ninja is willing to
-        // hand over, so group those by skill instead of asking again per skill. Full mode
-        // spends a request per skill to see more of that skill's builds.
-        //
-        // Some deployments answer the unfiltered call with the aggregate buckets alone. Quick
-        // mode is then pointless - there is nothing to group - so fall back to per-skill
-        // requests rather than producing skills with no builds behind them.
-        var gradeEverySkill = settings.GradeEverySkill;
-
-        // One shared ladder page describes almost nothing: with sort=dps it holds the league's
-        // top builds, which belong to a handful of skills, so grouping it leaves twenty skills
-        // with no builds and no DPS. Quick mode therefore grades per skill as soon as the shared
-        // page fails to cover a quarter of them - a fast path, not a broken one.
-        if (!gradeEverySkill)
-        {
-            var covered = new HashSet<string>(
-                unfilteredRows.Select(row => row.MainSkill),
-                StringComparer.OrdinalIgnoreCase);
-
-            var blind = candidates.Count(candidate => !covered.Contains(candidate.Name));
-
-            if (unfilteredRows.Count == 0 || blind * 4 >= candidates.Count)
-            {
-                gradeEverySkill = true;
-                _client.Log?.Invoke(
-                    unfilteredRows.Count == 0
-                        ? "unfiltered search returned no rows: grading one request at a time"
-                        : $"one ladder page covered {candidates.Count - blind} of {candidates.Count} skills: " +
-                          "grading the rest one request at a time");
-            }
-        }
-
-        _client.Log?.Invoke(
-            $"grading {(gradeEverySkill ? "each skill from its own page" : "from the single ladder page")} " +
-            $"({candidates.Count} skills, {unfilteredRows.Count} ladder rows)");
-
-        if (!gradeEverySkill)
-        {
-            progress?.Report(new SyncProgress(
-                "Ladder",
-                $"Grouping {unfilteredRows.Count} ladder rows by skill",
-                1,
-                2));
-        }
-
-        // said once, not once per skill: the bucket's name is worth knowing when the site renames it,
-        // and twenty identical lines are not
-        var ladderSourceLogged = false;
 
         for (var index = 0; index < candidates.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var candidate = candidates[index];
-            if (gradeEverySkill)
-            {
-                progress?.Report(new SyncProgress(
-                    "Ladder",
-                    $"Grading {candidate.Name}",
-                    index + 1,
-                    denominator));
-            }
+            progress?.Report(new SyncProgress(
+                "Ladder",
+                $"Reading {candidate.Name}",
+                index + 1,
+                denominator));
 
-            var rows = unfilteredRows
+            var skillRows = rows
                 .Where(r => string.Equals(r.MainSkill, candidate.Name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             var buildCount = candidate.Count;
-            var ladderNotables = LadderNotableIndex.Empty;
+            var notables = new List<LadderNotable>();
             var ladderBuilds = 0;
 
-            // The search API is the ladder: its per-skill responses carry a column named after
-            // the skill ("dps-Righteous Fire.total"), which is the number the site's own table
-            // shows once a skill is selected.
-            if (gradeEverySkill)
+            // one page per gem, which is where the ladder rows for it live together with the passives
+            // rail that ranks its notables. The league page only holds the top builds overall.
+            var skillHtml = await ReadLadderPageAsync(league, candidate.Name, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (skillHtml.Length > 0)
             {
-                try
+                var pageRows = BuildsPageScraper.ParseBuilds(skillHtml, candidate.Name);
+                if (pageRows.Count > 0)
                 {
-                    var filtered = await _client.SearchAsync(
-                        league,
-                        new Dictionary<string, string>(StringComparer.Ordinal) { ["skills"] = candidate.Name },
-                        cancellationToken,
-                        overview).ConfigureAwait(false);
-
-                    var filteredDictionaries = filtered.DictionaryHashes.Count > 0
-                        ? await _client.GetDictionariesAsync(filtered, cancellationToken).ConfigureAwait(false)
-                        : dictionaries;
-
-                    var filteredRows = SearchResponseParser.ExtractRows(filtered, filteredDictionaries, _client.Log);
-                    if (filteredRows.Count > 0)
-                    {
-                        rows = filteredRows;
-                    }
-
-                    if (filtered.Total > 0)
-                    {
-                        buildCount = filtered.Total;
-                    }
-
-                    // the same response carries what this gem's builds wear, counted by the site over
-                    // all of them - the numbers its own notables card is drawn from. One request, no
-                    // character opened: the card stops being a survey of twenty builds.
-                    ladderNotables = LadderNotables.Read(filtered, filteredDictionaries, IsClusterNotable);
-                    ladderBuilds = filtered.Total > 0 ? filtered.Total : candidate.Count;
-
-                    if (!ladderSourceLogged && ladderNotables.HasRows)
-                    {
-                        ladderSourceLogged = true;
-                        _client.Log?.Invoke(
-                            $"ladder notables: \"{ladderNotables.DimensionId}\" holds {ladderNotables.Matched} cluster " +
-                            $"notables of {ladderNotables.Resolved} entries - {candidate.Name} counted over {ladderBuilds} builds");
-                    }
+                    skillRows = pageRows;
                 }
-                catch (RateLimitedException ex)
+
+                var pageTotal = BuildsPageScraper.ReadTotal(skillHtml);
+                if (pageTotal > 0)
                 {
-                    // splitting the ladder over twenty requests is exactly what earns a pause;
-                    // keep what was graded and stop asking
-                    pause = ex;
-                    for (var rest = index; rest < candidates.Count; rest++)
-                    {
-                        ungraded.Add(candidates[rest].Name);
-                    }
+                    buildCount = pageTotal;
+                }
 
-                    _client.Log?.Invoke($"skill {candidate.Name}: {ex.Message}");
-                    break;
-                }
-                catch (PoeDataException ex)
+                var passives = NotablesPageScraper.ReadPassives(skillHtml, IsClusterNotable, CanonicalNotable);
+                if (passives.Rows.Count >= PageRowFloor && passives.Bench > 0)
                 {
-                    ungraded.Add(candidate.Name);
-                    _client.Log?.Invoke($"skill {candidate.Name}: {ex.Message}");
+                    notables = passives.Rows.ToList();
+                    ladderBuilds = passives.Bench;
                 }
+
+                _client.Log?.Invoke(
+                    $"ladder notables: {candidate.Name} {notables.Count} notables over {ladderBuilds:N0} builds" +
+                    $"{(notables.Count == 0 ? " (no passives rail in the page)" : string.Empty)}");
             }
 
-            // The builds page is a client-rendered shell - it arrives with no rows in it - so it
-            // is only worth one request when the API left this skill with nothing at all.
-            if (rows.Count == 0 && settings.PreferCharacterPages && !cancellationToken.IsCancellationRequested)
-            {
-                try
-                {
-                    var scraped = await _client.ScrapeBuildsAsync(league, candidate.Name, cancellationToken)
-                        .ConfigureAwait(false);
-
-                    if (scraped.Count > 0)
-                    {
-                        rows = scraped;
-                        buildCount = Math.Max(buildCount, scraped.Count);
-                    }
-                }
-                catch (RateLimitedException ex)
-                {
-                    pause = ex;
-                    _client.Log?.Invoke($"skill {candidate.Name}: {ex.Message}");
-                }
-                catch (PoeDataException ex)
-                {
-                    _client.Log?.Invoke($"skill {candidate.Name}: builds page failed ({ex.Message})");
-                }
-            }
-
-            foreach (var row in rows)
+            foreach (var row in skillRows)
             {
                 if (row.MainSkill.Length == 0)
                 {
@@ -658,14 +518,12 @@ public sealed class SyncService
                 }
             }
 
-            var graded = rows
+            var graded = skillRows
                 .Where(r => r.Dps > 0)
                 .OrderByDescending(r => r.Dps)
                 .ToList();
 
-            // no DPS in the ladder (a parsing gap, or a league that does not publish it):
-            // keep the rows in the site's order so the sampler still has characters to visit
-            var orderable = graded.Count > 0 ? graded : rows;
+            var orderable = graded.Count > 0 ? graded : skillRows;
             var dpsValues = graded.Select(r => r.Dps).ToList();
 
             skills.Add(new SkillStat
@@ -677,25 +535,13 @@ public sealed class SyncService
                 PeakDps = dpsValues.Count > 0 ? dpsValues[0] : 0,
                 MedianDps = Median(dpsValues),
                 DamageType = DamageTypes.Classify(candidate.Name),
-                // class shares over the rows we actually have, not over the skill's league-wide
-                // build count: those rows are a page of the skill, and dividing them by the whole
-                // population made "Slayer · 5%" out of a class the site shows at 34%
                 Classes = ClassShares.From(orderable),
-                // The tracked set is exactly the depth chosen in Settings: 20 there means twenty
-                // builds per skill here. A fixed 40 ignored that number and produced a card that
-                // said "x of 40" beside a setting that said 20.
                 TopBuilds = orderable.Take(Math.Clamp(settings.SampleDepth, 1, 200)).ToList(),
-                LadderNotables = ladderNotables.Rows.ToList(),
-                LadderBuilds = ladderNotables.HasRows ? ladderBuilds : 0,
-                LadderVersion = ladderNotables.HasRows ? league.Version : string.Empty,
+                LadderNotables = notables,
+                LadderBuilds = ladderBuilds,
+                LadderReadBuilds = 0,
+                LadderVersion = notables.Count > 0 ? LivePageVersion : string.Empty,
             });
-        }
-
-        if (!ladderSourceLogged && IsClusterNotable is not null)
-        {
-            _client.Log?.Invoke(
-                "ladder notables: no bucket in the search response carried cluster notables, so the " +
-                "whole-gem ranking falls back to the sampled builds");
         }
 
         BorrowBaseGemDps(skills);
@@ -703,29 +549,26 @@ public sealed class SyncService
         var missing = skills
             .Where(s => s.TopBuilds.Count == 0)
             .Select(s => s.Name)
-            .Concat(ungraded)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         if (missing.Count > 0 && ladderWarning.Length == 0)
         {
             var examples = string.Join(", ", missing.Take(4)) + (missing.Count > 4 ? ", …" : string.Empty);
-            ladderWarning = pause is not null
-                ? $"{missing.Count} of {candidates.Count} skills were not graded - {pause.Message}"
-                : $"{missing.Count} of {candidates.Count} skills came back without builds ({examples}), " +
-                  "so their DPS is unknown until they answer. Press SYNC again to retry them.";
+            ladderWarning =
+                $"{missing.Count} of {candidates.Count} skills came back without builds ({examples}), " +
+                "so their DPS is unknown until they answer. Press SYNC again to retry them.";
             _client.Log?.Invoke(ladderWarning);
         }
 
-        // rows on disk but no skill owns them: the skills column did not resolve, so every
-        // build is invisible to the lab even though the ladder answered
-        if (ladderWarning.Length == 0 && unfilteredRows.Count > 0 && skills.All(s => s.TopBuilds.Count == 0))
+        // rows on disk but no skill owns them: the row's own skill could not be resolved, so every
+        // build is invisible to the lab even though the page answered
+        if (ladderWarning.Length == 0 && rows.Count > 0 && skills.All(s => s.TopBuilds.Count == 0))
         {
-            var unattributed = unfilteredRows.Count(r => r.MainSkill.Length == 0);
+            var unattributed = rows.Count(r => r.MainSkill.Length == 0);
             ladderWarning =
-                $"Read {unfilteredRows.Count} ladder rows but could not attribute them to a skill " +
-                $"({unattributed} had no resolvable main skill), so there are no builds to sample. " +
-                $"Response: {SearchResponseParser.Describe(first)}";
+                $"Read {rows.Count} ladder rows but could not attribute them to a skill " +
+                $"({unattributed} had no resolvable main skill), so there are no builds to sample.";
             _client.Log?.Invoke(ladderWarning);
         }
 
@@ -742,10 +585,12 @@ public sealed class SyncService
             MinPopularityPercent = settings.MinPopularityPercent,
             TotalBuildsInLeague = totalBuilds,
             LadderWarning = ladderWarning,
-            LadderDpsMissing = dpsMissing,
-            LadderRowCount = unfilteredRows.Count,
+            LadderDpsMissing = rows.Count > 0 && rowsWithDps == 0,
+            LadderRowCount = rows.Count,
             LadderDpsRows = rowsWithDps,
-            LadderResponseSummary = SearchResponseParser.Describe(first),
+            LadderResponseSummary =
+                $"page: {html.Length:N0} chars, {rows.Count} rows, {totalBuilds:N0} characters, " +
+                $"{counts.Count} skills",
             Skills = skills
                 .OrderByDescending(s => s.PeakDps)
                 .ThenByDescending(s => s.AverageDps)
@@ -937,33 +782,6 @@ public sealed class SyncService
         Type = "exp",
     };
 
-    private static List<(string Name, int Count)> ReadSkillCounts(
-        SearchResponse response,
-        IReadOnlyDictionary<string, string[]> dictionaries,
-        List<BuildRef> unfilteredRows)
-    {
-        var dimension = response.FindDimension("skills")
-                        ?? response.FindDimension("gem")
-                        ?? response.FindDimension("skill")
-                        ?? response.FindDimension("mainSkill");
-
-        if (dimension is not null)
-        {
-            var resolved = response.ResolveDimension(dimension, dictionaries);
-            if (resolved.Count > 0)
-            {
-                return resolved;
-            }
-        }
-
-        // Fallback: derive popularity from the ladder rows we did get.
-        return unfilteredRows
-            .Where(r => r.MainSkill.Length > 0)
-            .GroupBy(r => r.MainSkill, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Name: g.First().MainSkill, Count: g.Count()))
-            .OrderByDescending(t => t.Count)
-            .ToList();
-    }
 
     /// <summary>
     /// poe.ninja publishes no DPS of its own for some Vaal variants - the damage belongs to the
