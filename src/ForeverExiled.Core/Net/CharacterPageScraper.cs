@@ -106,35 +106,60 @@ public static partial class CharacterPageScraper
                 .Where(line => line.Length > 0)
                 .ToList();
 
-            var title = lines.FirstOrDefault(line => line.Contains("Cluster Jewel", StringComparison.OrdinalIgnoreCase));
-            if (title is null)
+            var titleAt = lines.FindIndex(line => line.Contains("Cluster Jewel", StringComparison.OrdinalIgnoreCase));
+            if (titleAt < 0)
             {
                 continue;
             }
 
+            var title = lines[titleAt];
+
+            // the item prints its name on its own line and the base on the next one - "Dragon Ruin" then
+            // "Large Cluster Jewel" - so a title that is only the base means the name is the line above it
+            var itemName = TitleName(title);
+            if (itemName.Length == 0 && titleAt > 0)
+            {
+                itemName = lines[titleAt - 1];
+            }
+
             var jewel = new ClusterJewel
             {
-                ItemName = TitleName(title),
+                ItemName = itemName,
                 BaseType = BaseOf(title),
                 Size = SizeOf(title),
             };
 
             foreach (var line in lines)
             {
+                // sockets first: "2 Added Passive Skills are Jewel Sockets" is shaped exactly like a
+                // notable line, and reading it as one puts a notable called "Jewel Sockets" on every jewel
+                var sockets = JewelSocketsLine().Match(line);
+                if (sockets.Success)
+                {
+                    if (int.TryParse(sockets.Groups["count"].Value, out var socketCount))
+                    {
+                        jewel.JewelSockets = socketCount;
+                    }
+
+                    continue;
+                }
+
                 var notable = NotableLine().Match(line);
                 if (notable.Success)
                 {
                     var found = notable.Groups["name"].Value.Trim();
-                    if (found.Length > 0 && !jewel.Notables.Contains(found, StringComparer.OrdinalIgnoreCase))
+                    if (found.Length > 0
+                        && !found.Contains("Jewel Socket", StringComparison.OrdinalIgnoreCase)
+                        && !jewel.Notables.Contains(found, StringComparer.OrdinalIgnoreCase))
                     {
                         jewel.Notables.Add(found);
                     }
                 }
 
-                var sockets = JewelSocketsLine().Match(line);
-                if (sockets.Success && int.TryParse(sockets.Groups["count"].Value, out var socketCount))
+                var passives = PassivesLine().Match(line);
+                if (passives.Success && int.TryParse(passives.Groups["count"].Value, out var added))
                 {
-                    jewel.JewelSockets = socketCount;
+                    jewel.Passives = added;
                 }
             }
 
@@ -194,6 +219,9 @@ public static partial class CharacterPageScraper
         "Small" => ClusterSize.Small,
         _ => ClusterSize.Unknown,
     };
+
+    [GeneratedRegex(@"^Adds (?<count>\d+) Passive Skills?", RegexOptions.IgnoreCase)]
+    private static partial Regex PassivesLine();
 
     [GeneratedRegex(@"<pre class=""fe-item"">(?<text>.*?)</pre>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
     private static partial Regex ItemBlock();

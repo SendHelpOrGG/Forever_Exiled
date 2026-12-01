@@ -473,9 +473,18 @@ public sealed class PoeNinjaClient : IDisposable
 
             if (scraped is not null)
             {
+                var sizes = scraped.ClusterJewels
+                    .GroupBy(jewel => jewel.Size)
+                    .Select(group => $"{group.Count()} {group.Key}")
+                    .ToList();
+
+                var named = string.Join("; ", scraped.ClusterJewels.Take(3).Select(jewel =>
+                    $"{jewel.ItemName} {jewel.BaseType} ({jewel.Notables.Count} notables: " +
+                    $"{string.Join(", ", jewel.Notables)})"));
+
                 Log?.Invoke(
                     $"character {build.Name}: page {path} gave {scraped.ClusterJewels.Count} cluster jewels " +
-                    $"(level {scraped.Level}, {scraped.ClassName}), {html.Length:N0} chars, " +
+                    $"({string.Join(", ", sizes)}), {named}, {html.Length:N0} chars, " +
                     $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
                     $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels");
                 return scraped;
