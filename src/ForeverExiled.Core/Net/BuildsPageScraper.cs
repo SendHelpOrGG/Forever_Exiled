@@ -62,9 +62,9 @@ public static partial class BuildsPageScraper
     /// is built with - a data-filter-key naming the gem and a filter-percentage carrying its share -
     /// inside the Main Skills section only.
     /// </summary>
-    public static List<(string Name, int Count)> ReadSkills(string html, int total)
+    public static List<(string Name, int Count, double Percent)> ReadSkills(string html, int total)
     {
-        var skills = new List<(string Name, int Count)>();
+        var skills = new List<(string, int, double)>();
         if (string.IsNullOrWhiteSpace(html) || total <= 0)
         {
             return skills;
@@ -98,30 +98,13 @@ public static partial class BuildsPageScraper
                 continue;
             }
 
-            var percentAt = row.IndexOf("filter-percentage", StringComparison.OrdinalIgnoreCase);
-            if (percentAt < 0)
-            {
-                continue;
-            }
-
-            var digits = row.IndexOf((char)62, percentAt);
-            var value = new System.Text.StringBuilder();
-            for (var index = digits + 1; index >= 1 && index < row.Length; index++)
-            {
-                var character = row[index];
-                if (char.IsDigit(character) || character == '.')
-                {
-                    value.Append(character);
-                }
-                else if (value.Length > 0)
-                {
-                    break;
-                }
-            }
-
-            if (value.Length == 0
+            // the share is printed in its own span, but a row can be missing that span - the gem the page
+            // has selected prints a filled bar and no figure - and a rail that loses its most used row is
+            // a rail that reports nothing above the floor whatever the floor is
+            var percent = PercentIn(row);
+            if (percent.Length == 0
                 || !double.TryParse(
-                    value.ToString(),
+                    percent,
                     System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture,
                     out var share)
@@ -139,14 +122,92 @@ public static partial class BuildsPageScraper
             }
 
             var count = (int)Math.Round(share / 100.0 * total);
-            if (count > 0)
+
+            // the figure the page prints is kept as printed, not rebuilt from the count: a share that is
+            // only ever reconstructed through a denominator this app guessed is a share it cannot defend
+            // when the reader is looking at the site's own number beside it
+            if (count > 0 || share > 0)
             {
-                skills.Add((name, count));
+                skills.Add((name, count, share));
             }
         }
 
         return skills;
     }
+
+    /// <summary>The share a rail row prints: its own span when it has one, otherwise any figure in it.</summary>
+    private static string PercentIn(string row)
+    {
+        var percentAt = row.IndexOf("filter-percentage", StringComparison.OrdinalIgnoreCase);
+        if (percentAt >= 0)
+        {
+            var digits = row.IndexOf((char)62, percentAt);
+            var value = new System.Text.StringBuilder();
+            for (var index = digits + 1; index >= 1 && index < row.Length; index++)
+            {
+                var character = row[index];
+                if (char.IsDigit(character) || character == '.')
+                {
+                    value.Append(character);
+                }
+                else if (value.Length > 0)
+                {
+                    break;
+                }
+            }
+
+            if (value.Length > 0)
+            {
+                return value.ToString();
+            }
+        }
+
+        var match = AnyPercent().Match(Clean(row));
+        return match.Success ? match.Groups["value"].Value : string.Empty;
+    }
+
+    /// <summary>
+    /// Every row of the Main Skills rail as it stands: the name and the figures printed beside it, with an
+    /// empty figure where the page prints none. Written to the log so a rail that comes back short or
+    /// shares that do not survive the floor can be read as they are rather than argued about.
+    /// </summary>
+    public static List<(string Name, string Percent)> SkillRailNames(string html)
+    {
+        var rows = new List<(string, string)>();
+        var section = Rail(html, "Main Skills");
+        if (section.Length == 0)
+        {
+            return rows;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var at = 0;
+        while ((at = section.IndexOf("data-filter-key=", at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var open = section.IndexOf((char)34, at);
+            var close = open < 0 ? -1 : section.IndexOf((char)34, open + 1);
+            if (open < 0 || close < 0)
+            {
+                break;
+            }
+
+            var name = System.Net.WebUtility.HtmlDecode(section[(open + 1)..close]).Trim();
+            var next = section.IndexOf("data-filter-key=", close, StringComparison.OrdinalIgnoreCase);
+            var span = next > close ? next : section.Length;
+            var row = section[close..span];
+            at = span;
+
+            if (name.Length > 0 && seen.Add(name))
+            {
+                rows.Add((name, PercentIn(row)));
+            }
+        }
+
+        return rows;
+    }
+
+    [GeneratedRegex(@"(?<value>\d+(?:\.\d+)?)\s*%")]
+    private static partial Regex AnyPercent();
 
     /// <summary>
     /// The class shares the page prints above its ladder, for the filter it is showing: on a page

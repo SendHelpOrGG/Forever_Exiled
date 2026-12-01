@@ -524,12 +524,17 @@ public sealed class SyncService
             _client.Log?.Invoke(ladderWarning);
         }
 
+        _client.Log?.Invoke(
+            $"ladder rail: {string.Join(", ", BuildsPageScraper.SkillRailNames(html).Take(24).Select(row =>
+                $"{row.Name} {(row.Percent.Length == 0 ? "no figure" : row.Percent + "%")}"))}");
+
         var readable = counts
             .Select(c => new
             {
                 c.Name,
                 c.Count,
-                Share = totalBuilds > 0 ? c.Count * 100.0 / totalBuilds : 0,
+                // as printed, with the count only as a fallback for a row that printed nothing usable
+                Share = c.Percent > 0 ? c.Percent : totalBuilds > 0 ? c.Count * 100.0 / totalBuilds : 0,
             })
             // the share is rebuilt from a rounded count, so a gem the page prints at exactly the floor
             // arrives a hair under it; a twentieth of a point absorbs that rounding and nothing else,
@@ -552,9 +557,18 @@ public sealed class SyncService
 
         if (candidates.Count == 0)
         {
+            // what the rail actually printed, in the one place the reader will look for it: a floor that
+            // admits nothing is either the reader's setting or a rail this app misread, and the shares
+            // themselves are the only thing that tells the two apart
+            var printed = string.Join(", ", counts
+                .OrderByDescending(c => c.Percent)
+                .Take(5)
+                .Select(c => $"{c.Name} {c.Percent:0.0}%"));
+
             throw new PoeDataException(
                 $"the league page printed no main skills above {DpsFormatter.Percent(settings.MinPopularityPercent)} " +
-                "popularity, so there is nothing to grade. Try another league, or sync again in a minute.");
+                $"popularity ({counts.Count} gems on its rail, highest: {printed}), so there is nothing to grade. " +
+                "Try another league, lower the floor, or sync again in a minute.");
         }
 
         var denominator = candidates.Count + 1;
