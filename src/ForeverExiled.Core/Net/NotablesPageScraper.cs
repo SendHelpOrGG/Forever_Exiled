@@ -281,6 +281,21 @@ public static class NotablesPageScraper
             bench = parsed;
         }
 
+        // the rail's rows carry the name in an attribute and the share in its own span, so the
+        // markup can be read exactly instead of inferred from word runs
+        var rows = ReadFilterRows(html, bench);
+        if (rows.Count > 0)
+        {
+            var report = new StringBuilder();
+            report.AppendLine($"passives: bench {bench:N0}, {rows.Count} rows from data-filter-key");
+            foreach (var row in rows.Take(5))
+            {
+                report.AppendLine($"  {row.Name}: {row.Count}");
+            }
+
+            return new PageRead(rows, bench, Array.Empty<string>(), report.ToString());
+        }
+
         var window = PassivesWindow(text);
         if (window.Length == 0)
         {
@@ -347,6 +362,115 @@ public static class NotablesPageScraper
         }
 
         return new PageRead(rows, bench, Array.Empty<string>(), report.ToString());
+    }
+
+    /// <summary>
+    /// The passives rail's rows, read from the markup the site builds them with: each row is a
+    /// <c>data-filter-key</c> naming the notable and a <c>filter-percentage</c> span carrying its
+    /// share. Only the Passives section is looked at, because the item and main-skill rails use the
+    /// same two attributes for populations that are not notables at all.
+    /// </summary>
+    private static List<LadderNotable> ReadFilterRows(string html, int bench)
+    {
+        var rows = new List<LadderNotable>();
+        if (bench <= 0)
+        {
+            return rows;
+        }
+
+        var section = PassivesSection(html);
+        if (section.Length == 0)
+        {
+            return rows;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var at = 0;
+        while ((at = section.IndexOf("data-filter-key=", at, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var open = section.IndexOf((char)34, at);
+            var close = open < 0 ? -1 : section.IndexOf((char)34, open + 1);
+            if (open < 0 || close < 0)
+            {
+                break;
+            }
+
+            var name = WebUtility.HtmlDecode(section[(open + 1)..close]).Trim();
+
+            // the percentage belongs to this row: the next row starts at the next attribute
+            var next = section.IndexOf("data-filter-key=", close, StringComparison.OrdinalIgnoreCase);
+            var span = next > close ? next : section.Length;
+            var row = section[close..span];
+
+            var percentAt = row.IndexOf("filter-percentage", StringComparison.OrdinalIgnoreCase);
+            at = span;
+
+            if (name.Length == 0 || percentAt < 0 || !seen.Add(name))
+            {
+                continue;
+            }
+
+            var digits = row.IndexOf((char)62, percentAt);
+            var value = new StringBuilder();
+            for (var index = digits + 1; index >= 1 && index < row.Length; index++)
+            {
+                var character = row[index];
+                if (char.IsDigit(character) || character == '.')
+                {
+                    value.Append(character);
+                }
+                else if (value.Length > 0)
+                {
+                    break;
+                }
+            }
+
+            if (value.Length == 0
+                || !double.TryParse(value.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var share)
+                || share <= 0
+                || share >= 100)
+            {
+                continue;
+            }
+
+            var count = (int)Math.Round(share / 100.0 * bench);
+            if (count > 0)
+            {
+                rows.Add(new LadderNotable { Name = name, Count = count });
+            }
+        }
+
+        return rows
+            .OrderByDescending(row => row.Count)
+            .ThenBy(row => row.Name, StringComparer.Ordinal)
+            .Take(60)
+            .ToList();
+    }
+
+    /// <summary>
+    /// The Passives section and nothing else: from its heading to the block that follows, which is the
+    /// anointed passives rail with percentages of its own.
+    /// </summary>
+    private static string PassivesSection(string html)
+    {
+        var start = html.IndexOf("title=\"Passives\"", StringComparison.OrdinalIgnoreCase);
+        if (start < 0)
+        {
+            start = html.IndexOf(">Passives<", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (start < 0)
+        {
+            return string.Empty;
+        }
+
+        var end = html.IndexOf("Anointed", start, StringComparison.OrdinalIgnoreCase);
+        if (end < 0)
+        {
+            end = Math.Min(html.Length, start + 200_000);
+        }
+
+        return html[start..end];
     }
 
     /// <summary>

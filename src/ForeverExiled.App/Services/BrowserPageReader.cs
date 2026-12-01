@@ -71,6 +71,7 @@ public sealed class BrowserPageReader : IPageReader
                 }
 
                 await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
+                await SelectClusterAsync(view, cancellationToken).ConfigureAwait(false);
 
                 var html = await MainThread.InvokeOnMainThreadAsync(
                     () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
@@ -86,6 +87,30 @@ public sealed class BrowserPageReader : IPageReader
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Switches the Passives rail to Cluster, which is the ranking this app reads: the rail defaults to
+    /// every passive in the game, and a share of the ladder taken over keystones as well as notables is
+    /// a different number from the one the panel means.
+    /// </summary>
+    private static async Task SelectClusterAsync(WebView view, CancellationToken cancellationToken)
+    {
+        const string select = """
+            (() => {
+              const pick = document.querySelector('select[aria-label="Only show items of type"]');
+              if (!pick || pick.value === 'Cluster') { return 'as-is'; }
+              pick.value = 'Cluster';
+              pick.dispatchEvent(new Event('change', { bubbles: true }));
+              return 'cluster';
+            })()
+            """;
+
+        await MainThread.InvokeOnMainThreadAsync(() => view.EvaluateJavaScriptAsync(select)).ConfigureAwait(false);
+
+        // the rail re-renders from the site's own state, so the rows below are the new ones only after
+        // it has painted once
+        await Task.Delay(1200, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

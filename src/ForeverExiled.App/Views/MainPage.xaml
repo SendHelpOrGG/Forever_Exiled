@@ -251,7 +251,7 @@
         -->
         <WebView x:Name="PageReaderView" Grid.Row="0" Grid.RowSpan="3" ZIndex="300"
                  Opacity="0" InputTransparent="True"
-                 WidthRequest="1" HeightRequest="1"
+                 WidthRequest="1400" HeightRequest="900"
                  HorizontalOptions="Start" VerticalOptions="Start" />
     </Grid>
 
