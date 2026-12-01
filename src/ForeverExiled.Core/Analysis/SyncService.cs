@@ -127,8 +127,8 @@ public sealed class SyncService
             skill.LadderReadBuilds = 0;
             skill.LadderVersion = LivePageVersion;
             _client.Log?.Invoke(
-                $"ladder notables: {skill.Name} page gives {page.Rows.Count} notables over " +
-                $"{skill.LadderBuilds} builds");
+                $"ladder notables: {skill.Name} - {page.Rows.Count} cluster notables on its passives rail, " +
+                $"each a share of the {skill.LadderBuilds:N0} builds its page states");
             _store.SaveSnapshot(document);
             return true;
         }
@@ -553,7 +553,8 @@ public sealed class SyncService
                 }
 
                 _client.Log?.Invoke(
-                    $"ladder notables: {candidate.Name} {notables.Count} notables over {ladderBuilds:N0} builds" +
+                    $"ladder notables: {candidate.Name} - {notables.Count} cluster notables on its passives " +
+                    $"rail, each a share of the {ladderBuilds:N0} builds its page states" +
                     $"{(notables.Count == 0 ? " (no passives rail in the page)" : string.Empty)}");
             }
 

@@ -93,6 +93,12 @@ public sealed class BrowserPageReader : IPageReader
                 await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
                 await SelectClusterAsync(view, cancellationToken).ConfigureAwait(false);
 
+                // the rails are virtualized: only the rows on screen exist in the document, so a page
+                // that lists hundreds of gems hands back the dozen it happens to be showing - which is
+                // how a league with more than twelve gems at one percent reads as exactly twelve
+                await HarvestRailAsync(view, "Main Skills", cancellationToken).ConfigureAwait(false);
+                await HarvestRailAsync(view, "Passives", cancellationToken).ConfigureAwait(false);
+
                 var html = await MainThread.InvokeOnMainThreadAsync(
                     () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
 
@@ -114,6 +120,145 @@ public sealed class BrowserPageReader : IPageReader
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Walks a virtualized rail to its end and puts what it saw back into the document, in the markup the
+    /// rail itself uses, so the read that follows sees a complete rail instead of the viewport's slice.
+    /// The rows are appended into the rail's own section, never into the live list: this is a page being
+    /// read, not one being driven, and nothing here should change what the reader would see.
+    /// </summary>
+    private static async Task HarvestRailAsync(WebView view, string title, CancellationToken cancellationToken)
+    {
+        var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        for (var step = 0; step < 14; step++)
+        {
+            var batch = await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(RailRows(title))).ConfigureAwait(false);
+
+            foreach (var (name, percent) in ReadPairs(Unquote(batch)))
+            {
+                seen[name] = percent;
+            }
+
+            var scrolled = await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(RailScroll(title))).ConfigureAwait(false);
+
+            if (Unquote(scrolled) != "1")
+            {
+                break;
+            }
+
+            // the list re-renders a frame after the scroll; asking sooner reads the same rows twice
+            await Task.Delay(220, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (seen.Count == 0)
+        {
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync(RailRestore(title, seen))).ConfigureAwait(false);
+    }
+
+    /// <summary>The rail's rows as they stand: every name with the share printed beside it.</summary>
+    private static string RailRows(string title) => $$"""
+        (() => {
+          const head = document.querySelector('h2[title="{{title}}"]');
+          const section = head ? head.closest('section') : null;
+          if (!section) { return '[]'; }
+          const rows = [...section.querySelectorAll('[data-filter-key]')].map(row => {
+            const percent = row.querySelector('.filter-percentage');
+            return [row.getAttribute('data-filter-key'), percent ? percent.textContent.trim() : ''];
+          });
+          return JSON.stringify(rows);
+        })()
+        """;
+
+    /// <summary>One screen down the rail's own scroll container, or '0' when it is at the end.</summary>
+    private static string RailScroll(string title) => $$"""
+        (() => {
+          const head = document.querySelector('h2[title="{{title}}"]');
+          const section = head ? head.closest('section') : null;
+          if (!section) { return '0'; }
+          let box = null;
+          for (const element of section.querySelectorAll('div')) {
+            const style = getComputedStyle(element);
+            if ((style.overflowY === 'auto' || style.overflowY === 'scroll')
+                && element.scrollHeight > element.clientHeight + 8) { box = element; break; }
+          }
+          if (!box) { return '0'; }
+          const before = box.scrollTop;
+          box.scrollTop = Math.min(box.scrollHeight, before + Math.max(120, box.clientHeight - 30));
+          box.dispatchEvent(new Event('scroll', { bubbles: true }));
+          return box.scrollTop === before ? '0' : '1';
+        })()
+        """;
+
+    /// <summary>The rows the walk found that the document is no longer showing, put back as markup.</summary>
+    private static string RailRestore(string title, Dictionary<string, string> rows)
+    {
+        var literal = JsonSerializer.Serialize(rows);
+        return $$"""
+            (() => {
+              const pairs = JSON.parse({{literal}});
+              const head = document.querySelector('h2[title="{{title}}"]');
+              const section = head ? head.closest('section') : null;
+              if (!section) { return '0'; }
+              let host = section.querySelector('#forever-exiled-rail');
+              if (!host) {
+                host = document.createElement('div');
+                host.id = 'forever-exiled-rail';
+                section.appendChild(host);
+              }
+              let added = 0;
+              for (const name of Object.keys(pairs)) {
+                if (section.querySelector('[data-filter-key="' + CSS.escape(name) + '"]')) { continue; }
+                const row = document.createElement('div');
+                row.className = 'filter-list-item';
+                row.setAttribute('data-filter-key', name);
+                const label = document.createElement('span');
+                label.title = name;
+                label.textContent = name;
+                const share = document.createElement('span');
+                share.className = 'filter-percentage';
+                share.textContent = pairs[name];
+                row.append(label, share);
+                host.appendChild(row);
+                added++;
+              }
+              return String(added);
+            })()
+            """;
+    }
+
+    /// <summary>The name and printed share pairs a rail read returns.</summary>
+    private static List<(string Name, string Percent)> ReadPairs(string json)
+    {
+        var pairs = new List<(string, string)>();
+        if (json.Length == 0 || json[0] != '[')
+        {
+            return pairs;
+        }
+
+        try
+        {
+            foreach (var pair in JsonSerializer.Deserialize<List<List<string>>>(json) ?? new List<List<string>>())
+            {
+                if (pair is { Count: >= 2 } && !string.IsNullOrWhiteSpace(pair[0]))
+                {
+                    pairs.Add((pair[0], pair[1]));
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // a rail read that is not JSON is a rail this walk cannot help; the document still reads
+        }
+
+        return pairs;
     }
 
     /// <summary>
