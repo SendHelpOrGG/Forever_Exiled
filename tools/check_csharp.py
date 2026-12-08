@@ -92,6 +92,176 @@ def raw_string_spans(text: str) -> list[tuple[int, int, int]]:
     return spans
 
 
+def blank_noise(text: str) -> str:
+    """The file with comments and string literals replaced by spaces - but not their holes.
+
+    A name in a `<see cref>` is documentation, not a reference, and Core's doc comments name types in
+    the app's namespaces all the time precisely because it cannot use them. But a hole in an
+    interpolated string is **code**: `$"eye: {WatcherEyeParser.Describe(eye)}"` is a call, and blanking
+    it would hide exactly the kind of reference this pass exists to find. Blanks rather than
+    deletions, so every offset in the result is the offset in the file.
+    """
+    out = list(text)
+    index = 0
+    length = len(text)
+
+    def blank(start: int, end: int) -> None:
+        for position in range(start, min(end, length)):
+            if out[position] != "\n":
+                out[position] = " "
+
+    while index < length:
+        character = text[index]
+
+        if character == "/" and index + 1 < length and text[index + 1] == "/":
+            stop = text.find("\n", index)
+            stop = length if stop < 0 else stop
+            blank(index, stop)
+            index = stop
+            continue
+
+        if character == "/" and index + 1 < length and text[index + 1] == "*":
+            stop = text.find("*/", index + 2)
+            stop = length if stop < 0 else stop + 2
+            blank(index, stop)
+            index = stop
+            continue
+
+        # the quote, with whatever prefixes precede it: @"..." for verbatim, $"..." interpolated,
+        # $@"..." for both
+        quote = index
+        verbatim = False
+        interpolated = False
+        while quote < length and quote - index < 3 and text[quote] in ("$", "@"):
+            if text[quote] == "$":
+                interpolated = True
+            else:
+                verbatim = True
+            quote += 1
+
+        if quote < length and text[quote] == '"' and (quote > index or character == '"'):
+            body = quote + 1
+
+            # a raw literal is three quotes or more, and its holes are a different shape - blanked whole
+            if text[body:body + 2] == '""':
+                run = 0
+                while body + run < length and text[body + run] == '"':
+                    run += 1
+                closing = text.find('"' * run, body + run)
+                stop = length if closing < 0 else closing + run
+                blank(index, stop)
+                index = stop
+                continue
+
+            # the literal parts are blanked run by run, and each hole is left exactly as it was
+            segment = body
+            cursor = body
+            while cursor < length:
+                if interpolated and text[cursor] == "{":
+                    if cursor + 1 < length and text[cursor + 1] == "{":
+                        cursor += 2
+                        continue
+
+                    blank(segment, cursor)
+
+                    depth = 0
+                    while cursor < length:
+                        if text[cursor] == "{":
+                            depth += 1
+                        elif text[cursor] == "}":
+                            depth -= 1
+                            if depth == 0:
+                                cursor += 1
+                                break
+                        cursor += 1
+
+                    segment = cursor
+                    continue
+
+                if verbatim and text[cursor] == '"' and cursor + 1 < length and text[cursor + 1] == '"':
+                    cursor += 2
+                    continue
+                if not verbatim and text[cursor] == "\\":
+                    cursor += 2
+                    continue
+                if text[cursor] == '"' or (not verbatim and text[cursor] == "\n"):
+                    break
+                cursor += 1
+
+            stop = min(cursor + 1, length)
+            blank(segment, stop)
+            index = stop
+            continue
+
+        index += 1
+
+    return "".join(out)
+
+def missing_namespaces(sources: dict[str, str]) -> list[str]:
+    """A type this file names, declared in a namespace this file does not have.
+
+    CS0246/CS0103, and the cheapest possible mistake to make: `ForeverExiled.Core.Analysis` and
+    `ForeverExiled.Core.Net` are two namespaces in one assembly, so a `using` that is missing for a
+    type in the next folder looks exactly like a type that does not exist. That is how
+    `WatcherEyeParser.Describe(eye)` reached a real build with no `using ForeverExiled.Core.Analysis;`
+    on the file, in a line of logging added at the end of a change.
+    """
+    # every type the tree declares, with the namespace that holds it - only unambiguous names qualify,
+    # because a name declared twice says nothing about which one a file meant
+    homes: dict[str, set[str]] = {}
+    for path, text in sources.items():
+        namespace = re.search(r"^\s*namespace\s+([A-Za-z0-9_.]+)", text, re.M)
+        if namespace is None:
+            continue
+        for name in re.findall(
+                r"^\s*(?:public|internal|private|protected)?\s*(?:static\s+|sealed\s+|abstract\s+|partial\s+)*"
+                r"(?:class|record|struct|interface|enum)\s+([A-Za-z_]\w*)", text, re.M):
+            homes.setdefault(name, set()).add(namespace.group(1))
+
+    problems: list[str] = []
+    for path, source in sources.items():
+        text = blank_noise(source)
+        namespace = re.search(r"^\s*namespace\s+([A-Za-z0-9_.]+)", text, re.M)
+        if namespace is None:
+            continue
+        mine = namespace.group(1)
+        imported = set(re.findall(r"^\s*using\s+([A-Za-z0-9_.]+)\s*;", text, re.M))
+
+        # a member declared here is a member, whatever a type somewhere else is called
+        members = set(re.findall(
+            r"(?:public|private|protected|internal)\s+[^;\n{}()]+?\b([A-Za-z_]\w*)\s*(?:\{|;|=)", text))
+
+        for name, holders in homes.items():
+            if name in members:
+                continue
+            if len(holders) != 1:
+                continue
+            home = next(iter(holders))
+
+            # a nested namespace sees its parents: App.WinUI resolves a type in App, which is how the
+            # MAUI template's own App class reaches MauiProgram without an import
+            if home == mine or home in imported:
+                continue
+            if mine.startswith(home + ".") or home.startswith(mine + "."):
+                continue
+
+            # only a type reference counts: `Type.Member` or `new Type(...)`. A property or method that
+            # happens to share a name with a type elsewhere in the tree is not a missing namespace.
+            for match in re.finditer(rf"(?<![\w.]){re.escape(name)}\b", text):
+                after = text[match.end():match.end() + 8].lstrip()
+                before = text[max(0, match.start() - 8):match.start()]
+                if not (after.startswith(".") or before.rstrip().endswith("new")):
+                    continue
+
+                line = text.count("\n", 0, match.start()) + 1
+                problems.append(
+                    f"{path}:{line}: '{name}' is declared in {home}, which this file neither is nor "
+                    f"imports (CS0246/CS0103); add `using {home};`")
+                break
+
+    return problems
+
+
 def raw_holes(sources: dict[str, str]) -> list[str]:
     """Holes in a raw string that name nothing the file declares."""
     problems: list[str] = []
@@ -397,6 +567,8 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     if store in sources and "NotableNames.Repair(" not in sources[store]:
         problems.append(f"{store}: a cached snapshot is no longer repaired, so a league saved with "
                         f"marked-up notables keeps showing \"[affliction_notable_...]\" titles")
+
+    problems.extend(missing_namespaces(sources))
 
     # CS0103 inside a JavaScript hole. The scripts this app hands to a browser live in interpolated raw
     # strings, and a hole naming something that is not in scope reads as ordinary C# to every other
