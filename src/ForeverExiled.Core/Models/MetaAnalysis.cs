@@ -30,6 +30,20 @@ public sealed class CharacterSnapshot
 
     public List<ClusterJewel> ClusterJewels { get; set; } = new();
 
+    /// <summary>
+    /// The Watcher's Eyes this build wears, read from the same page visit as the cluster jewels above.
+    /// </summary>
+    public List<WatcherEye> WatcherEyes { get; set; } = new();
+
+    /// <summary>
+    /// True once this character's item tooltips were harvested. It is stored rather than derived
+    /// because a build wearing no eye and a build whose page was never read both leave an empty list,
+    /// and only the first of those belongs in a denominator - the other is a page to reopen.
+    /// </summary>
+    public bool WatcherEyesRead { get; set; }
+
+    public bool HasWatcherEye => WatcherEyes.Count > 0;
+
     public DateTimeOffset FetchedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public string Key => $"{Account}/{Name}";
@@ -208,6 +222,12 @@ public sealed class MetaAnalysis
     public GlobalStats Global { get; set; } = new();
 
     public List<BuildRef> Ladder { get; set; } = new();
+
+    /// <summary>
+    /// The Watcher's Eyes tab: the aura modifiers the sampled builds' unique jewels carry, ranked
+    /// over the builds that wear one. Empty until a character page has been read for its tooltips.
+    /// </summary>
+    public WatchersEyeReport WatchersEyes { get; set; } = new();
 
     public SkillStat? FindSkill(string name) =>
         Skills.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));

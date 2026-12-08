@@ -50,6 +50,9 @@ public sealed class MetaAnalyzer
             Profiles = profiles,
             Global = BuildGlobalStats(snapshot, skills, scoped, profiles),
             Ladder = BuildLadder(snapshot, skills, characters),
+            // the same scoped builds the cluster cards are measured against: a build read in an earlier,
+            // deeper run whose gem has since moved off the ranking is not a build this screen may count
+            WatchersEyes = BuildWatchersEyes(skills, scoped),
         };
     }
 
@@ -275,6 +278,232 @@ public sealed class MetaAnalyzer
             .ThenByDescending(c => c.PercentOfBuilds)
             .ThenByDescending(c => c.AverageDps)
             .ToList();
+    }
+
+    /// <summary>
+    /// The Watcher's Eyes report: what the auras of the sampled builds' unique jewels are worth.
+    ///
+    /// Every share in it is of the builds that wear one, for the reason the cluster screen learned the
+    /// hard way: a build with a rare jewel in that socket could not have rolled an aura modifier, and
+    /// counting it in the denominator is how two players out of five read as ten percent. The wear rate
+    /// is printed beside the shares so the smaller bench is never mistaken for the whole sample.
+    /// </summary>
+    private static WatchersEyeReport BuildWatchersEyes(
+        IReadOnlyList<SkillStat> skills,
+        IReadOnlyList<CharacterSnapshot> builds)
+    {
+        var report = new WatchersEyeReport
+        {
+            BuildsRead = builds.Count(build => build.WatcherEyesRead),
+            BuildsWithEye = builds.Count(build => build.HasWatcherEye),
+            EyesRead = builds.Sum(build => build.WatcherEyes.Count),
+            ResourceModsSeen = builds.Sum(build =>
+                build.WatcherEyes.Sum(eye => eye.ResourceCount)),
+        };
+
+        var wearers = builds.Where(build => build.HasWatcherEye).ToList();
+        if (wearers.Count == 0)
+        {
+            report.Skills = BuildEyeSkillRows(skills, builds);
+            return report;
+        }
+
+        // ── the modifiers, one row each, a build counted once per modifier ─────────────────────
+        var mods = new Dictionary<string, EyeModAccumulator>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var build in wearers)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var eye in build.WatcherEyes)
+            {
+                foreach (var mod in eye.RankedMods)
+                {
+                    if (!seen.Add(mod.Pattern))
+                    {
+                        continue;
+                    }
+
+                    if (!mods.TryGetValue(mod.Pattern, out var accumulator))
+                    {
+                        accumulator = new EyeModAccumulator(mod);
+                        mods[mod.Pattern] = accumulator;
+                    }
+
+                    accumulator.Add(build);
+                }
+            }
+        }
+
+        report.Mods = mods.Values
+            .Select(accumulator => accumulator.ToStat(report.BuildsWithEye))
+            .OrderByDescending(stat => stat.Count)
+            .ThenBy(stat => stat.Pattern, StringComparer.OrdinalIgnoreCase)
+            .Take(40)
+            .ToList();
+
+        // ── the shifts, one row per set of modifiers ──────────────────────────────────────────
+        var combos = new Dictionary<string, EyeComboAccumulator>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var build in wearers)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var eye in build.WatcherEyes)
+            {
+                if (!seen.Add(eye.ComboKey))
+                {
+                    continue;
+                }
+
+                if (!combos.TryGetValue(eye.ComboKey, out var accumulator))
+                {
+                    accumulator = new EyeComboAccumulator(eye);
+                    combos[eye.ComboKey] = accumulator;
+                }
+
+                accumulator.Add(build);
+            }
+        }
+
+        report.Combos = combos.Values
+            .Select(accumulator => accumulator.ToCombo(report.BuildsWithEye))
+            .OrderByDescending(combo => combo.BuildCount)
+            .ThenByDescending(combo => combo.AverageDps)
+            .ToList();
+
+        report.Skills = BuildEyeSkillRows(skills, builds);
+        return report;
+    }
+
+    /// <summary>
+    /// How many builds of each tracked gem were opened and how many of them wear an eye: the strip
+    /// under the header that says whether twenty pages per gem actually got read.
+    /// </summary>
+    private static List<WatcherEyeSkillRow> BuildEyeSkillRows(
+        IReadOnlyList<SkillStat> skills,
+        IReadOnlyList<CharacterSnapshot> builds)
+    {
+        var rows = new List<WatcherEyeSkillRow>();
+
+        foreach (var skill in skills)
+        {
+            var owned = builds
+                .Where(build => string.Equals(build.MainSkill, skill.Name, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            rows.Add(new WatcherEyeSkillRow
+            {
+                Skill = skill.Name,
+                BuildsRead = owned.Count(build => build.WatcherEyesRead),
+                BuildsWithEye = owned.Count(build => build.HasWatcherEye),
+                EyesRead = owned.Sum(build => build.WatcherEyes.Count),
+            });
+        }
+
+        return rows
+            .OrderByDescending(row => row.BuildsWithEye)
+            .ThenByDescending(row => row.BuildsRead)
+            .ThenBy(row => row.Skill, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>One modifier's builds, and one printed line to show it by.</summary>
+    private sealed class EyeModAccumulator
+    {
+        private readonly WatcherMod _sample;
+        private readonly HashSet<string> _builds = new(StringComparer.OrdinalIgnoreCase);
+
+        public EyeModAccumulator(WatcherMod sample) => _sample = sample;
+
+        public void Add(CharacterSnapshot build) => _builds.Add(build.Key);
+
+        public WatcherModStat ToStat(int denominator) => new()
+        {
+            Pattern = _sample.Pattern,
+            Sample = _sample.Text,
+            Aura = _sample.Aura,
+            Count = _builds.Count,
+            Percent = denominator > 0 ? _builds.Count * 100.0 / denominator : 0,
+        };
+    }
+
+    /// <summary>One set of modifiers' builds, and the best build that runs it.</summary>
+    private sealed class EyeComboAccumulator
+    {
+        private readonly WatcherEye _sample;
+        private readonly HashSet<string> _builds = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> _skills = new(StringComparer.OrdinalIgnoreCase);
+
+        public EyeComboAccumulator(WatcherEye sample) => _sample = sample;
+
+        public double DpsSum { get; private set; }
+
+        public double PeakDps { get; private set; }
+
+        public string TopBuildName { get; private set; } = string.Empty;
+
+        public string TopBuildAccount { get; private set; } = string.Empty;
+
+        public string TopBuildClass { get; private set; } = string.Empty;
+
+        public int TopBuildLevel { get; private set; }
+
+        public string TopBuildSkill { get; private set; } = string.Empty;
+
+        public void Add(CharacterSnapshot build)
+        {
+            if (!_builds.Add(build.Key))
+            {
+                return;
+            }
+
+            DpsSum += build.Dps;
+
+            if (build.Dps >= PeakDps)
+            {
+                PeakDps = build.Dps;
+                TopBuildName = build.Name;
+                TopBuildAccount = build.Account;
+                TopBuildClass = build.ClassName;
+                TopBuildLevel = build.Level;
+                TopBuildSkill = build.MainSkill;
+            }
+
+            if (build.MainSkill.Length > 0)
+            {
+                _skills[build.MainSkill] = _skills.GetValueOrDefault(build.MainSkill) + 1;
+            }
+        }
+
+        public WatcherEyeCombo ToCombo(int denominator)
+        {
+            var combo = new WatcherEyeCombo
+            {
+                Mods = _sample.RankedPatterns,
+                Label = _sample.ComboLabel,
+                Auras = _sample.Auras,
+                BuildCount = _builds.Count,
+                PercentOfEyeBuilds = denominator > 0 ? _builds.Count * 100.0 / denominator : 0,
+                AverageDps = _builds.Count > 0 ? DpsSum / _builds.Count : 0,
+                PeakDps = PeakDps,
+                TopBuildName = TopBuildName,
+                TopBuildAccount = TopBuildAccount,
+                TopBuildClass = TopBuildClass,
+                TopBuildLevel = TopBuildLevel,
+                TopBuildSkill = TopBuildSkill,
+                Representative = _sample,
+            };
+
+            combo.Skills = _skills
+                .OrderByDescending(pair => pair.Value)
+                .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+                .Take(4)
+                .Select(pair => pair.Key)
+                .ToList();
+
+            return combo;
+        }
     }
 
     private static List<NotableStat> BuildNotableStats(

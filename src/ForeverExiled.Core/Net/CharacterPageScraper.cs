@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Models;
 
 namespace ForeverExiled.Core.Net;
@@ -76,6 +77,43 @@ public static partial class CharacterPageScraper
             ? found
             : null;
     }
+
+    /// <summary>
+    /// Every Watcher's Eye in the tooltips the reader copied into the document.
+    ///
+    /// The jewel is drawn as a tile like every other item and its modifiers exist nowhere but the
+    /// hover tooltip, so the same harvest that feeds <see cref="ParseItems"/> feeds this: one page
+    /// visit, both jewels. A page with no eye in it yields an empty list, which is an answer - most
+    /// builds run a rare jewel or none - and is different from a page whose blocks never arrived.
+    /// </summary>
+    public static List<WatcherEye> ParseWatcherEyes(string html)
+    {
+        var eyes = new List<WatcherEye>();
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return eyes;
+        }
+
+        foreach (Match block in ItemBlock().Matches(html))
+        {
+            var text = WebUtility.HtmlDecode(block.Groups["text"].Value);
+            var eye = WatcherEyeParser.Parse(text);
+            if (eye is not null)
+            {
+                eyes.Add(eye);
+            }
+        }
+
+        return eyes;
+    }
+
+    /// <summary>
+    /// True when the page carries item tooltip blocks at all. It is the difference between "this build
+    /// wears no Watcher's Eye" and "this page's items were never read", and the eye census has to tell
+    /// them apart: the first is a build counted in the denominator, the second is a page to reopen.
+    /// </summary>
+    public static bool HasItemBlocks(string html) =>
+        !string.IsNullOrWhiteSpace(html) && ItemBlock().IsMatch(html);
 
     /// <summary>
     /// Reads the character out of the item tooltips the reader copied into the document. The page draws

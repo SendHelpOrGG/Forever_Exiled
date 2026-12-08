@@ -466,6 +466,9 @@ public sealed class PoeNinjaClient : IDisposable
 
             // the payload inside the page when it carries one, then the item tooltips the reader copied in:
             // these pages render their items and hold no model at all
+            var eyes = html.Length == 0 ? new List<WatcherEye>() : CharacterPageScraper.ParseWatcherEyes(html);
+            var blocks = CharacterPageScraper.HasItemBlocks(html);
+
             var scraped = html.Length == 0
                 ? null
                 : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps)
@@ -473,6 +476,11 @@ public sealed class PoeNinjaClient : IDisposable
 
             if (scraped is not null)
             {
+                // one page visit, both jewels: the harvest that already runs for the cluster jewels
+                // hovers the eye's tile too, and its modifiers are in the tooltip it copied out
+                scraped.WatcherEyes = eyes;
+                scraped.WatcherEyesRead = blocks;
+
                 var sizes = scraped.ClusterJewels
                     .GroupBy(jewel => jewel.Size)
                     .Select(group => $"{group.Count()} {group.Key}")
@@ -486,8 +494,32 @@ public sealed class PoeNinjaClient : IDisposable
                     $"character {build.Name}: page {path} gave {scraped.ClusterJewels.Count} cluster jewels " +
                     $"({string.Join(", ", sizes)}), {named}, {html.Length:N0} chars, " +
                     $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
-                    $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels");
+                    $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels, " +
+                    $"{eyes.Count} watcher's eye(s)");
+
                 return scraped;
+            }
+
+            // no character model, but the item tooltips were read: a build wearing neither a cluster
+            // jewel nor an eye is an answer, not a failed page, and the eye census needs it - it is one
+            // of the builds in the denominator the wear rate is measured against
+            if (blocks)
+            {
+                Log?.Invoke(
+                    $"character {build.Name}: page {path} carried no character model, {eyes.Count} " +
+                    $"watcher's eye(s) in its item tooltips, {html.Length:N0} chars");
+
+                return new CharacterSnapshot
+                {
+                    Account = build.Account,
+                    Name = build.Name,
+                    MainSkill = build.MainSkill,
+                    Dps = build.Dps,
+                    ClassName = build.ClassName,
+                    Level = build.Level,
+                    WatcherEyes = eyes,
+                    WatcherEyesRead = true,
+                };
             }
 
             // what the page is made of, not just that it did not parse: scripts, payloads, and the markup

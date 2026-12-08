@@ -1,0 +1,178 @@
+using ForeverExiled.Core.Analysis;
+using ForeverExiled.Core.Models;
+using ForeverExiled.Core.Net;
+using Xunit;
+
+namespace ForeverExiled.Core.Tests;
+
+/// <summary>
+/// Reading a Watcher's Eye out of a hover tooltip.
+///
+/// The jewel has no payload to parse: everything it says is a line of text in a tooltip that only
+/// exists while the pointer rests on it, so these are the exact shapes the reader hands over - the
+/// separators, the item level, the aura clauses, a tooltip that wrapped a long modifier over two
+/// lines, and the resource modifiers the tab counts but does not rank.
+/// </summary>
+public sealed class WatcherEyeParserTests
+{
+    private const string Tooltip = """
+        Watcher's Eye
+        Prismatic Jewel
+        --------
+        Item Level: 85
+        --------
+        +42% to Critical Strike Multiplier while affected by Hatred
+        10% additional Physical Damage Reduction while affected by Determination
+        6% chance to Evade Attack Hits while affected by Grace
+        --------
+        Corrupted
+        """;
+
+    [Fact]
+    public void Reads_a_jewel_out_of_a_tooltip()
+    {
+        var eye = WatcherEyeParser.Parse(Tooltip);
+
+        Assert.NotNull(eye);
+        Assert.Equal(85, eye!.ItemLevel!.Value);
+        Assert.True(eye.Corrupted);
+        Assert.Equal(3, eye.Mods.Count);
+        Assert.Equal(new[] { "Determination", "Grace", "Hatred" }, eye.Auras);
+        Assert.All(eye.Mods, mod => Assert.False(mod.IsResource));
+        Assert.Equal(3, eye.RankedCount);
+    }
+
+    [Fact]
+    public void A_roll_is_part_of_the_value_and_not_of_the_modifier()
+    {
+        var fortyTwo = WatcherEyeParser.Parse(Tooltip)!;
+        var thirtyEight = WatcherEyeParser.Parse(Tooltip.Replace("+42%", "+38%"))!;
+
+        Assert.Equal(fortyTwo.RankedPatterns, thirtyEight.RankedPatterns);
+        Assert.Equal(fortyTwo.ComboKey, thirtyEight.ComboKey);
+        Assert.NotEqual(fortyTwo.Mods[0].Text, thirtyEight.Mods[0].Text);
+    }
+
+    [Fact]
+    public void Life_mana_and_energy_shield_modifiers_are_flagged_rather_than_dropped()
+    {
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 84
+            --------
+            20% increased Life Recovery Rate while affected by Vitality
+            Gain 10% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity
+            +45% to Critical Strike Multiplier while affected by Hatred
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        Assert.Equal(3, eye.Mods.Count);
+        Assert.Equal(2, eye.ResourceCount);
+        Assert.Equal(1, eye.RankedCount);
+        Assert.Equal(new[] { "Hatred" }, eye.Auras);
+        Assert.Equal("+(#)% to Critical Strike Multiplier while affected by Hatred", eye.RankedPatterns[0]);
+    }
+
+    [Fact]
+    public void A_modifier_wrapped_over_two_lines_is_one_modifier()
+    {
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 86
+            --------
+            Gain 12% of Maximum Mana as Extra
+            Maximum Energy Shield while affected by Clarity
+            +40% to Critical Strike Multiplier while affected by Hatred
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        Assert.Equal(2, eye.Mods.Count);
+        Assert.Equal("Clarity", eye.Mods[0].Aura);
+        Assert.Contains("Maximum Energy Shield while affected by Clarity", eye.Mods[0].Text);
+        Assert.True(eye.Mods[0].IsResource);
+    }
+
+    [Fact]
+    public void A_rare_prismatic_jewel_is_not_a_watchers_eye()
+    {
+        var tooltip = """
+            Doom Spark
+            Prismatic Jewel
+            --------
+            Item Level: 84
+            --------
+            +8% to all Elemental Resistances
+            14% increased Cold Damage
+            """;
+
+        Assert.Null(WatcherEyeParser.Parse(tooltip));
+        Assert.False(WatcherEyeParser.IsWatcherEyeText(tooltip));
+    }
+
+    [Fact]
+    public void A_jewel_whose_every_line_is_a_resource_modifier_still_groups()
+    {
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            30% increased Life Recovery Rate while affected by Vitality
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        Assert.True(eye.IsResourceOnly);
+        Assert.Empty(eye.RankedPatterns);
+        Assert.Equal("(resource modifiers only)", eye.ComboKey);
+    }
+
+    [Fact]
+    public void Item_text_markup_does_not_survive_a_modifier()
+    {
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            +35% to Critical Strike Multiplier while affected by [Hatred|Hatred]
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        Assert.Single(eye.Mods);
+        Assert.Equal("Hatred", eye.Mods[0].Aura);
+        Assert.DoesNotContain("[", eye.Mods[0].Text);
+    }
+
+    [Fact]
+    public void The_reader_harvests_both_jewels_out_of_the_same_block_list()
+    {
+        var page = """
+            <html><body><div id="forever-exiled-items">
+            <pre class="fe-item">Dragon Ruin
+            Large Cluster Jewel
+            Adds 12 Passive Skills
+            1 Added Passive Skill is Eye to Eye</pre>
+            <pre class="fe-item">Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 85
+            --------
+            +44% to Critical Strike Multiplier while affected by Hatred
+            1 Added Passive Skill is Repeater</pre>
+            </div></body></html>
+            """;
+
+        var eyes = CharacterPageScraper.ParseWatcherEyes(page);
+
+        Assert.Single(eyes);
+        Assert.Equal("+(#)% to Critical Strike Multiplier while affected by Hatred", eyes[0].RankedPatterns[0]);
+        Assert.True(CharacterPageScraper.HasItemBlocks(page));
+        Assert.False(CharacterPageScraper.HasItemBlocks("<html><body>nothing</body></html>"));
+    }
+}

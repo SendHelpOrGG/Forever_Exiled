@@ -5486,6 +5486,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(16)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5537,6 +5554,35 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(23)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(12)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(18)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5588,6 +5634,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5639,6 +5687,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5708,6 +5758,49 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(26)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(16)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "Damage Penetrates 13% Elemental Resistances while affected by Zealotry",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(18)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5754,6 +5847,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5823,6 +5918,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5893,6 +5990,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5944,6 +6043,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5995,6 +6096,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6063,6 +6166,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Damage Penetrates 29% Elemental Resistances while affected by Zealotry",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      },
+      {
+       "text": "(29)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6149,6 +6275,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6219,6 +6347,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Damage Penetrates 25% Elemental Resistances while affected by Zealotry",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      },
+      {
+       "text": "+(30)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6252,6 +6403,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(27)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6319,6 +6487,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6387,6 +6557,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6473,6 +6645,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6524,6 +6698,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6574,6 +6750,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6624,6 +6802,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6656,6 +6836,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(11)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      },
+      {
+       "text": "Damage Penetrates 27% Elemental Resistances while affected by Anger",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6707,6 +6910,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(21)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      },
+      {
+       "text": "(24)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6754,6 +6980,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6805,6 +7033,23 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(19)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6874,6 +7119,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(30)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      },
+      {
+       "text": "(23)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6942,6 +7210,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(18)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(20)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7011,6 +7302,35 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(23)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      },
+      {
+       "text": "+(9)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      },
+      {
+       "text": "(23)% increased Skill Effect Duration while affected by Malevolence",
+       "pattern": "(#)% increased Skill Effect Duration while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7080,6 +7400,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7131,6 +7453,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": true,
+     "mods": [
+      {
+       "text": "+(28)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      },
+      {
+       "text": "+(12)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7182,6 +7527,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7233,6 +7580,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7265,6 +7614,23 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(16)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7351,6 +7717,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(14)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "Gain 12% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "pattern": "Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "aura": "Clarity",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7421,6 +7810,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7507,6 +7898,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7576,6 +7969,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(22)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      },
+      {
+       "text": "+(18)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7589,6 +8005,8 @@
    "life": 5499,
    "energyShield": 1800,
    "clusterJewels": [],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7640,6 +8058,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7653,6 +8073,8 @@
    "life": 6105,
    "energyShield": 240,
    "clusterJewels": [],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7685,6 +8107,49 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(23)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "(9)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(12)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(18)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7751,6 +8216,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7802,6 +8269,35 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(9)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "+(17)% chance to Evade Attack Hits while affected by Grace",
+       "pattern": "+(#)% chance to Evade Attack Hits while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      },
+      {
+       "text": "(8)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7852,6 +8348,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7903,6 +8401,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7935,6 +8435,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(8)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(17)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7984,6 +8507,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8034,6 +8559,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(24)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8099,6 +8641,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8166,6 +8710,35 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(22)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "+(27)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "(9)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8198,6 +8771,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8286,6 +8861,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8333,6 +8910,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(26)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(26)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8384,6 +8984,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8454,6 +9056,49 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(24)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(24)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(17)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(23)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8542,6 +9187,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(21)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "(8)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8612,6 +9280,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8680,6 +9350,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8713,6 +9385,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8801,6 +9475,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(30)% to maximum Life while affected by Vitality",
+       "pattern": "+(#)% to maximum Life while affected by Vitality",
+       "aura": "Vitality",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8870,6 +9561,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8940,6 +9633,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9009,6 +9704,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9060,6 +9757,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9092,6 +9791,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9142,6 +9843,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9211,6 +9914,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9262,6 +9967,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9348,6 +10055,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9417,6 +10126,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(21)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(15)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9486,6 +10218,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9555,6 +10289,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9622,6 +10358,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9669,6 +10407,49 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(23)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "+(14)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(27)% increased Cast Speed while affected by Zealotry",
+       "pattern": "(#)% increased Cast Speed while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      },
+      {
+       "text": "(28)% increased Life Recovery Rate while affected by Vitality",
+       "pattern": "(#)% increased Life Recovery Rate while affected by Vitality",
+       "aura": "Vitality",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9720,6 +10501,43 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(25)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(29)% increased Cast Speed while affected by Zealotry",
+       "pattern": "(#)% increased Cast Speed while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(10)% increased Cast Speed while affected by Zealotry",
+       "pattern": "(#)% increased Cast Speed while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9785,6 +10603,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9818,6 +10638,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9882,6 +10704,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(27)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "pattern": "(#)% of Physical Damage Converted to Cold Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(22)% increased Cast Speed while affected by Zealotry",
+       "pattern": "(#)% increased Cast Speed while affected by Zealotry",
+       "aura": "Zealotry",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9952,6 +10797,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": true,
+     "mods": [
+      {
+       "text": "+(18)% to Critical Strike Multiplier while affected by Hatred",
+       "pattern": "+(#)% to Critical Strike Multiplier while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10040,6 +10902,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10091,6 +10955,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10177,6 +11043,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(20)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      },
+      {
+       "text": "Damage Penetrates 14% Elemental Resistances while affected by Wrath",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10246,6 +11135,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10328,6 +11219,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10394,6 +11287,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10427,6 +11322,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10513,6 +11410,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10578,6 +11477,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(14)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10664,6 +11580,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10733,6 +11651,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10801,6 +11721,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10852,6 +11774,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10920,6 +11844,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10971,6 +11897,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11040,6 +11968,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11087,6 +12017,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11138,6 +12070,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11189,6 +12123,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(12)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11258,6 +12209,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions have (17)% increased Attack Speed while affected by Haste",
+       "pattern": "Minions have (#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "(28)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11328,6 +12302,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11361,6 +12337,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions have (13)% increased Attack Speed while affected by Haste",
+       "pattern": "Minions have (#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11393,6 +12386,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11444,6 +12439,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions deal (16)% increased Damage while affected by Hatred",
+       "pattern": "Minions deal (#)% increased Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      },
+      {
+       "text": "(19)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11491,6 +12509,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11542,6 +12562,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(20)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "Minions have (8)% increased Attack Speed while affected by Haste",
+       "pattern": "Minions have (#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11630,6 +12673,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions have (30)% increased Attack Speed while affected by Haste",
+       "pattern": "Minions have (#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "(28)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11716,6 +12782,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11804,6 +12872,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11892,6 +12962,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11943,6 +13015,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12012,6 +13086,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12077,6 +13153,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12128,6 +13206,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12157,6 +13237,23 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(28)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12226,6 +13323,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12277,6 +13376,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12345,6 +13446,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12433,6 +13536,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12501,6 +13606,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(18)% increased Cast Speed while affected by Haste",
+       "pattern": "(#)% increased Cast Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "(11)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12552,6 +13680,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12621,6 +13751,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12690,6 +13822,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(9)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      },
+      {
+       "text": "(8)% increased Cast Speed while affected by Haste",
+       "pattern": "(#)% increased Cast Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12759,6 +13914,49 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(8)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(9)% increased Cast Speed while affected by Haste",
+       "pattern": "(#)% increased Cast Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      },
+      {
+       "text": "(11)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      },
+      {
+       "text": "+(16)% to Maximum Energy Shield while affected by Discipline",
+       "pattern": "+(#)% to Maximum Energy Shield while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12829,6 +14027,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12898,6 +14098,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12931,6 +14133,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13000,6 +14204,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13051,6 +14257,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(13)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      },
+      {
+       "text": "Damage Penetrates 21% Elemental Resistances while affected by Wrath",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13120,6 +14349,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13171,6 +14402,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(11)% increased Lightning Damage while affected by Wrath",
+       "pattern": "(#)% increased Lightning Damage while affected by Wrath",
+       "aura": "Wrath",
+       "isResource": false
+      },
+      {
+       "text": "(29)% increased Cast Speed while affected by Haste",
+       "pattern": "(#)% increased Cast Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13204,6 +14458,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13255,6 +14511,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(21)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "+(22)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13306,6 +14585,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13394,6 +14675,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13482,6 +14765,23 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(21)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13529,6 +14829,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13562,6 +14864,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13595,6 +14899,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13642,6 +14948,35 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(18)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "(20)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "Intimidate nearby Enemies for 9 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13693,6 +15028,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13762,6 +15099,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13813,6 +15152,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13842,6 +15183,23 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(11)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13893,6 +15251,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13961,6 +15321,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Intimidate nearby Enemies for 14 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "+(16)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14011,6 +15394,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14062,6 +15447,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14131,6 +15518,23 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(24)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14200,6 +15604,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14269,6 +15675,35 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(10)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "Intimidate nearby Enemies for 26 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "(20)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14320,6 +15755,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": true,
+     "mods": [
+      {
+       "text": "+(9)% chance to Evade Attack Hits while affected by Grace",
+       "pattern": "+(#)% chance to Evade Attack Hits while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      },
+      {
+       "text": "Intimidate nearby Enemies for 22 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14389,6 +15847,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14458,6 +15918,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14527,6 +15989,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14597,6 +16061,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(14)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "Intimidate nearby Enemies for 22 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14648,6 +16135,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14734,6 +16223,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14803,6 +16294,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14873,6 +16366,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14942,6 +16437,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15030,6 +16527,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15081,6 +16580,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15113,6 +16614,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15201,6 +16704,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(20)% chance to Evade Attack Hits while affected by Grace",
+       "pattern": "+(#)% chance to Evade Attack Hits while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      },
+      {
+       "text": "(18)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15252,6 +16778,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15285,6 +16813,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15317,6 +16847,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(24)% chance to deal Double Damage while affected by Pride",
+       "pattern": "(#)% chance to deal Double Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15350,6 +16897,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15419,6 +16968,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(17)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "(21)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15470,6 +17042,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(10)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15556,6 +17145,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15607,6 +17198,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(16)% to maximum Life while affected by Vitality",
+       "pattern": "+(#)% to maximum Life while affected by Vitality",
+       "aura": "Vitality",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15677,6 +17285,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15747,6 +17357,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15816,6 +17428,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": true,
+     "mods": [
+      {
+       "text": "Damage Penetrates 25% Elemental Resistances while affected by Anger",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15867,6 +17496,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15936,6 +17567,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Damage Penetrates 24% Elemental Resistances while affected by Anger",
+       "pattern": "Damage Penetrates #% Elemental Resistances while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      },
+      {
+       "text": "(19)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15986,6 +17640,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(27)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(22)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16037,6 +17714,29 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(10)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      },
+      {
+       "text": "(17)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16069,6 +17769,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16139,6 +17841,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(19)% to maximum Life while affected by Vitality",
+       "pattern": "+(#)% to maximum Life while affected by Vitality",
+       "aura": "Vitality",
+       "isResource": true
+      },
+      {
+       "text": "(19)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16207,6 +17932,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16258,6 +17985,43 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(16)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(29)% increased Fire Damage while affected by Anger",
+       "pattern": "(#)% increased Fire Damage while affected by Anger",
+       "aura": "Anger",
+       "isResource": false
+      },
+      {
+       "text": "(14)% increased Attack Speed while affected by Haste",
+       "pattern": "(#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16344,6 +18108,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Intimidate nearby Enemies for 28 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "+(30)% chance to Evade Attack Hits while affected by Grace",
+       "pattern": "+(#)% chance to Evade Attack Hits while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16414,6 +18201,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16500,6 +18289,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16569,6 +18360,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(13)% additional Physical Damage Reduction while affected by Determination",
+       "pattern": "(#)% additional Physical Damage Reduction while affected by Determination",
+       "aura": "Determination",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16615,6 +18423,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16666,6 +18476,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(13)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16717,6 +18544,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16750,6 +18579,29 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(24)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "Intimidate nearby Enemies for 21 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16801,6 +18653,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16889,6 +18743,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Intimidate nearby Enemies for 14 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16938,6 +18809,35 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": true,
+     "mods": [
+      {
+       "text": "Intimidate nearby Enemies for 26 seconds while affected by Pride",
+       "pattern": "Intimidate nearby Enemies for # seconds while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "+(11)% to Critical Strike Chance while affected by Precision",
+       "pattern": "+(#)% to Critical Strike Chance while affected by Precision",
+       "aura": "Precision",
+       "isResource": false
+      },
+      {
+       "text": "+(20)% chance to Evade Attack Hits while affected by Grace",
+       "pattern": "+(#)% chance to Evade Attack Hits while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16971,6 +18871,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17022,6 +18924,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17108,6 +19012,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17176,6 +19082,35 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(16)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      },
+      {
+       "text": "+(28)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "+(25)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17209,6 +19144,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17297,6 +19234,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17366,6 +19305,29 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(25)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      },
+      {
+       "text": "+(9)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17416,6 +19378,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17463,6 +19427,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17551,6 +19517,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(15)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17621,6 +19604,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(29)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17672,6 +19672,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17723,6 +19725,23 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(24)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17792,6 +19811,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17843,6 +19864,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17893,6 +19916,23 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions have (26)% increased Attack Speed while affected by Haste",
+       "pattern": "Minions have (#)% increased Attack Speed while affected by Haste",
+       "aura": "Haste",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17979,6 +20019,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18065,6 +20107,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18116,6 +20160,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18186,6 +20232,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18272,6 +20320,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18323,6 +20373,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(9)% increased Damage while affected by Pride",
+       "pattern": "(#)% increased Damage while affected by Pride",
+       "aura": "Pride",
+       "isResource": false
+      },
+      {
+       "text": "(29)% increased Life Regeneration rate while affected by Vitality",
+       "pattern": "(#)% increased Life Regeneration rate while affected by Vitality",
+       "aura": "Vitality",
+       "isResource": true
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18370,6 +20443,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18439,6 +20514,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18508,6 +20585,8 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18577,6 +20656,23 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Minions deal (22)% increased Damage while affected by Hatred",
+       "pattern": "Minions deal (#)% increased Damage while affected by Hatred",
+       "aura": "Hatred",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18646,6 +20742,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18696,6 +20794,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18782,6 +20882,23 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(24)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18850,6 +20967,8 @@
      "itemLevel": 83
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18901,6 +21020,35 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(29)% increased Skill Effect Duration while affected by Malevolence",
+       "pattern": "(#)% increased Skill Effect Duration while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "Gain 13% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "pattern": "Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "aura": "Clarity",
+       "isResource": true
+      },
+      {
+       "text": "+(26)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18989,6 +21137,29 @@
      "itemLevel": 87
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(23)% increased Skill Effect Duration while affected by Malevolence",
+       "pattern": "(#)% increased Skill Effect Duration while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "+(20)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19075,6 +21246,29 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 86,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "(17)% increased Skill Effect Duration while affected by Malevolence",
+       "pattern": "(#)% increased Skill Effect Duration while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "+(26)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19126,6 +21320,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19177,6 +21373,35 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Gain 8% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "pattern": "Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "aura": "Clarity",
+       "isResource": true
+      },
+      {
+       "text": "(10)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      },
+      {
+       "text": "+(21)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19228,6 +21453,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19279,6 +21506,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19347,6 +21576,8 @@
      "itemLevel": 84
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19398,6 +21629,8 @@
      "itemLevel": 86
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19431,6 +21664,8 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19481,6 +21716,49 @@
      "itemLevel": 85
     }
    ],
+   "watcherEyes": [
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 84,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "Gain 25% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "pattern": "Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity",
+       "aura": "Clarity",
+       "isResource": true
+      },
+      {
+       "text": "(24)% faster start of Energy Shield Recharge while affected by Discipline",
+       "pattern": "(#)% faster start of Energy Shield Recharge while affected by Discipline",
+       "aura": "Discipline",
+       "isResource": true
+      }
+     ]
+    },
+    {
+     "itemName": "Watcher's Eye",
+     "baseType": "Prismatic Jewel",
+     "itemLevel": 85,
+     "corrupted": false,
+     "mods": [
+      {
+       "text": "+(16)% to Damage over Time Multiplier while affected by Malevolence",
+       "pattern": "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+       "aura": "Malevolence",
+       "isResource": false
+      },
+      {
+       "text": "+(27)% chance to Suppress Spell Damage while affected by Grace",
+       "pattern": "+(#)% chance to Suppress Spell Damage while affected by Grace",
+       "aura": "Grace",
+       "isResource": false
+      }
+     ]
+    }
+   ],
+   "watcherEyesRead": true,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   }
  ]

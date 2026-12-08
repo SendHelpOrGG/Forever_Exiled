@@ -172,6 +172,9 @@
             <views:PanelView Grid.Column="1" />
         </Grid>
 
+        <!-- the second destination with a screen behind it, on the same plate-and-columns frame -->
+        <views:WatchersEyeView Grid.Row="1" IsVisible="{Binding IsWatchersEyesActive}" />
+
         <views:SettingsView Grid.Row="1" IsVisible="{Binding IsSettingsActive}" />
 
         <!-- a destination that is still being built says so, over its own plate -->

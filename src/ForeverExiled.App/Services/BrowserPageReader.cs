@@ -318,17 +318,30 @@ public sealed class BrowserPageReader : IPageReader
     }
 
     /// <summary>
+    /// The jewel tiles a character page draws, as one selector.
+    ///
+    /// Cluster jewels are labelled with their base ("Dragon Ruin Large Cluster Jewel"); the unique
+    /// Watcher's Eye is labelled with its name ("Watcher's Eye Prismatic Jewel") and, on a page that
+    /// spells it differently, with the base alone. All three spellings are here because a tile that is
+    /// never hovered is a jewel this app does not have, and both jewel families come out of one walk.
+    /// </summary>
+    private const string JewelTileSelector =
+        "img[alt*=\"Cluster Jewel\"], img[alt*=\"Watcher\"], img[alt*=\"Prismatic Jewel\"]";
+
+    /// <summary>
     /// Reads the item tooltips on a character page. The page draws its jewels as tiles and keeps what
     /// they are in a tooltip that only exists while the pointer is over one - there is no payload in the
     /// document at all, which is why nineteen cluster jewels rendered and the model was never found.
     ///
     /// Each tile is hovered in turn and its tooltip text copied into the document, where the parsers can
-    /// read it: the app reads what the site draws, it does not call anything to get it.
+    /// read it: the app reads what the site draws, it does not call anything to get it. Cluster jewels and
+    /// Watcher's Eyes are harvested by the same walk: it costs a hover per tile, and a second pass over
+    /// the same page would pay that again for the other half of the same answer.
     /// </summary>
     private async Task HarvestItemTextsAsync(WebView view, CancellationToken cancellationToken)
     {
         var tiles = Unquote(await MainThread.InvokeOnMainThreadAsync(
-            () => view.EvaluateJavaScriptAsync("String(document.querySelectorAll('img[alt*=\"Cluster Jewel\"]').length)"))
+            () => view.EvaluateJavaScriptAsync($"String(document.querySelectorAll('{JewelTileSelector}').length)"))
             .ConfigureAwait(false));
 
         if (!int.TryParse(tiles, out var count) || count == 0)
@@ -359,7 +372,7 @@ public sealed class BrowserPageReader : IPageReader
 
         if (texts.Count == 0)
         {
-            Log?.Invoke($"items: {count} cluster jewel tiles, no tooltip text appeared on hover");
+            Log?.Invoke($"items: {count} jewel tiles, no tooltip text appeared on hover");
             return;
         }
 
@@ -369,14 +382,14 @@ public sealed class BrowserPageReader : IPageReader
 
         var first = texts[0].Replace("\n", " / ").Replace("\r", " ");
         Log?.Invoke(
-            $"items: {count} cluster jewel tiles, {texts.Count} tooltips read; first: " +
+            $"items: {count} jewel tiles, {texts.Count} tooltips read; first: " +
             (first.Length > 240 ? first[..240] + "…" : first));
     }
 
     /// <summary>Points the pointer at one jewel tile, the way a reader's mouse would.</summary>
     private static string HoverTile(int index) => $$"""
         (() => {
-          const tiles = [...document.querySelectorAll('img[alt*="Cluster Jewel"]')]
+          const tiles = [...document.querySelectorAll('{{JewelTileSelector}}')]
             .map(image => image.closest('[data-tooltip-trigger]') || image.parentElement);
           const tile = tiles[{{index}}];
           if (!tile) { return '0'; }

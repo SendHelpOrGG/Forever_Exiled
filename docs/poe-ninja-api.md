@@ -179,6 +179,38 @@ server accepted for the rest of the session.
 
 Combination identity = `size + " + ".join(sorted(notables))`.
 
+### Watcher's Eye mod text
+
+The unique Prismatic Jewel is **not in any of these payloads**. A character page renders it as an
+item tile like the rest and keeps its modifiers in a hover tooltip that no document carries, so the
+app reads it the way a person would: the browser reader hovers every jewel tile on the page
+(`img[alt*="Cluster Jewel"]`, `img[alt*="Watcher"]`, `img[alt*="Prismatic Jewel"]`), copies the
+tooltip's text into a hidden `<pre class="fe-item">`, and parses that.
+
+```text
+Watcher's Eye
+Prismatic Jewel
+--------
+Item Level: 85
+--------
++42% to Critical Strike Multiplier while affected by Hatred
+10% additional Physical Damage Reduction while affected by Determination
+--------
+Corrupted
+```
+
+| rule | meaning in the app |
+|---|---|
+| a line naming `while affected by` (or a percentage) | a modifier |
+| a modifier not yet closed by an aura name | continues into the next line (tooltip wrap) |
+| digits replaced by `#` | `Pattern`, the ranking key |
+| trailing `while affected by X` | `Aura` = `X` |
+| life / mana / energy-shield wording | `IsResource` - counted, not ranked |
+| no `Watcher's Eye` line in the block | not this jewel (a rare Prismatic Jewel) |
+
+Combination identity = the sorted `Pattern` set. Shares are of the builds wearing a Watcher's Eye,
+never of every build opened.
+
 ---
 
 ## Rate-limit etiquette implemented in the app

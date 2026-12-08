@@ -65,6 +65,21 @@ public sealed class SyncService
     private const int CharacterPageCap = 60;
 
     /// <summary>
+    /// How many of a gem's top-DPS builds the Watcher's Eyes census opens: twenty, the depth the tab
+    /// was asked for. It is its own number rather than <c>AppSettings.SampleDepth</c> because the two
+    /// screens ask different questions of the same ladder: the cluster screen wants a wide sample of
+    /// what the gem's builds wear, and a unique jewel that maybe a third of them run needs enough
+    /// builds in front of it for the ones that do to be more than a handful.
+    /// </summary>
+    public const int WatcherSampleDepth = 20;
+
+    /// <summary>
+    /// The character-page reads the last eye census made, per gem, for the log the user reads: a
+    /// count of builds opened against a count of eyes found is the whole audit trail of a pass.
+    /// </summary>
+    public int LastEyePagesRead { get; private set; }
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -902,6 +917,260 @@ public sealed class SyncService
 
         progress?.Report(new SyncProgress("Sampling", $"{skillName} sampled", targets.Count, targets.Count));
         return document;
+    }
+
+    /// <summary>
+    /// The Watcher's Eyes census: for every tracked gem, open the top-DPS builds of its own ladder
+    /// page and read the modifiers on the jewels they wear.
+    ///
+    /// The shape is the cluster screen's, because the site makes it so: one page per gem names the
+    /// builds, one page per build carries the items, and the items are only legible in their hover
+    /// tooltips. What differs is the depth - twenty builds per gem, from the gem's own page, not the
+    /// top of the league table - and what is kept: a Watcher's Eye's aura modifiers instead of a
+    /// cluster jewel's notables.
+    ///
+    /// Pages already read for their tooltips are not opened again: a character's answer does not
+    /// change between two presses of the button, and a census that re-walks every page each time is
+    /// a census nobody can afford to run twice.
+    /// </summary>
+    public async Task<SnapshotDocument> SampleWatchersEyesAsync(
+        SnapshotDocument document,
+        int depth,
+        IProgress<SyncProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        LastSamplingError = string.Empty;
+        LastEyePagesRead = 0;
+
+        var league = ToLeague(document);
+        var perGem = Math.Clamp(depth, 1, 100);
+        var skills = document.Skills.ToList();
+        var total = Math.Max(1, skills.Count * perGem);
+
+        var read = 0;
+        var cached = 0;
+        var wearers = 0;
+        var jewels = 0;
+        var done = 0;
+        var sinceSave = 0;
+
+        for (var index = 0; index < skills.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var skill = skills[index];
+            progress?.Report(new SyncProgress(
+                "Watcher's Eyes",
+                $"Reading {skill.Name}'s top {perGem} builds",
+                index * perGem,
+                total));
+
+            var targets = await ReadTopRefsAsync(skill, league, perGem, cancellationToken).ConfigureAwait(false);
+            if (targets.Count == 0)
+            {
+                _client.Log?.Invoke(
+                    $"watcher's eyes: {skill.Name} - nothing to open: its page carried no rows and the snapshot holds no ranked builds");
+                done += perGem;
+                continue;
+            }
+
+            var gemRead = 0;
+            var gemWearers = 0;
+
+            foreach (var target in targets)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                progress?.Report(new SyncProgress("Watcher's Eyes", $"{skill.Name}: {target.Name}", done, total));
+
+                var key = $"{target.Account}/{target.Name}";
+                var existing = document.Characters.FirstOrDefault(c =>
+                    string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase));
+
+                if (existing is { WatcherEyesRead: true })
+                {
+                    // already answered: the page's tooltips were harvested on an earlier pass, and the
+                    // snapshot keeps that answer (`WatcherEyesRead` is false on a build read before
+                    // the harvest learned to hover the eye's tile, so those are opened again)
+                    cached++;
+                    gemRead++;
+                    if (existing.HasWatcherEye)
+                    {
+                        gemWearers++;
+                    }
+
+                    done++;
+                    continue;
+                }
+
+                try
+                {
+                    var character = await _client.GetCharacterAsync(league, target, cancellationToken).ConfigureAwait(false);
+
+                    if (character.MainSkill.Length == 0)
+                    {
+                        character.MainSkill = skill.Name;
+                    }
+
+                    character.League = document.LeagueName;
+                    if (character.Dps <= 0)
+                    {
+                        character.Dps = target.Dps;
+                    }
+
+                    if (character.ClassName.Length == 0)
+                    {
+                        character.ClassName = target.ClassName;
+                    }
+
+                    if (character.Level == 0)
+                    {
+                        character.Level = target.Level;
+                    }
+
+                    // re-read characters replace the stale row rather than sitting beside it: the same
+                    // build twice is a character counted twice in every share on the screen
+                    if (existing is not null)
+                    {
+                        document.Characters.Remove(existing);
+                    }
+
+                    document.Characters.Add(character);
+
+                    read++;
+                    gemRead++;
+                    LastEyePagesRead++;
+                    jewels += character.WatcherEyes.Count;
+
+                    if (character.HasWatcherEye)
+                    {
+                        wearers++;
+                        gemWearers++;
+                    }
+
+                    if (++sinceSave >= 3)
+                    {
+                        _store.SaveSnapshot(document);
+                        sinceSave = 0;
+                    }
+                }
+                catch (RateLimitedException)
+                {
+                    throw;
+                }
+                catch (PoeDataException ex)
+                {
+                    _client.Log?.Invoke($"watcher's eyes: {skill.Name} - {target.Name}: {ex.Message}");
+                }
+
+                done++;
+            }
+
+            _client.Log?.Invoke(
+                $"watcher's eyes: {skill.Name} - {gemRead} of {targets.Count} top builds read, " +
+                $"{gemWearers} wearing one");
+        }
+
+        document.GeneratedAt = DateTimeOffset.UtcNow;
+        _store.SaveSnapshot(document);
+
+        _client.Log?.Invoke(
+            $"watcher's eyes: {skills.Count} gems, {read} pages opened, {cached} builds already read, " +
+            $"{wearers} wearing one, {jewels} jewels; the pass is saved in the snapshot");
+
+        progress?.Report(new SyncProgress("Watcher's Eyes", "Census finished", total, total));
+        return document;
+    }
+
+    /// <summary>
+    /// A gem's top builds as its own ladder page prints them, by the page's DPS column, with the
+    /// character hrefs the site wrote beside each row.
+    ///
+    /// It is <see cref="NextTargetsAsync"/> without the "already sampled" filter: the census wants the
+    /// same twenty builds on every run, including the ones a cluster pass has already opened, because
+    /// its shares are measured against exactly those twenty.
+    /// </summary>
+    private async Task<List<BuildRef>> ReadTopRefsAsync(
+        SkillStat skill,
+        LeagueInfo league,
+        int depth,
+        CancellationToken cancellationToken)
+    {
+        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken).ConfigureAwait(false);
+
+        var refs = BuildsPageScraper.ParseBuilds(html, skill.Name)
+            .Where(build => build.Name.Length > 0)
+            .OrderByDescending(build => build.Dps)
+            .ToList();
+
+        var paths = BuildsPageScraper.ReadCharacterRefs(html)
+            .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First().PagePath, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var build in refs)
+        {
+            if (build.PagePath.Length == 0 && paths.TryGetValue($"{build.Account}/{build.Name}", out var path))
+            {
+                build.PagePath = path;
+            }
+        }
+
+        if (refs.Count == 0)
+        {
+            refs = BuildsPageScraper.ReadCharacterRefs(html);
+        }
+
+        // what the snapshot already knows about these builds travels with them: a row read off a page
+        // carries no class of its own, and the class is what the card prints under the name
+        var known = skill.TopBuilds
+            .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var build in refs)
+        {
+            if (!known.TryGetValue($"{build.Account}/{build.Name}", out var row))
+            {
+                continue;
+            }
+
+            if (build.Dps <= 0)
+            {
+                build.Dps = row.Dps;
+            }
+
+            if (build.ClassName.Length == 0)
+            {
+                build.ClassName = row.ClassName;
+            }
+
+            if (build.Level <= 0)
+            {
+                build.Level = row.Level;
+            }
+
+            if (build.PagePath.Length == 0)
+            {
+                build.PagePath = row.PagePath;
+            }
+        }
+
+        if (refs.Count == 0)
+        {
+            refs = skill.TopBuilds
+                .Where(build => build.Name.Length > 0)
+                .OrderByDescending(build => build.Dps)
+                .ToList();
+
+            _client.Log?.Invoke(
+                $"watcher's eyes: {skill.Name} - its page yielded no rows, so the {refs.Count} builds the snapshot holds stand in");
+        }
+
+        return refs
+            .OrderByDescending(build => build.Dps)
+            .Take(Math.Max(1, depth))
+            .ToList();
     }
 
     /// <summary>

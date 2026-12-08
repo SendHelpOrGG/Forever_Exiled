@@ -7,19 +7,16 @@ namespace ForeverExiled.App.ViewModels;
 /// The shell around the screens: which sidebar destination is open and which pane of the
 /// Cluster Jewels tab is showing.
 ///
-/// The four screens that do not exist yet still open — onto a page that says, in one line, what
+/// The three screens that do not exist yet still open — onto a page that says, in one line, what
 /// will live there. A sidebar row that does nothing when clicked reads as a bug; one marked SOON
-/// that explains itself reads as a plan.
+/// that explains itself reads as a plan. (Watcher's Eyes used to be one of them; it is a screen now,
+/// and its row has no badge.)
 /// </summary>
 public partial class MainViewModel
 {
     /// <summary>Title, one-line intent and icon for each destination still to be built.</summary>
     private static readonly Dictionary<AppTab, (string Title, string Subtitle, string Image)> PlannedCopy = new()
     {
-        [AppTab.WatchersEyes] = (
-            "Watcher's Eyes",
-            "Which aura modifiers the ladder's Watcher's Eye jewels actually roll, and what each combination is worth.",
-            "nav_eye.png"),
         [AppTab.RareItems] = (
             "Rare Items",
             "The rare gear behind the top builds — slot by slot, mod by mod, with what it costs to make.",
@@ -57,6 +54,9 @@ public partial class MainViewModel
     public bool IsLadderPaneActive => ActivePane == ClusterPane.Ladder;
 
     public bool IsClusterJewelsActive => ActiveTab == AppTab.ClusterJewels;
+
+    /// <summary>True on the Watcher's Eyes destination, which is a screen of its own now.</summary>
+    public bool IsWatchersEyesActive => ActiveTab == AppTab.WatchersEyes;
 
     public bool IsSettingsActive => ActiveTab == AppTab.Settings;
 
@@ -152,6 +152,7 @@ public partial class MainViewModel
     private void UpdateCrumb() => ActiveCrumb = ActiveTab switch
     {
         AppTab.ClusterJewels => $"Cluster Jewels / {ActivePane}",
+        AppTab.WatchersEyes => "Watcher's Eyes",
         AppTab.Settings => "Settings",
         _ => PlannedCopy.TryGetValue(ActiveTab, out var planned) ? planned.Title : "Cluster Jewels",
     };

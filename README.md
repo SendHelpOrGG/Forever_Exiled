@@ -198,7 +198,7 @@ rows themselves wear is built once and worn again rather than rasterised on ever
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
 hairline, the gear, and one filled SYNC — five destinations, not six: the study has no ladder
 screen, and the ladder is a column of numbers behind the cluster-jewel analysis rather than a page
-of its own. **Clusters** is the working screen; **Watcher's Eyes**, **Rare Items**, **Flasks** and
+of its own. **Clusters** and **Watcher's Eyes** are working screens; **Rare Items**, **Flasks** and
 **Economy** open onto a line that says what will live there, over their own plate.
 
 The bar has no background of its own. The plate stack runs the full height of the window — the
@@ -839,6 +839,46 @@ cards are already on screen does not rebuild them at all. The preview does the s
 instead of `indexOf` inside a comparator, and a debounce on the search field so typing does not
 rebuild every row per keystroke.
 
+### Watcher's Eyes: the ladder's one unique jewel
+
+The second screen asks the same question of a different jewel. A Watcher's Eye is a unique
+Prismatic Jewel whose every modifier is conditional on an aura - `+42% to Critical Strike Multiplier
+while affected by Hatred`, `10% additional Physical Damage Reduction while affected by
+Determination` - so it is a census of what the top builds are standing in, written on one item.
+
+The crawl is the cluster screen's, turned at that jewel: the gems at or above the popularity floor,
+the **top twenty builds by DPS of each gem's own ladder page**, one character page each, and the
+jewels read out of the item tooltips. Twenty is its own number (`SyncService.WatcherSampleDepth`),
+not the cluster sample's twelve: a jewel that maybe a third of the builds run needs more builds in
+front of it for the ones that do to be more than a handful.
+
+Reading it costs a hover per jewel tile, and the reader already does that walk for cluster jewels,
+so one page visit answers both screens: `img[alt*="Cluster Jewel"]`, `img[alt*="Watcher"]` and
+`img[alt*="Prismatic Jewel"]` are hovered in the same pass. Nothing asks the site's API for the
+jewel - it is not in one.
+
+The parser (`Analysis/WatcherEyeParser.cs`) takes the lines a jewel can actually roll, stitches the
+ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing `while affected by
+...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
+no aura clause and is not parsed as a Watcher's Eye at all.
+
+Two things are deliberately left out of the ranking, and counted anyway: the **life, mana and
+energy-shield modifiers**. They are read, flagged `IsResource`, and printed as a count under the
+census - a percentage of maximum mana beside a critical strike multiplier answers a different
+question from the one this screen asks, and pooling them buried the aura modifiers the jewel is
+taken for.
+
+Every share is **of the builds wearing a Watcher's Eye**, not of the builds opened, for the reason
+the cluster screen had to unlearn: a build with a rare jewel in that socket could not have rolled
+this one. The header prints both numbers (`37 of 96 builds opened wear one`) and the ranking's
+caption names the smaller bench, so the two can never be read as one.
+
+It is a **button**, not part of SYNC. The census is a second crawl over pages a sync has already
+opened - twelve builds a gem for clusters, twenty here - and a sync that silently doubled its own
+cost would make the button that starts it the last one anybody presses. `CHARACTERS` are cached:
+a page whose tooltips were harvested is not opened again (`CharacterSnapshot.WatcherEyesRead`), and
+a snapshot written before this screen existed re-reads them on the first press.
+
 ### The unique cluster jewels
 
 Voices and Megalomaniac are cluster jewels too, but they are not combinations anyone can roll: one
@@ -1164,6 +1204,10 @@ python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snaps
   still change the payload shape. When a decode fails the raw payload is written to
   `…/forever-exiled/diagnostics/` and the status bar reports it instead of silently
   showing zero builds.
+- **Watcher's Eye data is read from tooltips.** The jewel has no JSON anywhere in the app's reach:
+  its modifiers exist in a hover card the browser reader copies out of the page. A tooltip that does
+  not open, or a build whose jewels are not drawn, is a build counted as "opened, no eye" rather than
+  as an eye with no modifiers - and the census logs both numbers.
 - **Cluster data is a sample, not a census.** Counting every character in a league would
   mean tens of thousands of rate-limited requests. Sample depth is configurable (6–30
   builds per skill) and every percentage is shown against the sample size.

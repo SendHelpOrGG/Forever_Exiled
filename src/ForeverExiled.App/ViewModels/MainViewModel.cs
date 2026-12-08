@@ -93,12 +93,12 @@ public partial class MainViewModel : ObservableObject
         ToolNavItems = new ObservableCollection<NavItem>
         {
             new(string.Empty, "cluster_medium.png", "Cluster Jewels", AppTab.ClusterJewels, SelectTab),
+            new(string.Empty, "nav_eye.png", "Watcher's Eyes", AppTab.WatchersEyes, SelectTab),
         };
 
         // the screens that do not exist yet still open, onto a page that says what will live there
         PlannedNavItems = new ObservableCollection<NavItem>
         {
-            new(string.Empty, "nav_eye.png", "Watcher's Eyes", AppTab.WatchersEyes, SelectTab, "SOON"),
             new(string.Empty, "nav_ring.png", "Rare Items", AppTab.RareItems, SelectTab, "SOON"),
             new(string.Empty, "nav_flask.png", "Flasks", AppTab.Flasks, SelectTab, "SOON"),
             new(string.Empty, "nav_coin.png", "Economy", AppTab.Economy, SelectTab, "SOON"),
@@ -513,6 +513,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnActiveTabChanged(AppTab value)
     {
         OnPropertyChanged(nameof(IsClusterJewelsActive));
+        OnPropertyChanged(nameof(IsWatchersEyesActive));
         OnPropertyChanged(nameof(IsSettingsActive));
         OnPropertyChanged(nameof(IsPlannedTabActive));
         OnPropertyChanged(nameof(ActivePlate));
@@ -531,6 +532,14 @@ public partial class MainViewModel : ObservableObject
         {
             RefreshSettingsSurface();
             BeginSettingsDraft();
+        }
+
+        // the eye screen is built from the snapshot, so arriving at it is enough to have it right -
+        // and this is where a sync that read characters for cluster jewels shows what those same
+        // pages carried in their tooltips
+        if (tab == AppTab.WatchersEyes)
+        {
+            RebuildEyes();
         }
     }
 
@@ -780,6 +789,7 @@ public partial class MainViewModel : ObservableObject
 
         RebuildSkillRail(previousName);
         RebuildMetaView();
+        RebuildEyes();
         UpdateHeader();
         RefreshSettingsSurface();
     }

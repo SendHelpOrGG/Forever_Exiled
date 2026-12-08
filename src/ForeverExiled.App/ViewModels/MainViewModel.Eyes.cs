@@ -1,0 +1,288 @@
+using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ForeverExiled.App.Theming;
+using ForeverExiled.Core.Analysis;
+using ForeverExiled.Core.Formatting;
+using ForeverExiled.Core.Models;
+using ForeverExiled.Core.Net;
+
+namespace ForeverExiled.App.ViewModels;
+
+/// <summary>
+/// The Watcher's Eyes tab: which aura modifiers the ladder's unique jewels actually carry, and what
+/// each set of them is worth.
+///
+/// The census behind it is the cluster screen's crawl turned at a unique jewel: the gems at or above
+/// the popularity floor, the top-DPS builds of each of their own ladder pages, one character page per
+/// build, and the jewels read out of the item tooltips that page draws on hover. Nothing here asks the
+/// site's API for anything - the items are not in it.
+///
+/// Every share on the screen is of the builds that wear a Watcher's Eye, and the header prints both
+/// numbers, so a 40% beside a sample of ninety-six is never read as a share of the league.
+/// </summary>
+public partial class MainViewModel
+{
+    /// <summary>The ranked sets of modifiers, one row each.</summary>
+    public ObservableCollection<EyeComboItem> EyeCombos { get; } = new();
+
+    /// <summary>The individual modifiers, most rolled first.</summary>
+    public ObservableCollection<LeaderItem> EyeMods { get; } = new();
+
+    /// <summary>How many builds of each gem were opened, and how many of those wear one.</summary>
+    public ObservableCollection<LeaderItem> EyeSkills { get; } = new();
+
+    [ObservableProperty]
+    private string _eyesWearText = string.Empty;
+
+    /// <summary>The three numbers over the cards: pages opened, builds wearing one, jewels read.</summary>
+    [ObservableProperty]
+    private string _eyesBuildsText = "0";
+
+    [ObservableProperty]
+    private string _eyesWearersText = "0";
+
+    [ObservableProperty]
+    private string _eyesJewelsText = "0";
+
+    /// <summary>"96 builds opened · 31 wearing one · 34 jewels read" - the census in three numbers.</summary>
+    [ObservableProperty]
+    private string _eyesSampleText = string.Empty;
+
+    /// <summary>What the crawl is: the gems at the floor, the depth, and that the pages are read, not asked.</summary>
+    [ObservableProperty]
+    private string _eyesHintText = string.Empty;
+
+    /// <summary>"of the 31 builds wearing a Watcher's Eye" - the bench under every share on the screen.</summary>
+    [ObservableProperty]
+    private string _eyesScopeText = string.Empty;
+
+    [ObservableProperty]
+    private string _eyesResourceNote = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasEyeCombos;
+
+    [ObservableProperty]
+    private bool _showEyeEmptyState = true;
+
+    [ObservableProperty]
+    private string _eyeEmptyTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _eyeEmptyMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasEyeMods;
+
+    [ObservableProperty]
+    private bool _hasEyeSkills;
+
+    /// <summary>Disabled while the census runs, so two presses cannot open the same pages twice.</summary>
+    [ObservableProperty]
+    private bool _canReadEyes = true;
+
+    /// <summary>
+    /// Rebuilds the whole tab from the current analysis. Called on every publish and on every arrival
+    /// at the tab, so a sync that read characters for their cluster jewels fills the eye screen with
+    /// whatever those same pages carried.
+    /// </summary>
+    private void RebuildEyes()
+    {
+        var report = _analysis.WatchersEyes;
+        var bench = report.BuildsWithEye;
+
+        var caption = bench > 0
+            ? $"of the {bench} build{(bench == 1 ? string.Empty : "s")} wearing a Watcher's Eye"
+            : "of the builds wearing a Watcher's Eye";
+
+        EyesScopeText = bench > 0 ? caption : string.Empty;
+
+        EyesWearText = report.BuildsRead == 0
+            ? "No character page has been read for its jewels yet"
+            : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds opened wear one";
+
+        EyesSampleText = report.BuildsRead == 0
+            ? "0 builds opened"
+            : string.Join(" · ",
+                DpsFormatter.Count(report.BuildsRead) + " builds opened",
+                DpsFormatter.Count(report.BuildsWithEye) + " wearing one",
+                DpsFormatter.Count(report.EyesRead) + (report.EyesRead == 1 ? " jewel read" : " jewels read"));
+
+        EyesBuildsText = DpsFormatter.Count(report.BuildsRead);
+        EyesWearersText = DpsFormatter.Count(report.BuildsWithEye);
+        EyesJewelsText = DpsFormatter.Count(report.EyesRead);
+
+        // the demo carries generated eyes, so the line that describes the crawl has to say which of
+        // the two it is describing: a sentence about twenty pages a gem over a file that never touched
+        // the network is exactly the kind of quiet lie the sample badge exists to prevent
+        EyesHintText = IsSampleData
+            ? $"demo jewels · a live census would read the top {SyncService.WatcherSampleDepth} builds of every gem " +
+              $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each"
+            : $"top {SyncService.WatcherSampleDepth} builds of every gem at or above " +
+              $"{DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each, " +
+              "read from the item tooltips the site draws";
+
+        EyesResourceNote = report.ResourceModsSeen > 0
+            ? $"{DpsFormatter.Count(report.ResourceModsSeen)} life, mana and energy-shield " +
+              $"modifier{(report.ResourceModsSeen == 1 ? string.Empty : "s")} read and left out of the ranking"
+            : string.Empty;
+
+        // ── the modifier sets ────────────────────────────────────────────────────────────────
+        var combos = report.Combos.Take(12).ToList();
+
+        for (var i = 0; i < combos.Count; i++)
+        {
+            if (i < EyeCombos.Count)
+            {
+                EyeCombos[i].Apply(combos[i], i + 1, bench, caption);
+            }
+            else
+            {
+                EyeCombos.Add(new EyeComboItem(combos[i], i + 1, bench, caption));
+            }
+        }
+
+        while (EyeCombos.Count > combos.Count)
+        {
+            EyeCombos.RemoveAt(EyeCombos.Count - 1);
+        }
+
+        HasEyeCombos = EyeCombos.Count > 0;
+
+        // ── the modifiers ────────────────────────────────────────────────────────────────────
+        SyncNotableRows(EyeMods, report.Mods.Select(mod => new LeaderItem(
+            mod.Pattern,
+            DpsFormatter.Share(Math.Clamp(mod.Percent, 0, 100)),
+            $"{mod.Sample} · {mod.Count} of {bench} builds wearing one" +
+                (mod.Aura.Length > 0 ? $" · {mod.Aura}" : string.Empty),
+            Math.Clamp(mod.Percent, 0, 100),
+            ThemeManager.ColorOf("Highlight"),
+            string.Empty)).ToList());
+
+        HasEyeMods = EyeMods.Count > 0;
+
+        // ── the per-gem coverage ─────────────────────────────────────────────────────────────
+        SyncNotableRows(EyeSkills, report.Skills
+            .Where(row => row.BuildsRead > 0)
+            .Take(12)
+            .Select(row => new LeaderItem(
+                row.Skill,
+                $"{row.BuildsWithEye}/{row.BuildsRead}",
+                $"{row.BuildsWithEye} of {row.BuildsRead} builds of {row.Skill} wear one · {row.EyesRead} " +
+                    (row.EyesRead == 1 ? "jewel" : "jewels"),
+                Math.Clamp(row.Percent, 0, 100),
+                ThemeManager.ColorOf("Highlight"),
+                string.Empty))
+            .ToList());
+
+        HasEyeSkills = EyeSkills.Count > 0;
+
+        // ── nothing to show: say which kind of nothing it is ─────────────────────────────────
+        ShowEyeEmptyState = !HasEyeCombos;
+
+        if (HasEyeCombos)
+        {
+            Trace($"eyes: {report.BuildsWithEye} wearers of {report.BuildsRead} read, " +
+                  $"{report.Combos.Count} sets, {report.Mods.Count} modifiers, {EyeCombos.Count} cards");
+            return;
+        }
+
+        if (IsSampleData)
+        {
+            EyeEmptyTitle = "The demo snapshot has no jewels";
+            EyeEmptyMessage = "Its characters are generated, so there are no item tooltips to read. "
+                              + "Press SYNC on a live league, then READ EYES.";
+        }
+        else if (report.BuildsRead == 0)
+        {
+            EyeEmptyTitle = "No character pages read yet";
+            EyeEmptyMessage = $"Press READ EYES to open the top {SyncService.WatcherSampleDepth} builds of every "
+                              + "gem and read the auras on the jewels they wear.";
+        }
+        else
+        {
+            EyeEmptyTitle = "No Watcher's Eye in this sample";
+            EyeEmptyMessage = $"{report.BuildsRead} builds were opened and none of them wears one - "
+                              + "they run a rare jewel in that socket or none.";
+        }
+    }
+
+    /// <summary>
+    /// Reads the census: the gems at the popularity floor, their top builds, one page each.
+    ///
+    /// It is a button rather than part of SYNC because it is a second crawl over the same pages - the
+    /// cluster pass opens twelve builds a gem and this opens twenty - and a sync that silently doubled
+    /// its own cost would make the button that starts it the last one anybody presses.
+    /// </summary>
+    [RelayCommand]
+    private async Task ReadEyesAsync()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        if (IsSampleData)
+        {
+            StatusMessage = "The bundled demo snapshot is generated: there are no live character pages to read. "
+                            + "Press SYNC on a live league first.";
+            return;
+        }
+
+        if (_snapshot.Skills.Count == 0)
+        {
+            StatusMessage = "No skills are graded yet, so there is nothing to census. Press SYNC first.";
+            return;
+        }
+
+        _cancellation = new CancellationTokenSource();
+        var token = _cancellation.Token;
+        CanReadEyes = false;
+        ClearError();
+        BeginBusy(
+            "WATCHER'S EYES",
+            $"Reading the top {SyncService.WatcherSampleDepth} builds of {_snapshot.Skills.Count} gems…");
+
+        _store.AppendLog("census", "eyes: pressed");
+
+        var progress = new Progress<SyncProgress>(OnSyncProgress);
+
+        try
+        {
+            _snapshot = await _sync
+                .SampleWatchersEyesAsync(_snapshot, SyncService.WatcherSampleDepth, progress, token)
+                .ConfigureAwait(true);
+
+            Publish();
+
+            var report = _analysis.WatchersEyes;
+            StatusMessage = report.BuildsRead == 0
+                ? "The census opened no pages: every gem's page came back without its builds. The log says which."
+                : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds wear a "
+                  + $"Watcher's Eye · {DpsFormatter.Count(report.EyesRead)} jewels read · "
+                  + $"{report.Mods.Count} aura modifiers ranked.";
+        }
+        catch (OperationCanceledException)
+        {
+            _store.AppendLog("census", "eyes: cancelled");
+            StatusMessage = "Census cancelled. Whatever was read is saved.";
+            Publish();
+        }
+        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException
+                                       or TimeoutException or JsonException or InvalidOperationException)
+        {
+            _store.AppendLog("census", $"eyes: failed - {ex.GetType().Name}: {ex.Message}");
+            ReportError("Watcher's Eye census failed", ex);
+        }
+        finally
+        {
+            CanReadEyes = true;
+            EndBusy();
+            _cancellation?.Dispose();
+            _cancellation = null;
+        }
+    }
+}
