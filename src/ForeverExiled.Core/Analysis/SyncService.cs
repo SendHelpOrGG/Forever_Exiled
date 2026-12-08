@@ -483,13 +483,14 @@ public sealed class SyncService
     private async Task<string> ReadLadderPageAsync(
         LeagueInfo league,
         string? skill,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool rails = true)
     {
         var path = BuildsPageScraper.PagePath(LeagueSlug(league), skill);
 
         if (PageReader is { IsReady: true } reader)
         {
-            var rendered = await reader.ReadAsync(path, cancellationToken).ConfigureAwait(false);
+            var rendered = await reader.ReadAsync(path, cancellationToken, rails).ConfigureAwait(false);
             if (rendered.Length == 0)
             {
                 _client.Log?.Invoke($"ladder page {path} did not render in the browser");
@@ -1205,7 +1206,8 @@ public sealed class SyncService
         CancellationToken cancellationToken)
     {
         var wanted = Math.Max(1, depth);
-        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken).ConfigureAwait(false);
+        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken, rails: false)
+            .ConfigureAwait(false);
 
         var rows = BuildsPageScraper.ParseBuilds(html, skill.Name)
             .Where(build => build.Name.Length > 0)

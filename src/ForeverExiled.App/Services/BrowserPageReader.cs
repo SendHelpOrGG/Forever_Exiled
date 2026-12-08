@@ -82,7 +82,7 @@ public sealed class BrowserPageReader : IPageReader
     /// <summary>Hands the reader the frame's hidden view. Called from the frame's constructor.</summary>
     public void Attach(WebView view) => _view = view ?? throw new ArgumentNullException(nameof(view));
 
-    public async Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken)
+    public async Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken, bool rails = true)
     {
         if (_view is not { } view)
         {
@@ -265,8 +265,12 @@ public sealed class BrowserPageReader : IPageReader
 
             // the rails are virtualized: only the rows on screen exist in the document, so a page that
             // lists hundreds of gems hands back the dozen it happens to be showing - which is how a
-            // league with more than twelve gems at one percent read as exactly twelve
-            await HarvestRailsAsync(view, cancellationToken).ConfigureAwait(false);
+            // league with more than twelve gems at one percent read as exactly twelve. The eye census
+            // asks for the table and not for the rail: nothing on that tab shows a rail
+            if (rails)
+            {
+                await HarvestRailsAsync(view, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         var html = await MainThread.InvokeOnMainThreadAsync(

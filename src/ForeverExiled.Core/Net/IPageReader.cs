@@ -23,5 +23,11 @@ public interface IPageReader
     /// Empty when the page could not be reached or settled; the caller reports that rather than
     /// pretending it read an empty table.
     /// </summary>
-    Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken);
+    /// <param name="rails">
+    /// Whether to walk the page's own lists to their end before reading it. The cluster screen needs
+    /// that - its gem rail is virtualized and the document only holds the rows on screen - and the eye
+    /// census does not: it opens one gem at a time and reads the table, and a rail walk costs a fifth of
+    /// a second a page and fills the log with rows nothing on that tab shows.
+    /// </param>
+    Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken, bool rails = true);
 }
