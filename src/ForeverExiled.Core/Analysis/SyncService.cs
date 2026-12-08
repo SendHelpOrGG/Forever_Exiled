@@ -80,6 +80,25 @@ public sealed class SyncService
     public int LastEyePagesRead { get; private set; }
 
     /// <summary>
+    /// What the last census asked for: every gem's top <see cref="WatcherSampleDepth"/> builds. Read
+    /// against <see cref="LastEyePagesRead"/> it is the one number that says whether the pass was a
+    /// census or a handful of pages - and the screen is obliged to print both rather than let a
+    /// sample of thirty answer a question about three hundred and sixty.
+    /// </summary>
+    public int LastEyePagesAsked { get; private set; }
+
+    /// <summary>
+    /// Gems whose own ladder page gave neither a row nor a link on the last census. A page that did
+    /// not render is not a gem nobody plays, and the builds a previous sync happened to hold for it
+    /// are not its top twenty either - so those gems are skipped and counted here instead of being
+    /// sampled as if they had answered.
+    /// </summary>
+    public int LastEyeGemsUnread { get; private set; }
+
+    /// <summary>The last census in one line, for the panel: what was asked, what came back, what not.</summary>
+    public string LastEyeCensusNote { get; private set; } = string.Empty;
+
+    /// <summary>
     /// Why the last <see cref="SampleSkillAsync"/> pass stopped early, if it did. Empty when
     /// the pass either finished or had nothing to do.
     /// </summary>
@@ -949,7 +968,12 @@ public sealed class SyncService
         var skills = document.Skills.ToList();
         var total = Math.Max(1, skills.Count * perGem);
 
+        LastEyePagesAsked = total;
+        LastEyeGemsUnread = 0;
+        LastEyeCensusNote = string.Empty;
+
         var read = 0;
+        var unreadGems = 0;
         var cached = 0;
         var wearers = 0;
         var jewels = 0;
@@ -973,11 +997,27 @@ public sealed class SyncService
                 total));
 
             var gemClock = Stopwatch.StartNew();
-            var targets = await ReadTopRefsAsync(skill, league, perGem, cancellationToken).ConfigureAwait(false);
+            var (targets, fromPage) = await ReadTopRefsAsync(skill, league, perGem, cancellationToken)
+                .ConfigureAwait(false);
+
+            // the gem's own page - the one that says which twenty builds are its top twenty - gave
+            // nothing. Falling back to the builds a previous sync happened to hold is how a census of
+            // thirty pages answered "none of these builds wears one": those are not the gem's top
+            // twenty, they are whatever was left over, and the screen then printed a conclusion that
+            // the run had no right to make.
+            if (!fromPage)
+            {
+                unreadGems++;
+                _client.Log?.Invoke(
+                    $"watcher's eyes: {skill.Name} - its ladder page gave no rows and no links, so the gem " +
+                    "is left unread rather than sampled from stale rows");
+                done += perGem;
+                continue;
+            }
+
             if (targets.Count == 0)
             {
-                _client.Log?.Invoke(
-                    $"watcher's eyes: {skill.Name} - nothing to open: its page carried no rows and the snapshot holds no ranked builds");
+                _client.Log?.Invoke($"watcher's eyes: {skill.Name} - the page named no builds");
                 done += perGem;
                 continue;
             }
@@ -1084,6 +1124,11 @@ public sealed class SyncService
                             $"watcher's eyes: the first {unreadable} pages could not be read - stopping. " +
                             $"The browser lines above say why ({ex.Message})");
 
+                        LastEyeGemsUnread = skills.Count;
+                        LastEyeCensusNote =
+                            $"asked {total} pages over {skills.Count} gems - not one of the first pages " +
+                            "could be read, so this run answers nothing";
+
                         document.GeneratedAt = DateTimeOffset.UtcNow;
                         _store.SaveSnapshot(document);
                         return document;
@@ -1108,6 +1153,17 @@ public sealed class SyncService
             $"watcher's eyes: {skills.Count} gems, {read} pages opened, {cached} builds already read, " +
             $"{wearers} wearing one, {jewels} jewels; {clock.Elapsed.TotalMinutes:0.0} min in total, " +
             $"{perPage:0.0}s a page; the pass is saved in the snapshot");
+
+        LastEyeGemsUnread = unreadGems;
+        LastEyeCensusNote = unreadGems > 0 || read < total
+            ? $"asked {total} pages over {skills.Count} gems - {read} read, {unreadGems} gem" +
+              (unreadGems == 1 ? string.Empty : "s") + " whose ladder page never rendered"
+            : string.Empty;
+
+        if (LastEyeCensusNote.Length > 0)
+        {
+            _client.Log?.Invoke($"watcher's eyes: {LastEyeCensusNote}");
+        }
 
         progress?.Report(new SyncProgress("Watcher's Eyes", "Census finished", total, total));
         return document;
@@ -1139,7 +1195,7 @@ public sealed class SyncService
     /// builds is a page with twenty builds on it - asking it for twenty and accepting thirteen is how a
     /// "top twenty" screen came to print thirteen.
     /// </summary>
-    private async Task<List<BuildRef>> ReadTopRefsAsync(
+    private async Task<(List<BuildRef> Targets, bool FromPage)> ReadTopRefsAsync(
         SkillStat skill,
         LeagueInfo league,
         int depth,
@@ -1238,15 +1294,14 @@ public sealed class SyncService
 
         if (!fromPage)
         {
-            // last resort: the ranking the snapshot already holds
-            refs = skill.TopBuilds
-                .Where(build => build.Name.Length > 0)
-                .OrderByDescending(build => build.Dps)
-                .ToList();
-
+            // nothing to substitute. The builds a previous sync holds for this gem are not its top
+            // twenty - a page that did not render is a fact about the read, and sampling around it is
+            // how "none of thirty builds wears one" got printed about a gem nobody had looked at
             _client.Log?.Invoke(
                 $"watcher's eyes: {skill.Name} - its page carried no rows and no links " +
-                $"({html.Length:N0} chars), so the {refs.Count} builds the snapshot holds stand in");
+                $"({html.Length:N0} chars, opens with: {Opening(html)})");
+
+            return (new List<BuildRef>(), false);
         }
 
         var targets = refs
@@ -1256,11 +1311,10 @@ public sealed class SyncService
 
         _client.Log?.Invoke(
             $"watcher's eyes: {skill.Name} - page rows {rows.Count}, links {links.Count}, " +
-            $"{(fromPage ? "page" : "snapshot")} builds {refs.Count}, opening {targets.Count} of " +
-            $"the {wanted} asked for" +
+            $"page builds {refs.Count}, opening {targets.Count} of the {wanted} asked for" +
             (targets.Count < wanted ? " (the page has no more)" : string.Empty));
 
-        return targets;
+        return (targets, true);
     }
 
     /// <summary>

@@ -876,15 +876,7 @@ payload for clusters and asked a hover card for everything else. `CharacterJsonP
 Watcher's Eyes out of the same items array, `CharacterPageScraper.Parse` marks such a page
 `ItemsFromPayload`, and the reader skips the hover walk entirely for it - a page that carries its
 items as data needs no pointer, no tooltip and no timing, and the read is a navigation instead of a
-walk. The tooltip path stays as the fallback for a page whose payload is missing, and the paste box
-and the import code stay for a jewel that has to be checked by hand.
-
-**Hand-feeding the parser.** The panel has a paste box: an item card's text, or the character page's
-Path of Building import code. The code is the one place on that page where an item's modifiers exist
-as words - `PoeBuildCode` decodes it (base64 over zlib over XML) and hands each `<Item>` to the same
-tooltip parsers - so a jewel can be read without a page drawing anything. The box exists because
-"what does the parser make of this jewel" should be answerable in a second, and because a read that
-is wrong is best diagnosed on the jewel that shows it.
+walk. The tooltip path stays as the fallback for a page whose payload is missing.
 
 A block that yields fewer than **two** modifiers is not a jewel at all: the jewel always rolls two or
 three, so a block with one or none is a tooltip this read missed. Such a block is dropped and the page
@@ -924,6 +916,15 @@ this one. The header prints both numbers (`37 of 96 builds opened wear one`) and
 caption names the smaller bench, so the two can never be read as one. A jewel whose tooltip gave no
 modifier line at all counts as worn and is named separately (`N jewels gave no modifier line`); it is
 never a combination, because every one of them would key to the same empty set.
+
+**A census that did not census says so.** The pass asks each gem's own ladder page for its top twenty.
+When that page gives neither a row nor a link - it did not render, or the site answered with a shell -
+the gem is left unread instead of being sampled from the builds a previous sync happened to hold. Those
+are not the gem's top twenty, and sampling around a failed read is how this screen came to print *"30
+builds were opened and none of them wears one"*: thirty builds out of three hundred and sixty, chosen
+by nothing. The panel now carries the pass's own accounting (`asked 360 pages over 18 gems - 30 read,
+12 gems whose ladder page never rendered`) and the empty state says the census did not finish rather
+than claiming the sample wears none.
 
 It is a **button**, not part of SYNC. The census is a second crawl over pages a sync has already
 opened - twelve builds a gem for clusters, twenty here - and a sync that silently doubled its own

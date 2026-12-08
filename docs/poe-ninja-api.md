@@ -273,30 +273,13 @@ produces and hands it to `WatcherEyeParser`, so both sources end in one parser a
 `Parse` sets `CharacterSnapshot.ItemsFromPayload`, and the browser reader checks for `explicitMods` in
 the document before it hovers anything: a page that carries them is written with no hover at all.
 
-## The import code on a character page
+## The import code is not read
 
-Every character page prints an **Import Code for Path of Building**, and that code is the build in
-text: base64 over a zlib stream over XML, whose `<Item>` elements carry the same words a hover card
-does - rarity, name, base, modifier lines, separators and all.
-
-```text
-<PathOfBuilding><Build .../><Items>
-  <Item id="1">Rarity: UNIQUE
-Watcher's Eye
-Prismatic Jewel
---------
-Item Level: 85
---------
-+42% to Critical Strike Multiplier while affected by Hatred
-</Item>
-```
-
-`Net/PoeBuildCode.cs` decodes it (zlib, then raw deflate; URL-encoded XML is unescaped), and
-`ItemTexts` hands each `<Item>` to the parsers unchanged - a Watcher's Eye out of a code is the same
-object as one out of a tooltip, which the tests pin. The Watcher's Eyes panel's paste box accepts
-either a card or a code, so one jewel can be read without a crawl; the reader also logs
-`pob: … chars` per character page, which says whether the code is in the document to be read
-automatically.
+A character page prints an **Import Code for Path of Building**, and the page carries the text in a
+hidden field. It is not decoded: an item's modifiers are read from the payload (`items[]`) or, when a
+page has no payload, from the item's own hover card, and both of those are already the item as the
+game prints it. The code was decoded for a while and the box that pasted it is gone; nothing in the
+census depended on it.
 
 ## The browser the app reads with
 

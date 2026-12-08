@@ -66,21 +66,17 @@ public partial class MainViewModel
     private bool _hasEyeCombos;
 
     /// <summary>
-    /// The text the reader pasted: a hover card's words, or a Path of Building import code. It is here
-    /// because the jewel's modifiers have no other way into this app that does not involve making a
-    /// page draw them - and when the read is wrong, the fastest way to see what the parser does with
-    /// one particular jewel is to hand it that jewel.
+    /// The last census's own accounting - asked, read, and the gems whose ladder page never rendered -
+    /// or empty when the pass answered everything it asked. It is on the panel rather than only in the
+    /// log because the screen above it prints a conclusion: a sample of thirty stands in front of a
+    /// question about three hundred and sixty, and the sentence has to say so.
     /// </summary>
     [ObservableProperty]
-    private string _pastedItemText = string.Empty;
+    private string _eyesRunNote = string.Empty;
 
-    /// <summary>What the parser read out of <see cref="PastedItemText"/>.</summary>
-    [ObservableProperty]
-    private string _pastedItemResult = string.Empty;
+    public bool HasEyesRunNote => EyesRunNote.Length > 0;
 
-    public bool HasPastedItemResult => PastedItemResult.Length > 0;
-
-    partial void OnPastedItemResultChanged(string value) => OnPropertyChanged(nameof(HasPastedItemResult));
+    partial void OnEyesRunNoteChanged(string value) => OnPropertyChanged(nameof(HasEyesRunNote));
 
     [ObservableProperty]
     private bool _showEyeEmptyState = true;
@@ -132,6 +128,8 @@ public partial class MainViewModel
         EyesWearersText = DpsFormatter.Count(report.BuildsWithEye);
         EyesJewelsText = DpsFormatter.Count(report.EyesRead);
 
+        EyesRunNote = IsSampleData ? string.Empty : _sync.LastEyeCensusNote;
+
         // the demo carries generated eyes, so the line that describes the crawl has to say which of
         // the two it is describing: a sentence about twenty pages a gem over a file that never touched
         // the network is exactly the kind of quiet lie the sample badge exists to prevent
@@ -140,7 +138,7 @@ public partial class MainViewModel
               $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each"
             : $"top {SyncService.WatcherSampleDepth} builds of every gem at or above " +
               $"{DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each, " +
-              "read from the item tooltips the site draws";
+              "read from the items the page carries - no hovering unless it carries none";
 
         var resourceNote = report.ResourceModsSeen > 0
             ? $"{DpsFormatter.Count(report.ResourceModsSeen)} implicit " +
@@ -255,95 +253,23 @@ public partial class MainViewModel
                 : $"{report.BuildsWithEye} builds wear one and every one of those jewels printed nothing "
                   + "but the three implicits this screen leaves out. Nothing to rank.";
         }
+        else if (_sync.LastEyeGemsUnread > 0)
+        {
+            // the census asked for twenty pages a gem and did not get them: saying "none of these builds
+            // wears one" over a fragment of the sample is the sentence this screen keeps being wrong in
+            EyeEmptyTitle = "The census did not finish";
+            EyeEmptyMessage = $"{_sync.LastEyeGemsUnread} gem"
+                              + (_sync.LastEyeGemsUnread == 1 ? string.Empty : "s")
+                              + " answered nothing - their ladder pages never rendered, so no build of theirs "
+                              + "was opened. What is counted above is the rest, and it is not the whole sample. "
+                              + "The log says what each page opened with; press READ EYES to try again.";
+        }
         else
         {
             EyeEmptyTitle = "No Watcher's Eye in this sample";
             EyeEmptyMessage = $"{report.BuildsRead} builds were opened and none of them wears one - "
                               + "they run a rare jewel in that socket or none.";
         }
-    }
-
-    /// <summary>
-    /// Reads pasted text the way the census reads a page: an item card from a hover, or a Path of
-    /// Building import code, which carries every item of a build as text - name, base and modifiers.
-    ///
-    /// It exists because "what does the parser make of this jewel" should be answerable without a
-    /// crawl: when a read is wrong, the jewel in question can be handed over here and the answer is
-    /// on the screen beside it.
-    /// </summary>
-    [RelayCommand]
-    private void ReadPastedItem()
-    {
-        var text = (PastedItemText ?? string.Empty).Trim();
-        if (text.Length == 0)
-        {
-            PastedItemResult = "paste an item's card text, or a Path of Building import code, first.";
-            return;
-        }
-
-        var eyes = new List<WatcherEye>();
-        string source;
-
-        if (PoeBuildCode.LooksLikeCode(text))
-        {
-            var xml = PoeBuildCode.Decode(text);
-            if (xml is null)
-            {
-                PastedItemResult = "That looks like a Path of Building import code, but it did not decode: "
-                                   + "nothing in it came back as a readable build.";
-                return;
-            }
-
-            var items = PoeBuildCode.ItemTexts(xml);
-            foreach (var item in items)
-            {
-                var eye = WatcherEyeParser.Parse(item);
-                if (eye is not null)
-                {
-                    eyes.Add(eye);
-                }
-            }
-
-            source = $"{items.Count} item{(items.Count == 1 ? string.Empty : "s")} in the code";
-        }
-        else
-        {
-            var eye = WatcherEyeParser.Parse(text);
-            if (eye is not null)
-            {
-                eyes.Add(eye);
-            }
-
-            source = "the pasted card";
-        }
-
-        if (eyes.Count == 0)
-        {
-            PastedItemResult = $"Read {source}: no Watcher's Eye in it. "
-                               + "The parser looks for the item's own name on a line of its own, then keeps "
-                               + "the lines that are conditional on an aura - a rare Prismatic Jewel has none.";
-            return;
-        }
-
-        var lines = new List<string> { $"Read {source}: {eyes.Count} Watcher's Eye{(eyes.Count == 1 ? string.Empty : "s")}." };
-
-        for (var i = 0; i < eyes.Count; i++)
-        {
-            var eye = eyes[i];
-            var level = eye.ItemLevel is int itemLevel and > 0 ? $" · iLvl {itemLevel}" : string.Empty;
-            // the rolls, not the three implicits every jewel carries: "6 modifiers" is a number no
-            // Watcher's Eye has ever had
-            lines.Add($"Jewel {i + 1}{level} · {eye.RankedCount} modifier{(eye.RankedCount == 1 ? string.Empty : "s")}");
-
-            foreach (var mod in eye.Mods)
-            {
-                var aura = mod.Aura.Length > 0 ? $" · {mod.Aura}" : " · no aura";
-                var resource = mod.IsResource ? " · implicit, not ranked" : string.Empty;
-                lines.Add($"   {mod.Pattern}{aura}{resource}");
-            }
-        }
-
-        PastedItemResult = string.Join("\n", lines);
     }
 
     /// <summary>

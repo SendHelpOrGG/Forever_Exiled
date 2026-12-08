@@ -259,8 +259,6 @@ public sealed class BrowserPageReader : IPageReader
                 await WaitForItemsAsync(view, cancellationToken).ConfigureAwait(false);
                 await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
             }
-
-            await LogBuildCodeAsync(view).ConfigureAwait(false);
         }
         else
         {
@@ -558,43 +556,6 @@ public sealed class BrowserPageReader : IPageReader
             }
 
             await Task.Delay(150, cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    /// <summary>
-    /// How long the page's Path of Building import code is, when it has one.
-    ///
-    /// That code carries every item of the build as text - name, base and modifiers - which is the one
-    /// place on this page where a jewel's modifiers exist as words instead of in a hover card. Whether
-    /// it is in the document at all is a question only the page can answer, so the read asks and says:
-    /// a number here means the next build can stop hovering, zero means it cannot.
-    /// </summary>
-    private async Task LogBuildCodeAsync(WebView view)
-    {
-        const string probe = """
-            (() => {
-              let longest = 0;
-              for (const element of document.querySelectorAll('textarea, input, [data-pob], code, pre')) {
-                const value = element.value || element.getAttribute('data-pob') || element.textContent || '';
-                if (value.length > longest) { longest = value.length; }
-              }
-              return String(longest);
-            })()
-            """;
-
-        try
-        {
-            var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
-                () => view.EvaluateJavaScriptAsync(probe)).ConfigureAwait(false));
-
-            Log?.Invoke(
-                int.TryParse(text, out var longest) && longest > 500
-                    ? $"pob: this page carries an import code of {longest:N0} chars - every item in it as text"
-                    : $"pob: no import code in the page (longest text field {text} chars)");
-        }
-        catch (InvalidOperationException)
-        {
-            // the view went away under the read; the harvest above already reported the page
         }
     }
 

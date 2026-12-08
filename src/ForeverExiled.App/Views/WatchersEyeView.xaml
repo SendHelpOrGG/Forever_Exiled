@@ -218,6 +218,11 @@
                     <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
                         TextColor="{DynamicResource TextFaint}" />
 
+                    <!-- what the last census actually did, when it asked for more than it got -->
+                    <Label Text="{Binding EyesRunNote}" Style="{StaticResource AGear}"
+                        TextColor="{DynamicResource Warning}" LineBreakMode="WordWrap"
+                        IsVisible="{Binding HasEyesRunNote}" />
+
                     <Button Text="READ EYES" Style="{StaticResource ABtnPrimary}"
                         Command="{Binding ReadEyesCommand}" IsEnabled="{Binding CanReadEyes}"
                         HorizontalOptions="Start" Margin="0,3,0,0" />
@@ -256,41 +261,6 @@
                         <Label Grid.Row="2" Text="Jewels" Style="{StaticResource ATotalLabel}" />
                         <Label Grid.Row="2" Grid.Column="1" Text="{Binding EyesJewelsText}" Style="{StaticResource ATotalValue}" />
                     </Grid>
-
-                    <!-- ======================= hand-feeding the parser =======================
-                         A jewel's modifiers have no route into this app that does not involve making a
-                         page draw them, so the one jewel a report is about can be pasted here: the card's
-                         words, or the character page's Path of Building import code, which carries every
-                         item of the build as text. It says what the parser read, not what it should have. -->
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,6" />
-
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="PASTE AN ITEM" Style="{StaticResource ACap}" />
-                        <Label Text="a hover card's text, or a Path of Building import code"
-                            Style="{StaticResource AGear}" TextColor="{DynamicResource TextFaint}" />
-
-                        <Border BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0"
-                            Stroke="{DynamicResource BorderSoftBrush}" Padding="6,2">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="4" />
-                            </Border.StrokeShape>
-                            <Editor Text="{Binding PastedItemText}"
-                                HeightRequest="88"
-                                FontSize="11"
-                                AutoSize="Disabled"
-                                Placeholder="Watcher's Eye / Prismatic Jewel / ..."
-                                PlaceholderColor="{DynamicResource TextFaint}"
-                                TextColor="{DynamicResource TextSecondary}"
-                                BackgroundColor="Transparent" />
-                        </Border>
-
-                        <Button Text="READ IT" Style="{StaticResource GhostButton}" FontSize="11"
-                            Padding="12,4" HorizontalOptions="Start"
-                            Command="{Binding ReadPastedItemCommand}" />
-
-                        <Label Text="{Binding PastedItemResult}" Style="{StaticResource AGear}"
-                            TextColor="{DynamicResource TextSecondary}" LineBreakMode="WordWrap" />
-                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </ScrollView>
         </Border>
