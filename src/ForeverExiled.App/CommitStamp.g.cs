@@ -8,7 +8,7 @@ namespace ForeverExiled.App;
 /// core assembly too, because a stale Core next to a fresh App looks like a bug.</summary>
 public static class CommitStamp
 {
-    public const string Head = "a798ddb";
+    public const string Head = "84fb427";
 
-    public const int Build = 229;
+    public const int Build = 231;
 }
