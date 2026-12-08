@@ -42,6 +42,13 @@ public sealed class CharacterSnapshot
     /// </summary>
     public bool WatcherEyesRead { get; set; }
 
+    /// <summary>
+    /// Which version of the item walk produced the eyes above (see CharacterPageScraper.EyeWalkVersion).
+    /// A character read by an older walk - one whose selector missed the eye's tile - is re-opened
+    /// rather than trusted, because "no eye" and "never looked" are the same empty list.
+    /// </summary>
+    public int EyeWalkVersion { get; set; }
+
     public bool HasWatcherEye => WatcherEyes.Count > 0;
 
     public DateTimeOffset FetchedAt { get; set; } = DateTimeOffset.UtcNow;

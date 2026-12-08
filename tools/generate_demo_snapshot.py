@@ -591,6 +591,7 @@ def main() -> None:
                 "clusterJewels": jewels,
                 "watcherEyes": eyes,
                 "watcherEyesRead": True,
+                "eyeWalkVersion": 2,
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
 

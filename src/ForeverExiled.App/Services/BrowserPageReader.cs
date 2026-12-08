@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using ForeverExiled.Core.Net;
 
@@ -27,11 +28,37 @@ public sealed class BrowserPageReader : IPageReader
     /// <summary>Case-insensitive by contract, so this file never depends on the default being one.</summary>
     private static readonly JsonSerializerOptions UnquoteOptions = new() { PropertyNameCaseInsensitive = true };
 
-    /// <summary>How long a navigation may take before the read gives up and says so.</summary>
-    private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(45);
+    /// <summary>
+    /// How long a navigation may take before the read gives up and says so. It used to be 45 seconds,
+    /// which is a quarter of a minute of silence per page on a census of hundreds; a poe.ninja page
+    /// either lands inside this or is a page this run does not have.
+    /// </summary>
+    private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(25);
 
     /// <summary>How long the script gets to build the table after the document lands.</summary>
     private static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// How long a hovered tile gets to open its tooltip before the walk gives up on it.
+    ///
+    /// It is a ceiling, not a wait: the tooltip usually appears inside one or two frames, and the read
+    /// returns the moment it does. The old walk slept a flat 220 ms per tile, which is 2.6 s of pure
+    /// sleep on a build with twelve jewels - and a census of a hundred pages is that multiplied by the
+    /// count of builds.
+    /// </summary>
+    private static readonly TimeSpan TooltipWait = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>
+    /// How many item tiles one character page will hover. A build's equipment, its flasks and its
+    /// jewels fit inside this; the cap exists so a page that renders a whole stash tab cannot turn one
+    /// character into a minute of hovering.
+    /// </summary>
+    private const int ItemTileCap = 40;
+
+    /// <summary>
+    /// How many of the first tiles have to be jewels before the rest of the page is left alone.
+    /// </summary>
+    private const int JewelTileBudget = 14;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -60,6 +87,20 @@ public sealed class BrowserPageReader : IPageReader
         try
         {
             var url = "https://poe.ninja/" + relativePath.TrimStart('/');
+
+            // asking for the page that is already loaded sets the same Source and fires no navigation at
+            // all, so the read sat out the whole timeout and came back empty - which is how a character
+            // that appears under two gems failed the second time it was asked for
+            var current = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync("location.href")).ConfigureAwait(false));
+
+            if (string.Equals(current.Trim(), url, StringComparison.OrdinalIgnoreCase))
+            {
+                Log?.Invoke($"page {relativePath}: already loaded, reading it again");
+                return await SettleAsync(view, relativePath, Stopwatch.StartNew(), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
             var landed = new TaskCompletionSource<WebNavigationResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             void OnNavigated(object? sender, WebNavigatedEventArgs args) => landed.TrySetResult(args.Result);
@@ -67,6 +108,7 @@ public sealed class BrowserPageReader : IPageReader
             view.Navigated += OnNavigated;
             try
             {
+                var started = Stopwatch.StartNew();
                 await MainThread.InvokeOnMainThreadAsync(() => view.Source = url).ConfigureAwait(false);
 
                 WebNavigationResult result;
@@ -80,7 +122,9 @@ public sealed class BrowserPageReader : IPageReader
                 {
                     // a page that never lands is empty, not fatal: the caller reports what it read and
                     // a sync of thirty skills must not die because one navigation hung
-                    Log?.Invoke($"page {relativePath}: never landed within {NavigationTimeout.TotalSeconds:0}s");
+                    Log?.Invoke(
+                        $"page {relativePath}: never landed within {NavigationTimeout.TotalSeconds:0}s " +
+                        $"({started.ElapsedMilliseconds} ms)");
                     return string.Empty;
                 }
 
@@ -90,26 +134,7 @@ public sealed class BrowserPageReader : IPageReader
                     return string.Empty;
                 }
 
-                await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
-                await SelectClusterAsync(view, cancellationToken).ConfigureAwait(false);
-
-                // the rails are virtualized: only the rows on screen exist in the document, so a page
-                // that lists hundreds of gems hands back the dozen it happens to be showing - which is
-                // how a league with more than twelve gems at one percent reads as exactly twelve
-                await HarvestRailsAsync(view, cancellationToken).ConfigureAwait(false);
-                await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
-
-                var html = await MainThread.InvokeOnMainThreadAsync(
-                    () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
-
-                var landedOn = await MainThread.InvokeOnMainThreadAsync(
-                    () => view.EvaluateJavaScriptAsync("location.href + ' | ' + document.title")).ConfigureAwait(false);
-
-                var document = Unquote(html);
-                Log?.Invoke(
-                    $"page {relativePath}: landed on {Unquote(landedOn)}, {document.Length:N0} chars");
-
-                return document;
+                return await SettleAsync(view, relativePath, started, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -120,6 +145,51 @@ public sealed class BrowserPageReader : IPageReader
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Lets the page finish drawing and takes what the read is for: the item tooltips on a character
+    /// page, the table and rails on a builds page.
+    ///
+    /// The two are different pages with different work, and doing the builds page's work on a character
+    /// page is what made a census of a hundred pages take the better part of an hour: the table wait
+    /// alone sat out its entire fifteen-second timeout on every character, waiting for a table that
+    /// page does not have.
+    /// </summary>
+    private async Task<string> SettleAsync(
+        WebView view,
+        string relativePath,
+        Stopwatch started,
+        CancellationToken cancellationToken)
+    {
+        if (relativePath.Contains("/character/", StringComparison.OrdinalIgnoreCase))
+        {
+            await WaitForItemsAsync(view, cancellationToken).ConfigureAwait(false);
+            await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
+            await SelectClusterAsync(view, cancellationToken).ConfigureAwait(false);
+
+            // the rails are virtualized: only the rows on screen exist in the document, so a page that
+            // lists hundreds of gems hands back the dozen it happens to be showing - which is how a
+            // league with more than twelve gems at one percent read as exactly twelve
+            await HarvestRailsAsync(view, cancellationToken).ConfigureAwait(false);
+        }
+
+        var html = await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false);
+
+        var landedOn = await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync("location.href + ' | ' + document.title")).ConfigureAwait(false);
+
+        var document = Unquote(html);
+        Log?.Invoke(
+            $"page {relativePath}: landed on {Unquote(landedOn)}, {document.Length:N0} chars, " +
+            $"{started.ElapsedMilliseconds} ms");
+
+        return document;
     }
 
     /// <summary>
@@ -318,51 +388,132 @@ public sealed class BrowserPageReader : IPageReader
     }
 
     /// <summary>
-    /// The jewel tiles a character page draws, as one selector.
+    /// Every item tile a character page draws, as a JavaScript expression that hands them back.
     ///
-    /// Cluster jewels are labelled with their base ("Dragon Ruin Large Cluster Jewel"); the unique
-    /// Watcher's Eye is labelled with its name ("Watcher's Eye Prismatic Jewel") and, on a page that
-    /// spells it differently, with the base alone. All three spellings are here because a tile that is
-    /// never hovered is a jewel this app does not have, and both jewel families come out of one walk.
+    /// It used to be three CSS selectors for three ways of spelling a jewel - "Cluster Jewel",
+    /// "Watcher", "Prismatic Jewel" - and that was a guess about the site's alt text rather than a
+    /// reading of its markup: a build could wear a Watcher's Eye, the jewels could be found, and the
+    /// eye would still be missing because its tile was labelled something this app never asked for.
+    /// Zero eyes across a hundred pages is not a rare outcome, it is a selector that does not match.
+    ///
+    /// So the walk takes the tiles the page actually draws: any image inside a tooltip trigger, plus
+    /// anything whose alt names a jewel. Every one of them is an item, every item's text is in its
+    /// tooltip, and the parsers decide afterwards what each one is. That also means the walk no longer
+    /// needs to know which items exist - the rare items and flask screens will read the same way.
     /// </summary>
-    private const string JewelTileSelector =
-        "img[alt*=\"Cluster Jewel\"], img[alt*=\"Watcher\"], img[alt*=\"Prismatic Jewel\"]";
+    private const string TileList = """
+        (() => {
+          const seen = new Set();
+          const out = [];
+          // any image inside a tooltip trigger is an item: a tile with no alt at all is still an item,
+          // and requiring one was a second way of losing the jewel this walk exists to read
+          const candidates = document.querySelectorAll(
+            '[data-tooltip-trigger] img, img[alt*="Jewel"], img[alt*="Watcher"]');
+          const jewel = (tile) => {
+            const image = tile.querySelector('img[alt]');
+            const alt = image ? (image.getAttribute('alt') || '').toLowerCase() : '';
+            return alt.indexOf('jewel') >= 0 || alt.indexOf('watcher') >= 0;
+          };
+          for (const image of candidates) {
+            const tile = image.closest('[data-tooltip-trigger]') || image.parentElement;
+            if (!tile || seen.has(tile)) { continue; }
+            seen.add(tile);
+            out.push(tile);
+          }
+          // jewels first: they are the tiles the cluster and eye screens read, so a walk that opens
+          // with a dozen of them can stop there instead of hovering a whole equipment panel to find none
+          return out.sort((a, b) => (jewel(b) ? 1 : 0) - (jewel(a) ? 1 : 0));
+        })()
+        """;
 
     /// <summary>
-    /// Reads the item tooltips on a character page. The page draws its jewels as tiles and keeps what
-    /// they are in a tooltip that only exists while the pointer is over one - there is no payload in the
-    /// document at all, which is why nineteen cluster jewels rendered and the model was never found.
+    /// How many of the page's tiles name a jewel in their alt text. A page whose tiles carry no alt at
+    /// all is a page whose jewels this walk cannot pick out in advance - for that one it hovers the lot,
+    /// because a guess about alt text is what lost the eye in the first place.
+    /// </summary>
+    private static string JewelTilesNamed() => $$"""
+        (() => {
+          const tiles = {{TileList}};
+          let named = 0;
+          for (const tile of tiles) {
+            const image = tile.querySelector('img[alt]');
+            const alt = image ? (image.getAttribute('alt') || '').toLowerCase() : '';
+            if (alt.indexOf('jewel') >= 0 || alt.indexOf('watcher') >= 0) { named++; }
+          }
+          return String(named);
+        })()
+        """;
+
+    /// <summary>
+    /// Waits for a character page's items to be drawn - the character-page half of
+    /// <see cref="WaitForTableAsync"/>, same reason and different evidence: this page renders its
+    /// equipment as tiles, and the first tile is the page saying it is ready.
+    /// </summary>
+    private static async Task WaitForItemsAsync(WebView view, CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + RenderTimeout;
+        while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
+        {
+            var tiles = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync($"String(({TileList}).length)")).ConfigureAwait(false));
+
+            if (int.TryParse(tiles, out var count) && count > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(150, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Reads the item tooltips on a character page. The page draws its items as tiles and keeps what
+    /// they are in a tooltip that only exists while the pointer is over one - there is no payload in
+    /// the document at all, which is why nineteen cluster jewels rendered and the model was never found.
     ///
     /// Each tile is hovered in turn and its tooltip text copied into the document, where the parsers can
-    /// read it: the app reads what the site draws, it does not call anything to get it. Cluster jewels and
-    /// Watcher's Eyes are harvested by the same walk: it costs a hover per tile, and a second pass over
-    /// the same page would pay that again for the other half of the same answer.
+    /// read it: the app reads what the site draws, it does not call anything to get it. Every item is
+    /// read, not only the jewels, because the jewels are not the only things a reader may ask about -
+    /// and because "which tiles are jewels" was a guess that cost a whole census its answer.
     /// </summary>
     private async Task HarvestItemTextsAsync(WebView view, CancellationToken cancellationToken)
     {
-        var tiles = Unquote(await MainThread.InvokeOnMainThreadAsync(
-            () => view.EvaluateJavaScriptAsync($"String(document.querySelectorAll('{JewelTileSelector}').length)"))
-            .ConfigureAwait(false));
+        var countText = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync($"String(({TileList}).length)")).ConfigureAwait(false));
 
-        if (!int.TryParse(tiles, out var count) || count == 0)
-        {
-            return;
-        }
+        var count = int.TryParse(countText, out var parsed) ? parsed : 0;
+        var hovers = Math.Min(count, ItemTileCap);
 
+        // how many tiles name a jewel decides how far the walk has to go: a page that labels them can be
+        // left alone after the jewels, and a page that does not is hovered to the cap
+        var namedText = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync(JewelTilesNamed())).ConfigureAwait(false));
+        var jewelTiles = int.TryParse(namedText, out var named) ? named : 0;
+        var budget = jewelTiles > 0 ? Math.Min(hovers, Math.Max(JewelTileBudget, jewelTiles)) : hovers;
+        var alts = new List<string>();
         var texts = new List<string>();
-        for (var index = 0; index < Math.Min(count, 24); index++)
+
+        for (var index = 0; index < hovers; index++)
         {
+            // the first tiles are the jewels when the page labels them: once one of them has answered as
+            // a jewel there is nothing left in the equipment panel this walk needs, and the rest of the
+            // page can stay unhovered - which is most of the seconds a page costs
+            if (index >= budget && texts.Any(CharacterPageScraper.LooksLikeJewel))
+            {
+                break;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
 
-            await MainThread.InvokeOnMainThreadAsync(
-                () => view.EvaluateJavaScriptAsync(HoverTile(index))).ConfigureAwait(false);
+            var alt = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(HoverTile(index))).ConfigureAwait(false));
+            alts.Add(alt.Length > 44 ? alt[..44] + "…" : alt);
 
             // the tooltip is drawn a frame or two after the pointer arrives, and reading it before it
-            // exists is the difference between an empty list and a full one
-            await Task.Delay(220, cancellationToken).ConfigureAwait(false);
-
-            var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
-                () => view.EvaluateJavaScriptAsync(TooltipText())).ConfigureAwait(false));
+            // exists is the difference between an empty list and a full one - so it is read until it
+            // changes rather than after a sleep long enough for the slowest page
+            var text = await ReadTooltipAsync(view, texts.Count > 0 ? texts[^1] : string.Empty, cancellationToken)
+                .ConfigureAwait(false);
 
             if (text.Length > 0 && !texts.Contains(text, StringComparer.Ordinal))
             {
@@ -370,29 +521,67 @@ public sealed class BrowserPageReader : IPageReader
             }
         }
 
+        // the evidence goes into the document with the texts: how many tiles the walk found, so a page
+        // that answered with no eye can be told from a page whose items were never looked at
+        var literal = JsonSerializer.Serialize(texts);
+        await MainThread.InvokeOnMainThreadAsync(
+            () => view.EvaluateJavaScriptAsync(InjectItemTexts(literal, count))).ConfigureAwait(false);
+
+        // what was hovered, named: a census that finds no jewel of a kind has to be able to show which
+        // tiles it did read, or the next report is another guess about the site's markup
+        var tileNames = alts.Count <= 14
+            ? string.Join(" | ", alts)
+            : string.Join(" | ", alts.Take(14)) + $" | … ({alts.Count} tiles)";
+
         if (texts.Count == 0)
         {
-            Log?.Invoke($"items: {count} jewel tiles, no tooltip text appeared on hover");
+            Log?.Invoke($"items: {count} tiles, no tooltip text appeared on hover; tiles: {tileNames}");
             return;
         }
 
-        var literal = JsonSerializer.Serialize(texts);
-        await MainThread.InvokeOnMainThreadAsync(
-            () => view.EvaluateJavaScriptAsync(InjectItemTexts(literal))).ConfigureAwait(false);
-
         var first = texts[0].Replace("\n", " / ").Replace("\r", " ");
         Log?.Invoke(
-            $"items: {count} jewel tiles, {texts.Count} tooltips read; first: " +
-            (first.Length > 240 ? first[..240] + "…" : first));
+            $"items: {count} tiles ({alts.Count} hovered of {hovers} planned, {jewelTiles} named as jewels), " +
+            $"{texts.Count} tooltips read; first: {(first.Length > 200 ? first[..200] + "…" : first)}; " +
+            $"tiles: {tileNames}");
     }
 
-    /// <summary>Points the pointer at one jewel tile, the way a reader's mouse would.</summary>
+    /// <summary>
+    /// The tooltip the page is showing, as soon as it differs from the one the last tile opened.
+    ///
+    /// A tooltip that is still the previous tile's text is a tooltip that has not been re-drawn yet,
+    /// and reading it is how a jewel ends up filed under its neighbour's name.
+    /// </summary>
+    private static async Task<string> ReadTooltipAsync(
+        WebView view,
+        string previous,
+        CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + TooltipWait;
+
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync(TooltipText())).ConfigureAwait(false));
+
+            if (text.Length > 0 && !string.Equals(text, previous, StringComparison.Ordinal))
+            {
+                return text;
+            }
+
+            await Task.Delay(50, cancellationToken).ConfigureAwait(false);
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>Points the pointer at one item tile, the way a reader's mouse would, and says what it is.</summary>
     private static string HoverTile(int index) => $$"""
         (() => {
-          const tiles = [...document.querySelectorAll('{{JewelTileSelector}}')]
-            .map(image => image.closest('[data-tooltip-trigger]') || image.parentElement);
+          const tiles = {{TileList}};
           const tile = tiles[{{index}}];
-          if (!tile) { return '0'; }
+          if (!tile) { return ''; }
+          const image = tile.querySelector('img[alt]');
           const box = tile.getBoundingClientRect();
           const at = {
             bubbles: true, cancelable: true, view: window,
@@ -402,7 +591,7 @@ public sealed class BrowserPageReader : IPageReader
           for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) {
             tile.dispatchEvent(type.startsWith('pointer') ? new PointerEvent(type, at) : new MouseEvent(type, at));
           }
-          return '1';
+          return image ? image.getAttribute('alt') : '?';
         })()
         """;
 
@@ -418,8 +607,8 @@ public sealed class BrowserPageReader : IPageReader
         })()
         """;
 
-    /// <summary>The tooltip text put into the document, one block per jewel.</summary>
-    private static string InjectItemTexts(string literal) => $$"""
+    /// <summary>The tooltip text put into the document, one block per item, with the walk's own count.</summary>
+    private static string InjectItemTexts(string literal, int tiles) => $$"""
         (() => {
           const texts = {{literal}};
           let host = document.getElementById('forever-exiled-items');
@@ -430,6 +619,7 @@ public sealed class BrowserPageReader : IPageReader
             document.body.appendChild(host);
           }
           host.innerHTML = '';
+          host.setAttribute('data-tiles', String({{tiles}}));
           for (const text of texts) {
             const block = document.createElement('pre');
             block.className = 'fe-item';

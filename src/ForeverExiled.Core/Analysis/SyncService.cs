@@ -956,6 +956,10 @@ public sealed class SyncService
         var done = 0;
         var sinceSave = 0;
 
+        // the pass is timed, because "an hour" is a fact about this loop and the log has to be able to
+        // contradict it or own it
+        var clock = Stopwatch.StartNew();
+
         for (var index = 0; index < skills.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -967,6 +971,7 @@ public sealed class SyncService
                 index * perGem,
                 total));
 
+            var gemClock = Stopwatch.StartNew();
             var targets = await ReadTopRefsAsync(skill, league, perGem, cancellationToken).ConfigureAwait(false);
             if (targets.Count == 0)
             {
@@ -989,17 +994,20 @@ public sealed class SyncService
                 var existing = document.Characters.FirstOrDefault(c =>
                     string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase));
 
-                if (existing is { WatcherEyesRead: true })
+                if (existing is { WatcherEyesRead: true } answered
+                    && answered.EyeWalkVersion >= CharacterPageScraper.EyeWalkVersion)
                 {
-                    // already answered: the page's tooltips were harvested on an earlier pass, and the
-                    // snapshot keeps that answer (`WatcherEyesRead` is false on a build read before
-                    // the harvest learned to hover the eye's tile, so those are opened again)
+                    // already answered by the walk this build reads with. A character whose walk was an
+                    // older one is re-opened: its empty eye list is a selector that missed the tile, not a
+                    // build that wears none, and trusting it is how a census of a hundred pages finds
+                    // nothing at all
                     cached++;
                     gemRead++;
                     if (existing.HasWatcherEye)
                     {
                         gemWearers++;
                     }
+
 
                     done++;
                     continue;
@@ -1070,15 +1078,17 @@ public sealed class SyncService
 
             _client.Log?.Invoke(
                 $"watcher's eyes: {skill.Name} - {gemRead} of {targets.Count} top builds read, " +
-                $"{gemWearers} wearing one");
+                $"{gemWearers} wearing one, {gemClock.Elapsed.TotalSeconds:0.0}s for this gem");
         }
 
         document.GeneratedAt = DateTimeOffset.UtcNow;
         _store.SaveSnapshot(document);
 
+        var perPage = read > 0 ? clock.Elapsed.TotalSeconds / read : 0;
         _client.Log?.Invoke(
             $"watcher's eyes: {skills.Count} gems, {read} pages opened, {cached} builds already read, " +
-            $"{wearers} wearing one, {jewels} jewels; the pass is saved in the snapshot");
+            $"{wearers} wearing one, {jewels} jewels; {clock.Elapsed.TotalMinutes:0.0} min in total, " +
+            $"{perPage:0.0}s a page; the pass is saved in the snapshot");
 
         progress?.Report(new SyncProgress("Watcher's Eyes", "Census finished", total, total));
         return document;
@@ -1091,6 +1101,11 @@ public sealed class SyncService
     /// It is <see cref="NextTargetsAsync"/> without the "already sampled" filter: the census wants the
     /// same twenty builds on every run, including the ones a cluster pass has already opened, because
     /// its shares are measured against exactly those twenty.
+    ///
+    /// Two sources, in that order: the page's ranked rows, which carry the DPS column, and then the
+    /// character links it printed, which do not. A page that renders thirteen rows and links twenty
+    /// builds is a page with twenty builds on it - asking it for twenty and accepting thirteen is how a
+    /// "top twenty" screen came to print thirteen.
     /// </summary>
     private async Task<List<BuildRef>> ReadTopRefsAsync(
         SkillStat skill,
@@ -1098,14 +1113,21 @@ public sealed class SyncService
         int depth,
         CancellationToken cancellationToken)
     {
+        var wanted = Math.Max(1, depth);
         var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken).ConfigureAwait(false);
 
-        var refs = BuildsPageScraper.ParseBuilds(html, skill.Name)
+        var rows = BuildsPageScraper.ParseBuilds(html, skill.Name)
             .Where(build => build.Name.Length > 0)
             .OrderByDescending(build => build.Dps)
             .ToList();
 
-        var paths = BuildsPageScraper.ReadCharacterRefs(html)
+        var links = BuildsPageScraper.ReadCharacterRefs(html)
+            .Where(build => build.Name.Length > 0)
+            .ToList();
+
+        var refs = rows.ToList();
+
+        var paths = links
             .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First().PagePath, StringComparer.OrdinalIgnoreCase);
 
@@ -1117,22 +1139,17 @@ public sealed class SyncService
             }
         }
 
-        if (refs.Count == 0)
-        {
-            refs = BuildsPageScraper.ReadCharacterRefs(html);
-        }
-
         // what the snapshot already knows about these builds travels with them: a row read off a page
         // carries no class of its own, and the class is what the card prints under the name
         var known = skill.TopBuilds
             .GroupBy(build => $"{build.Account}/{build.Name}", StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
-        foreach (var build in refs)
+        void Adopt(BuildRef build)
         {
             if (!known.TryGetValue($"{build.Account}/{build.Name}", out var row))
             {
-                continue;
+                return;
             }
 
             if (build.Dps <= 0)
@@ -1156,21 +1173,62 @@ public sealed class SyncService
             }
         }
 
-        if (refs.Count == 0)
+        foreach (var build in refs)
         {
+            Adopt(build);
+        }
+
+        // the links the rows did not account for: same page, same builds, written without the numbers
+        if (refs.Count < wanted)
+        {
+            var seen = new HashSet<string>(
+                refs.Select(build => $"{build.Account}/{build.Name}"),
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (var link in links)
+            {
+                if (!seen.Add($"{link.Account}/{link.Name}"))
+                {
+                    continue;
+                }
+
+                Adopt(link);
+                refs.Add(link);
+
+                if (refs.Count >= wanted)
+                {
+                    break;
+                }
+            }
+        }
+
+        var fromPage = refs.Count > 0;
+
+        if (!fromPage)
+        {
+            // last resort: the ranking the snapshot already holds
             refs = skill.TopBuilds
                 .Where(build => build.Name.Length > 0)
                 .OrderByDescending(build => build.Dps)
                 .ToList();
 
             _client.Log?.Invoke(
-                $"watcher's eyes: {skill.Name} - its page yielded no rows, so the {refs.Count} builds the snapshot holds stand in");
+                $"watcher's eyes: {skill.Name} - its page carried no rows and no links " +
+                $"({html.Length:N0} chars), so the {refs.Count} builds the snapshot holds stand in");
         }
 
-        return refs
+        var targets = refs
             .OrderByDescending(build => build.Dps)
-            .Take(Math.Max(1, depth))
+            .Take(wanted)
             .ToList();
+
+        _client.Log?.Invoke(
+            $"watcher's eyes: {skill.Name} - page rows {rows.Count}, links {links.Count}, " +
+            $"{(fromPage ? "page" : "snapshot")} builds {refs.Count}, opening {targets.Count} of " +
+            $"the {wanted} asked for" +
+            (targets.Count < wanted ? " (the page has no more)" : string.Empty));
+
+        return targets;
     }
 
     /// <summary>

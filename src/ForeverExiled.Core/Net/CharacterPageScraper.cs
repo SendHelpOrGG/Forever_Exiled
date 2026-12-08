@@ -108,6 +108,41 @@ public static partial class CharacterPageScraper
     }
 
     /// <summary>
+    /// The version of the item walk this build writes. It is stored with every character because the
+    /// question "was this page's eye looked for" is not answered by a boolean: a build whose tiles were
+    /// hovered by a selector that did not recognise the eye stored "read" all the same, and that flag
+    /// kept a census from ever opening the page again. Bumping this number makes every character read
+    /// by an older walk look unread, which is exactly what it is.
+    /// </summary>
+    public const int EyeWalkVersion = 2;
+
+    /// <summary>
+    /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.
+    /// Zero means the page's items were never looked at - not that the build wears nothing.
+    /// </summary>
+    public static int ItemTilesLooked(string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return 0;
+        }
+
+        var match = ItemTiles().Match(html);
+        return match.Success && int.TryParse(match.Groups["tiles"].Value, out var tiles) ? tiles : 0;
+    }
+
+    [GeneratedRegex(@"data-tiles=""(?<tiles>\d+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex ItemTiles();
+
+    /// <summary>
+    /// True when an item tooltip is a jewel's. The walk uses it to stop once the jewels have answered:
+    /// the equipment behind them is not what either screen reads.
+    /// </summary>
+    public static bool LooksLikeJewel(string? text) =>
+        !string.IsNullOrWhiteSpace(text) &&
+        text.Contains(" Jewel", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// True when the page carries item tooltip blocks at all. It is the difference between "this build
     /// wears no Watcher's Eye" and "this page's items were never read", and the eye census has to tell
     /// them apart: the first is a build counted in the denominator, the second is a page to reopen.

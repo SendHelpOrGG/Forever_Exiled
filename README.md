@@ -852,10 +852,12 @@ jewels read out of the item tooltips. Twenty is its own number (`SyncService.Wat
 not the cluster sample's twelve: a jewel that maybe a third of the builds run needs more builds in
 front of it for the ones that do to be more than a handful.
 
-Reading it costs a hover per jewel tile, and the reader already does that walk for cluster jewels,
-so one page visit answers both screens: `img[alt*="Cluster Jewel"]`, `img[alt*="Watcher"]` and
-`img[alt*="Prismatic Jewel"]` are hovered in the same pass. Nothing asks the site's API for the
-jewel - it is not in one.
+Reading it costs a hover per item tile, and the reader already does that walk for cluster jewels,
+so one page visit answers both screens: **every tile under a tooltip trigger** is hovered, jewels
+first, and the pass stops once a jewel has answered. It used to hover the tiles whose alt text
+matched `Cluster Jewel`, `Watcher` or `Prismatic Jewel` - a guess about how the site labels an item,
+and a guess that missed the eye's tile on a hundred and seven pages in a row while the walk reported
+every one of them as read. Nothing asks the site's API for the jewel - it is not in one.
 
 The parser (`Analysis/WatcherEyeParser.cs`) takes the lines a jewel can actually roll, stitches the
 ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing `while affected by
@@ -875,9 +877,16 @@ caption names the smaller bench, so the two can never be read as one.
 
 It is a **button**, not part of SYNC. The census is a second crawl over pages a sync has already
 opened - twelve builds a gem for clusters, twenty here - and a sync that silently doubled its own
-cost would make the button that starts it the last one anybody presses. `CHARACTERS` are cached:
-a page whose tooltips were harvested is not opened again (`CharacterSnapshot.WatcherEyesRead`), and
-a snapshot written before this screen existed re-reads them on the first press.
+cost would make the button that starts it the last one anybody presses. `CHARACTERS` are cached by
+walk: a page whose tooltips were harvested by **the walk this build reads with**
+(`CharacterSnapshot.EyeWalkVersion`) is not opened again, and every page read by an older walk looks
+unread, because an empty eye list from a selector that missed the tile is not an answer.
+
+A character page is read as a character page. The reader used to run the builds-page sequence on
+it - wait up to fifteen seconds for a table the page does not have, switch and walk a passives rail
+that is not there - and that is where the better part of an hour went for a hundred pages. The two
+are now separate: a character page waits for its first item tile and hovers it, and the log prints
+the elapsed milliseconds of every page.
 
 ### The unique cluster jewels
 
@@ -1207,7 +1216,11 @@ python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snaps
 - **Watcher's Eye data is read from tooltips.** The jewel has no JSON anywhere in the app's reach:
   its modifiers exist in a hover card the browser reader copies out of the page. A tooltip that does
   not open, or a build whose jewels are not drawn, is a build counted as "opened, no eye" rather than
-  as an eye with no modifiers - and the census logs both numbers.
+  as an eye with no modifiers - and the census logs both numbers, names the tiles it hovered, and
+  keeps the first few pages that mention the jewel without handing it over.
+- **A page is a page's work.** Character pages and builds pages are read by different sequences; a
+  character page that is asked for while it is already loaded is read where it stands instead of
+  waiting out a navigation that will not fire.
 - **Cluster data is a sample, not a census.** Counting every character in a league would
   mean tens of thousands of rate-limited requests. Sample depth is configurable (6–30
   builds per skill) and every percentage is shown against the sample size.

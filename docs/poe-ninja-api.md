@@ -183,9 +183,17 @@ Combination identity = `size + " + ".join(sorted(notables))`.
 
 The unique Prismatic Jewel is **not in any of these payloads**. A character page renders it as an
 item tile like the rest and keeps its modifiers in a hover tooltip that no document carries, so the
-app reads it the way a person would: the browser reader hovers every jewel tile on the page
-(`img[alt*="Cluster Jewel"]`, `img[alt*="Watcher"]`, `img[alt*="Prismatic Jewel"]`), copies the
-tooltip's text into a hidden `<pre class="fe-item">`, and parses that.
+app reads it the way a person would: the browser reader hovers **every tile under a tooltip
+trigger** (`[data-tooltip-trigger] img`, plus any image whose alt names a jewel), jewels first,
+copies each tooltip's text into a hidden `<pre class="fe-item">`, and parses that.
+
+Selecting the tiles by their alt text was the bug that made a census of a hundred pages read zero
+eyes: the eye's tile is not labelled the way the cluster jewels are, so it was never hovered while
+the page was still marked read. The walk now records what it did, not what it hoped: `data-tiles`
+on the harvest host is how many tiles it found, `data-tiles="0"` or no host at all means the page
+was never looked at, and the parsers decide what each tooltip is instead of the selector deciding
+before it. `CharacterPageScraper.EyeWalkVersion` versions that record, so a character read by an
+older walk is opened again.
 
 ```text
 Watcher's Eye
@@ -207,6 +215,7 @@ Corrupted
 | trailing `while affected by X` | `Aura` = `X` |
 | life / mana / energy-shield wording | `IsResource` - counted, not ranked |
 | no `Watcher's Eye` line in the block | not this jewel (a rare Prismatic Jewel) |
+| `data-tiles` on `#forever-exiled-items` | how many item tiles the walk hovered; `0` = never read |
 
 Combination identity = the sorted `Pattern` set. Shares are of the builds wearing a Watcher's Eye,
 never of every build opened.

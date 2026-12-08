@@ -175,4 +175,71 @@ public sealed class WatcherEyeParserTests
         Assert.True(CharacterPageScraper.HasItemBlocks(page));
         Assert.False(CharacterPageScraper.HasItemBlocks("<html><body>nothing</body></html>"));
     }
+
+    [Fact]
+    public void A_page_whose_tiles_were_never_hovered_is_not_a_page_that_was_read()
+    {
+        // the walk writes how many tiles it found into the document, and zero is the answer for a page
+        // nobody looked at - the difference between "this build wears no eye" and "this page was never
+        // read" is the whole reason a hundred-page census came back empty
+        Assert.Equal(0, CharacterPageScraper.ItemTilesLooked("<html><body><div id=\"forever-exiled-items\"></div></body></html>"));
+        Assert.Equal(0, CharacterPageScraper.ItemTilesLooked(string.Empty));
+        Assert.Equal(0, CharacterPageScraper.ItemTilesLooked("<html><body><p>no host here</p></body></html>"));
+
+        const string Harvested = """
+            <html><body><div id="forever-exiled-items" data-tiles="31">
+            <pre class="fe-item">Watcher's Eye
+            Prismatic Jewel
+            --------
+            +40% to Critical Strike Multiplier while affected by Hatred</pre>
+            </div></body></html>
+            """;
+
+        Assert.Equal(31, CharacterPageScraper.ItemTilesLooked(Harvested));
+        Assert.Single(CharacterPageScraper.ParseWatcherEyes(Harvested));
+    }
+
+    [Fact]
+    public void The_walk_knows_a_jewel_by_what_its_tooltip_says()
+    {
+        Assert.True(CharacterPageScraper.LooksLikeJewel("Watcher's Eye\nPrismatic Jewel\n--------"));
+        Assert.True(CharacterPageScraper.LooksLikeJewel("Dragon Ruin\nLarge Cluster Jewel\nAdds 12 Passive Skills"));
+        Assert.False(CharacterPageScraper.LooksLikeJewel("Rarity: Rare\nGale Ward\nVaal Regalia"));
+        Assert.False(CharacterPageScraper.LooksLikeJewel(string.Empty));
+        Assert.False(CharacterPageScraper.LooksLikeJewel(null));
+    }
+
+    [Fact]
+    public void A_jewel_buried_in_a_whole_equipment_panel_is_still_read()
+    {
+        // a character page hands over every item it draws, not only the jewels: the eye sits behind
+        // twenty blocks of boots, gloves and flasks, and the parser has to walk past all of them
+        var blocks = new List<string>();
+        for (var index = 0; index < 20; index++)
+        {
+            blocks.Add($"<pre class=\"fe-item\">Rarity: Rare\nItem {index}\nVaal Regalia\n+{100 + index} to maximum Life</pre>");
+        }
+
+        blocks.Add("""
+            <pre class="fe-item">Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 86
+            --------
+            +48% to Critical Strike Multiplier while affected by Hatred
+            8% chance to Evade Attack Hits while affected by Grace</pre>
+            """);
+
+        var page = "<html><body><div id=\"forever-exiled-items\" data-tiles=\"21\">"
+            + string.Concat(blocks)
+            + "</div></body></html>";
+
+        var eyes = CharacterPageScraper.ParseWatcherEyes(page);
+
+        Assert.Single(eyes);
+        Assert.Equal(
+            "+(#)% to Critical Strike Multiplier while affected by Hatred",
+            eyes[0].RankedPatterns[0]);
+        Assert.Equal(21, CharacterPageScraper.ItemTilesLooked(page));
+    }
 }

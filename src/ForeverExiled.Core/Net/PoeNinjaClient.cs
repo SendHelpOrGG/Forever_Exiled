@@ -341,6 +341,12 @@ public sealed class PoeNinjaClient : IDisposable
     }
 
     /// <summary>Keeps one unreadable character page, so its shape can be read without a screenshot.</summary>
+    /// <summary>
+    /// How many "the page mentions the jewel, no tooltip carried it" pages this run has kept. Three is
+    /// enough to diagnose a selector; a hundred is a folder nobody opens.
+    /// </summary>
+    private static int EyeMissDumps { get; set; }
+
     private string SavePage(string name, string html)
     {
         try
@@ -469,6 +475,11 @@ public sealed class PoeNinjaClient : IDisposable
             var eyes = html.Length == 0 ? new List<WatcherEye>() : CharacterPageScraper.ParseWatcherEyes(html);
             var blocks = CharacterPageScraper.HasItemBlocks(html);
 
+            // the walk's own count, not a boolean: a page with no eyes because the build wears none and a
+            // page with no eyes because the walk never looked are the same empty list otherwise
+            var tiles = CharacterPageScraper.ItemTilesLooked(html);
+            var looked = tiles > 0;
+
             var scraped = html.Length == 0
                 ? null
                 : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps)
@@ -479,7 +490,8 @@ public sealed class PoeNinjaClient : IDisposable
                 // one page visit, both jewels: the harvest that already runs for the cluster jewels
                 // hovers the eye's tile too, and its modifiers are in the tooltip it copied out
                 scraped.WatcherEyes = eyes;
-                scraped.WatcherEyesRead = blocks;
+                scraped.WatcherEyesRead = looked;
+                scraped.EyeWalkVersion = looked ? CharacterPageScraper.EyeWalkVersion : 0;
 
                 var sizes = scraped.ClusterJewels
                     .GroupBy(jewel => jewel.Size)
@@ -495,7 +507,22 @@ public sealed class PoeNinjaClient : IDisposable
                     $"({string.Join(", ", sizes)}), {named}, {html.Length:N0} chars, " +
                     $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
                     $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels, " +
-                    $"{eyes.Count} watcher's eye(s)");
+                    $"{tiles} item tiles read, {eyes.Count} watcher's eye(s), " +
+                    $"{CountIn(html, "Watcher")} 'Watcher' mentions in the page");
+
+                // the page names the jewel and no tooltip carried it: that is the difference between "this
+                // build does not wear one" and "this app did not open its tile", and only the markup can
+                // say which - so the first few of those pages are kept
+                var mentions = CountIn(html, "Watcher");
+                if (eyes.Count == 0 && tiles > 0 && mentions > 0 && DumpDirectory.Length > 0 && EyeMissDumps < 3)
+                {
+                    var kept = SavePage(build.Name + "-eye-miss", html);
+                    EyeMissDumps++;
+                    Log?.Invoke(
+                        $"character {build.Name}: the page names Watcher {mentions} times, {tiles} item tiles were " +
+                        $"hovered and none of them was the jewel" +
+                        (kept.Length > 0 ? $" - the page is in {kept}" : string.Empty));
+                }
 
                 return scraped;
             }
@@ -507,7 +534,8 @@ public sealed class PoeNinjaClient : IDisposable
             {
                 Log?.Invoke(
                     $"character {build.Name}: page {path} carried no character model, {eyes.Count} " +
-                    $"watcher's eye(s) in its item tooltips, {html.Length:N0} chars");
+                    $"watcher's eye(s) in its {tiles} item tooltips, {html.Length:N0} chars, " +
+                    $"{CountIn(html, "Watcher")} 'Watcher' mentions in the page");
 
                 return new CharacterSnapshot
                 {
@@ -518,7 +546,8 @@ public sealed class PoeNinjaClient : IDisposable
                     ClassName = build.ClassName,
                     Level = build.Level,
                     WatcherEyes = eyes,
-                    WatcherEyesRead = true,
+                    WatcherEyesRead = looked,
+                    EyeWalkVersion = looked ? CharacterPageScraper.EyeWalkVersion : 0,
                 };
             }
 
