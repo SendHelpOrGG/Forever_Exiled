@@ -54,10 +54,16 @@ public sealed class WatcherEye
     public static bool IsWatcherEye(string? name) =>
         string.Equals((name ?? string.Empty).Trim(), UniqueName, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The modifiers the rankings are built from.</summary>
-    public IEnumerable<WatcherMod> RankedMods => Mods.Where(mod => !mod.IsResource);
+    /// <summary>
+    /// The modifiers the rankings are built from: the ones that are not about life or mana, and the
+    /// ones that name an aura. The second half of that is not decoration - every modifier this jewel
+    /// rolls is conditional on an aura, so a modifier with no aura in it is text from something else
+    /// that ended up in the same tooltip block, and a snapshot written before the parser said so can
+    /// still be carrying those rows.
+    /// </summary>
+    public IEnumerable<WatcherMod> RankedMods => Mods.Where(mod => !mod.IsResource && mod.Aura.Length > 0);
 
-    public int RankedCount => Mods.Count(mod => !mod.IsResource);
+    public int RankedCount => Mods.Count(mod => !mod.IsResource && mod.Aura.Length > 0);
 
     public int ResourceCount => Mods.Count(mod => mod.IsResource);
 

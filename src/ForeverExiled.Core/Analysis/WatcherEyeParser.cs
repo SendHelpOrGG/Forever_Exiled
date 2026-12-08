@@ -136,6 +136,14 @@ public static class WatcherEyeParser
                 return;
             }
 
+            // the line has to name an aura to be this jewel's: every modifier it can roll is conditional
+            // on one, and a line that never closes is a line from some other item that ended up in the
+            // same block - a rare jewel's affixes, or a second tooltip the page left on screen
+            if (!text.Contains(Conditional, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
             var cleaned = Clean(text);
             if (cleaned.Length == 0)
             {
@@ -164,9 +172,29 @@ public static class WatcherEyeParser
 
         foreach (var line in modifierLines)
         {
-            if (current is not null && !IsClosed(current))
+            if (current is null)
             {
-                current += " " + line;
+                current = line;
+                continue;
+            }
+
+            if (IsClosed(current))
+            {
+                Commit(current);
+                current = line;
+                continue;
+            }
+
+            // not closed yet: the tooltip may have wrapped this modifier over two rendered lines, and
+            // the next line may be its rest - but only when both halves say so. The half that is still
+            // open has to end as an unfinished sentence ("... as Extra", "... while affected by Purity
+            // of") and the joined text has to close on an aura. A complete stat that names no aura is a
+            // stat from something else, and welding it on is how two dozen unrelated affixes became one
+            // row called "#% increased Area of Effect +%# Chance to Block Spell Damage while wielding a Staff"
+            var joined = current + " " + line;
+            if (EndsAsFragment(current) && IsClosed(joined))
+            {
+                current = joined;
                 continue;
             }
 
@@ -220,6 +248,29 @@ public static class WatcherEyeParser
     /// </summary>
     public static string Pattern(string? text) =>
         RunsOfWhitespace.Replace(Digits.Replace((text ?? string.Empty).Trim(), "#"), " ").Trim();
+
+    /// <summary>
+    /// The words a sentence can be cut at. A tooltip wraps because the box ran out of width, and it
+    /// runs out mid-sentence - after a preposition, a conjunction, an adjective that still wants a noun.
+    /// A line that ends on one of these is a line with more to say; a line that ends on "Shocked" is a
+    /// line that has said all of it.
+    /// </summary>
+    private static readonly string[] Continuations =
+    {
+        "a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "by", "for", "from", "with",
+        "while", "when", "as", "per", "each", "every", "extra", "your", "you", "is", "are", "be",
+        "that", "this", "if", "into", "over", "than", "increased", "reduced", "more", "less",
+        "additional", "maximum", "minimum", "total", "all", "any", "not", "no",
+    };
+
+    /// <summary>True when the line stops mid-sentence, which is what a tooltip wrap looks like.</summary>
+    private static bool EndsAsFragment(string text)
+    {
+        var trimmed = text.TrimEnd(' ', '.', ',', ';', ':');
+        var at = trimmed.LastIndexOf(' ');
+        var last = (at < 0 ? trimmed : trimmed[(at + 1)..]).Trim().ToLowerInvariant();
+        return Continuations.Contains(last, StringComparer.Ordinal);
+    }
 
     /// <summary>True when the line already ends on an aura name.</summary>
     private static bool IsClosed(string text)

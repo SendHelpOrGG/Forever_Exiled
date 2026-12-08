@@ -242,4 +242,68 @@ public sealed class WatcherEyeParserTests
             eyes[0].RankedPatterns[0]);
         Assert.Equal(21, CharacterPageScraper.ItemTilesLooked(page));
     }
+
+    [Fact]
+    public void A_second_items_affixes_in_the_same_block_are_not_this_jewels_modifiers()
+    {
+        // the page can leave two tooltips on screen, and a harvest that reads them as one block hands
+        // over the eye and a rare Prismatic Jewel in the same text. The eye's own rule is the filter:
+        // every modifier it rolls is conditional on an aura, and none of the rare jewel's affixes are -
+        // welding them on is how one row came to read "#% increased Area of Effect +%# Chance to Block
+        // Spell Damage while wielding a Staff %% increased Global Physical Damage ..." to the end of it
+        const string Glued = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 85
+            --------
+            +40% to Critical Strike Multiplier while affected by Hatred
+            --------
+            Corrupted
+            Rarity: Rare
+            Doom Whorl
+            Prismatic Jewel
+            --------
+            Item Level: 84
+            --------
+            12% increased Area of Effect
+            +8% Chance to Block Spell Damage while wielding a Staff
+            %% increased Global Physical Damage
+            %% increased Spell Critical Strike Chance
+            +14% to Global Critical Strike Multiplier
+            +21% chance to Avoid being Shocked
+            %% increased Damage if you've Killed Recently
+            %% increased Attack Speed with One Handed Melee Weapons
+            """;
+
+        var eye = WatcherEyeParser.Parse(Glued);
+
+        Assert.NotNull(eye);
+        Assert.Single(eye!.Mods);
+        Assert.Equal("+(#)% to Critical Strike Multiplier while affected by Hatred", eye.Mods[0].Pattern);
+        Assert.Equal("Hatred", eye.Mods[0].Aura);
+    }
+
+    [Fact]
+    public void A_line_that_never_names_an_aura_is_not_a_modifier()
+    {
+        // a truncated first line and a rare jewel's affixes behind it: nothing in here names an aura,
+        // so nothing in here is this jewel's, and the eye keeps one modifier - the one that does
+        const string Ragged = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            12% increased Global Physical Damage
+            8% Chance to Block Spell Damage while wielding a Staff
+            14% increased Spell Critical Strike Chance
+            21% chance to Avoid being Shocked
+            +40% to Critical Strike Multiplier while affected by Hatred
+            """;
+
+        var eye = WatcherEyeParser.Parse(Ragged);
+
+        Assert.NotNull(eye);
+        Assert.Single(eye!.Mods);
+        Assert.Contains("Hatred", eye.Mods[0].Pattern, StringComparison.Ordinal);
+    }
 }

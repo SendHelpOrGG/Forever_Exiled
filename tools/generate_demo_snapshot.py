@@ -439,7 +439,10 @@ def make_watcher_eye(rng: random.Random, archetype: str) -> dict:
     """One synthetic Watcher's Eye: two or three real modifiers, a roll for each."""
     pool = EYE_MODS[archetype]
     count = rng.choices([1, 2, 3], weights=[12, 46, 42])[0]
-    names = list({text for text, _, _ in pool})
+    # the pool's own order, not a set's: a set of strings iterates in an order that depends on the
+    # interpreter's hash seed, and a generator that draws different eyes on every run is a snapshot
+    # that churns for no reason
+    names = list(dict.fromkeys(text for text, _, _ in pool))
     weights = [next(w for t, _, w in pool if t == name) for name in names]
     picks = []
     for _ in range(count):
@@ -591,7 +594,7 @@ def main() -> None:
                 "clusterJewels": jewels,
                 "watcherEyes": eyes,
                 "watcherEyesRead": True,
-                "eyeWalkVersion": 2,
+                "eyeWalkVersion": 3,
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
 

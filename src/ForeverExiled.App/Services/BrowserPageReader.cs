@@ -677,8 +677,15 @@ public sealed class BrowserPageReader : IPageReader
             ...document.querySelectorAll('[role="tooltip"], [data-radix-popper-content-wrapper], [data-tooltip-content], .tooltip')
           ];
           const shown = boxes.filter(box => box.getBoundingClientRect().height > 0);
-          const text = shown.map(box => box.innerText).join(String.fromCharCode(10)).trim();
-          return text;
+          if (shown.length === 0) { return ''; }
+          const rich = shown.filter(box => (box.innerText || '').indexOf('-----') >= 0);
+          if (rich.length > 0) { return rich[rich.length - 1].innerText.trim(); }
+          // the newest one only. Joining every box that is on screen glued the previous tile's tooltip
+          // to this one, and a block that is two items is a block no parser can be right about: the
+          // eye's name and a rare jewel's affixes came back as one jewel with two dozen modifiers.
+          // Later in document order is the tooltip just opened; an item's own content box follows the
+          // wrapper that holds it, so the last one is also the innermost.
+          return shown[shown.length - 1].innerText.trim();
         })()
         """;
 

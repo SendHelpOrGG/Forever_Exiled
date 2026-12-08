@@ -112,9 +112,11 @@ public static partial class CharacterPageScraper
     /// question "was this page's eye looked for" is not answered by a boolean: a build whose tiles were
     /// hovered by a selector that did not recognise the eye stored "read" all the same, and that flag
     /// kept a census from ever opening the page again. Bumping this number makes every character read
-    /// by an older walk look unread, which is exactly what it is.
+    /// by an older walk look unread, which is exactly what it is. Version 3 is the walk that reads one
+    /// tooltip at a time: the blocks version 2 stored can carry a second item's affixes, and those are
+    /// rows on the screen that no build ever rolled.
     /// </summary>
-    public const int EyeWalkVersion = 2;
+    public const int EyeWalkVersion = 3;
 
     /// <summary>
     /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.

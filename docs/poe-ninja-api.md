@@ -209,8 +209,10 @@ Corrupted
 
 | rule | meaning in the app |
 |---|---|
+| exactly one tooltip is read at a time | the newest one on screen; joining them glued two items into one block |
 | a line naming `while affected by` (or a percentage) | a modifier |
-| a modifier not yet closed by an aura name | continues into the next line (tooltip wrap) |
+| a modifier that names no aura | not this jewel's - dropped, because every modifier it rolls is conditional |
+| a modifier not yet closed by an aura name | continues into the next line - but only when that line finishes the sentence and the pair closes on an aura (tooltip wrap) |
 | digits replaced by `#` | `Pattern`, the ranking key |
 | trailing `while affected by X` | `Aura` = `X` |
 | life / mana / energy-shield wording | `IsResource` - counted, not ranked |

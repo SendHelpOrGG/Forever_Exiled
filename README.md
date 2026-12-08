@@ -864,6 +864,16 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+The aura clause is also what keeps another item out of the ranking. The reader copies **one tooltip
+at a time** - the newest box on screen, never the join of everything visible, because two tooltips on
+screen are two items - and a line that does not close on an aura is dropped rather than welded onto
+the line before it. Without both, a block that held the eye and a rare Prismatic Jewel came back as
+one jewel carrying two dozen affixes ("`#% increased Area of Effect +%# Chance to Block Spell Damage
+while wielding a Staff %% increased Global Physical Damage ...`"), and those rows ranked as if builds
+had rolled them. The same rule is applied when the report is built, so a snapshot written before it
+stops showing those rows immediately; `CharacterPageScraper.EyeWalkVersion` is at 3, and the census
+re-reads every character the older walk touched.
+
 Two things are deliberately left out of the ranking, and counted anyway: the **life, mana and
 energy-shield modifiers**. They are read, flagged `IsResource`, and printed as a count under the
 census - a percentage of maximum mana beside a critical strike multiplier answers a different
