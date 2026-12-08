@@ -9,10 +9,10 @@ namespace ForeverExiled.Core.Models;
 /// affected by Clarity" - which is what makes the jewel worth reading at all: it says which auras
 /// a build is actually running, and how much of its power is riding on them.
 ///
-/// <see cref="IsResource"/> marks the life, mana and energy-shield lines. They are read and
-/// counted, but they are not what the tab ranks: the reader asked for the modifiers a build takes
-/// the jewel for, and a percentage of maximum mana beside a critical strike multiplier is a
-/// different question wearing the same clothes.
+/// <see cref="IsResource"/> marks the three implicits every Watcher's Eye prints whatever it rolls.
+/// They are read and counted, but they are not what the tab ranks: they are on every jewel in the
+/// sample, so they say nothing about a build, and pooling them in buried the modifiers a build takes
+/// the jewel for. They are the only lines flagged, and only as a whole line.
 /// </summary>
 public sealed class WatcherMod
 {
@@ -25,7 +25,12 @@ public sealed class WatcherMod
     /// <summary>The aura named after "while affected by": <c>Hatred</c>, <c>Purity of Ice</c>.</summary>
     public string Aura { get; set; } = string.Empty;
 
-    /// <summary>True for a life / mana / energy-shield modifier.</summary>
+    /// <summary>
+    /// True for one of the three implicits every Watcher's Eye prints - <c>x% increased maximum Energy
+    /// Shield</c>, Life, Mana (x is 4 to 6) - and for nothing else. Those three are the only lines the
+    /// tab leaves out of the ranking, and "not this" is not the same as "mentions life": a rolled
+    /// modifier that says "Regenerate 1.15% of Life per second while affected by Vitality" is ranked.
+    /// </summary>
     public bool IsResource { get; set; }
 }
 
@@ -40,9 +45,13 @@ public sealed class WatcherEye
     public const string BaseTypeName = "Prismatic Jewel";
 
     /// <summary>
-    /// The fewest modifiers the jewel can carry. It rolls two or three and never fewer, so a block that
-    /// yields one line - or none - is not a jewel with nothing on it: there is no such jewel. It is a
-    /// tooltip this app read badly, and the page it came from has to be read again.
+    /// The fewest modifiers the jewel can roll. It rolls two or three and never fewer, so a block that
+    /// yields one rolled modifier - or none - is not a jewel with nothing on it: there is no such
+    /// jewel. It is a tooltip this app read badly, and the page it came from has to be read again.
+    ///
+    /// Rolled modifiers, not lines: every Watcher's Eye also prints the same three implicits, and those
+    /// three are on every jewel in the sample. Count <see cref="RankedCount"/> against this, never
+    /// <see cref="Mods"/>, or three implicits and a failed read look like a jewel.
     /// </summary>
     public const int MinimumMods = 2;
 
@@ -62,8 +71,8 @@ public sealed class WatcherEye
         string.Equals((name ?? string.Empty).Trim(), UniqueName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The modifiers the rankings are built from: the ones that are not about life or mana, and the
-    /// ones that name an aura. The second half of that is not decoration - every modifier this jewel
+    /// The modifiers the rankings are built from: the ones that are not one of the three implicits, and
+    /// the ones that name an aura. The second half of that is not decoration - every modifier this jewel
     /// rolls is conditional on an aura, so a modifier with no aura in it is text from something else
     /// that ended up in the same tooltip block, and a snapshot written before the parser said so can
     /// still be carrying those rows.
@@ -74,7 +83,11 @@ public sealed class WatcherEye
 
     public int ResourceCount => Mods.Count(mod => mod.IsResource);
 
-    /// <summary>A jewel whose every line is a resource modifier still counts as worn - it is just not a combination.</summary>
+    /// <summary>
+    /// A jewel carrying nothing but the three implicits still counts as worn - it is just not a
+    /// combination. It is also not a jewel that rolled nothing: every eye prints those three, so this
+    /// is a read that got the implicits and missed the rolls.
+    /// </summary>
     public bool IsResourceOnly => Mods.Count > 0 && RankedCount == 0;
 
     public bool HasRankedMods => RankedCount > 0;

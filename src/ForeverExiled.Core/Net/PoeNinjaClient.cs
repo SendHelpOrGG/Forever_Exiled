@@ -484,10 +484,10 @@ public sealed class PoeNinjaClient : IDisposable
             // one line or none is a tooltip this read did not get - not a jewel with nothing on it. The
             // page is left unread and the empty block is dropped, because a jewel with no modifiers on
             // it does not exist and storing one puts a lie in the snapshot.
-            var incomplete = eyes.Count(eye => eye.Mods.Count < WatcherEye.MinimumMods);
+            var incomplete = eyes.Count(eye => eye.RankedCount < WatcherEye.MinimumMods);
             if (incomplete > 0)
             {
-                eyes = eyes.Where(eye => eye.Mods.Count >= WatcherEye.MinimumMods).ToList();
+                eyes = eyes.Where(eye => eye.RankedCount >= WatcherEye.MinimumMods).ToList();
                 looked = false;
 
                 Log?.Invoke(

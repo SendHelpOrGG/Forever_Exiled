@@ -902,14 +902,21 @@ the line before it. Without both, a block that held the eye and a rare Prismatic
 one jewel carrying two dozen affixes ("`#% increased Area of Effect +%# Chance to Block Spell Damage
 while wielding a Staff %% increased Global Physical Damage ...`"), and those rows ranked as if builds
 had rolled them. The same rule is applied when the report is built, so a snapshot written before it
-stops showing those rows immediately; `CharacterPageScraper.EyeWalkVersion` is at 3, and the census
+stops showing those rows immediately; `CharacterPageScraper.EyeWalkVersion` is at 7, and the census
 re-reads every character the older walk touched.
 
-Two things are deliberately left out of the ranking, and counted anyway: the **life, mana and
-energy-shield modifiers**. They are read, flagged `IsResource`, and printed as a count under the
-census - a percentage of maximum mana beside a critical strike multiplier answers a different
-question from the one this screen asks, and pooling them buried the aura modifiers the jewel is
-taken for.
+Two things are deliberately left out of the ranking, and counted anyway, and the first is exactly
+three lines: **`x% increased maximum Energy Shield`, `x% increased maximum Life`, `x% increased
+maximum Mana`** - the implicits every Watcher's Eye prints whatever it rolls, x between 4 and 6.
+They are read, flagged `IsResource`, and printed as a count under the census. They are the only
+lines flagged, and only as a whole line: a jewel carries them on top of its two or three rolled
+modifiers, so they say nothing about a build, and a phrase list that flagged any mention of life or
+mana also flagged *"Regenerate 1.15% of Life per second while affected by Vitality"* - a modifier
+builds take the jewel for.
+
+The rolled modifiers are what `MinimumMods` counts. Every eye prints the three implicits, so a block
+that yielded the implicits and no rolls is a tooltip this app read badly, not a jewel - the check is
+on `RankedCount`, never on the number of lines.
 
 Every share is **of the builds wearing a Watcher's Eye**, not of the builds opened, for the reason
 the cluster screen had to unlearn: a build with a rare jewel in that socket could not have rolled

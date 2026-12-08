@@ -36,7 +36,7 @@ public sealed partial class EyeComboItem : ObservableObject
 
     public bool HasModLines => ModLines.Count > 0;
 
-    /// <summary>True for a jewel whose every line was a life, mana or energy-shield modifier.</summary>
+    /// <summary>True for a jewel carrying nothing but the three implicits a Watcher's Eye always has.</summary>
     public bool IsResourceOnly => ModLines.Count == 0;
 
     public string PercentText { get; private set; } = string.Empty;

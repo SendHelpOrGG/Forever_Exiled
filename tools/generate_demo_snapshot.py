@@ -385,50 +385,58 @@ def make_clusters(rng: random.Random, archetype: str, heavy: bool) -> list[dict]
 # the parser has to be seen to drop them, not because the tab ranks them.
 EYE_MODS = {
     "cold-projectile": [
-        ("+(#)% to Critical Strike Multiplier while affected by Hatred", "Hatred", 9),
-        ("(#)% of Physical Damage Converted to Cold Damage while affected by Hatred", "Hatred", 6),
-        ("(#)% increased Cast Speed while affected by Zealotry", "Zealotry", 4),
+        ("+#% to Critical Strike Multiplier while affected by Hatred", "Hatred", 9),
+        ("#% of Physical Damage Converted to Cold Damage while affected by Hatred", "Hatred", 6),
+        ("#% increased Cast Speed while affected by Zealotry", "Zealotry", 4),
         ("Damage Penetrates #% Elemental Resistances while affected by Zealotry", "Zealotry", 3),
-        ("(#)% increased Attack Speed while affected by Haste", "Haste", 2),
-        ("(#)% increased Life Recovery Rate while affected by Vitality", "Vitality", 2),
+        ("#% increased Attack Speed while affected by Haste", "Haste", 2),
+        ("#% increased Life Recovery Rate while affected by Vitality", "Vitality", 2),
     ],
     "fire-melee": [
-        ("(#)% increased Fire Damage while affected by Anger", "Anger", 8),
-        ("(#)% additional Physical Damage Reduction while affected by Determination", "Determination", 6),
-        ("(#)% increased Attack Speed while affected by Haste", "Haste", 4),
+        ("#% increased Fire Damage while affected by Anger", "Anger", 8),
+        ("#% additional Physical Damage Reduction while affected by Determination", "Determination", 6),
+        ("#% increased Attack Speed while affected by Haste", "Haste", 4),
         ("Damage Penetrates #% Elemental Resistances while affected by Anger", "Anger", 3),
-        ("+(#)% to maximum Life while affected by Vitality", "Vitality", 2),
+        ("#% increased Recovery rate of Life and Energy Shield while affected by Malevolence", "Malevolence", 2),
     ],
     "chaos-dot": [
-        ("+(#)% to Damage over Time Multiplier while affected by Malevolence", "Malevolence", 9),
-        ("(#)% faster start of Energy Shield Recharge while affected by Discipline", "Discipline", 5),
-        ("(#)% increased Skill Effect Duration while affected by Malevolence", "Malevolence", 4),
-        ("+(#)% chance to Suppress Spell Damage while affected by Grace", "Grace", 3),
+        ("+#% to Damage over Time Multiplier while affected by Malevolence", "Malevolence", 9),
+        ("#% faster start of Energy Shield Recharge while affected by Discipline", "Discipline", 5),
+        ("#% increased Skill Effect Duration while affected by Malevolence", "Malevolence", 4),
+        ("+#% chance to Suppress Spell Damage while affected by Grace", "Grace", 3),
         ("Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity", "Clarity", 2),
     ],
     "physical-impale": [
-        ("(#)% additional Physical Damage Reduction while affected by Determination", "Determination", 8),
+        ("#% additional Physical Damage Reduction while affected by Determination", "Determination", 8),
         ("Intimidate nearby Enemies for # seconds while affected by Pride", "Pride", 5),
-        ("+(#)% to Critical Strike Chance while affected by Precision", "Precision", 4),
-        ("(#)% chance to deal Double Damage while affected by Pride", "Pride", 3),
-        ("+(#)% chance to Evade Attack Hits while affected by Grace", "Grace", 2),
+        ("+#% to Critical Strike Chance while affected by Precision", "Precision", 4),
+        ("#% chance to deal Double Damage while affected by Pride", "Pride", 3),
+        ("+#% chance to Evade Attack Hits while affected by Grace", "Grace", 2),
     ],
     "lightning": [
-        ("(#)% increased Lightning Damage while affected by Wrath", "Wrath", 8),
-        ("(#)% increased Cast Speed while affected by Haste", "Haste", 5),
+        ("#% increased Lightning Damage while affected by Wrath", "Wrath", 8),
+        ("#% increased Cast Speed while affected by Haste", "Haste", 5),
         ("Damage Penetrates #% Elemental Resistances while affected by Wrath", "Wrath", 4),
-        ("+(#)% to Maximum Energy Shield while affected by Discipline", "Discipline", 2),
+        ("#% increased Energy Shield Recovery Rate while affected by Discipline", "Discipline", 2),
     ],
     "minion": [
-        ("Minions have (#)% increased Attack Speed while affected by Haste", "Haste", 7),
-        ("(#)% increased Damage while affected by Pride", "Pride", 6),
-        ("Minions deal (#)% increased Damage while affected by Hatred", "Hatred", 4),
-        ("(#)% increased Life Regeneration rate while affected by Vitality", "Vitality", 2),
+        ("Minions have #% increased Attack Speed while affected by Haste", "Haste", 7),
+        ("#% increased Damage while affected by Pride", "Pride", 6),
+        ("Minions deal #% increased Damage while affected by Hatred", "Hatred", 4),
+        ("Regenerate #% of Life per second while affected by Vitality", "Vitality", 2),
     ],
 }
 
-RESOURCE_WORDS = ("maximum life", "maximum mana", "maximum energy shield", "life recovery",
-                  "mana recovery", "life regeneration", "energy shield recharge", "of maximum mana as extra")
+# The three implicits every Watcher's Eye carries, printed before the rolls, rolled 4 to 6. They are
+# the only lines this screen flags out - a rolled modifier that happens to mention a maximum life is a
+# rolled modifier - so the match is the whole sentence and not a word in it.
+EYE_IMPLICITS = ("#% increased maximum Energy Shield",
+                 "#% increased maximum Life",
+                 "#% increased maximum Mana")
+
+RESOURCE_MOD = re.compile(
+    r"^\+?\s*\d+(?:\.\d+)?\s*%\s+increased\s+maximum\s+(?:energy\s+shield|life|mana)$",
+    re.IGNORECASE)
 
 
 def eye_pattern(text: str) -> str:
@@ -438,30 +446,37 @@ def eye_pattern(text: str) -> str:
 def make_watcher_eye(rng: random.Random, archetype: str) -> dict:
     """One synthetic Watcher's Eye: two or three real modifiers, a roll for each."""
     pool = EYE_MODS[archetype]
-    count = rng.choices([1, 2, 3], weights=[12, 46, 42])[0]
+    # two or three, never one: a Watcher's Eye rolls two or three modifiers and no such jewel exists,
+    # so a demo that prints one would be a demo of a failed read
+    count = rng.choices([2, 3], weights=[52, 48])[0]
     # the pool's own order, not a set's: a set of strings iterates in an order that depends on the
     # interpreter's hash seed, and a generator that draws different eyes on every run is a snapshot
     # that churns for no reason
     names = list(dict.fromkeys(text for text, _, _ in pool))
     weights = [next(w for t, _, w in pool if t == name) for name in names]
     picks = []
-    for _ in range(count):
+    while len(picks) < count:
         name = rng.choices(names, weights=weights)[0]
-        if name in picks:
-            continue
-        picks.append(name)
+        if name not in picks:
+            picks.append(name)
 
-    mods = []
+    # the implicits first, then the rolls, in the order the game prints them
+    mods = [{
+        "text": text.replace("#", str(rng.randint(4, 6))),
+        "pattern": eye_pattern(text),
+        "aura": "",
+        "isResource": True,
+    } for text in EYE_IMPLICITS]
+
     for text in picks:
         aura = next(a for t, a, _ in pool if t == text)
         roll = rng.randint(8, 30)
         printed = text.replace("#", str(roll))
-        low = printed.lower()
         mods.append({
             "text": printed,
             "pattern": eye_pattern(printed),
             "aura": aura,
-            "isResource": any(word in low for word in RESOURCE_WORDS),
+            "isResource": bool(RESOURCE_MOD.match(printed.strip())),
         })
 
     return {
@@ -594,7 +609,7 @@ def main() -> None:
                 "clusterJewels": jewels,
                 "watcherEyes": eyes,
                 "watcherEyesRead": True,
-                "eyeWalkVersion": 6,
+                "eyeWalkVersion": 7,
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
 

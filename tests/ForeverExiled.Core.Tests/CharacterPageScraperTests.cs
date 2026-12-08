@@ -81,7 +81,10 @@ public class CharacterPageScraperTests
             {"character":{"name":"Plain","class":"Chieftain","level":100,
             "items":[
               {"name":"Watcher's Eye","typeLine":"Prismatic Jewel","ilvl":85,"corrupted":false,
-               "explicitMods":["+42% to Critical Strike Multiplier while affected by Hatred",
+               "explicitMods":["6% increased maximum Energy Shield",
+                               "5% increased maximum Life",
+                               "6% increased maximum Mana",
+                               "+42% to Critical Strike Multiplier while affected by Hatred",
                                "10% additional Physical Damage Reduction while affected by Determination"]},
               {"name":"Gale Ward","typeLine":"Vaal Regalia","explicitMods":["+102 to maximum Life"]}]}}
             </script></body></html>
@@ -95,7 +98,12 @@ public class CharacterPageScraperTests
 
         var eye = snapshot.WatcherEyes[0];
         Assert.Equal(85, eye.ItemLevel);
-        Assert.Equal(2, eye.Mods.Count);
+
+        // five lines, of which the first three are the implicits every jewel prints: two rolled
+        // modifiers, three flagged, and the roll is what MinimumMods counts
+        Assert.Equal(5, eye.Mods.Count);
+        Assert.Equal(3, eye.ResourceCount);
+        Assert.Equal(2, eye.RankedCount);
         Assert.Equal(new[] { "Determination", "Hatred" }, eye.Auras);
         Assert.Equal(
             "+(#)% to Critical Strike Multiplier while affected by Hatred",

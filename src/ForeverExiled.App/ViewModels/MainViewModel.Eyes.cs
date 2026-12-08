@@ -143,16 +143,17 @@ public partial class MainViewModel
               "read from the item tooltips the site draws";
 
         var resourceNote = report.ResourceModsSeen > 0
-            ? $"{DpsFormatter.Count(report.ResourceModsSeen)} life, mana and energy-shield " +
-              $"modifier{(report.ResourceModsSeen == 1 ? string.Empty : "s")} read and left out of the ranking"
+            ? $"{DpsFormatter.Count(report.ResourceModsSeen)} implicit " +
+              $"line{(report.ResourceModsSeen == 1 ? string.Empty : "s")} (increased maximum life, mana, " +
+              "energy shield) read and left out of the ranking"
             : string.Empty;
 
-        // a jewel whose every line was a life, mana or energy-shield modifier is worn and counted and is
-        // not a combination: the ranking is what a build takes the jewel for, and those lines are not it
+        // a jewel carrying nothing but the three implicits is worn and counted and is not a combination:
+        // the ranking is what a build takes the jewel for, and those lines are not it
         var resourceOnlyNote = report.EyesResourceOnly > 0
             ? $"{DpsFormatter.Count(report.EyesResourceOnly)} " +
-              $"jewel{(report.EyesResourceOnly == 1 ? string.Empty : "s")} carried only life, mana or " +
-              "energy-shield modifiers - counted, not ranked"
+              $"jewel{(report.EyesResourceOnly == 1 ? string.Empty : "s")} carried nothing but the three " +
+              "implicits - counted, not ranked"
             : string.Empty;
 
         // and a jewel with no modifier at all is not a jewel: the jewel always rolls two or three, so it
@@ -245,14 +246,14 @@ public partial class MainViewModel
             // Saying "none of them wears one" here would be a statement the screen knows to be false.
             EyeEmptyTitle = report.EyesWithoutMods > 0
                 ? "The jewels were found, their modifiers were not"
-                : "Every eye in the sample is a life, mana or energy-shield roll";
+                : "Every eye in the sample carries nothing but the three implicits";
 
             EyeEmptyMessage = report.EyesWithoutMods > 0
                 ? $"{report.BuildsWithEye} of the {report.BuildsRead} builds opened wear one, and the reader "
                   + "could not get a modifier off them. A Watcher's Eye always rolls two or three, so that is "
                   + "a tooltip this app missed - press READ EYES to read those pages again."
-                : $"{report.BuildsWithEye} builds wear one and every modifier on every one of their jewels "
-                  + "answers the life, mana or energy-shield question this screen leaves out. Nothing to rank.";
+                : $"{report.BuildsWithEye} builds wear one and every one of those jewels printed nothing "
+                  + "but the three implicits this screen leaves out. Nothing to rank.";
         }
         else
         {
@@ -330,12 +331,14 @@ public partial class MainViewModel
         {
             var eye = eyes[i];
             var level = eye.ItemLevel is int itemLevel and > 0 ? $" · iLvl {itemLevel}" : string.Empty;
-            lines.Add($"Jewel {i + 1}{level} · {eye.Mods.Count} modifier{(eye.Mods.Count == 1 ? string.Empty : "s")}");
+            // the rolls, not the three implicits every jewel carries: "6 modifiers" is a number no
+            // Watcher's Eye has ever had
+            lines.Add($"Jewel {i + 1}{level} · {eye.RankedCount} modifier{(eye.RankedCount == 1 ? string.Empty : "s")}");
 
             foreach (var mod in eye.Mods)
             {
                 var aura = mod.Aura.Length > 0 ? $" · {mod.Aura}" : " · no aura";
-                var resource = mod.IsResource ? " · life/mana" : string.Empty;
+                var resource = mod.IsResource ? " · implicit, not ranked" : string.Empty;
                 lines.Add($"   {mod.Pattern}{aura}{resource}");
             }
         }

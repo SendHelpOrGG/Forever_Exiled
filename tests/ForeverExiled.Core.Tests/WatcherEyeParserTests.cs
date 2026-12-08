@@ -54,8 +54,52 @@ public sealed class WatcherEyeParserTests
     }
 
     [Fact]
-    public void Life_mana_and_energy_shield_modifiers_are_flagged_rather_than_dropped()
+    public void The_three_implicits_are_flagged_and_the_rolls_are_ranked()
     {
+        // the jewel from ArthurTroll_Explody, line for line: three implicits a Watcher's Eye always
+        // carries (4 to 6%), then the two or three modifiers it actually rolled
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Limited to: 1
+            Intangibility: 27%
+            Item Level: 86
+            --------
+            6% increased maximum Energy Shield
+            5% increased maximum Life
+            6% increased maximum Mana
+            +22% to Damage over Time Multiplier while affected by Malevolence
+            12% increased Recovery rate of Life and Energy Shield while affected by Malevolence
+            Regenerate 1.15% of Life per second while affected by Vitality
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        // six lines read, three of them implicits; the roll is three modifiers and every one is ranked
+        Assert.Equal(6, eye.Mods.Count);
+        Assert.Equal(3, eye.ResourceCount);
+        Assert.Equal(3, eye.RankedCount);
+        Assert.Equal(new[] { "Malevolence", "Malevolence", "Vitality" }, eye.Mods.Where(m => !m.IsResource).Select(m => m.Aura));
+        var rolled = new[]
+        {
+            "+(#)% to Damage over Time Multiplier while affected by Malevolence",
+            "Regenerate #% of Life per second while affected by Vitality",
+            "#% increased Recovery rate of Life and Energy Shield while affected by Malevolence",
+        };
+
+        Assert.Equal(
+            rolled.OrderBy(p => p, StringComparer.Ordinal),
+            eye.RankedPatterns.OrderBy(p => p, StringComparer.Ordinal));
+        Assert.All(eye.Mods.Where(m => m.IsResource), mod => Assert.Equal(0, mod.Aura.Length));
+        Assert.False(eye.IsResourceOnly);
+    }
+
+    [Fact]
+    public void A_rolled_modifier_that_mentions_life_or_mana_is_still_ranked()
+    {
+        // "increased maximum life/mana/energy shield" is the implicit set; these three are rolls, and a
+        // phrase list that flagged any mention of life or mana took them out of the ranking with it
         var tooltip = """
             Watcher's Eye
             Prismatic Jewel
@@ -70,10 +114,37 @@ public sealed class WatcherEyeParserTests
         var eye = WatcherEyeParser.Parse(tooltip)!;
 
         Assert.Equal(3, eye.Mods.Count);
-        Assert.Equal(2, eye.ResourceCount);
-        Assert.Equal(1, eye.RankedCount);
-        Assert.Equal(new[] { "Hatred" }, eye.Auras);
-        Assert.Equal("+(#)% to Critical Strike Multiplier while affected by Hatred", eye.RankedPatterns[0]);
+        Assert.Equal(0, eye.ResourceCount);
+        Assert.Equal(3, eye.RankedCount);
+    }
+
+    [Fact]
+    public void The_implicits_are_three_modifiers_and_not_one_welded_line()
+    {
+        var tooltip = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 86
+            --------
+            6% increased maximum Energy Shield
+            5% increased maximum Life
+            6% increased maximum Mana
+            """;
+
+        var eye = WatcherEyeParser.Parse(tooltip)!;
+
+        // three lines, three modifiers, each exactly its own sentence - no welded "#% increased maximum
+        // Energy Shield 5% increased maximum Life 6% increased maximum Mana"
+        Assert.Equal(3, eye.Mods.Count);
+        Assert.Equal("6% increased maximum Energy Shield", eye.Mods[0].Text);
+        Assert.Equal("5% increased maximum Life", eye.Mods[1].Text);
+        Assert.Equal("6% increased maximum Mana", eye.Mods[2].Text);
+        Assert.All(eye.Mods, mod => Assert.True(mod.IsResource));
+
+        // and with nothing rolled there is nothing to rank, which is how the callers read a failed read
+        Assert.Equal(0, eye.RankedCount);
+        Assert.True(eye.IsResourceOnly);
     }
 
     [Fact]
@@ -95,7 +166,7 @@ public sealed class WatcherEyeParserTests
         Assert.Equal(2, eye.Mods.Count);
         Assert.Equal("Clarity", eye.Mods[0].Aura);
         Assert.Contains("Maximum Energy Shield while affected by Clarity", eye.Mods[0].Text);
-        Assert.True(eye.Mods[0].IsResource);
+        Assert.False(eye.Mods[0].IsResource);
     }
 
     [Fact]

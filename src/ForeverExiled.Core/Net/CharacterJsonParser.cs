@@ -130,7 +130,7 @@ public static class CharacterJsonParser
         }
 
         var eye = WatcherEyeParser.Parse(string.Join('\n', lines));
-        if (eye is null || eye.Mods.Count < WatcherEye.MinimumMods)
+        if (eye is null || eye.RankedCount < WatcherEye.MinimumMods)
         {
             return;
         }

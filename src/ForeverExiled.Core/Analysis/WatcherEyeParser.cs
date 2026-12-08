@@ -47,21 +47,22 @@ public static class WatcherEyeParser
     };
 
     /// <summary>
-    /// The life, mana and energy-shield modifiers the tab leaves out. They are real modifiers a
-    /// Watcher's Eye can roll and they are read and counted - see <see cref="WatcherMod.IsResource"/>
-    /// - but they answer "how much life do these builds have", which is a different question from the
-    /// one this screen asks, and pooling them into the ranking buried the aura modifiers a build
-    /// takes the jewel for.
+    /// The three lines every Watcher's Eye carries whatever it rolls, and the only lines this screen
+    /// leaves out: <c>x% increased maximum Energy Shield</c>, <c>...</c> Life and <c>...</c> Mana, with
+    /// x between 4 and 6.
+    ///
+    /// Exactly those three. They are the jewel's implicit modifiers, so they say nothing about the
+    /// build - everybody wearing the jewel has them - and pooling them into the ranking buried the
+    /// aura modifiers the jewel is taken for. Every other line it prints is a rolled modifier
+    /// conditional on an aura, and a line is not a resource modifier for merely mentioning life:
+    /// "Regenerate 1.15% of Life per second while affected by Vitality" and "Gain 8% of Maximum Mana as
+    /// Extra Maximum Energy Shield while affected by Clarity" are both modifiers a build takes the
+    /// jewel for, and a phrase list that flagged every mention of life, mana or energy shield took
+    /// them out of the ranking with the implicits.
     /// </summary>
-    private static readonly string[] ResourcePhrases =
-    {
-        "maximum life", "maximum mana", "maximum energy shield",
-        "increased life", "increased mana", "increased energy shield",
-        "life recovery", "mana recovery",
-        "life regeneration", "mana regeneration", "life regenerated", "mana regenerated",
-        "energy shield recharge", "energy shield regeneration",
-        "of maximum life as extra", "recover ",
-    };
+    private static readonly Regex ResourceMod = new(
+        @"^\s*\+?\s*\d+(?:\.\d+)?\s*%\s+increased\s+maximum\s+(?:energy\s+shield|life|mana)\s*$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly Regex BracketToken = new(@"\[(?<token>[^\[\]]*)\]", RegexOptions.Compiled);
 
@@ -136,10 +137,14 @@ public static class WatcherEyeParser
                 return;
             }
 
-            // the line has to name an aura to be this jewel's: every modifier it can roll is conditional
-            // on one, and a line that never closes is a line from some other item that ended up in the
-            // same block - a rare jewel's affixes, or a second tooltip the page left on screen
-            if (!text.Contains(Conditional, StringComparison.OrdinalIgnoreCase))
+            // the line has to name an aura - every modifier the jewel rolls is conditional on one, and a
+            // line that closes on none is a line from something else that ended up in the block, a rare
+            // jewel's affixes or a second tooltip the page left on screen - or be one of the three
+            // implicits, which are the only unconditional lines a Watcher's Eye prints
+            var resource =
+                !text.Contains(Conditional, StringComparison.OrdinalIgnoreCase) && IsResourceMod(text);
+
+            if (!resource && !text.Contains(Conditional, StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
@@ -157,7 +162,7 @@ public static class WatcherEyeParser
                 Text = cleaned,
                 Pattern = pattern,
                 Aura = aura,
-                IsResource = IsResourceMod(cleaned),
+                IsResource = resource || IsResourceMod(cleaned),
             };
 
             // the same modifier printed twice (a bug in the tooltip, or a line the harvest repeated)
@@ -179,6 +184,15 @@ public static class WatcherEyeParser
             }
 
             if (IsClosed(current))
+            {
+                Commit(current);
+                current = line;
+                continue;
+            }
+
+            // an implicit closes on itself: it names no aura and is never half of a sentence, so the
+            // three of them are three modifiers and not one welded line
+            if (IsResourceMod(current))
             {
                 Commit(current);
                 current = line;
@@ -207,17 +221,13 @@ public static class WatcherEyeParser
         return eye;
     }
 
-    /// <summary>True when the text names a life, mana or energy-shield modifier.</summary>
-    public static bool IsResourceMod(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return false;
-        }
-
-        var lower = text.ToLowerInvariant();
-        return ResourcePhrases.Any(phrase => lower.Contains(phrase, StringComparison.Ordinal));
-    }
+    /// <summary>
+    /// True when the line is one of the three implicits - <c>x% increased maximum Energy Shield</c>,
+    /// Life or Mana. The whole line has to be that sentence: a rolled modifier that mentions a maximum
+    /// life or mana is a rolled modifier.
+    /// </summary>
+    public static bool IsResourceMod(string? text) =>
+        !string.IsNullOrWhiteSpace(text) && ResourceMod.IsMatch(text);
 
     /// <summary>The aura the modifier is conditional on, empty when it names none.</summary>
     public static string AuraOf(string? text)
@@ -322,7 +332,7 @@ public static class WatcherEyeParser
 
         if (eye.ResourceCount > 0)
         {
-            builder.Append(" (").Append(eye.ResourceCount).Append(" resource)");
+            builder.Append(" (").Append(eye.ResourceCount).Append(" implicit)");
         }
 
         return builder.ToString();

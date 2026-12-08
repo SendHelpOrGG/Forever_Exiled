@@ -119,9 +119,12 @@ public static partial class CharacterPageScraper
     /// walk that refuses to store one: a jewel always rolls two or three modifiers, so a block with
     /// fewer is a tooltip the read missed and its page is left unread. Version 6 is the read that takes
     /// the eye out of the page's own payload when it is there, which is the same place the cluster
-    /// jewels have always come from - so its pages are read without a single hover.
+    /// jewels have always come from - so its pages are read without a single hover. Version 7 is the
+    /// read that keeps the three implicits a jewel always prints and ranks every rolled line: version
+    /// 6 dropped the implicits on the floor, so its jewels carry no record of them, and it flagged
+    /// rolled modifiers that merely mentioned a maximum mana or life.
     /// </summary>
-    public const int EyeWalkVersion = 6;
+    public const int EyeWalkVersion = 7;
 
     /// <summary>
     /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.
