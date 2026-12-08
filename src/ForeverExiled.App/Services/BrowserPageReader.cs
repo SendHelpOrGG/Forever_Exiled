@@ -633,8 +633,10 @@ public sealed class BrowserPageReader : IPageReader
         await MainThread.InvokeOnMainThreadAsync(
             () => view.EvaluateJavaScriptAsync(InjectItemTexts(literal, count))).ConfigureAwait(false);
 
-        // what was hovered, named: a census that finds no jewel of a kind has to be able to show which
-        // tiles it did read, or the next report is another guess about the site's markup
+        // what was hovered, named: a read that finds no jewel has to be able to show which tiles it did
+        // look at, or the next report is another guess about the site's markup. A read that worked says
+        // how it went and nothing more - this line is on the eye tab, and a list of fourteen cluster
+        // jewels is not what that tab is about
         var tileNames = alts.Count <= 14
             ? string.Join(" | ", alts)
             : string.Join(" | ", alts.Take(14)) + $" | … ({alts.Count} tiles)";
@@ -646,10 +648,6 @@ public sealed class BrowserPageReader : IPageReader
         }
 
         var first = texts[0].Replace("\n", " / ").Replace("\r", " ");
-        Log?.Invoke(
-            $"items: {count} tiles ({alts.Count} hovered of {hovers} planned, {jewelTiles} named as jewels, " +
-            $"{namedCards} named their card), {texts.Count} tooltips read; " +
-            $"first: {(first.Length > 200 ? first[..200] + "…" : first)}; tiles: {tileNames}");
 
         // the eye's own card, by size: a card that came back as four lines is a header and nothing else,
         // and that is the difference between "this build does not wear one" and "the read got the name"
@@ -657,16 +655,25 @@ public sealed class BrowserPageReader : IPageReader
             .Where(text => text.StartsWith("Watcher's Eye", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        if (eyeBlocks.Count > 0)
-        {
-            var lines = eyeBlocks
-                .Select(text => text.Split('\n').Count(line => line.Trim().Length > 0))
-                .ToList();
+        var shortCards = eyeBlocks.Count(card => card.Split('\n').Count(line => line.Trim().Length > 0) < 6);
 
+        if (eyeBlocks.Count == 0)
+        {
+            // no eye among the cards: the tile list is the evidence, and this is the one place it earns
+            // its length
             Log?.Invoke(
-                $"items: {eyeBlocks.Count} Watcher's Eye block(s), {string.Join(", ", lines)} lines each" +
-                (lines.All(line => line < 6) ? " - headers only, the modifiers are in another box" : string.Empty));
+                $"items: {texts.Count} cards read from {alts.Count} of {count} tiles, no Watcher's Eye " +
+                $"peeled off a card; first: {(first.Length > 160 ? first[..160] + "…" : first)}; tiles: {tileNames}");
+            return;
         }
+
+        Log?.Invoke(
+            $"items: {texts.Count} cards read from {alts.Count} of {count} tiles ({jewelTiles} named as " +
+            $"jewels, {namedCards} named their card), {eyeBlocks.Count} Watcher's Eye card" +
+            (eyeBlocks.Count == 1 ? string.Empty : "s") +
+            (shortCards > 0
+                ? $" - {shortCards} of them a header and nothing else, so the modifiers were in another box"
+                : string.Empty));
     }
 
     /// <summary>

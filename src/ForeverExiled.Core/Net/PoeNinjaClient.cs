@@ -375,14 +375,15 @@ public sealed class PoeNinjaClient : IDisposable
     public async Task<CharacterSnapshot> GetCharacterAsync(
         LeagueInfo league,
         BuildRef build,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool eyesOnly = false)
     {
         if (string.IsNullOrWhiteSpace(build.Account) || string.IsNullOrWhiteSpace(build.Name))
         {
             throw new PoeDataException("Character reference is missing an account or name.");
         }
 
-        var scraped = await TryReadCharacterPageAsync(league, build, cancellationToken).ConfigureAwait(false);
+        var scraped = await TryReadCharacterPageAsync(league, build, cancellationToken, eyesOnly).ConfigureAwait(false);
         if (scraped is not null)
         {
             return scraped;
@@ -455,7 +456,8 @@ public sealed class PoeNinjaClient : IDisposable
     private async Task<CharacterSnapshot?> TryReadCharacterPageAsync(
         LeagueInfo league,
         BuildRef build,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool eyesOnly = false)
     {
         // the href the ladder printed first, because it is the only URL known to resolve: the site puts
         // an account id after the account name, and a path assembled without it answers 404 - whose page
@@ -512,10 +514,11 @@ public sealed class PoeNinjaClient : IDisposable
                     scraped.WatcherEyesRead = true;
                     scraped.EyeWalkVersion = CharacterPageScraper.EyeWalkVersion;
 
-                    Log?.Invoke(
-                        $"character {build.Name}: the page's payload carries the items - " +
-                        $"{scraped.ClusterJewels.Count} cluster jewel(s), {scraped.WatcherEyes.Count} " +
-                        "watcher's eye(s), no tooltip needed");
+                    Log?.Invoke(eyesOnly
+                        ? $"character {build.Name}: the payload carries the items - " +
+                          $"{scraped.WatcherEyes.Count} watcher's eye(s), no tooltip needed"
+                        : $"character {build.Name}: the page's payload carries the items - " +
+                          $"{scraped.ClusterJewels.Count} cluster jewel(s), no tooltip needed");
                 }
                 else
                 {
@@ -535,13 +538,29 @@ public sealed class PoeNinjaClient : IDisposable
                     $"{jewel.ItemName} {jewel.BaseType} ({jewel.Notables.Count} notables: " +
                     $"{string.Join(", ", jewel.Notables)})"));
 
-                Log?.Invoke(
-                    $"character {build.Name}: page {path} gave {scraped.ClusterJewels.Count} cluster jewels " +
-                    $"({string.Join(", ", sizes)}), {named}, {html.Length:N0} chars, " +
-                    $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
-                    $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels, " +
-                    $"{tiles} item tiles read, {eyes.Count} watcher's eye(s), " +
-                    $"{mentions} 'Watcher' mentions in the page");
+                if (eyesOnly)
+                {
+                    // this pass is the eye census: the cluster jewels on the page are not its business,
+                    // and a log that narrates them is a log the reader has to filter by eye
+                    Log?.Invoke(
+                        $"character {build.Name}: page {path} - {tiles} item tiles, {eyes.Count} " +
+                        $"watcher's eye{(eyes.Count == 1 ? string.Empty : "s")}, " +
+                        $"{html.Length:N0} chars");
+
+                    foreach (var eye in eyes)
+                    {
+                        Log?.Invoke($"  eye: {WatcherEyeParser.Describe(eye)}");
+                    }
+                }
+                else
+                {
+                    Log?.Invoke(
+                        $"character {build.Name}: page {path} gave {scraped.ClusterJewels.Count} cluster jewels " +
+                        $"({string.Join(", ", sizes)}), {named}, {html.Length:N0} chars, " +
+                        $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
+                        $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels, " +
+                        $"{tiles} item tiles read");
+                }
 
                 // the page names the jewel and no tooltip carried it: that is the difference between "this
                 // build does not wear one" and "this app did not open its tile", and only the markup can
@@ -566,8 +585,7 @@ public sealed class PoeNinjaClient : IDisposable
             {
                 Log?.Invoke(
                     $"character {build.Name}: page {path} carried no character model, {eyes.Count} " +
-                    $"watcher's eye(s) in its {tiles} item tooltips, {html.Length:N0} chars, " +
-                    $"{CountIn(html, "Watcher")} 'Watcher' mentions in the page");
+                    $"watcher's eye(s) in its {tiles} item tooltips, {html.Length:N0} chars");
 
                 return new CharacterSnapshot
                 {

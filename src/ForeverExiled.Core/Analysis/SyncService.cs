@@ -1057,7 +1057,10 @@ public sealed class SyncService
 
                 try
                 {
-                    var character = await _client.GetCharacterAsync(league, target, cancellationToken).ConfigureAwait(false);
+                    // eyesOnly: this pass is the census, and its log is read on the eye tab - the cluster
+                    // jewels on the same page are somebody else's question and are not narrated here
+                    var character = await _client.GetCharacterAsync(league, target, cancellationToken, eyesOnly: true)
+                        .ConfigureAwait(false);
 
                     if (character.MainSkill.Length == 0)
                     {

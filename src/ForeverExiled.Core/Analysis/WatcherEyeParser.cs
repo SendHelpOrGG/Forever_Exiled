@@ -320,19 +320,41 @@ public static class WatcherEyeParser
             .Where(line => line.Length > 0)
             .ToList();
 
-    /// <summary>The tooltip as one readable line, for a log that has no room for a document.</summary>
+    /// <summary>
+    /// The jewel as one readable line: its item level, how many modifiers it rolled, and each of them
+    /// as the game printed it, roll and aura clause and all.
+    ///
+    /// The modifiers, not a count of them. "3 modifiers" is the answer to a question about a jewel
+    /// only if the jewels are already known, and a census log exists to be read by somebody who has
+    /// not seen the page.
+    /// </summary>
     public static string Describe(WatcherEye eye)
     {
+        var ranked = eye.RankedMods.ToList();
         var builder = new StringBuilder();
-        builder.Append(eye.ItemName).Append(" · ").Append(eye.Mods.Count).Append(" modifiers");
-        foreach (var aura in eye.Auras)
+
+        builder.Append(eye.ItemName);
+        if (eye.ItemLevel is int itemLevel and > 0)
         {
-            builder.Append(" · ").Append(aura);
+            builder.Append(" iLvl ").Append(itemLevel);
+        }
+
+        builder.Append(" · ").Append(ranked.Count)
+            .Append(ranked.Count == 1 ? " modifier" : " modifiers");
+
+        foreach (var mod in ranked)
+        {
+            builder.Append(" · ").Append(mod.Text);
         }
 
         if (eye.ResourceCount > 0)
         {
-            builder.Append(" (").Append(eye.ResourceCount).Append(" implicit)");
+            builder.Append(" (+").Append(eye.ResourceCount).Append(" implicit)");
+        }
+
+        if (eye.Corrupted)
+        {
+            builder.Append(" · corrupted");
         }
 
         return builder.ToString();

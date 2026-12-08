@@ -864,6 +864,15 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+**Each tab's log is about that tab.** A character page carries cluster jewels and a jewel socket and
+everything else a build is wearing, and one read serves both screens - but the census runs from the
+Watcher's Eyes tab and is read there. So the pass asks for what it came for (`eyesOnly`): its lines are
+the item tiles, how many eyes came off them, and **each jewel's modifiers as the game printed them**,
+with the roll and the aura clause - `eye: Watcher's Eye iLvl 86 · 3 modifiers · +22% to Damage over Time
+Multiplier while affected by Malevolence · …`. The cluster narrative - sizes, notables, the
+`clusterJewels` key count, the 'Cluster Jewel' label count - belongs to the cluster pass and is printed
+there, not here.
+
 **The text arrives escaped, and that was the whole failure.** A string returned by
 `EvaluateJavaScriptAsync` is a JSON literal, and on a real machine it came back quoted twice: the
 tooltip text carried its line breaks as the two characters `\` and `n`, so every card was one enormous
