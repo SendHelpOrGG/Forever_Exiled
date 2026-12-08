@@ -340,13 +340,13 @@ public sealed class PoeNinjaClient : IDisposable
         return count;
     }
 
-    /// <summary>Keeps one unreadable character page, so its shape can be read without a screenshot.</summary>
     /// <summary>
     /// How many "the page mentions the jewel, no tooltip carried it" pages this run has kept. Three is
     /// enough to diagnose a selector; a hundred is a folder nobody opens.
     /// </summary>
     private static int EyeMissDumps { get; set; }
 
+    /// <summary>Keeps one unreadable character page, so its shape can be read without a screenshot.</summary>
     private string SavePage(string name, string html)
     {
         try
@@ -493,6 +493,8 @@ public sealed class PoeNinjaClient : IDisposable
                 scraped.WatcherEyesRead = looked;
                 scraped.EyeWalkVersion = looked ? CharacterPageScraper.EyeWalkVersion : 0;
 
+                var mentions = CountIn(html, "Watcher");
+
                 var sizes = scraped.ClusterJewels
                     .GroupBy(jewel => jewel.Size)
                     .Select(group => $"{group.Count()} {group.Key}")
@@ -508,12 +510,11 @@ public sealed class PoeNinjaClient : IDisposable
                     $"{CountIn(html, "clusterJewels")} clusterJewels keys, " +
                     $"{CountIn(html, "Cluster Jewel")} 'Cluster Jewel' labels, " +
                     $"{tiles} item tiles read, {eyes.Count} watcher's eye(s), " +
-                    $"{CountIn(html, "Watcher")} 'Watcher' mentions in the page");
+                    $"{mentions} 'Watcher' mentions in the page");
 
                 // the page names the jewel and no tooltip carried it: that is the difference between "this
                 // build does not wear one" and "this app did not open its tile", and only the markup can
                 // say which - so the first few of those pages are kept
-                var mentions = CountIn(html, "Watcher");
                 if (eyes.Count == 0 && tiles > 0 && mentions > 0 && DumpDirectory.Length > 0 && EyeMissDumps < 3)
                 {
                     var kept = SavePage(build.Name + "-eye-miss", html);
