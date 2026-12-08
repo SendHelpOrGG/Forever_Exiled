@@ -9,6 +9,11 @@ file — stylesheets, scripts, asset JSONs and art inline — so it opens by dou
 with `python3 tools/build_standalone.py` after changing anything under `preview/`; the art over 400 kB
 is downscaled on the way in, which is what keeps it around six megabytes.
 
+The design study packs the same way: `preview/atrium-gallery.html` is the whole of 8081 - the
+header, the ten directions, every palette, the plates, the gem icons and the ascendancy portraits -
+in one file, built by `python3 tools/build_gallery_standalone.py`. It is the study and not the app:
+`forever-exiled.html` is the working mirror.
+
 ```bash
 python3 preview/serve.py            # → http://localhost:8080   the app
 python3 preview/serve_designs.py    # → http://localhost:8081   the design study
