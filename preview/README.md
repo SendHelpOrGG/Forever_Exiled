@@ -4,6 +4,11 @@ A browser mirror of the **Forever Exiled** desktop app. It exists because the re
 Windows-only .NET MAUI binary: you can look at, click through and judge the interface long before
 the first `dotnet build`.
 
+**One file, no server.** `preview/forever-exiled.html` is the same app packed into a single HTML
+file — stylesheets, scripts, asset JSONs and art inline — so it opens by double-clicking it. Rebuild it
+with `python3 tools/build_standalone.py` after changing anything under `preview/`; the art over 400 kB
+is downscaled on the way in, which is what keeps it around six megabytes.
+
 ```bash
 python3 preview/serve.py            # → http://localhost:8080   the app
 python3 preview/serve_designs.py    # → http://localhost:8081   the design study
