@@ -624,6 +624,7 @@ public sealed class BrowserPageReader : IPageReader
         var budget = jewelTiles > 0 ? Math.Min(hovers, Math.Max(JewelTileBudget, jewelTiles)) : hovers;
         var alts = new List<string>();
         var texts = new List<string>();
+        var namedCards = 0;
 
         for (var index = 0; index < hovers; index++)
         {
@@ -637,15 +638,29 @@ public sealed class BrowserPageReader : IPageReader
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            var alt = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var hovered = Unquote(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync(HoverTile(index))).ConfigureAwait(false));
+
+            // the tile answers with its alt and the id of the card it opens, one char apart
+            var split = hovered.IndexOf('\u0001');
+            var alt = split >= 0 ? hovered[..split] : hovered;
+            var tooltipId = split >= 0 ? hovered[(split + 1)..] : string.Empty;
+
+            if (tooltipId.Length > 0)
+            {
+                namedCards++;
+            }
+
             alts.Add(alt.Length > 44 ? alt[..44] + "…" : alt);
 
             // the tooltip is drawn a frame or two after the pointer arrives, and reading it before it
             // exists is the difference between an empty list and a full one - so it is read until it
             // changes rather than after a sleep long enough for the slowest page
-            var text = await ReadTooltipAsync(view, texts.Count > 0 ? texts[^1] : string.Empty, cancellationToken)
-                .ConfigureAwait(false);
+            var text = await ReadTooltipAsync(
+                view,
+                texts.Count > 0 ? texts[^1] : string.Empty,
+                tooltipId,
+                cancellationToken).ConfigureAwait(false);
 
             if (text.Length > 0 && !texts.Contains(text, StringComparer.Ordinal))
             {
@@ -673,9 +688,9 @@ public sealed class BrowserPageReader : IPageReader
 
         var first = texts[0].Replace("\n", " / ").Replace("\r", " ");
         Log?.Invoke(
-            $"items: {count} tiles ({alts.Count} hovered of {hovers} planned, {jewelTiles} named as jewels), " +
-            $"{texts.Count} tooltips read; first: {(first.Length > 200 ? first[..200] + "…" : first)}; " +
-            $"tiles: {tileNames}");
+            $"items: {count} tiles ({alts.Count} hovered of {hovers} planned, {jewelTiles} named as jewels, " +
+            $"{namedCards} named their card), {texts.Count} tooltips read; " +
+            $"first: {(first.Length > 200 ? first[..200] + "…" : first)}; tiles: {tileNames}");
 
         // the eye's own card, by size: a card that came back as four lines is a header and nothing else,
         // and that is the difference between "this build does not wear one" and "the read got the name"
@@ -704,14 +719,16 @@ public sealed class BrowserPageReader : IPageReader
     private static async Task<string> ReadTooltipAsync(
         WebView view,
         string previous,
+        string tooltipId,
         CancellationToken cancellationToken)
     {
         var deadline = DateTimeOffset.UtcNow + TooltipWait;
+        var script = TooltipText(tooltipId);
 
         while (DateTimeOffset.UtcNow < deadline)
         {
             var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
-                () => view.EvaluateJavaScriptAsync(TooltipText())).ConfigureAwait(false));
+                () => view.EvaluateJavaScriptAsync(script)).ConfigureAwait(false));
 
             if (text.Length > 0 && !string.Equals(text, previous, StringComparison.Ordinal))
             {
@@ -740,23 +757,36 @@ public sealed class BrowserPageReader : IPageReader
           for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) {
             tile.dispatchEvent(type.startsWith('pointer') ? new PointerEvent(type, at) : new MouseEvent(type, at));
           }
-          return image ? image.getAttribute('alt') : '?';
+          // the alt, then the id the tile names: the page marks each tile data-tooltip-id="r_1i" and
+          // renders its card as #r_1i_tooltip, so the read can ask for that exact card instead of
+          // whichever of the boxes on screen happens to be last
+          const id = tile.getAttribute('data-tooltip-id')
+            || (tile.getAttribute('aria-describedby') || '').replace(/_tooltip$/, '')
+            || '';
+          return (image ? image.getAttribute('alt') : '?') + String.fromCharCode(1) + id;
         })()
         """;
 
     /// <summary>
-    /// Whatever tooltip the page is showing, as text: the whole card, and only the newest one.
+    /// Whatever tooltip the page is showing, as text: the whole card, and only the one the tile named.
     ///
-    /// Two rules, both learned the hard way. Only one tooltip at a time, because the page leaves the
-    /// previous tile's card up while the next one opens and joining them made a block that was two
-    /// items - the eye and a rare jewel's affixes in one jewel. And the whole card, because a card is
-    /// several boxes: the name, the base and the item level are one, the modifiers another, and
-    /// reading a single box gave back the header alone - an eye with 0 modifiers, eighty times, which
-    /// is what a "read" that read nothing looks like on the screen.
+    /// Three rules, each bought with a bad screen. Only one tooltip at a time - the page leaves the
+    /// previous tile's card up while the next opens, and joining them made a block that was two items.
+    /// The whole card - a card is several boxes, and reading one of them gave back the header alone.
+    /// And by name: the tile carries <c>data-tooltip-id</c> and the card is <c>#&lt;id&gt;_tooltip</c>,
+    /// which is an identity, not a guess about what is newest. The selectors below remain for a page
+    /// that names nothing.
     /// </summary>
-    private static string TooltipText() => """
+    private static string TooltipText(string tooltipId) => $$"""
         (() => {
           const visible = (el) => el.getBoundingClientRect().height > 0;
+          const id = {{Id}};
+          if (id) {
+            const named = document.getElementById(id + '_tooltip') || document.getElementById(id);
+            if (named && visible(named)) {
+              return (named.innerText || '').trim();
+            }
+          }
 
           // the popper wrapper holds one tooltip and everything in it
           const wrappers = [...document.querySelectorAll('[data-radix-popper-content-wrapper]')].filter(visible);
@@ -766,7 +796,7 @@ public sealed class BrowserPageReader : IPageReader
 
           // no wrapper: the outermost boxes on screen, so a card's own sections cannot be mistaken
           // for separate tooltips
-          const boxes = [...document.querySelectorAll('[role="tooltip"], [data-tooltip-content], .tooltip')]
+          const boxes = [...document.querySelectorAll('[role="tooltip"], [data-tooltip-content], .tooltip, [id$="_tooltip"]')]
             .filter(visible);
           const roots = boxes.filter(box => !boxes.some(other => other !== box && box.contains(other)));
           if (roots.length === 0) { return ''; }

@@ -864,6 +864,11 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+**A tile names its card.** Each item tile carries `data-tooltip-id="r_1i"` and its card is
+`#r_1i_tooltip` while the pointer rests on it, so the hover walk asks for the card the tile named
+rather than the newest box on screen - which is what made "read one tooltip" mean "read the right one"
+at all.
+
 **Where the modifiers actually are.** The character page carries a payload of the character, and that
 payload holds `items[]` - every equipped item with its `explicitMods` - beside the `clusterJewels[]`
 this app has been reading since the first screen. The cluster read was never privileged: it asked the

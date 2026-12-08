@@ -236,6 +236,26 @@ never of every build opened.
 | On success | steady interval × 0.95 (floor 1 s) |
 | Persistence | snapshot saved every few characters; sample is resumable |
 
+## How a tile names its card
+
+An item tile in the rendered page is:
+
+```html
+<div class="cursor-pointer">
+  <div data-tooltip-trigger="true" data-tooltip-id="r_1i" aria-describedby="r_1i_tooltip">
+    <img alt="Watcher's Eye Prismatic Jewel" src="…/ElderJewel.png">
+  </div>
+</div>
+```
+
+and the card, while the pointer is on that tile, is the element with `id="r_1i_tooltip"` - the whole item
+in it: name, base, `Limited to: 1`, `Item Level: 86`, the modifier lines, the flavour text.
+
+That id is what the reader reads by. `HoverTile` returns the tile's alt *and* the id it names;
+`TooltipText` asks for `#<id>_tooltip` first and only falls back to "the newest box on screen" when a
+page names nothing. It also means a card can no longer be the previous tile's: the read asks for a
+specific one.
+
 ## The items are in the payload, which is where the eyes were all along
 
 A character page embeds its character as JSON: `character.clusterJewels[]` (which the cluster screen has
