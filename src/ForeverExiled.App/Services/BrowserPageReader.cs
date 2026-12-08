@@ -777,10 +777,15 @@ public sealed class BrowserPageReader : IPageReader
     /// which is an identity, not a guess about what is newest. The selectors below remain for a page
     /// that names nothing.
     /// </summary>
-    private static string TooltipText(string tooltipId) => $$"""
+    private static string TooltipText(string tooltipId)
+    {
+        // the id as JS sees it: a quoted string, or null, and never a bare word
+        var literal = JsonSerializer.Serialize(tooltipId);
+
+        return $$"""
         (() => {
           const visible = (el) => el.getBoundingClientRect().height > 0;
-          const id = {{Id}};
+          const id = {{literal}};
           if (id) {
             const named = document.getElementById(id + '_tooltip') || document.getElementById(id);
             if (named && visible(named)) {
@@ -803,6 +808,7 @@ public sealed class BrowserPageReader : IPageReader
           return (roots[roots.length - 1].innerText || '').trim();
         })()
         """;
+    }
 
     /// <summary>The tooltip text put into the document, one block per item, with the walk's own count.</summary>
     private static string InjectItemTexts(string literal, int tiles) => $$"""

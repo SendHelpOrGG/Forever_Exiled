@@ -56,6 +56,76 @@ def type_name(node):
     return name.text.decode("utf-8") if name is not None else None
 
 
+INTERPOLATION_HOLE = re.compile(r"\{\{(?P<expression>[^{}]*)\}\}")
+RAW_STRING = re.compile(r'(?P<dollars>\$*)(?P<quotes>""")', re.M)
+IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
+
+# words that are in scope in every method, and so are never a missing declaration
+HOLE_WORDS = {
+    "true", "false", "null", "this", "base", "nameof", "typeof", "default", "new", "string", "int",
+    "long", "double", "float", "decimal", "bool", "byte", "char", "var", "is", "as", "out", "ref",
+    "Math", "String", "JsonSerializer", "string.Empty",
+}
+
+
+def raw_string_spans(text: str) -> list[tuple[int, int, int]]:
+    """Every interpolated raw string literal: (start, end, dollars).
+
+    A raw literal opens with N dollars and three quotes; a literal with N dollars interpolates on N
+    braces, so a four-dollar ``$$`` literal is the one whose holes are double-braced - the shape this
+    app's browser scripts use.
+    """
+    spans: list[tuple[int, int, int]] = []
+    position = 0
+    while True:
+        opening = RAW_STRING.search(text, position)
+        if opening is None:
+            break
+        dollars = len(opening.group("dollars"))
+        start = opening.end()
+        closing = text.find('"""', start)
+        if closing < 0:
+            break
+        spans.append((start, closing, dollars))
+        # keep landing, not closing: the same literal cannot open another one
+        position = closing + 3
+    return spans
+
+
+def raw_holes(sources: dict[str, str]) -> list[str]:
+    """Holes in a raw string that name nothing the file declares."""
+    problems: list[str] = []
+    for path, text in sources.items():
+        spans = raw_string_spans(text)
+        if not spans:
+            continue
+
+        # what the file says outside its literals: a name that appears nowhere there cannot be what a
+        # hole meant, because a hole is filled from the method's own scope
+        outside = text
+        for start, end, _ in sorted(spans, reverse=True):
+            outside = outside[:start] + outside[end:]
+        declared = set(IDENTIFIER.findall(outside))
+
+        for start, end, dollars in spans:
+            if dollars < 2:
+                continue  # one dollar interpolates on single braces; the scripts here are all double
+            body = text[start:end]
+            for hole in INTERPOLATION_HOLE.finditer(body):
+                expression = hole.group("expression").strip()
+                if not expression:
+                    continue
+                for name in IDENTIFIER.findall(expression):
+                    if name in HOLE_WORDS or name in declared:
+                        continue
+                    line = text.count("\n", 0, start + hole.start()) + 1
+                    problems.append(
+                        f"{path}:{line}: the interpolation hole {{{{{expression}}}}} names '{name}', "
+                        f"which the file does not declare — the compiler reads a hole as C# and stops "
+                        f"with CS0103 on a line of JavaScript")
+    return problems
+
+
 def split_arguments(text: str, open_paren: int) -> list[str]:
     """The top-level arguments of the call whose '(' is at `open_paren`, as source text."""
     arguments: list[str] = []
@@ -324,6 +394,13 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     if store in sources and "NotableNames.Repair(" not in sources[store]:
         problems.append(f"{store}: a cached snapshot is no longer repaired, so a league saved with "
                         f"marked-up notables keeps showing \"[affliction_notable_...]\" titles")
+
+    # CS0103 inside a JavaScript hole. The scripts this app hands to a browser live in interpolated raw
+    # strings, and a hole naming something that is not in scope reads as ordinary C# to every other
+    # check here - the grammar accepts it, the file still parses, and the mistake surfaces only when a
+    # compiler says "The name 'Id' does not exist in the current context" at a line of JavaScript.
+    # One did: `const id = {{Id}};` where the parameter was called tooltipId.
+    problems.extend(raw_holes(sources))
 
     # MAUI's Windows CharacterSpacing conversion assumes a 16px em (pt * 0.0624), so a stylesheet's
     # em value has to be applied on the platform control instead of passed through the property
