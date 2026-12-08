@@ -115,9 +115,11 @@ public static partial class CharacterPageScraper
     /// by an older walk look unread, which is exactly what it is. Version 3 is the walk that reads one
     /// tooltip at a time: the blocks version 2 stored can carry a second item's affixes, and those are
     /// rows on the screen that no build ever rolled. Version 4 reads the whole card: version 3 read one
-    /// box of it and got the header, so its jewels were worn with no modifiers at all.
+    /// box of it and got the header, so its jewels were worn with no modifiers at all. Version 5 is the
+    /// walk that refuses to store one: a jewel always rolls two or three modifiers, so a block with
+    /// fewer is a tooltip the read missed and its page is left unread.
     /// </summary>
-    public const int EyeWalkVersion = 4;
+    public const int EyeWalkVersion = 5;
 
     /// <summary>
     /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.

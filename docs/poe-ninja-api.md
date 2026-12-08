@@ -212,6 +212,7 @@ Corrupted
 | exactly one tooltip is read at a time, and the whole of it | the newest card; joining boxes glued two items into one block, and reading a single box of one card gave back its header and nothing else |
 | a line naming `while affected by` (or a percentage) | a modifier |
 | a modifier that names no aura | not this jewel's - dropped, because every modifier it rolls is conditional |
+| fewer than two modifiers in a block | not a jewel - it always rolls two or three, so the page is left unread and opened again |
 | a modifier not yet closed by an aura name | continues into the next line - but only when that line finishes the sentence and the pair closes on an aura (tooltip wrap) |
 | digits replaced by `#` | `Pattern`, the ranking key |
 | trailing `while affected by X` | `Aura` = `X` |

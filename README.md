@@ -864,6 +864,11 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+A block that yields fewer than **two** modifiers is not a jewel at all: the jewel always rolls two or
+three, so a block with one or none is a tooltip this read missed. Such a block is dropped and the page
+is left unread (`WatcherEyesRead` false, walk version 0), which is why the snapshot can no longer
+contain a Watcher's Eye with nothing on it.
+
 A card is read **whole and alone**: the newest popper on screen, all of it. Reading one box of the
 card returns the name, the base and the item level and nothing else - which is what eighty jewels
 with zero modifiers was - and reading every box on screen returns two items at once.

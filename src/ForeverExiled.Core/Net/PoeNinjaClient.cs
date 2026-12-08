@@ -480,6 +480,22 @@ public sealed class PoeNinjaClient : IDisposable
             var tiles = CharacterPageScraper.ItemTilesLooked(html);
             var looked = tiles > 0;
 
+            // a Watcher's Eye carries two or three modifiers and never fewer, so a block that yielded
+            // one line or none is a tooltip this read did not get - not a jewel with nothing on it. The
+            // page is left unread and the empty block is dropped, because a jewel with no modifiers on
+            // it does not exist and storing one puts a lie in the snapshot.
+            var incomplete = eyes.Count(eye => eye.Mods.Count < WatcherEye.MinimumMods);
+            if (incomplete > 0)
+            {
+                eyes = eyes.Where(eye => eye.Mods.Count >= WatcherEye.MinimumMods).ToList();
+                looked = false;
+
+                Log?.Invoke(
+                    $"character {build.Name}: {incomplete} of {incomplete + eyes.Count} eye block(s) carried " +
+                    $"fewer than {WatcherEye.MinimumMods} modifiers - that is a tooltip this read missed, so the " +
+                    "page is left unread and will be opened again");
+            }
+
             var scraped = html.Length == 0
                 ? null
                 : CharacterPageScraper.Parse(html, build.Account, build.Name, build.MainSkill, build.Dps)
@@ -521,7 +537,7 @@ public sealed class PoeNinjaClient : IDisposable
                     EyeMissDumps++;
                     Log?.Invoke(
                         $"character {build.Name}: the page names Watcher {mentions} times, {tiles} item tiles were " +
-                        $"hovered and none of them was the jewel" +
+                        $"hovered and no readable eye came back" +
                         (kept.Length > 0 ? $" - the page is in {kept}" : string.Empty));
                 }
 

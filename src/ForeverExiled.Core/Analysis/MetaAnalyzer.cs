@@ -300,7 +300,9 @@ public sealed class MetaAnalyzer
             ResourceModsSeen = builds.Sum(build =>
                 build.WatcherEyes.Sum(eye => eye.ResourceCount)),
             EyesWithoutMods = builds.Sum(build =>
-                build.WatcherEyes.Count(eye => eye.RankedPatterns.Count == 0)),
+                build.WatcherEyes.Count(eye => eye.Mods.Count == 0)),
+            EyesResourceOnly = builds.Sum(build =>
+                build.WatcherEyes.Count(eye => eye.Mods.Count > 0 && eye.RankedPatterns.Count == 0)),
         };
 
         var wearers = builds.Where(build => build.HasWatcherEye).ToList();

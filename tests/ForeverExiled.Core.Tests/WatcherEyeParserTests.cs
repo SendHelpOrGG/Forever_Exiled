@@ -306,4 +306,27 @@ public sealed class WatcherEyeParserTests
         Assert.Single(eye!.Mods);
         Assert.Contains("Hatred", eye.Mods[0].Pattern, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_block_with_only_the_header_is_below_the_floor_a_jewel_can_roll()
+    {
+        // the jewel always rolls two or three modifiers, so a block that yields none is a tooltip the
+        // read missed. The parser reports what the block says; the reader is what decides that a block
+        // under this floor is not a jewel and leaves the page to be opened again
+        const string Header = """
+            Watcher's Eye
+            Prismatic Jewel
+            --------
+            Item Level: 86
+            --------
+            Corrupted
+            """;
+
+        var eye = WatcherEyeParser.Parse(Header);
+
+        Assert.NotNull(eye);
+        Assert.Empty(eye!.Mods);
+        Assert.True(eye.Mods.Count < WatcherEye.MinimumMods);
+        Assert.Equal(2, WatcherEye.MinimumMods);
+    }
 }

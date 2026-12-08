@@ -130,14 +130,24 @@ public partial class MainViewModel
               $"modifier{(report.ResourceModsSeen == 1 ? string.Empty : "s")} read and left out of the ranking"
             : string.Empty;
 
-        // a jewel whose tooltip gave no modifier at all is not a jewel with an empty socket: it is a
-        // tooltip this read did not get, and the screen says how many rather than showing them as "-"
-        var emptyNote = report.EyesWithoutMods > 0
-            ? $"{DpsFormatter.Count(report.EyesWithoutMods)} jewel{(report.EyesWithoutMods == 1 ? string.Empty : "s")} " +
-              "gave no modifier line - their tooltips were not read"
+        // a jewel whose every line was a life, mana or energy-shield modifier is worn and counted and is
+        // not a combination: the ranking is what a build takes the jewel for, and those lines are not it
+        var resourceOnlyNote = report.EyesResourceOnly > 0
+            ? $"{DpsFormatter.Count(report.EyesResourceOnly)} " +
+              $"jewel{(report.EyesResourceOnly == 1 ? string.Empty : "s")} carried only life, mana or " +
+              "energy-shield modifiers - counted, not ranked"
             : string.Empty;
 
-        EyesResourceNote = string.Join(" · ", new[] { resourceNote, emptyNote }.Where(note => note.Length > 0));
+        // and a jewel with no modifier at all is not a jewel: the jewel always rolls two or three, so it
+        // is a tooltip the read missed, and this only ever holds for a snapshot an older build wrote
+        var emptyNote = report.EyesWithoutMods > 0
+            ? $"{DpsFormatter.Count(report.EyesWithoutMods)} jewel{(report.EyesWithoutMods == 1 ? string.Empty : "s")} " +
+              "came back with no modifier at all - an older read, and not a jewel"
+            : string.Empty;
+
+        EyesResourceNote = string.Join(
+            " · ",
+            new[] { resourceNote, resourceOnlyNote, emptyNote }.Where(note => note.Length > 0));
 
         // ── the modifier sets ────────────────────────────────────────────────────────────────
         var combos = report.Combos.Take(12).ToList();
@@ -211,15 +221,21 @@ public partial class MainViewModel
             EyeEmptyMessage = $"Press READ EYES to open the top {SyncService.WatcherSampleDepth} builds of every "
                               + "gem and read the auras on the jewels they wear.";
         }
-        else if (report.BuildsWithEye > 0 && report.EyesWithoutMods > 0)
+        else if (report.BuildsWithEye > 0)
         {
-            // the jewels were found and their modifiers were not: saying "none of them wears one" here
-            // would be the screen telling the reader something it knows to be false
-            EyeEmptyTitle = "The jewels were read, their modifiers were not";
-            EyeEmptyMessage = $"{report.BuildsWithEye} of the {report.BuildsRead} builds opened wear one, and "
-                              + $"{report.EyesWithoutMods} of their jewels came back with no modifier line - the "
-                              + "tooltip the reader copied held the item's name and not its mods. Press READ EYES "
-                              + "to read them again.";
+            // worn, and nothing rankable off them: either an older snapshot reading a jewel that always
+            // rolls two or three modifiers and got none, or jewels whose every line was life and mana.
+            // Saying "none of them wears one" here would be a statement the screen knows to be false.
+            EyeEmptyTitle = report.EyesWithoutMods > 0
+                ? "The jewels were found, their modifiers were not"
+                : "Every eye in the sample is a life, mana or energy-shield roll";
+
+            EyeEmptyMessage = report.EyesWithoutMods > 0
+                ? $"{report.BuildsWithEye} of the {report.BuildsRead} builds opened wear one, and the reader "
+                  + "could not get a modifier off them. A Watcher's Eye always rolls two or three, so that is "
+                  + "a tooltip this app missed - press READ EYES to read those pages again."
+                : $"{report.BuildsWithEye} builds wear one and every modifier on every one of their jewels "
+                  + "answers the life, mana or energy-shield question this screen leaves out. Nothing to rank.";
         }
         else
         {

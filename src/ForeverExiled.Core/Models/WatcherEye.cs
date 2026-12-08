@@ -39,6 +39,13 @@ public sealed class WatcherEye
 
     public const string BaseTypeName = "Prismatic Jewel";
 
+    /// <summary>
+    /// The fewest modifiers the jewel can carry. It rolls two or three and never fewer, so a block that
+    /// yields one line - or none - is not a jewel with nothing on it: there is no such jewel. It is a
+    /// tooltip this app read badly, and the page it came from has to be read again.
+    /// </summary>
+    public const int MinimumMods = 2;
+
     public string ItemName { get; set; } = UniqueName;
 
     public string BaseType { get; set; } = BaseTypeName;
@@ -205,11 +212,18 @@ public sealed class WatchersEyeReport
     public int ResourceModsSeen { get; set; }
 
     /// <summary>
-    /// Jewels whose tooltip gave no modifier line at all. They are worn, so they count in the
-    /// denominator, but they are not a combination and no row of the ranking is built from them -
-    /// an empty jewel is an unread jewel, and ranking it put seventy-nine builds behind a "-" line.
+    /// Jewels carrying nothing this report could rank. A jewel the reader could not read is not stored
+    /// at all any more (see <see cref="WatcherEye.MinimumMods"/>), so in a snapshot this build wrote
+    /// this is zero and exists only to keep an older one honest.
     /// </summary>
     public int EyesWithoutMods { get; set; }
+
+    /// <summary>
+    /// Jewels whose every modifier was a life, mana or energy-shield line. They are worn and they are
+    /// counted; they are not a combination, because the screen ranks what a build takes the jewel for
+    /// and these lines answer a different question.
+    /// </summary>
+    public int EyesResourceOnly { get; set; }
 
     public double WearPercent => BuildsRead > 0 ? BuildsWithEye * 100.0 / BuildsRead : 0;
 
