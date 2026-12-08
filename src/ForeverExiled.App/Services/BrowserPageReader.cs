@@ -39,6 +39,14 @@ public sealed class BrowserPageReader : IPageReader
     private static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(15);
 
     /// <summary>
+    /// How long the platform browser gets to exist before a read gives up on it. The view is in the
+    /// frame from the first layout, but its CoreWebView2 is created asynchronously and only once - a
+    /// read that arrives first is a read with nowhere to run, which is what "Failed because a valid
+    /// CoreWebView2 is not present" is saying.
+    /// </summary>
+    private static readonly TimeSpan ReadyTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>
     /// How long a hovered tile gets to open its tooltip before the walk gives up on it.
     ///
     /// It is a ceiling, not a wait: the tooltip usually appears inside one or two frames, and the read
@@ -86,6 +94,17 @@ public sealed class BrowserPageReader : IPageReader
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            // the browser is asked for before anything is evaluated in it: ExecuteScriptAsync on a
+            // WebView2 whose core has not been created throws, and that exception used to come out of
+            // the census as "Watcher's Eye census failed" with no page read at all
+            if (!await EnsureCoreAsync(view, cancellationToken).ConfigureAwait(false))
+            {
+                Log?.Invoke(
+                    $"read {relativePath}: the hidden browser has no CoreWebView2 after " +
+                    $"{ReadyTimeout.TotalSeconds:0}s - nothing was read");
+                return string.Empty;
+            }
+
             var url = "https://poe.ninja/" + relativePath.TrimStart('/');
 
             // asking for the page that is already loaded sets the same Source and fires no navigation at
@@ -141,10 +160,66 @@ public sealed class BrowserPageReader : IPageReader
                 view.Navigated -= OnNavigated;
             }
         }
+        catch (InvalidOperationException ex)
+        {
+            // the view went away under the read - a window closed, or a navigation that tore the
+            // document down. One page is not the census: say which one and keep going.
+            Log?.Invoke($"read {relativePath}: the browser refused - {ex.Message.Split('\n')[0]}");
+            return string.Empty;
+        }
         finally
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Waits for the platform WebView2 to exist and creates its core if nobody has yet.
+    ///
+    /// A MAUI WebView on Windows is a handler wrapping a WinUI <c>WebView2</c>, and that control
+    /// creates its <c>CoreWebView2</c> asynchronously - on the first navigation, or when it is asked
+    /// to. Evaluating a script in the gap throws <c>InvalidOperationException: ExecuteScriptAsync():
+    /// Failed because a valid CoreWebView2 is not present</c>, which is an exception a read should
+    /// never have let out of the building.
+    /// </summary>
+    private static async Task<bool> EnsureCoreAsync(WebView view, CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + ReadyTimeout;
+
+        while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
+        {
+            var ready = await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                if (view.Handler?.PlatformView is not Microsoft.UI.Xaml.Controls.WebView2 platform)
+                {
+                    return false;
+                }
+
+                if (platform.CoreWebView2 is null)
+                {
+                    try
+                    {
+                        await platform.EnsureCoreWebView2Async();
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+                    {
+                        // "the control is not in a visual tree" and friends: not ready yet, ask again
+                        return false;
+                    }
+                }
+
+                return platform.CoreWebView2 is not null;
+            }).ConfigureAwait(false);
+
+            if (ready)
+            {
+                return true;
+            }
+
+            await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+        }
+
+        return false;
     }
 
     /// <summary>

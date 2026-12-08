@@ -955,6 +955,7 @@ public sealed class SyncService
         var jewels = 0;
         var done = 0;
         var sinceSave = 0;
+        var unreadable = 0;
 
         // the pass is timed, because "an hour" is a fact about this loop and the log has to be able to
         // contradict it or own it
@@ -1049,6 +1050,7 @@ public sealed class SyncService
 
                     read++;
                     gemRead++;
+                    unreadable = 0;
                     LastEyePagesRead++;
                     jewels += character.WatcherEyes.Count;
 
@@ -1070,6 +1072,19 @@ public sealed class SyncService
                 }
                 catch (PoeDataException ex)
                 {
+                    // a browser that cannot read a page will not read the next four hundred either: three
+                    // in a row with nothing read is a census that should say so, not a twenty-minute wait
+                    if (++unreadable >= 3 && read == 0)
+                    {
+                        _client.Log?.Invoke(
+                            $"watcher's eyes: the first {unreadable} pages could not be read - stopping. " +
+                            $"The browser lines above say why ({ex.Message})");
+
+                        document.GeneratedAt = DateTimeOffset.UtcNow;
+                        _store.SaveSnapshot(document);
+                        return document;
+                    }
+
                     _client.Log?.Invoke($"watcher's eyes: {skill.Name} - {target.Name}: {ex.Message}");
                 }
 

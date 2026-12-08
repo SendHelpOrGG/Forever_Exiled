@@ -1221,6 +1221,11 @@ python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snaps
 - **A page is a page's work.** Character pages and builds pages are read by different sequences; a
   character page that is asked for while it is already loaded is read where it stands instead of
   waiting out a navigation that will not fire.
+- **The hidden browser is made, not assumed.** WebView2 creates its `CoreWebView2` asynchronously, so
+  every read waits up to ten seconds for it and asks for it if nobody has. Without that, the first
+  script of the session ran before the browser existed and the census died on
+  `ExecuteScriptAsync(): Failed because a valid CoreWebView2 is not present` - a browser that was not
+  there yet, reported as a census that failed.
 - **Cluster data is a sample, not a census.** Counting every character in a league would
   mean tens of thousands of rate-limited requests. Sample depth is configurable (6–30
   builds per skill) and every percentage is shown against the sample size.

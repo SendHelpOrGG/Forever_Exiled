@@ -233,6 +233,24 @@ never of every build opened.
 | On success | steady interval × 0.95 (floor 1 s) |
 | Persistence | snapshot saved every few characters; sample is resumable |
 
+## The browser the app reads with
+
+The reader drives the frame's hidden WebView2, and a WebView2 creates its `CoreWebView2`
+asynchronously - on the first navigation, or when something asks it to. A script evaluated in that
+gap throws `ExecuteScriptAsync(): Failed because a valid CoreWebView2 is not present`, which is not a
+page that failed to load; it is a browser that had not been made yet. So every read begins with
+`EnsureCoreAsync`: it waits up to ten seconds for the platform control, calls
+`EnsureCoreWebView2Async()` itself if nobody has, and a read that still has no core says so in the log
+and returns an empty page instead of throwing.
+
+Two consequences worth knowing when reading the log:
+
+| line | meaning |
+|---|---|
+| `read …: the hidden browser has no CoreWebView2 after 10s` | nothing was read; the window never got a browser |
+| `read …: the browser refused - …` | a script ran and the view went away under it; one page, not the run |
+| `watcher's eyes: the first 3 pages could not be read - stopping` | a census that would have been four hundred empty reads |
+
 ## When poe.ninja changes something
 
 1. The status bar shows `Sync failed: …` / `Sampling failed: …` with the HTTP status or the
