@@ -92,6 +92,173 @@ def raw_string_spans(text: str) -> list[tuple[int, int, int]]:
     return spans
 
 
+CALLABLES = {
+    "method_declaration",
+    "constructor_declaration",
+    "destructor_declaration",
+    "local_function_statement",
+    "operator_declaration",
+}
+
+
+def parameter_leaks(sources: dict[str, str]) -> list[str]:
+    """A parameter of one method used inside another, which never received it.
+
+    CS0103, and it reads as nonsense: `minRows` and `rails` were added to ReadAsync, passed to the
+    page-settling method it calls, and the compiler reported them as names that do not exist in the
+    current context - because that method's signature had not been given them. A local of the wrong
+    method is a name that exists *somewhere* in the file, which is why no grep-shaped check found it
+    and why this one works from the syntax tree.
+    """
+    problems: list[str] = []
+
+    for path, text in sources.items():
+        tree = Parser(LANGUAGE).parse(text.encode("utf-8"))
+
+        # every parameter name in the file, so a name that belongs to some other method is known
+        parameters: dict[str, int] = {}
+        members: set[str] = set()
+
+        for node in walk(tree.root_node):
+            if node.type in CALLABLES:
+                parameters.update(_parameter_names(node))
+            if node.type in ("field_declaration", "property_declaration", "event_declaration"):
+                for name in _declared_names(node):
+                    members.add(name)
+            if node.type in TYPE_NODES:
+                declared = type_name(node)
+                if declared:
+                    members.add(declared)
+
+        if not parameters:
+            continue
+
+        for node in walk(tree.root_node):
+            if node.type not in CALLABLES:
+                continue
+
+            body = node.child_by_field_name("body")
+            if body is None:
+                continue
+
+            own = set(_parameter_names(node))
+            own.update(_declared_names(body))
+
+            # a local function - and a lambda, which is inside somebody's body - can read the names of
+            # the callables it is nested in
+            ancestor = node.parent
+            while ancestor is not None:
+                if ancestor.type in CALLABLES:
+                    own.update(_parameter_names(ancestor))
+                    outer_body = ancestor.child_by_field_name("body")
+                    if outer_body is not None:
+                        own.update(_declared_names(outer_body))
+                ancestor = ancestor.parent
+
+            for identifier in walk(body):
+                if identifier.type != "identifier":
+                    continue
+
+                name = identifier.text.decode("utf-8")
+                if name not in parameters or name in own or name in members:
+                    continue
+
+                # `.name`, `Name.name`, `name:` and `nameof(name)`-ish uses are somebody's member
+                parent = identifier.parent
+                if parent is not None and parent.type in (
+                        "member_access_expression", "member_binding_expression", "qualified_name",
+                        "name_colon", "name_equals"):
+                    continue
+                if parent is not None and parent.type == "conditional_access_expression":
+                    continue
+
+                # `Foo(x, dictionary: "gem")`: an argument's name, not a variable anybody reads
+                if parent is not None:
+                    siblings = parent.children
+                    named_argument = any(
+                        sibling.type == "identifier"
+                        and sibling.start_byte == identifier.start_byte
+                        and index + 1 < len(siblings)
+                        and siblings[index + 1].type == ":"
+                        for index, sibling in enumerate(siblings))
+                    if named_argument:
+                        continue
+
+                line = identifier.start_point[0] + 1
+                problems.append(
+                    f"{path}:{line}: '{name}' is a parameter of another method in this file, not a name "
+                    f"this one has (CS0103); pass it in, or declare it here")
+                break
+
+    return problems
+
+
+def _name_of(node) -> str | None:
+    """The name a declaration node puts on the symbol it declares."""
+    named = node.child_by_field_name("name")
+    if named is not None:
+        return named.text.decode("utf-8")
+    return None
+
+
+def _parameter_names(node) -> dict[str, int]:
+    """The parameters a callable declares, by name."""
+    names: dict[str, int] = {}
+    list_node = node.child_by_field_name("parameters") or node.child_by_field_name("parameter_list")
+    if list_node is None:
+        return names
+    for parameter in walk(list_node):
+        if parameter.type not in ("parameter", "implicit_parameter"):
+            continue
+        named = _name_of(parameter) or parameter.text.decode("utf-8")
+        names[named] = parameter.start_point[0] + 1
+    return names
+
+
+def _declared_names(scope) -> set[str]:
+    """Names the scope itself introduces: locals, foreach and catch variables, pattern and lambda parameters."""
+    names: set[str] = set()
+    for node in walk(scope):
+        if node.type == "implicit_parameter":
+            names.add(node.text.decode("utf-8"))
+            continue
+        if node.type in ("variable_declarator", "declaration_expression", "catch_declaration", "parameter"):
+            named = _name_of(node)
+            if named:
+                names.add(named)
+            continue
+        if node.type == "declaration_pattern":
+            # `value is Foo named`: the pattern names its own symbol, and only the last identifier is it
+            for index, child in enumerate(node.children):
+                if index > 0 and child.type == "identifier":
+                    names.add(child.text.decode("utf-8"))
+            continue
+        if node.type == "recursive_pattern":
+            # `value is Foo { A: 1 } named`: a designation, only after a clause has been matched
+            seen_clause = False
+            for child in node.children:
+                if child.type in ("property_pattern_clause", "positional_pattern_clause"):
+                    seen_clause = True
+                elif seen_clause and child.type == "identifier":
+                    names.add(child.text.decode("utf-8"))
+            continue
+        if node.type == "tuple_pattern":
+            # `foreach (var (index, name) in rows)` and `var (a, b) = ...`
+            for child in node.children:
+                if child.type == "identifier":
+                    names.add(child.text.decode("utf-8"))
+            continue
+        if node.type == "foreach_statement":
+            # `foreach (var value in values)`: the loop variable is a bare identifier between the type
+            # and the `in`, with no declarator node to hang it on
+            for index, child in enumerate(node.children):
+                if child.type == "in":
+                    if index > 0 and node.children[index - 1].type == "identifier":
+                        names.add(node.children[index - 1].text.decode("utf-8"))
+                    break
+    return names
+
+
 def blank_noise(text: str) -> str:
     """The file with comments and string literals replaced by spaces - but not their holes.
 
@@ -569,6 +736,7 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                         f"marked-up notables keeps showing \"[affliction_notable_...]\" titles")
 
     problems.extend(missing_namespaces(sources))
+    problems.extend(parameter_leaks(sources))
 
     # CS0103 inside a JavaScript hole. The scripts this app hands to a browser live in interpolated raw
     # strings, and a hole naming something that is not in scope reads as ordinary C# to every other

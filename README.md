@@ -624,6 +624,18 @@ now counts: for every constructor the tree declares it records the argument rang
 floor, `params` removes the ceiling) and checks every `new T(...)` against it, so a signature that moves
 without its call sites is a named file and line rather than a build round trip.
 
+The same stretch added a parameter and forgot a *callee*: `ReadAsync` took `rails` and `minRows`,
+handed them to the method that settles the page, and that method's signature still ended at its
+cancellation token — so `BrowserPageReader.cs:267` reported `The name 'minRows' does not exist in the
+current context`, twice, with the file parsing cleanly and every gate green. A name that exists in
+*some other* method of the file is exactly what no grep-shaped check finds, so `tools/check_csharp.py`
+reads the tree: it collects every parameter name the file declares, then for each method takes the
+names it has — its own parameters, its locals, its pattern designations, its tuple deconstructions,
+and everything a lambda or local function can see from the method it is nested in — and reports the
+first identifier in a body that belongs to nobody. Members, named arguments (`dictionary: "gem"`) and
+`x.name` are not references to a local, so they are not leaks. The pass is meant to be silent on
+correct code: a warning that cries wolf on the tests is a warning nobody reads.
+
 A class chip's percentage is a share of the builds we hold for that skill, so the denominator is the
 number of ladder rows that name a class — not the skill's league-wide build count. The latter is what
 shipped, and it read `Slayer · 5%` for a class poe.ninja puts at 34%: the ladder returns a page of

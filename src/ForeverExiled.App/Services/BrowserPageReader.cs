@@ -118,7 +118,7 @@ public sealed class BrowserPageReader : IPageReader
             if (string.Equals(current.Trim(), url, StringComparison.OrdinalIgnoreCase))
             {
                 Log?.Invoke($"page {relativePath}: already loaded, reading it again");
-                return await SettleAsync(view, relativePath, Stopwatch.StartNew(), cancellationToken)
+                return await SettleAsync(view, relativePath, Stopwatch.StartNew(), cancellationToken, rails, minRows)
                     .ConfigureAwait(false);
             }
 
@@ -155,7 +155,8 @@ public sealed class BrowserPageReader : IPageReader
                     return string.Empty;
                 }
 
-                return await SettleAsync(view, relativePath, started, cancellationToken).ConfigureAwait(false);
+                return await SettleAsync(view, relativePath, started, cancellationToken, rails, minRows)
+                    .ConfigureAwait(false);
             }
             finally
             {
@@ -237,7 +238,9 @@ public sealed class BrowserPageReader : IPageReader
         WebView view,
         string relativePath,
         Stopwatch started,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool rails = true,
+        int minRows = 0)
     {
         if (relativePath.Contains("/character/", StringComparison.OrdinalIgnoreCase))
         {
