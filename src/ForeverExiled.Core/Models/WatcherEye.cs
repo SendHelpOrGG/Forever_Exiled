@@ -204,6 +204,13 @@ public sealed class WatchersEyeReport
     /// <summary>Life / mana / energy-shield lines read and left out of the ranking.</summary>
     public int ResourceModsSeen { get; set; }
 
+    /// <summary>
+    /// Jewels whose tooltip gave no modifier line at all. They are worn, so they count in the
+    /// denominator, but they are not a combination and no row of the ranking is built from them -
+    /// an empty jewel is an unread jewel, and ranking it put seventy-nine builds behind a "-" line.
+    /// </summary>
+    public int EyesWithoutMods { get; set; }
+
     public double WearPercent => BuildsRead > 0 ? BuildsWithEye * 100.0 / BuildsRead : 0;
 
     public List<WatcherModStat> Mods { get; set; } = new();

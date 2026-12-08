@@ -1004,6 +1004,7 @@ public sealed class SyncService
                     // nothing at all
                     cached++;
                     gemRead++;
+                    MarkSampled(existing, skill.Name);
                     if (existing.HasWatcherEye)
                     {
                         gemWearers++;
@@ -1040,12 +1041,15 @@ public sealed class SyncService
                     }
 
                     // re-read characters replace the stale row rather than sitting beside it: the same
-                    // build twice is a character counted twice in every share on the screen
+                    // build twice is a character counted twice in every share on the screen - but the
+                    // gems it was sampled for travel with it, or a second gem's coverage row loses it
                     if (existing is not null)
                     {
+                        character.SampledFor.AddRange(existing.SampledFor);
                         document.Characters.Remove(existing);
                     }
 
+                    MarkSampled(character, skill.Name);
                     document.Characters.Add(character);
 
                     read++;
@@ -1107,6 +1111,19 @@ public sealed class SyncService
 
         progress?.Report(new SyncProgress("Watcher's Eyes", "Census finished", total, total));
         return document;
+    }
+
+    /// <summary>
+    /// Records that this character was drawn from this gem's page. It is a list because a build can be
+    /// in the top twenty of several gems and is still one character: the coverage strip is per gem and
+    /// the sample is per character, and one field cannot be both.
+    /// </summary>
+    private static void MarkSampled(CharacterSnapshot character, string skill)
+    {
+        if (!character.SampledFor.Contains(skill, StringComparer.OrdinalIgnoreCase))
+        {
+            character.SampledFor.Add(skill);
+        }
     }
 
     /// <summary>

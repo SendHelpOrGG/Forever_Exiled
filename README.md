@@ -864,6 +864,10 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+A card is read **whole and alone**: the newest popper on screen, all of it. Reading one box of the
+card returns the name, the base and the item level and nothing else - which is what eighty jewels
+with zero modifiers was - and reading every box on screen returns two items at once.
+
 The aura clause is also what keeps another item out of the ranking. The reader copies **one tooltip
 at a time** - the newest box on screen, never the join of everything visible, because two tooltips on
 screen are two items - and a line that does not close on an aura is dropped rather than welded onto
@@ -883,7 +887,9 @@ taken for.
 Every share is **of the builds wearing a Watcher's Eye**, not of the builds opened, for the reason
 the cluster screen had to unlearn: a build with a rare jewel in that socket could not have rolled
 this one. The header prints both numbers (`37 of 96 builds opened wear one`) and the ranking's
-caption names the smaller bench, so the two can never be read as one.
+caption names the smaller bench, so the two can never be read as one. A jewel whose tooltip gave no
+modifier line at all counts as worn and is named separately (`N jewels gave no modifier line`); it is
+never a combination, because every one of them would key to the same empty set.
 
 It is a **button**, not part of SYNC. The census is a second crawl over pages a sync has already
 opened - twelve builds a gem for clusters, twenty here - and a sync that silently doubled its own

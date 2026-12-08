@@ -265,4 +265,42 @@ public class MetaAnalyzerTests
         Assert.NotEmpty(analysis.Ladder);
         Assert.All(analysis.Profiles, p => Assert.False(p.HasData));
     }
+
+    [Fact]
+    public void A_jewel_with_no_modifier_lines_is_worn_and_is_not_a_combination()
+    {
+        // eighty jewels read and every one of them carrying nothing put seventy-nine builds behind a
+        // single "-" row: an empty jewel is an unread jewel, and it belongs in the denominator and
+        // nowhere else
+        var snapshot = Snapshot();
+        var a = snapshot.Characters.First(character => character.Name == "a");
+        a.WatcherEyesRead = true;
+        a.EyeWalkVersion = CharacterPageScraper.EyeWalkVersion;
+        a.WatcherEyes.Add(new WatcherEye());
+
+        var eyes = new MetaAnalyzer().Analyze(snapshot).WatchersEyes;
+
+        Assert.Equal(1, eyes.BuildsWithEye);
+        Assert.Equal(1, eyes.EyesRead);
+        Assert.Equal(1, eyes.EyesWithoutMods);
+        Assert.Empty(eyes.Combos);
+        Assert.Empty(eyes.Mods);
+    }
+
+    [Fact]
+    public void A_build_sampled_under_two_gems_counts_for_both()
+    {
+        // a build in the top twenty of two gems is one character and two coverage rows; counting it
+        // once made a twenty-build sample read as thirteen on the strip that says twenty was asked for
+        var snapshot = Snapshot();
+        var a = snapshot.Characters.First(character => character.Name == "a");
+        a.WatcherEyesRead = true;
+        a.SampledFor.Add("Molten Strike of the Zenith");
+        a.SampledFor.Add("Winter Orb");
+
+        var eyes = new MetaAnalyzer().Analyze(snapshot).WatchersEyes;
+
+        Assert.Equal(1, eyes.Skills.Single(row => row.Skill == "Molten Strike of the Zenith").BuildsRead);
+        Assert.Equal(1, eyes.Skills.Single(row => row.Skill == "Winter Orb").BuildsRead);
+    }
 }

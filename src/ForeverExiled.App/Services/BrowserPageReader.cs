@@ -619,6 +619,23 @@ public sealed class BrowserPageReader : IPageReader
             $"items: {count} tiles ({alts.Count} hovered of {hovers} planned, {jewelTiles} named as jewels), " +
             $"{texts.Count} tooltips read; first: {(first.Length > 200 ? first[..200] + "…" : first)}; " +
             $"tiles: {tileNames}");
+
+        // the eye's own card, by size: a card that came back as four lines is a header and nothing else,
+        // and that is the difference between "this build does not wear one" and "the read got the name"
+        var eyeBlocks = texts
+            .Where(text => text.StartsWith("Watcher's Eye", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (eyeBlocks.Count > 0)
+        {
+            var lines = eyeBlocks
+                .Select(text => text.Split('\n').Count(line => line.Trim().Length > 0))
+                .ToList();
+
+            Log?.Invoke(
+                $"items: {eyeBlocks.Count} Watcher's Eye block(s), {string.Join(", ", lines)} lines each" +
+                (lines.All(line => line < 6) ? " - headers only, the modifiers are in another box" : string.Empty));
+        }
     }
 
     /// <summary>
@@ -670,22 +687,33 @@ public sealed class BrowserPageReader : IPageReader
         })()
         """;
 
-    /// <summary>Whatever tooltip the page is showing, as text.</summary>
+    /// <summary>
+    /// Whatever tooltip the page is showing, as text: the whole card, and only the newest one.
+    ///
+    /// Two rules, both learned the hard way. Only one tooltip at a time, because the page leaves the
+    /// previous tile's card up while the next one opens and joining them made a block that was two
+    /// items - the eye and a rare jewel's affixes in one jewel. And the whole card, because a card is
+    /// several boxes: the name, the base and the item level are one, the modifiers another, and
+    /// reading a single box gave back the header alone - an eye with 0 modifiers, eighty times, which
+    /// is what a "read" that read nothing looks like on the screen.
+    /// </summary>
     private static string TooltipText() => """
         (() => {
-          const boxes = [
-            ...document.querySelectorAll('[role="tooltip"], [data-radix-popper-content-wrapper], [data-tooltip-content], .tooltip')
-          ];
-          const shown = boxes.filter(box => box.getBoundingClientRect().height > 0);
-          if (shown.length === 0) { return ''; }
-          const rich = shown.filter(box => (box.innerText || '').indexOf('-----') >= 0);
-          if (rich.length > 0) { return rich[rich.length - 1].innerText.trim(); }
-          // the newest one only. Joining every box that is on screen glued the previous tile's tooltip
-          // to this one, and a block that is two items is a block no parser can be right about: the
-          // eye's name and a rare jewel's affixes came back as one jewel with two dozen modifiers.
-          // Later in document order is the tooltip just opened; an item's own content box follows the
-          // wrapper that holds it, so the last one is also the innermost.
-          return shown[shown.length - 1].innerText.trim();
+          const visible = (el) => el.getBoundingClientRect().height > 0;
+
+          // the popper wrapper holds one tooltip and everything in it
+          const wrappers = [...document.querySelectorAll('[data-radix-popper-content-wrapper]')].filter(visible);
+          if (wrappers.length > 0) {
+            return (wrappers[wrappers.length - 1].innerText || '').trim();
+          }
+
+          // no wrapper: the outermost boxes on screen, so a card's own sections cannot be mistaken
+          // for separate tooltips
+          const boxes = [...document.querySelectorAll('[role="tooltip"], [data-tooltip-content], .tooltip')]
+            .filter(visible);
+          const roots = boxes.filter(box => !boxes.some(other => other !== box && box.contains(other)));
+          if (roots.length === 0) { return ''; }
+          return (roots[roots.length - 1].innerText || '').trim();
         })()
         """;
 

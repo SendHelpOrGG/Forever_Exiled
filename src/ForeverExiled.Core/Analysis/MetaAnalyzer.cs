@@ -299,6 +299,8 @@ public sealed class MetaAnalyzer
             EyesRead = builds.Sum(build => build.WatcherEyes.Count),
             ResourceModsSeen = builds.Sum(build =>
                 build.WatcherEyes.Sum(eye => eye.ResourceCount)),
+            EyesWithoutMods = builds.Sum(build =>
+                build.WatcherEyes.Count(eye => eye.RankedPatterns.Count == 0)),
         };
 
         var wearers = builds.Where(build => build.HasWatcherEye).ToList();
@@ -351,6 +353,13 @@ public sealed class MetaAnalyzer
 
             foreach (var eye in build.WatcherEyes)
             {
+                // a jewel with no readable modifier is not a combination: every one of them keyed to the
+                // same empty set, and the ranking opened with seventy-nine builds behind a "-"
+                if (eye.RankedPatterns.Count == 0)
+                {
+                    continue;
+                }
+
                 if (!seen.Add(eye.ComboKey))
                 {
                     continue;
@@ -388,8 +397,13 @@ public sealed class MetaAnalyzer
 
         foreach (var skill in skills)
         {
+            // every gem the character was sampled for, not the one skill it happens to be filed under:
+            // a build in the top twenty of two gems is one character and two coverage rows, and
+            // counting it once made a twenty-build sample read as thirteen
             var owned = builds
-                .Where(build => string.Equals(build.MainSkill, skill.Name, StringComparison.OrdinalIgnoreCase))
+                .Where(build => build.SampledFor.Count > 0
+                    ? build.SampledFor.Contains(skill.Name, StringComparer.OrdinalIgnoreCase)
+                    : string.Equals(build.MainSkill, skill.Name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             rows.Add(new WatcherEyeSkillRow

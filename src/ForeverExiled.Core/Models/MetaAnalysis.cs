@@ -43,6 +43,14 @@ public sealed class CharacterSnapshot
     public bool WatcherEyesRead { get; set; }
 
     /// <summary>
+    /// The gems whose ladder page this character was sampled off. A build can be in the top twenty of
+    /// several gems, and it is one character: the eye census counts it for every gem it was found
+    /// under, which is what a per-gem coverage row has to say. Empty on snapshots written before the
+    /// census recorded it, where <see cref="MainSkill"/> answers for one gem only.
+    /// </summary>
+    public List<string> SampledFor { get; set; } = new();
+
+    /// <summary>
     /// Which version of the item walk produced the eyes above (see CharacterPageScraper.EyeWalkVersion).
     /// A character read by an older walk - one whose selector missed the eye's tile - is re-opened
     /// rather than trusted, because "no eye" and "never looked" are the same empty list.

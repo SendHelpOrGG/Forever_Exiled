@@ -125,10 +125,19 @@ public partial class MainViewModel
               $"{DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each, " +
               "read from the item tooltips the site draws";
 
-        EyesResourceNote = report.ResourceModsSeen > 0
+        var resourceNote = report.ResourceModsSeen > 0
             ? $"{DpsFormatter.Count(report.ResourceModsSeen)} life, mana and energy-shield " +
               $"modifier{(report.ResourceModsSeen == 1 ? string.Empty : "s")} read and left out of the ranking"
             : string.Empty;
+
+        // a jewel whose tooltip gave no modifier at all is not a jewel with an empty socket: it is a
+        // tooltip this read did not get, and the screen says how many rather than showing them as "-"
+        var emptyNote = report.EyesWithoutMods > 0
+            ? $"{DpsFormatter.Count(report.EyesWithoutMods)} jewel{(report.EyesWithoutMods == 1 ? string.Empty : "s")} " +
+              "gave no modifier line - their tooltips were not read"
+            : string.Empty;
+
+        EyesResourceNote = string.Join(" · ", new[] { resourceNote, emptyNote }.Where(note => note.Length > 0));
 
         // ── the modifier sets ────────────────────────────────────────────────────────────────
         var combos = report.Combos.Take(12).ToList();
@@ -201,6 +210,16 @@ public partial class MainViewModel
             EyeEmptyTitle = "No character pages read yet";
             EyeEmptyMessage = $"Press READ EYES to open the top {SyncService.WatcherSampleDepth} builds of every "
                               + "gem and read the auras on the jewels they wear.";
+        }
+        else if (report.BuildsWithEye > 0 && report.EyesWithoutMods > 0)
+        {
+            // the jewels were found and their modifiers were not: saying "none of them wears one" here
+            // would be the screen telling the reader something it knows to be false
+            EyeEmptyTitle = "The jewels were read, their modifiers were not";
+            EyeEmptyMessage = $"{report.BuildsWithEye} of the {report.BuildsRead} builds opened wear one, and "
+                              + $"{report.EyesWithoutMods} of their jewels came back with no modifier line - the "
+                              + "tooltip the reader copied held the item's name and not its mods. Press READ EYES "
+                              + "to read them again.";
         }
         else
         {
