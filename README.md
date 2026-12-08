@@ -864,6 +864,16 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+**Where the modifiers actually are.** The character page carries a payload of the character, and that
+payload holds `items[]` - every equipped item with its `explicitMods` - beside the `clusterJewels[]`
+this app has been reading since the first screen. The cluster read was never privileged: it asked the
+payload for clusters and asked a hover card for everything else. `CharacterJsonParser` now reads
+Watcher's Eyes out of the same items array, `CharacterPageScraper.Parse` marks such a page
+`ItemsFromPayload`, and the reader skips the hover walk entirely for it - a page that carries its
+items as data needs no pointer, no tooltip and no timing, and the read is a navigation instead of a
+walk. The tooltip path stays as the fallback for a page whose payload is missing, and the paste box
+and the import code stay for a jewel that has to be checked by hand.
+
 **Hand-feeding the parser.** The panel has a paste box: an item card's text, or the character page's
 Path of Building import code. The code is the one place on that page where an item's modifiers exist
 as words - `PoeBuildCode` decodes it (base64 over zlib over XML) and hands each `<Item>` to the same

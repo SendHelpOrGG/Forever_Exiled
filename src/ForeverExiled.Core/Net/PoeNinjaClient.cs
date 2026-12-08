@@ -505,9 +505,24 @@ public sealed class PoeNinjaClient : IDisposable
             {
                 // one page visit, both jewels: the harvest that already runs for the cluster jewels
                 // hovers the eye's tile too, and its modifiers are in the tooltip it copied out
-                scraped.WatcherEyes = eyes;
-                scraped.WatcherEyesRead = looked;
-                scraped.EyeWalkVersion = looked ? CharacterPageScraper.EyeWalkVersion : 0;
+                if (scraped.ItemsFromPayload)
+                {
+                    // the payload is the page's own data: it lists what the build wears, so it answers
+                    // the eye question whether or not it names one, and the tooltips are not consulted
+                    scraped.WatcherEyesRead = true;
+                    scraped.EyeWalkVersion = CharacterPageScraper.EyeWalkVersion;
+
+                    Log?.Invoke(
+                        $"character {build.Name}: the page's payload carries the items - " +
+                        $"{scraped.ClusterJewels.Count} cluster jewel(s), {scraped.WatcherEyes.Count} " +
+                        "watcher's eye(s), no tooltip needed");
+                }
+                else
+                {
+                    scraped.WatcherEyes = eyes;
+                    scraped.WatcherEyesRead = looked;
+                    scraped.EyeWalkVersion = looked ? CharacterPageScraper.EyeWalkVersion : 0;
+                }
 
                 var mentions = CountIn(html, "Watcher");
 

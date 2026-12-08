@@ -43,6 +43,13 @@ public sealed class CharacterSnapshot
     public bool WatcherEyesRead { get; set; }
 
     /// <summary>
+    /// True when the page carried the character's equipped items as data, so this snapshot's answer to
+    /// "which Watcher's Eye does it wear" is the page's own and not a tooltip's. Such a page needs no
+    /// hover walk at all: the items, the clusters and the eye are all in the same payload.
+    /// </summary>
+    public bool ItemsFromPayload { get; set; }
+
+    /// <summary>
     /// The gems whose ladder page this character was sampled off. A build can be in the top twenty of
     /// several gems, and it is one character: the eye census counts it for every gem it was found
     /// under, which is what a per-gem coverage row has to say. Empty on snapshots written before the

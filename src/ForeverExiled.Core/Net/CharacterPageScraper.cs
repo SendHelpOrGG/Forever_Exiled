@@ -117,9 +117,11 @@ public static partial class CharacterPageScraper
     /// rows on the screen that no build ever rolled. Version 4 reads the whole card: version 3 read one
     /// box of it and got the header, so its jewels were worn with no modifiers at all. Version 5 is the
     /// walk that refuses to store one: a jewel always rolls two or three modifiers, so a block with
-    /// fewer is a tooltip the read missed and its page is left unread.
+    /// fewer is a tooltip the read missed and its page is left unread. Version 6 is the read that takes
+    /// the eye out of the page's own payload when it is there, which is the same place the cluster
+    /// jewels have always come from - so its pages are read without a single hover.
     /// </summary>
-    public const int EyeWalkVersion = 5;
+    public const int EyeWalkVersion = 6;
 
     /// <summary>
     /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.

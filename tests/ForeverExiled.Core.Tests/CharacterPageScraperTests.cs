@@ -70,4 +70,54 @@ public class CharacterPageScraperTests
 
         Assert.Equal("poe1/builds/allflame/character/nomercy-9122/Allflame%20Yas", path);
     }
+
+    [Fact]
+    public void Reads_a_watchers_eye_out_of_the_payloads_items()
+    {
+        // the jewel is an equipped item like any other, and the page's data carries it with its
+        // explicitMods - the same words a hover card prints. Nothing here needs a pointer.
+        var page = """
+            <html><body><script type="application/json" id="data">
+            {"character":{"name":"Plain","class":"Chieftain","level":100,
+            "items":[
+              {"name":"Watcher's Eye","typeLine":"Prismatic Jewel","ilvl":85,"corrupted":false,
+               "explicitMods":["+42% to Critical Strike Multiplier while affected by Hatred",
+                               "10% additional Physical Damage Reduction while affected by Determination"]},
+              {"name":"Gale Ward","typeLine":"Vaal Regalia","explicitMods":["+102 to maximum Life"]}]}}
+            </script></body></html>
+            """;
+
+        var snapshot = CharacterPageScraper.Parse(page, "acct", "Plain");
+
+        Assert.NotNull(snapshot);
+        Assert.True(snapshot!.ItemsFromPayload);
+        Assert.Single(snapshot.WatcherEyes);
+
+        var eye = snapshot.WatcherEyes[0];
+        Assert.Equal(85, eye.ItemLevel);
+        Assert.Equal(2, eye.Mods.Count);
+        Assert.Equal(new[] { "Determination", "Hatred" }, eye.Auras);
+        Assert.Equal(
+            "+(#)% to Critical Strike Multiplier while affected by Hatred",
+            eye.Mods[0].Pattern);
+    }
+
+    [Fact]
+    public void A_payload_with_items_and_no_eye_says_so_rather_than_saying_nothing()
+    {
+        // "this build wears no Watcher's Eye" and "this page was never read" are different answers, and
+        // the payload can give the first: it lists what the character is wearing
+        var page = """
+            <html><body><script type="application/json" id="data">
+            {"character":{"name":"Plain","class":"Chieftain","items":[
+              {"name":"Gale Ward","typeLine":"Vaal Regalia","explicitMods":["+102 to maximum Life"]}]}}
+            </script></body></html>
+            """;
+
+        var snapshot = CharacterPageScraper.Parse(page, "acct", "Plain");
+
+        Assert.NotNull(snapshot);
+        Assert.True(snapshot!.ItemsFromPayload);
+        Assert.Empty(snapshot.WatcherEyes);
+    }
 }

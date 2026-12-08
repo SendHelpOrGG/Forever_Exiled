@@ -239,8 +239,27 @@ public sealed class BrowserPageReader : IPageReader
     {
         if (relativePath.Contains("/character/", StringComparison.OrdinalIgnoreCase))
         {
-            await WaitForItemsAsync(view, cancellationToken).ConfigureAwait(false);
-            await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
+            // before hovering anything: does this page carry its items as data? Every equipped item with
+            // its explicitMods, clusters and eyes alike, in the payload the cluster screen has been
+            // reading all along. A page that does needs no pointer, no tooltip and no hover walk - and
+            // that is every page whose character the site pre-parsed.
+            var before = Unquote(await MainThread.InvokeOnMainThreadAsync(
+                () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false));
+
+            var payload = CountIn(before, "\"explicitMods\"") + CountIn(before, "&quot;explicitMods&quot;");
+
+            if (payload > 0)
+            {
+                Log?.Invoke(
+                    $"page {relativePath}: the document carries {payload} explicitMods - the items are in the " +
+                    "payload, so nothing is hovered");
+            }
+            else
+            {
+                await WaitForItemsAsync(view, cancellationToken).ConfigureAwait(false);
+                await HarvestItemTextsAsync(view, cancellationToken).ConfigureAwait(false);
+            }
+
             await LogBuildCodeAsync(view).ConfigureAwait(false);
         }
         else
@@ -923,6 +942,24 @@ public sealed class BrowserPageReader : IPageReader
     /// Undoes the JSON quoting the Windows handler puts around an evaluated value, so a document does
     /// not come back wrapped in one escaped string literal.
     /// </summary>
+    private static int CountIn(string? text, string needle)
+    {
+        if (string.IsNullOrEmpty(text) || needle.Length == 0)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        var at = text.IndexOf(needle, StringComparison.Ordinal);
+        while (at >= 0)
+        {
+            count++;
+            at = text.IndexOf(needle, at + needle.Length, StringComparison.Ordinal);
+        }
+
+        return count;
+    }
+
     private static string Unquote(string? value)
     {
         if (string.IsNullOrEmpty(value))

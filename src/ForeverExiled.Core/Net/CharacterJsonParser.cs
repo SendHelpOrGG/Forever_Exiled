@@ -48,6 +48,10 @@ public static class CharacterJsonParser
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
+        // two eyes that rolled the same modifiers are one jewel as far as the ranking is concerned, but
+        // a build can wear two different ones and both belong in the snapshot
+        var seenEyes = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var item in CollectItems(root, "clusterJewels"))
         {
             AddJewel(snapshot, Unwrap(item), seen);
@@ -60,10 +64,81 @@ public static class CharacterJsonParser
 
         foreach (var item in CollectItems(root, "items"))
         {
-            AddJewel(snapshot, Unwrap(item), seen);
+            var unwrapped = Unwrap(item);
+            AddJewel(snapshot, unwrapped, seen);
+            AddWatcherEye(snapshot, unwrapped, seenEyes);
+
+            // the payload lists what the character is wearing, so its answer to "does this build wear
+            // a Watcher's Eye" is complete even when the answer is no - which is the difference between
+            // a build counted in the denominator and a page that has to be opened again
+            snapshot.ItemsFromPayload = true;
+        }
+
+        // the jewel grid carries the same items one wrapper deeper
+        foreach (var wrapper in CollectItems(root, "jewels"))
+        {
+            var unwrapped = Unwrap(wrapper);
+            AddJewel(snapshot, unwrapped, seen);
+            AddWatcherEye(snapshot, unwrapped, seenEyes);
         }
 
         return snapshot;
+    }
+
+    /// <summary>
+    /// Reads a Watcher's Eye out of the payload, when the payload has one.
+    ///
+    /// The jewel is not special: it is an equipped item like any other, and the page's own data carries
+    /// it with its <c>explicitMods</c> - the same modifier lines a hover card prints. This app spent four
+    /// builds making a browser open that card on a page that had the words in it all along; the hover
+    /// walk is what reads a page whose payload is missing, not what reads the jewel.
+    /// </summary>
+    private static void AddWatcherEye(CharacterSnapshot snapshot, JsonElement item, HashSet<string> seen)
+    {
+        if (item.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var name = GetString(item, "name");
+        var typeLine = GetString(item, "typeLine", "baseType");
+
+        // the unique itself, by name or by the pair the tooltip prints; a rare Prismatic Jewel is the
+        // same base and a different item
+        if (!WatcherEye.IsWatcherEye(name) && !WatcherEye.IsWatcherEye(typeLine))
+        {
+            return;
+        }
+
+        // the same block a tooltip produces, so one parser reads both and neither can drift
+        var lines = new List<string> { WatcherEye.UniqueName, WatcherEye.BaseTypeName, "--------" };
+        if ((int?)GetNullableNumber(item, "ilvl") is int itemLevel and > 0)
+        {
+            lines.Add($"Item Level: {itemLevel}");
+            lines.Add("--------");
+        }
+
+        foreach (var mod in GetStringArray(item, "explicitMods"))
+        {
+            lines.Add(mod);
+        }
+
+        if (GetBool(item, "corrupted"))
+        {
+            lines.Add("--------");
+            lines.Add("Corrupted");
+        }
+
+        var eye = WatcherEyeParser.Parse(string.Join('\n', lines));
+        if (eye is null || eye.Mods.Count < WatcherEye.MinimumMods)
+        {
+            return;
+        }
+
+        if (seen.Add(string.Join('\u001f', eye.Mods.Select(mod => mod.Pattern))))
+        {
+            snapshot.WatcherEyes.Add(eye);
+        }
     }
 
     private static void AddJewel(CharacterSnapshot snapshot, JsonElement item, HashSet<string> seen)

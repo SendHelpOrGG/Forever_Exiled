@@ -236,6 +236,23 @@ never of every build opened.
 | On success | steady interval × 0.95 (floor 1 s) |
 | Persistence | snapshot saved every few characters; sample is resumable |
 
+## The items are in the payload, which is where the eyes were all along
+
+A character page embeds its character as JSON: `character.clusterJewels[]` (which the cluster screen has
+always read) and `character.items[]`, every equipped item with `name`, `typeLine`, `ilvl`, `corrupted`
+and **`explicitMods`** - the modifier lines, as strings, exactly as a hover card prints them.
+
+```json
+{"name": "Watcher's Eye", "typeLine": "Prismatic Jewel", "ilvl": 85,
+ "explicitMods": ["+42% to Critical Strike Multiplier while affected by Hatred",
+                  "10% additional Physical Damage Reduction while affected by Determination"]}
+```
+
+`CharacterJsonParser.AddWatcherEye` renders that into the same `--------`-separated block a tooltip
+produces and hands it to `WatcherEyeParser`, so both sources end in one parser and neither can drift.
+`Parse` sets `CharacterSnapshot.ItemsFromPayload`, and the browser reader checks for `explicitMods` in
+the document before it hovers anything: a page that carries them is written with no hover at all.
+
 ## The import code on a character page
 
 Every character page prints an **Import Code for Path of Building**, and that code is the build in
