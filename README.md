@@ -959,6 +959,22 @@ to offer. A read that does end short now says so in the log — `table: 13 rows 
 rather than a mystery. The gems themselves are the ones at the popularity floor the
 settings name *now*, not whoever was above it when the snapshot was cut.
 
+**The sample is the gem's list, not the page's leftovers.** A pass used to take the gem's page
+ranked by DPS and then drop every character the snapshot already held — across every gem and every
+earlier pass — so a gem whose top twenty had been read once opened builds ranked twenty-nine to
+forty-eight on the next run. Ethereal Knives of the Massacre's own ladder named 173M, 162M, 155M down
+to 56M, and the sample opened 43M, 42M, 41M. The builds were real and the ranking was not: nothing on
+the screen said which tranche of a page a pass had reached, so the sample of a gem drifted away from
+its best builds while every label still called them its top builds. `MergeTargets` now opens the
+gem's own tracking list first — the exact list the ladder screen prints — and only *tops it up* from
+the page when that list is shorter than the depth asked for; it never grows past that depth either.
+A build two gems both name is opened once per run and counted by both. And because the page is read
+again on the sampling pass, a read that lands while the site is still sorting its table comes back in
+the site's default order — a hundred builds whose best DPS sits *below* the gem's own twentieth.
+That is not a ranking at all: the page is compared against the tracked list first, and when it
+disagrees to that degree it is not used to extend the sample, nor to pick the eye census's twenty
+(`sampling {gem}: its page came back in a different order …`).
+
 **A census that did not census says so.** The pass asks each gem's own ladder page for its top twenty.
 When that page gives neither a row nor a link - it did not render, or the site answered with a shell -
 the gem is left unread instead of being sampled from the builds a previous sync happened to hold. Those

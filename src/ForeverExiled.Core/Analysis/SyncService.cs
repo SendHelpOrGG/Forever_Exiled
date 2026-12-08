@@ -828,7 +828,8 @@ public sealed class SyncService
         string skillName,
         int depth,
         IProgress<SyncProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ISet<string>? openedThisRun = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         LastSamplingError = string.Empty;
@@ -840,11 +841,12 @@ public sealed class SyncService
             return document;
         }
 
-        var sampled = new HashSet<string>(
-            document.Characters.Select(c => c.Key),
-            StringComparer.OrdinalIgnoreCase);
+        // what this run has already opened, not what the snapshot already holds: a build a previous pass
+        // read is still one of this gem's top builds, and skipping it is what walked this gem's sample
+        // into the tail of its page (see NextTargetsAsync)
+        var opened = openedThisRun ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        var targets = await NextTargetsAsync(skill, ToLeague(document), sampled, depth, cancellationToken)
+        var targets = await NextTargetsAsync(skill, ToLeague(document), opened, depth, cancellationToken)
             .ConfigureAwait(false);
 
         if (targets.Count == 0)
@@ -867,6 +869,10 @@ public sealed class SyncService
                 $"{skillName}: {target.Name}",
                 completed,
                 targets.Count));
+
+            // a build two gems both name is one character: the second gem counts it and does not open its
+            // page again
+            opened.Add($"{target.Account}/{target.Name}");
 
             try
             {
@@ -1248,6 +1254,38 @@ public sealed class SyncService
             }
         }
 
+        // A read can land while the site is still sorting its table, and what comes back is the page in
+        // the site's default order: a hundred builds whose best DPS sits below this gem's own twentieth.
+        // Its top twenty by DPS would then be twenty builds that are not the gem's top twenty - the
+        // census of the wrong characters. The gem's tracked list is the ranking the screen showed, so
+        // when the page disagrees with it to that degree the page is not used at all.
+        if (refs.Count > 0 && skill.TopBuilds.Count > 0)
+        {
+            var pageBest = refs.Max(build => build.Dps);
+            var trackedWorst = skill.TopBuilds
+                .Where(build => build.Dps > 0)
+                .Select(build => build.Dps)
+                .DefaultIfEmpty(0)
+                .Min();
+
+            if (trackedWorst > 0 && pageBest > 0 && pageBest < trackedWorst)
+            {
+                var tracked = skill.TopBuilds
+                    .Where(build => build.Name.Length > 0)
+                    .OrderByDescending(build => build.Dps)
+                    .Take(wanted)
+                    .ToList();
+
+                _client.Log?.Invoke(
+                    $"watcher's eyes: {skill.Name} - its page came back in a different order (the best " +
+                    $"build on it reads {DpsFormatter.Format(pageBest)} where the gem's own list ends at " +
+                    $"{DpsFormatter.Format(trackedWorst)}), so the gem's {tracked.Count} tracked builds are " +
+                    "census'd instead of the page's rows");
+
+                return (tracked, true);
+            }
+        }
+
         // what the snapshot already knows about these builds travels with them: a row read off a page
         // carries no class of its own, and the class is what the card prints under the name
         var known = skill.TopBuilds
@@ -1341,17 +1379,64 @@ public sealed class SyncService
     }
 
     /// <summary>
-    /// The builds to open for one gem: the rows of the gem's own ladder page, in the order the page
-    /// prints them. That page is the one the reader is looking at, sorted the way its own sort says, so a
-    /// build taken from its front is a top build of that gem by construction - where the rows the league
-    /// page happened to hold were a hundred builds of everything, and the one that got picked could sit
-    /// nowhere near the gem's own ranking. Falls back to the rows the sync already holds when the page
-    /// links to nobody.
+    /// The builds a gem's pass opens: its own tracked ranking first, in that order, topped up from the
+    /// page's rows only while the list is shorter than the depth asked for. The other way round - page
+    /// rows replacing the list - is how a gem whose top twenty had been read opened builds ranked
+    /// twenty-nine to forty-eight instead.
+    /// </summary>
+    public static List<BuildRef> MergeTargets(
+        IReadOnlyList<BuildRef> tracked,
+        IReadOnlyList<BuildRef> page,
+        int depth)
+    {
+        var wanted = Math.Max(1, depth);
+        var chosen = new List<BuildRef>(wanted);
+
+        void Take(BuildRef build)
+        {
+            if (chosen.Count >= wanted || build.Name.Length == 0)
+            {
+                return;
+            }
+
+            var key = $"{build.Account}/{build.Name}";
+            if (chosen.Any(seen => string.Equals($"{seen.Account}/{seen.Name}", key, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            chosen.Add(build);
+        }
+
+        foreach (var build in tracked)
+        {
+            Take(build);
+        }
+
+        foreach (var build in page)
+        {
+            Take(build);
+        }
+
+        return chosen;
+    }
+
+    /// <summary>
+    /// The builds to open for one gem: the gem's own tracked top builds - the list the ladder screen
+    /// prints, which is that page's ranking - topped up from the page when the list is shorter than the
+    /// depth asked for. Falls back to the rows the sync already holds when the page links to nobody.
+    ///
+    /// It used to be the page's rows minus every character the snapshot already held, across every gem
+    /// and every earlier pass, which is how a gem whose top twenty had been read once opened builds
+    /// ranked twenty-nine to forty-eight on the next run: Ethereal Knives of the Massacre's own page
+    /// named 173M, 162M, 155M down to 56M and the sample opened 43M, 42M, 41M. Ranked by nothing the
+    /// screen shows. The page's rows now only *top up* the tracked list, never replace it, and the
+    /// sample of a gem never grows past the depth its ladder list was cut at.
     /// </summary>
     private async Task<List<BuildRef>> NextTargetsAsync(
         SkillStat skill,
         LeagueInfo league,
-        ISet<string> sampled,
+        ISet<string> opened,
         int depth,
         CancellationToken cancellationToken)
     {
@@ -1388,25 +1473,43 @@ public sealed class SyncService
             refs = BuildsPageScraper.ReadCharacterRefs(html);
         }
 
-        var page = refs
-            .Where(build => build.Name.Length > 0)
-            .Where(build => !sampled.Contains($"{build.Account}/{build.Name}"))
-            .Take(Math.Max(1, depth))
-            .ToList();
-
         if (refs.Count == 0)
         {
             _client.Log?.Invoke(
                 $"sampling {skill.Name}: neither links nor rows came back from its page " +
                 $"({html.Length:N0} chars, {CountOf(html, "/character/")} character links) - " +
                 "using the builds the snapshot already holds");
-            return NextSampleTargets(skill.TopBuilds, sampled, depth);
+            return NextSampleTargets(skill.TopBuilds, opened, depth);
         }
+
+        // the gem's own list first, in its own ranking: these are the builds the ladder screen named
+        var depthAsked = Math.Max(1, depth);
+        var tracked = skill.TopBuilds
+            .Where(build => build.Name.Length > 0)
+            .OrderByDescending(build => build.Dps)
+            .Take(depthAsked)
+            .ToList();
+
+        // the page is read on this pass as well as the last one, and a read that lands while the site is
+        // still sorting its table comes back in the site's default order - a hundred builds whose best
+        // reading sits below the gem's own twentieth. That is not this gem's ranking, and extending a
+        // sample with it is how the builds opened stopped being the builds the page named
+        var pageBest = refs.Max(build => build.Dps);
+        var trackedWorst = tracked.Where(build => build.Dps > 0).Select(build => build.Dps).DefaultIfEmpty(0).Min();
+        var pageDisagrees = trackedWorst > 0 && pageBest > 0 && pageBest < trackedWorst;
+
+        var chosen = MergeTargets(tracked, pageDisagrees ? new List<BuildRef>() : refs, depthAsked);
 
         // the page prints a DPS column; the rows the sync already parsed carry it, and a build matched to
         // one of them inherits its numbers so the card can say what it sampled rather than only who
-        foreach (var build in page)
+        foreach (var build in chosen)
         {
+            if (build.PagePath.Length == 0
+                && paths.TryGetValue($"{build.Account}/{build.Name}", out var path))
+            {
+                build.PagePath = path;
+            }
+
             if (known.TryGetValue($"{build.Account}/{build.Name}", out var row))
             {
                 build.Dps = row.Dps;
@@ -1415,13 +1518,27 @@ public sealed class SyncService
             }
         }
 
-        var alreadyRead = refs.Count(build => sampled.Contains($"{build.Account}/{build.Name}"));
+        var page = chosen
+            .Where(build => !opened.Contains($"{build.Account}/{build.Name}"))
+            .ToList();
+
+        var alreadyOpen = chosen.Count - page.Count;
         _client.Log?.Invoke(
-            $"sampling {skill.Name}: {refs.Count} builds on its page, {alreadyRead} already read, " +
+            $"sampling {skill.Name}: page rows {refs.Count} (best {DpsFormatter.Format(pageBest)}), the " +
+            $"gem's own list {tracked.Count} by DPS, {alreadyOpen} already opened this run, " +
             $"{page.Count} to open; first " +
             $"{string.Join(", ", page.Take(3).Select(build => $"{build.Name} ({DpsFormatter.Format(build.Dps)})"))}; " +
             $"{refs.Count(build => build.Dps <= 0)} of {refs.Count} rows carried no DPS reading, so the " +
             $"rank is short by them; page states {BuildsPageScraper.ReadTotal(html):N0} characters");
+
+        if (pageDisagrees)
+        {
+            _client.Log?.Invoke(
+                $"sampling {skill.Name}: its page came back in a different order - the best build it " +
+                $"shows reads {DpsFormatter.Format(pageBest)} where the gem's own list ends at " +
+                $"{DpsFormatter.Format(trackedWorst)}, so the page is not the ranking this gem is tracked " +
+                "by and it is not used to top the list up");
+        }
 
         return page;
     }
@@ -1435,6 +1552,8 @@ public sealed class SyncService
         CancellationToken cancellationToken = default)
     {
         var skills = skillNames.ToList();
+        var opened = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         for (var i = 0; i < skills.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -1450,7 +1569,7 @@ public sealed class SyncService
 
             try
             {
-                document = await SampleSkillAsync(document, skills[i], depth, inner, cancellationToken)
+                document = await SampleSkillAsync(document, skills[i], depth, inner, cancellationToken, opened)
                     .ConfigureAwait(false);
             }
             catch (RateLimitedException ex)
