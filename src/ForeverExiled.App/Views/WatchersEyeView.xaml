@@ -2,14 +2,15 @@
 <!--
     The Watcher's Eyes screen: the cluster lab's shape, turned at the ladder's one unique jewel.
 
-    Left, the census read as cards: a set of aura modifiers, the share of the eye-wearers that run it,
-    the best build behind it. Right, the inspector: what the crawl did (pages opened, builds wearing
-    one, jewels read), the modifiers one row each, and per-gem coverage - because every share on this
-    screen is of the builds that wear a Watcher's Eye and the only honest way to print that is beside
-    the number and over the list.
+    Two panes under one header, because the census answers two questions and they want different
+    shapes. CENSUS is the one this screen shipped with: the jewel's modifier sets as cards, with the
+    inspector beside them - what the crawl did, the modifiers one row each, per-gem coverage. BY GEM
+    is the same sample read the other way round: a rail of the gems the census walked, and every
+    character it opened for the picked one, each row carrying the eye that character wears on hover.
+    Neither pane is a new crawl; both are the snapshot the button in the inspector fills.
 
-    The button lives in the panel rather than in the bar: it is a second crawl over pages SYNC already
-    opened, so it is a thing the reader chooses, not a thing a sync does behind them.
+    The button lives in the inspector rather than in the bar: it is a second crawl over pages SYNC
+    already opened, so it is a thing the reader chooses, not a thing a sync does behind them.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -54,34 +55,87 @@
                 </Label>
             </Grid>
         </DataTemplate>
-    </ContentView.Resources>
 
-    <Grid ColumnDefinitions="*,344" ColumnSpacing="30" Padding="32,18,32,16">
+        <!-- One gem on the rail: the name, and how many of its builds that were read wear one. -->
+        <DataTemplate x:Key="EyeGemRow">
+            <Border Style="{StaticResource ASeg}" StrokeShape="RoundRectangle 8" Padding="10,6" Margin="0,0,0,3">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Command}" />
+                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                        PointerExitedCommand="{Binding LeaveCommand}" />
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource HoverFill}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                    </DataTrigger>
+                </Border.Triggers>
 
-        <!-- ============================== the census ============================== -->
-        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
+                    <Label Text="{Binding Name}" Style="{StaticResource ASegLabel}" FontSize="12"
+                        HorizontalTextAlignment="Start" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource ASegLabel}"
+                        VerticalOptions="Center" LineBreakMode="NoWrap" />
+                </Grid>
+            </Border>
+        </DataTemplate>
 
-            <VerticalStackLayout Grid.Row="0" Spacing="2">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                    <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
-                        <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}"
-                            VerticalOptions="Center" />
-                        <Label Text="WATCHER'S EYES" Style="{StaticResource AKicker}" VerticalOptions="Center" />
-                        <Label Text="UNIQUE JEWEL" Style="{StaticResource AKicker}"
-                            TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+        <!-- One character of the picked gem: who, what it scores, and the eye it runs on hover. -->
+        <DataTemplate x:Key="EyeBuildRow">
+            <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="11,7"
+                ToolTipProperties.Text="{Binding DetailText}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Border.Behaviors>
+                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
+                </Border.Behaviors>
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="1">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="◆" FontSize="7" TextColor="{DynamicResource AccentSoft}"
+                            VerticalOptions="Center" IsVisible="{Binding HasEye}" />
+                        <Label Text="{Binding Name}" Style="{StaticResource ANotName}" FontSize="12.5"
+                            LineBreakMode="TailTruncation" VerticalOptions="Center" />
                     </HorizontalStackLayout>
 
-                    <Label Grid.Column="2" Text="{Binding EyesWearText}" Style="{StaticResource ASub}"
-                        FontSize="12" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding DpsText}" Style="{StaticResource ANotPct}"
+                        FontSize="12" VerticalOptions="Center" LineBreakMode="NoWrap" />
+
+                    <Label Grid.Row="1" Text="{Binding EyeText}" Style="{StaticResource AGear}"
+                        TextColor="{DynamicResource TextSecondary}" LineBreakMode="TailTruncation" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding MetaText}" Style="{StaticResource AChar}"
+                        HorizontalTextAlignment="End" LineBreakMode="NoWrap" />
                 </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
 
-                <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
-                    TextColor="{DynamicResource TextFaint}" Margin="35,2,0,0"
-                    LineBreakMode="WordWrap" ToolTipProperties.Text="{Binding EyesHintText}" />
-            </VerticalStackLayout>
+    <Grid RowDefinitions="Auto,*" Padding="32,18,32,16" RowSpacing="0">
 
-            <!-- ============================= the title ============================= -->
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <!-- ================================ the header ================================= -->
+        <VerticalStackLayout Grid.Row="0" Spacing="0">
+
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
+                    <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}"
+                        VerticalOptions="Center" />
+                    <Label Text="WATCHER'S EYES" Style="{StaticResource AKicker}" VerticalOptions="Center" />
+                    <Label Text="UNIQUE JEWEL" Style="{StaticResource AKicker}"
+                        TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label Grid.Column="2" Text="{Binding EyesWearText}" Style="{StaticResource ASub}"
+                    FontSize="12" VerticalOptions="Center" />
+            </Grid>
+
+            <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
+                TextColor="{DynamicResource TextFaint}" Margin="35,2,0,0"
+                LineBreakMode="WordWrap" ToolTipProperties.Text="{Binding EyesHintText}" />
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,10,0,0">
                 <Border WidthRequest="56" HeightRequest="56" Padding="8"
                     Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
                     BackgroundColor="{DynamicResource SurfaceSunken}"
@@ -105,8 +159,7 @@
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- ============================= the numbers ============================ -->
-            <HorizontalStackLayout Grid.Row="2" Spacing="38" Margin="0,4,0,0">
+            <HorizontalStackLayout Spacing="38" Margin="0,12,0,0">
                 <VerticalStackLayout Spacing="0">
                     <Label Text="BUILDS OPENED" Style="{StaticResource AStatLabel}"
                         ToolTipProperties.Text="character pages read for their item tooltips" />
@@ -124,146 +177,250 @@
                 </VerticalStackLayout>
             </HorizontalStackLayout>
 
-            <!-- ========================== the modifier sets ========================= -->
-            <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
-                <VerticalStackLayout Spacing="6" Padding="0,2,0,8"
-                    BindableLayout.ItemsSource="{Binding EyeCombos}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource ACard}">
-                                <Border.Behaviors>
-                                    <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="26" GlowOffsetY="18" LiftX="2" />
-                                </Border.Behaviors>
+            <!-- ============================== the subtabs ============================== -->
+            <HorizontalStackLayout Spacing="22" Margin="0,14,0,0">
+                <VerticalStackLayout Spacing="0">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ShowEyeCensusPaneCommand}" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label Text="Census" Style="{StaticResource ASubtab}" Padding="1,9,1,10">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding EyeGemsPaneActive}" Value="False">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                <Setter Property="FontFamily" Value="InterSemiBold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <BoxView HeightRequest="2" Color="{DynamicResource Accent}"
+                        IsVisible="{Binding EyeCensusPaneActive}" />
+                </VerticalStackLayout>
 
-                                <Grid ColumnDefinitions="34,*,Auto" ColumnSpacing="16">
-                                    <Label Text="{Binding RankText}" Style="{StaticResource ANotPct}"
-                                        FontSize="15" VerticalOptions="Center" HorizontalTextAlignment="Start" />
+                <VerticalStackLayout Spacing="0">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ShowEyeGemsPaneCommand}" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label Text="By gem" Style="{StaticResource ASubtab}" Padding="1,9,1,10">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding EyeGemsPaneActive}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                <Setter Property="FontFamily" Value="InterSemiBold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <BoxView HeightRequest="2" Color="{DynamicResource Accent}"
+                        IsVisible="{Binding EyeGemsPaneActive}" />
+                </VerticalStackLayout>
 
-                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                        <Label Text="{Binding AurasText}" Style="{StaticResource AModBig}"
-                                            IsVisible="{Binding HasAuras}" />
+                <Label Text="{Binding EyeGemNavText}" Style="{StaticResource AChar}" VerticalOptions="Center"
+                    IsVisible="{Binding EyeGemsPaneActive}" Margin="4,0,0,0" />
+            </HorizontalStackLayout>
 
-                                        <VerticalStackLayout Spacing="1" IsVisible="{Binding HasModLines}"
-                                            BindableLayout.ItemsSource="{Binding ModLines}">
-                                            <BindableLayout.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Label Text="{Binding}" Style="{StaticResource AMod}"
-                                                        FontSize="11.5" LineBreakMode="WordWrap" />
-                                                </DataTemplate>
-                                            </BindableLayout.ItemTemplate>
+            <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,-1,0,0" />
+        </VerticalStackLayout>
+
+        <!-- =============================== the census ================================== -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,344" ColumnSpacing="30" Padding="0,14,0,0"
+            IsVisible="{Binding EyeCensusPaneActive}">
+
+            <!-- the modifier sets -->
+            <Grid>
+                <ScrollView VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Spacing="6" Padding="0,2,0,8"
+                        BindableLayout.ItemsSource="{Binding EyeCombos}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ACard}">
+                                    <Border.Behaviors>
+                                        <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="26" GlowOffsetY="18" LiftX="2" />
+                                    </Border.Behaviors>
+
+                                    <Grid ColumnDefinitions="34,*,Auto" ColumnSpacing="16">
+                                        <Label Text="{Binding RankText}" Style="{StaticResource ANotPct}"
+                                            FontSize="15" VerticalOptions="Center" HorizontalTextAlignment="Start" />
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding AurasText}" Style="{StaticResource AModBig}"
+                                                IsVisible="{Binding HasAuras}" />
+
+                                            <VerticalStackLayout Spacing="1" IsVisible="{Binding HasModLines}"
+                                                BindableLayout.ItemsSource="{Binding ModLines}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Label Text="{Binding}" Style="{StaticResource AMod}"
+                                                            FontSize="11.5" LineBreakMode="WordWrap" />
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </VerticalStackLayout>
+
+                                            <Label Text="every modifier on this jewel is a life, mana or energy-shield line"
+                                                Style="{StaticResource AGear}" IsVisible="{Binding IsResourceOnly}" />
+
+                                            <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
+
+                                            <Label Text="{Binding SkillsText}" Style="{StaticResource AGear}"
+                                                IsVisible="{Binding HasSkills}" />
+
+                                            <Grid HeightRequest="3.3" Margin="0,5.5,0,0">
+                                                <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="2" />
+                                                    </Border.StrokeShape>
+                                                </Border>
+                                                <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
+                                                    HorizontalOptions="Start"
+                                                    WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=560}">
+                                                    <Border.Behaviors>
+                                                        <behaviors:GrowInBehavior Duration="900" />
+                                                    </Border.Behaviors>
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="2" />
+                                                    </Border.StrokeShape>
+                                                </Border>
+                                            </Grid>
                                         </VerticalStackLayout>
 
-                                        <Label Text="every modifier on this jewel is a life, mana or energy-shield line"
-                                            Style="{StaticResource AGear}" IsVisible="{Binding IsResourceOnly}" />
+                                        <VerticalStackLayout Grid.Column="2" Spacing="1.1" VerticalOptions="Center"
+                                            HorizontalOptions="End" MinimumWidthRequest="126">
+                                            <Label Text="{Binding PercentText}" Style="{StaticResource APct}"
+                                                FontSize="22" HorizontalTextAlignment="End"
+                                                ToolTipProperties.Text="{Binding PercentCaption}" />
+                                            <Label Text="{Binding BuildsText}" Style="{StaticResource AChar}" />
+                                            <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
+                                            <Label Text="{Binding TopBuildMeta}" Style="{StaticResource AChar}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
 
-                                        <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
-
-                                        <Label Text="{Binding SkillsText}" Style="{StaticResource AGear}"
-                                            IsVisible="{Binding HasSkills}" />
-
-                                        <Grid HeightRequest="3.3" Margin="0,5.5,0,0">
-                                            <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
-                                                <Border.StrokeShape>
-                                                    <RoundRectangle CornerRadius="2" />
-                                                </Border.StrokeShape>
-                                            </Border>
-                                            <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
-                                                HorizontalOptions="Start"
-                                                WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=560}">
-                                                <Border.Behaviors>
-                                                    <behaviors:GrowInBehavior Duration="900" />
-                                                </Border.Behaviors>
-                                                <Border.StrokeShape>
-                                                    <RoundRectangle CornerRadius="2" />
-                                                </Border.StrokeShape>
-                                            </Border>
-                                        </Grid>
-                                    </VerticalStackLayout>
-
-                                    <VerticalStackLayout Grid.Column="2" Spacing="1.1" VerticalOptions="Center"
-                                        HorizontalOptions="End" MinimumWidthRequest="126">
-                                        <Label Text="{Binding PercentText}" Style="{StaticResource APct}"
-                                            FontSize="22" HorizontalTextAlignment="End"
-                                            ToolTipProperties.Text="{Binding PercentCaption}" />
-                                        <Label Text="{Binding BuildsText}" Style="{StaticResource AChar}" />
-                                        <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
-                                        <Label Text="{Binding TopBuildMeta}" Style="{StaticResource AChar}" />
-                                    </VerticalStackLayout>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-            </ScrollView>
-
-            <!-- nothing to list: say which kind of nothing it is -->
-            <Grid Grid.Row="3" IsVisible="{Binding ShowEyeEmptyState}" InputTransparent="True">
-                <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center"
-                    MaximumWidthRequest="560">
-                    <Label Text="{Binding EyeEmptyTitle}" Style="{StaticResource AEmptyTitle}"
-                        HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding EyeEmptyMessage}" Style="{StaticResource AEmptySub}" />
-                </VerticalStackLayout>
+                <!-- nothing to list: say which kind of nothing it is -->
+                <Grid IsVisible="{Binding ShowEyeEmptyState}" InputTransparent="True">
+                    <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center"
+                        MaximumWidthRequest="560">
+                        <Label Text="{Binding EyeEmptyTitle}" Style="{StaticResource AEmptyTitle}"
+                            HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding EyeEmptyMessage}" Style="{StaticResource AEmptySub}" />
+                    </VerticalStackLayout>
+                </Grid>
             </Grid>
+
+            <!-- the inspector -->
+            <Border Grid.Column="1" Style="{StaticResource APanel}" Padding="12">
+                <ScrollView VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Spacing="7">
+
+                        <Label Text="THE CENSUS" Style="{StaticResource ACap}" />
+                        <Label Text="{Binding EyesSampleText}" Style="{StaticResource AText}" FontSize="13"
+                            FontFamily="InterSemiBold" />
+                        <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
+                            TextColor="{DynamicResource TextFaint}" />
+
+                        <!-- what the last census actually did, when it asked for more than it got -->
+                        <Label Text="{Binding EyesRunNote}" Style="{StaticResource AGear}"
+                            TextColor="{DynamicResource Warning}" LineBreakMode="WordWrap"
+                            IsVisible="{Binding HasEyesRunNote}" />
+
+                        <Button Text="READ EYES" Style="{StaticResource ABtnPrimary}"
+                            Command="{Binding ReadEyesCommand}" IsEnabled="{Binding CanReadEyes}"
+                            HorizontalOptions="Start" Margin="0,3,0,0" />
+
+                        <Label Text="{Binding EyesResourceNote}" Style="{StaticResource AGear}"
+                            TextColor="{DynamicResource TextFaint}"
+                            IsVisible="{Binding EyesResourceNote, Converter={StaticResource HasText}}" />
+
+                        <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" Margin="0,4" />
+
+                        <VerticalStackLayout Spacing="3" IsVisible="{Binding HasEyeMods}">
+                            <Label Text="MOST ROLLED MODIFIERS" Style="{StaticResource ACap}" />
+                            <Label Text="{Binding EyesScopeText}" Style="{StaticResource AGear}"
+                                TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
+                            <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding EyeMods}"
+                                BindableLayout.ItemTemplate="{StaticResource EyeRow}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="3" IsVisible="{Binding HasEyeSkills}" Margin="0,7,0,0">
+                            <Label Text="COVERAGE BY GEM" Style="{StaticResource ACap}" />
+                            <Label Text="builds opened, and how many of them wear one" Style="{StaticResource AGear}"
+                                TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
+                            <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding EyeSkills}"
+                                BindableLayout.ItemTemplate="{StaticResource EyeRow}" />
+                        </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,6" />
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+                            <Label Text="Builds opened" Style="{StaticResource ATotalLabel}" />
+                            <Label Grid.Column="1" Text="{Binding EyesBuildsText}" Style="{StaticResource ATotalValue}" />
+
+                            <Label Grid.Row="1" Text="Wearing one" Style="{StaticResource ATotalLabel}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding EyesWearersText}" Style="{StaticResource ATotalValue}" />
+
+                            <Label Grid.Row="2" Text="Jewels" Style="{StaticResource ATotalLabel}" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding EyesJewelsText}" Style="{StaticResource ATotalValue}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
         </Grid>
 
-        <!-- ============================== the inspector ============================ -->
-        <Border Grid.Column="1" Style="{StaticResource APanel}" Padding="12">
-            <ScrollView VerticalScrollBarVisibility="Never">
-                <VerticalStackLayout Spacing="7">
+        <!-- ================================ by gem =================================== -->
+        <Grid Grid.Row="1" ColumnDefinitions="248,*" ColumnSpacing="26" Padding="0,14,0,0"
+            IsVisible="{Binding EyeGemsPaneActive}">
 
-                    <Label Text="THE CENSUS" Style="{StaticResource ACap}" />
-                    <Label Text="{Binding EyesSampleText}" Style="{StaticResource AText}" FontSize="13"
-                        FontFamily="InterSemiBold" />
-                    <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
+            <!-- the rail of gems the census read -->
+            <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="GEMS READ" Style="{StaticResource ACap}" />
+                    <Label Text="tap a gem to see its characters" Style="{StaticResource AGear}"
                         TextColor="{DynamicResource TextFaint}" />
-
-                    <!-- what the last census actually did, when it asked for more than it got -->
-                    <Label Text="{Binding EyesRunNote}" Style="{StaticResource AGear}"
-                        TextColor="{DynamicResource Warning}" LineBreakMode="WordWrap"
-                        IsVisible="{Binding HasEyesRunNote}" />
-
-                    <Button Text="READ EYES" Style="{StaticResource ABtnPrimary}"
-                        Command="{Binding ReadEyesCommand}" IsEnabled="{Binding CanReadEyes}"
-                        HorizontalOptions="Start" Margin="0,3,0,0" />
-
-                    <Label Text="{Binding EyesResourceNote}" Style="{StaticResource AGear}"
-                        TextColor="{DynamicResource TextFaint}"
-                        IsVisible="{Binding EyesResourceNote, Converter={StaticResource HasText}}" />
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource BorderSoft}" Margin="0,4" />
-
-                    <VerticalStackLayout Spacing="3" IsVisible="{Binding HasEyeMods}">
-                        <Label Text="MOST ROLLED MODIFIERS" Style="{StaticResource ACap}" />
-                        <Label Text="{Binding EyesScopeText}" Style="{StaticResource AGear}"
-                            TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
-                        <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding EyeMods}"
-                            BindableLayout.ItemTemplate="{StaticResource EyeRow}" />
-                    </VerticalStackLayout>
-
-                    <VerticalStackLayout Spacing="3" IsVisible="{Binding HasEyeSkills}" Margin="0,7,0,0">
-                        <Label Text="COVERAGE BY GEM" Style="{StaticResource ACap}" />
-                        <Label Text="builds opened, and how many of them wear one" Style="{StaticResource AGear}"
-                            TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
-                        <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding EyeSkills}"
-                            BindableLayout.ItemTemplate="{StaticResource EyeRow}" />
-                    </VerticalStackLayout>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,6" />
-
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
-                        <Label Text="Builds opened" Style="{StaticResource ATotalLabel}" />
-                        <Label Grid.Column="1" Text="{Binding EyesBuildsText}" Style="{StaticResource ATotalValue}" />
-
-                        <Label Grid.Row="1" Text="Wearing one" Style="{StaticResource ATotalLabel}" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding EyesWearersText}" Style="{StaticResource ATotalValue}" />
-
-                        <Label Grid.Row="2" Text="Jewels" Style="{StaticResource ATotalLabel}" />
-                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding EyesJewelsText}" Style="{StaticResource ATotalValue}" />
-                    </Grid>
                 </VerticalStackLayout>
-            </ScrollView>
-        </Border>
+
+                <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Spacing="0" Padding="0,2,0,8"
+                        BindableLayout.ItemsSource="{Binding EyeGems}"
+                        BindableLayout.ItemTemplate="{StaticResource EyeGemRow}" />
+                </ScrollView>
+            </Grid>
+
+            <!-- the picked gem's characters, and the eye each of them wears -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="8">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding EyeGemTitle}" Style="{StaticResource ANotableBig}" FontSize="21"
+                            LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding EyeGemSub}" Style="{StaticResource AGear}"
+                            TextColor="{DynamicResource TextSecondary}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                        <Button Text="‹" Style="{StaticResource ABtn}" Padding="0" WidthRequest="34"
+                            FontSize="15" Command="{Binding PreviousEyeGemCommand}"
+                            ToolTipProperties.Text="the previous gem the census read" />
+                        <Button Text="›" Style="{StaticResource ABtn}" Padding="0" WidthRequest="34"
+                            FontSize="15" Command="{Binding NextEyeGemCommand}"
+                            ToolTipProperties.Text="the next gem the census read" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Spacing="0" Padding="0,0,0,10"
+                        BindableLayout.ItemsSource="{Binding EyeGemBuilds}"
+                        BindableLayout.ItemTemplate="{StaticResource EyeBuildRow}" />
+                </ScrollView>
+
+                <Grid Grid.Row="1" IsVisible="{Binding ShowEyeGemEmptyState}" InputTransparent="True">
+                    <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center"
+                        MaximumWidthRequest="520">
+                        <Label Text="{Binding EyeGemEmptyTitle}" Style="{StaticResource AEmptyTitle}"
+                            HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding EyeGemEmptyText}" Style="{StaticResource AEmptySub}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Grid>
+        </Grid>
     </Grid>
 
 </ContentView>

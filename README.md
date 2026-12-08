@@ -947,6 +947,19 @@ caption names the smaller bench, so the two can never be read as one. A jewel wh
 modifier line at all counts as worn and is named separately (`N jewels gave no modifier line`); it is
 never a combination, because every one of them would key to the same empty set.
 
+**Two panes: what the jewels carry, and who carries them.** The tab's first pane is the census it
+shipped with - the modifier sets as cards, the inspector beside them. The second is the same sample
+read the other way round: a rail of every gem the census walked, in coverage order, and the picked
+gem's characters under it, most DPS first, each row saying which auras its jewel is conditional on.
+Hovering a character prints the jewel itself - name, item level, its rolled-modifier count and every
+modifier line as the tooltip wrote it. That is the question a set-of-modifiers card cannot answer
+(*which* build runs this, and what exactly is on it), and it is answered from the snapshot, not from
+another crawl: both panes are views of the same census, and the button that fills them lives in the
+inspector. The rail is the coverage list - a gem nobody read has nothing to list and is not offered -
+and stepping it wraps, so the last gem's `›` goes to the first. A character whose page has not been
+read says `not read yet` and never `no eye`: an empty list and a page nobody opened are the same
+list and different facts.
+
 **Twenty builds a gem, or the pass says why it is short.** The depth is the sample depth from the
 settings with a floor of twenty, and the read waits for the gem's table to *hold* that many rows
 before it reads it: a ladder page grows its table after the navigation lands, so "the table exists" is

@@ -111,6 +111,10 @@ public partial class MainViewModel
     /// </summary>
     private void RebuildEyes()
     {
+        // the second pane is the same census read the other way round - one gem's characters instead of
+        // one modifier's builds - so a census that lands here fills both without a second press
+        RebuildEyeGems();
+
         var report = _analysis.WatchersEyes;
         var bench = report.BuildsWithEye;
 
@@ -355,5 +359,232 @@ public partial class MainViewModel
             _cancellation?.Dispose();
             _cancellation = null;
         }
+    }
+
+    // ────────────────────────────────────── the second pane: one gem's builds ────────────────────────
+
+    /// <summary>The gem the pane is showing, by name. Survives a rebuild that still covers it.</summary>
+    private string _eyeGemPicked = string.Empty;
+
+    /// <summary>The rail of gems the census read: one row each, tap to show its builds.</summary>
+    public ObservableCollection<EyeGemItem> EyeGems { get; } = new();
+
+    /// <summary>The picked gem's characters, most DPS first, with the jewel each one wears.</summary>
+    public ObservableCollection<EyeBuildItem> EyeGemBuilds { get; } = new();
+
+    /// <summary>True when the tab is showing one gem's builds instead of the modifier census.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EyeCensusPaneActive))]
+    private bool _eyeGemsPaneActive;
+
+    public bool EyeCensusPaneActive => !EyeGemsPaneActive;
+
+    [ObservableProperty]
+    private string _eyeGemTitle = string.Empty;
+
+    /// <summary>"12 of 13 of its builds read wear one · 8 jewels" - the gem's own bench, said out loud.</summary>
+    [ObservableProperty]
+    private string _eyeGemSub = string.Empty;
+
+    /// <summary>"GEM 4 OF 18" - where the pick sits on the rail.</summary>
+    [ObservableProperty]
+    private string _eyeGemNavText = string.Empty;
+
+    [ObservableProperty]
+    private string _eyeGemEmptyTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _eyeGemEmptyText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowEyeGemEmptyState))]
+    private bool _hasEyeGemBuilds;
+
+    public bool ShowEyeGemEmptyState => !HasEyeGemBuilds;
+
+    [RelayCommand]
+    private void ShowEyeCensusPane() => EyeGemsPaneActive = false;
+
+    [RelayCommand]
+    private void ShowEyeGemsPane()
+    {
+        EyeGemsPaneActive = true;
+        BuildEyeGemBuilds();
+    }
+
+    [RelayCommand]
+    private void NextEyeGem() => StepEyeGem(1);
+
+    [RelayCommand]
+    private void PreviousEyeGem() => StepEyeGem(-1);
+
+    /// <summary>
+    /// Rebuilds the gem rail from the census and re-shows the picked gem. The rail is the coverage list
+    /// - a gem nobody read has nothing to list and is not offered - and it is synced in place, so a
+    /// census that moves a gem up the order re-points its row instead of rebuilding the rail.
+    /// </summary>
+    private void RebuildEyeGems()
+    {
+        var rows = _analysis.WatchersEyes.Skills
+            .Where(row => row.BuildsRead > 0)
+            .ToList();
+
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var count = $"{rows[i].BuildsWithEye}/{rows[i].BuildsRead}";
+            if (i < EyeGems.Count)
+            {
+                EyeGems[i].Apply(rows[i].Skill, count, false);
+            }
+            else
+            {
+                EyeGems.Add(new EyeGemItem(rows[i].Skill, count, PickEyeGem));
+            }
+        }
+
+        while (EyeGems.Count > rows.Count)
+        {
+            EyeGems.RemoveAt(EyeGems.Count - 1);
+        }
+
+        // the pick survives a rebuild that still covers it, and falls back to the front of the rail
+        // otherwise: a census that adds a gem must not move the one being read
+        if (!EyeGems.Any(gem => string.Equals(gem.Name, _eyeGemPicked, StringComparison.OrdinalIgnoreCase)))
+        {
+            _eyeGemPicked = rows.Count > 0 ? rows[0].Skill : string.Empty;
+        }
+
+        foreach (var gem in EyeGems)
+        {
+            gem.Apply(gem.Name, gem.CountText,
+                string.Equals(gem.Name, _eyeGemPicked, StringComparison.OrdinalIgnoreCase));
+        }
+
+        BuildEyeGemBuilds();
+    }
+
+    private void PickEyeGem(EyeGemItem picked)
+    {
+        _eyeGemPicked = picked.Name;
+
+        foreach (var gem in EyeGems)
+        {
+            gem.Apply(gem.Name, gem.CountText, ReferenceEquals(gem, picked));
+        }
+
+        BuildEyeGemBuilds();
+    }
+
+    private void StepEyeGem(int step)
+    {
+        if (EyeGems.Count == 0)
+        {
+            return;
+        }
+
+        var at = -1;
+        for (var i = 0; i < EyeGems.Count; i++)
+        {
+            if (string.Equals(EyeGems[i].Name, _eyeGemPicked, StringComparison.OrdinalIgnoreCase))
+            {
+                at = i;
+                break;
+            }
+        }
+
+        // it wraps: a rail is a ring when it is being stepped through, and stopping at the last gem
+        // makes the next press do nothing, which reads as a broken button
+        var next = at < 0 ? 0 : ((at + step) % EyeGems.Count + EyeGems.Count) % EyeGems.Count;
+        PickEyeGem(EyeGems[next]);
+    }
+
+    /// <summary>
+    /// The characters the pane lists for a gem: the ones that gem's ladder page named, which is the
+    /// same set its coverage row counts - <see cref="CharacterSnapshot.SampledFor"/> when the census
+    /// recorded it, and the character's own main skill on snapshots written before it did.
+    /// </summary>
+    private List<CharacterSnapshot> CharactersFor(string gem) =>
+        _snapshot.Characters
+            .Where(build => build.SampledFor.Count > 0
+                ? build.SampledFor.Contains(gem, StringComparer.OrdinalIgnoreCase)
+                : string.Equals(build.MainSkill, gem, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(build => build.Dps)
+            .ThenBy(build => build.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    private void BuildEyeGemBuilds()
+    {
+        if (_eyeGemPicked.Length == 0)
+        {
+            EyeGemTitle = "No gem to show";
+            EyeGemSub = string.Empty;
+            EyeGemNavText = string.Empty;
+            EyeGemEmptyTitle = "Nothing has been read yet";
+            EyeGemEmptyText = "Read the census first: every gem it walks gets a row on the left here, " +
+                "with the characters it opened and the jewel each of them wears.";
+            SyncEyeGemBuilds(new List<CharacterSnapshot>());
+            return;
+        }
+
+        var characters = CharactersFor(_eyeGemPicked);
+        var read = characters.Count(build => build.WatcherEyesRead);
+        var wearers = characters.Count(build => build.WatcherEyesRead && build.HasWatcherEye);
+        var jewels = characters.Sum(build => build.WatcherEyes.Count);
+
+        var at = 0;
+        for (var i = 0; i < EyeGems.Count; i++)
+        {
+            if (string.Equals(EyeGems[i].Name, _eyeGemPicked, StringComparison.OrdinalIgnoreCase))
+            {
+                at = i + 1;
+                break;
+            }
+        }
+
+        EyeGemTitle = _eyeGemPicked;
+        EyeGemNavText = EyeGems.Count > 0 ? $"GEM {at} OF {EyeGems.Count}" : string.Empty;
+        EyeGemSub = read == 0
+            ? $"none of its {DpsFormatter.Count(characters.Count)} characters has been read for items yet"
+            : string.Join(" · ",
+                $"{DpsFormatter.Count(wearers)} of {DpsFormatter.Count(read)} read wear one",
+                DpsFormatter.Count(jewels) + (jewels == 1 ? " jewel" : " jewels"),
+                "hover a character for the eye it runs");
+
+        EyeGemEmptyTitle = characters.Count == 0 ? "No character for this gem" : "Their pages are unread";
+        EyeGemEmptyText = characters.Count == 0
+            ? "The rail lists gems by the builds the census opened for them, so this one has none yet - " +
+              "press READ EYES on the census pane."
+            : "Not one of this gem's characters has been opened for its items, so there is no eye to " +
+              "show. Press READ EYES on the census pane.";
+
+        SyncEyeGemBuilds(characters);
+    }
+
+    /// <summary>
+    /// Re-points the build rows at the picked gem's characters. The rows are pooled: stepping gem to
+    /// gem re-points twenty labels rather than destroying twenty views and building twenty again.
+    /// </summary>
+    private void SyncEyeGemBuilds(IReadOnlyList<CharacterSnapshot> characters)
+    {
+        for (var i = 0; i < characters.Count; i++)
+        {
+            if (i < EyeGemBuilds.Count)
+            {
+                EyeGemBuilds[i].Apply(characters[i]);
+            }
+            else
+            {
+                var row = new EyeBuildItem();
+                row.Apply(characters[i]);
+                EyeGemBuilds.Add(row);
+            }
+        }
+
+        while (EyeGemBuilds.Count > characters.Count)
+        {
+            EyeGemBuilds.RemoveAt(EyeGemBuilds.Count - 1);
+        }
+
+        HasEyeGemBuilds = EyeGemBuilds.Count > 0;
     }
 }
