@@ -236,6 +236,21 @@ never of every build opened.
 | On success | steady interval × 0.95 (floor 1 s) |
 | Persistence | snapshot saved every few characters; sample is resumable |
 
+## What a script returns
+
+`EvaluateJavaScriptAsync` answers with a JSON string literal, and the Windows handler on a real machine
+quotes it a second time. Text read through it therefore arrived with every escape intact: a jewel's
+card came back as `Watcher's Eye\nPrismatic Jewel\n--------\n...` - one line, with the line breaks
+printed as characters. `WatcherEyeParser` splits a block into lines and keeps the ones that name an
+aura, so one line meant no modifier, and every eye was dropped as unreadable. Eighty pages of a census
+were thrown away by an encoding the parser took for content.
+
+Scripts that return text now return `b64:` + base64 of the UTF-8 bytes (`JsText.Encode`), and
+`Core/Net/JsText.FromResult` decodes it: base64 cannot be escaped by an intermediate layer, and the
+encoding is lossless for the Korean character names half the ladder uses. A result without the prefix
+is unwrapped from one or two JSON literals and has its escapes decoded, so a call that still returns a
+plain string behaves as before.
+
 ## How a tile names its card
 
 An item tile in the rendered page is:

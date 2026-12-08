@@ -122,9 +122,11 @@ public static partial class CharacterPageScraper
     /// jewels have always come from - so its pages are read without a single hover. Version 7 is the
     /// read that keeps the three implicits a jewel always prints and ranks every rolled line: version
     /// 6 dropped the implicits on the floor, so its jewels carry no record of them, and it flagged
-    /// rolled modifiers that merely mentioned a maximum mana or life.
+    /// rolled modifiers that merely mentioned a maximum mana or life. Version 8 is the read that gets
+    /// the text undamaged - every earlier version received its tooltips with the line breaks printed
+    /// as backslash-n, so each card was one line, no line named an aura, and no jewel was ever stored.
     /// </summary>
-    public const int EyeWalkVersion = 7;
+    public const int EyeWalkVersion = 8;
 
     /// <summary>
     /// How many item tiles the reader hovered on this page, as the walk recorded it in the document.

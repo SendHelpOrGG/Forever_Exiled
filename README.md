@@ -864,6 +864,15 @@ ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing
 ...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
 no aura clause and is not parsed as a Watcher's Eye at all.
 
+**The text arrives escaped, and that was the whole failure.** A string returned by
+`EvaluateJavaScriptAsync` is a JSON literal, and on a real machine it came back quoted twice: the
+tooltip text carried its line breaks as the two characters `\` and `n`, so every card was one enormous
+line, no line of it named an aura, and every eye the census read was dropped as a block with "fewer
+than 2 modifiers". The census log said so in six words - `1 lines each` - while the page had answered
+perfectly. `Net/JsText.cs` is the one decoder now: the scripts return `b64:` plus a base64 payload
+(UTF-8, so Korean character names survive), nothing on the way out can escape anything inside base64,
+and `FromResult` still accepts a plain or doubly-quoted string for the calls that return one.
+
 **A tile names its card.** Each item tile carries `data-tooltip-id="r_1i"` and its card is
 `#r_1i_tooltip` while the pointer rests on it, so the hover walk asks for the card the tile named
 rather than the newest box on screen - which is what made "read one tooltip" mean "read the right one"

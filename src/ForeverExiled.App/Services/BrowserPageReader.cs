@@ -26,8 +26,6 @@ public sealed class BrowserPageReader : IPageReader
     public static BrowserPageReader Shared { get; } = new();
 
     /// <summary>Case-insensitive by contract, so this file never depends on the default being one.</summary>
-    private static readonly JsonSerializerOptions UnquoteOptions = new() { PropertyNameCaseInsensitive = true };
-
     /// <summary>
     /// How long a navigation may take before the read gives up and says so. It used to be 45 seconds,
     /// which is a quarter of a minute of silence per page on a census of hundreds; a poe.ninja page
@@ -110,7 +108,7 @@ public sealed class BrowserPageReader : IPageReader
             // asking for the page that is already loaded sets the same Source and fires no navigation at
             // all, so the read sat out the whole timeout and came back empty - which is how a character
             // that appears under two gems failed the second time it was asked for
-            var current = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var current = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync("location.href")).ConfigureAwait(false));
 
             if (string.Equals(current.Trim(), url, StringComparison.OrdinalIgnoreCase))
@@ -243,7 +241,7 @@ public sealed class BrowserPageReader : IPageReader
             // its explicitMods, clusters and eyes alike, in the payload the cluster screen has been
             // reading all along. A page that does needs no pointer, no tooltip and no hover walk - and
             // that is every page whose character the site pre-parsed.
-            var before = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var before = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync("document.documentElement.outerHTML")).ConfigureAwait(false));
 
             var payload = CountIn(before, "\"explicitMods\"") + CountIn(before, "&quot;explicitMods&quot;");
@@ -277,9 +275,9 @@ public sealed class BrowserPageReader : IPageReader
         var landedOn = await MainThread.InvokeOnMainThreadAsync(
             () => view.EvaluateJavaScriptAsync("location.href + ' | ' + document.title")).ConfigureAwait(false);
 
-        var document = Unquote(html);
+        var document = JsText.FromResult(html);
         Log?.Invoke(
-            $"page {relativePath}: landed on {Unquote(landedOn)}, {document.Length:N0} chars, " +
+            $"page {relativePath}: landed on {JsText.FromResult(landedOn)}, {document.Length:N0} chars, " +
             $"{started.ElapsedMilliseconds} ms");
 
         return document;
@@ -306,7 +304,7 @@ public sealed class BrowserPageReader : IPageReader
 
         for (var step = 0; step < 18; step++)
         {
-            var batch = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var batch = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync(RailsStep())).ConfigureAwait(false));
 
             var (moved, rows, count) = RailsBatch(batch);
@@ -346,7 +344,7 @@ public sealed class BrowserPageReader : IPageReader
             return;
         }
 
-        var added = Unquote(await MainThread.InvokeOnMainThreadAsync(
+        var added = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
             () => view.EvaluateJavaScriptAsync(RailsRestore(seen))).ConfigureAwait(false));
 
         Log?.Invoke($"rails: {lists} lists, {total} rows over {steps} screens, {added} put back");
@@ -547,7 +545,7 @@ public sealed class BrowserPageReader : IPageReader
         var deadline = DateTimeOffset.UtcNow + RenderTimeout;
         while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
         {
-            var tiles = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var tiles = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync($"String(({TileList}).length)")).ConfigureAwait(false));
 
             if (int.TryParse(tiles, out var count) && count > 0)
@@ -571,7 +569,7 @@ public sealed class BrowserPageReader : IPageReader
     /// </summary>
     private async Task HarvestItemTextsAsync(WebView view, CancellationToken cancellationToken)
     {
-        var countText = Unquote(await MainThread.InvokeOnMainThreadAsync(
+        var countText = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
             () => view.EvaluateJavaScriptAsync($"String(({TileList}).length)")).ConfigureAwait(false));
 
         var count = int.TryParse(countText, out var parsed) ? parsed : 0;
@@ -579,7 +577,7 @@ public sealed class BrowserPageReader : IPageReader
 
         // how many tiles name a jewel decides how far the walk has to go: a page that labels them can be
         // left alone after the jewels, and a page that does not is hovered to the cap
-        var namedText = Unquote(await MainThread.InvokeOnMainThreadAsync(
+        var namedText = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
             () => view.EvaluateJavaScriptAsync(JewelTilesNamed())).ConfigureAwait(false));
         var jewelTiles = int.TryParse(namedText, out var named) ? named : 0;
         var budget = jewelTiles > 0 ? Math.Min(hovers, Math.Max(JewelTileBudget, jewelTiles)) : hovers;
@@ -599,7 +597,7 @@ public sealed class BrowserPageReader : IPageReader
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            var hovered = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var hovered = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync(HoverTile(index))).ConfigureAwait(false));
 
             // the tile answers with its alt and the id of the card it opens, one char apart
@@ -688,7 +686,7 @@ public sealed class BrowserPageReader : IPageReader
 
         while (DateTimeOffset.UtcNow < deadline)
         {
-            var text = Unquote(await MainThread.InvokeOnMainThreadAsync(
+            var text = JsText.FromResult(await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync(script)).ConfigureAwait(false));
 
             if (text.Length > 0 && !string.Equals(text, previous, StringComparison.Ordinal))
@@ -724,7 +722,8 @@ public sealed class BrowserPageReader : IPageReader
           const id = tile.getAttribute('data-tooltip-id')
             || (tile.getAttribute('aria-describedby') || '').replace(/_tooltip$/, '')
             || '';
-          return (image ? image.getAttribute('alt') : '?') + String.fromCharCode(1) + id;
+          {{JsText.Encode}}
+          return b64((image ? image.getAttribute('alt') : '?') + String.fromCharCode(1) + id);
         })()
         """;
 
@@ -745,19 +744,20 @@ public sealed class BrowserPageReader : IPageReader
 
         return $$"""
         (() => {
+          {{JsText.Encode}}
           const visible = (el) => el.getBoundingClientRect().height > 0;
           const id = {{literal}};
           if (id) {
             const named = document.getElementById(id + '_tooltip') || document.getElementById(id);
             if (named && visible(named)) {
-              return (named.innerText || '').trim();
+              return b64((named.innerText || '').trim());
             }
           }
 
           // the popper wrapper holds one tooltip and everything in it
           const wrappers = [...document.querySelectorAll('[data-radix-popper-content-wrapper]')].filter(visible);
           if (wrappers.length > 0) {
-            return (wrappers[wrappers.length - 1].innerText || '').trim();
+            return b64((wrappers[wrappers.length - 1].innerText || '').trim());
           }
 
           // no wrapper: the outermost boxes on screen, so a card's own sections cannot be mistaken
@@ -766,7 +766,7 @@ public sealed class BrowserPageReader : IPageReader
             .filter(visible);
           const roots = boxes.filter(box => !boxes.some(other => other !== box && box.contains(other)));
           if (roots.length === 0) { return ''; }
-          return (roots[roots.length - 1].innerText || '').trim();
+          return b64((roots[roots.length - 1].innerText || '').trim());
         })()
         """;
     }
@@ -835,72 +835,6 @@ public sealed class BrowserPageReader : IPageReader
         }
     }
 
-    /// <summary>
-    /// A document that arrived with its markup still escaped is a document no parser will recognise:
-    /// every tag is a literal backslash-u sequence and every angle bracket is text. The escapes are
-    /// undone here rather than in each reader, so a page read once is a page read properly.
-    /// </summary>
-    private static string Unescape(string text)
-    {
-        if (text.IndexOf("\\u003", StringComparison.Ordinal) < 0
-            && text.IndexOf("\\\"", StringComparison.Ordinal) < 0)
-        {
-            return text;
-        }
-
-        var builder = new System.Text.StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (character != (char)92 || index + 1 >= text.Length)
-            {
-                builder.Append(character);
-                continue;
-            }
-
-            var next = text[index + 1];
-            if (next == (char)34 || next == (char)92 || next == (char)47)
-            {
-                builder.Append(next);
-                index++;
-                continue;
-            }
-
-            if (next == 'n')
-            {
-                builder.Append('\n');
-                index++;
-                continue;
-            }
-
-            if (next == 'r')
-            {
-                builder.Append('\r');
-                index++;
-                continue;
-            }
-
-            if (next == 't')
-            {
-                builder.Append('\t');
-                index++;
-                continue;
-            }
-
-            if (next == 'u' && index + 5 < text.Length
-                && ushort.TryParse(text[(index + 2)..(index + 6)], System.Globalization.NumberStyles.HexNumber, null, out var code))
-            {
-                builder.Append((char)code);
-                index += 5;
-                continue;
-            }
-
-            builder.Append(character);
-        }
-
-        return builder.ToString();
-    }
-
     /// <summary>The first row key on the page, which is how a repaint of the rail is noticed.</summary>
     private static async Task<string> FirstKeyAsync(WebView view)
     {
@@ -909,7 +843,7 @@ public sealed class BrowserPageReader : IPageReader
                 "(() => { const row = document.querySelector('[data-filter-key]'); " +
                 "return row ? row.getAttribute('data-filter-key') : ''; })()")).ConfigureAwait(false);
 
-        return Unquote(key);
+        return JsText.FromResult(key);
     }
 
     /// <summary>
@@ -924,7 +858,7 @@ public sealed class BrowserPageReader : IPageReader
             var rows = await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync("document.querySelectorAll('table tr').length")).ConfigureAwait(false);
 
-            if (int.TryParse(Unquote(rows), out var count) && count > 1)
+            if (int.TryParse(JsText.FromResult(rows), out var count) && count > 1)
             {
                 return;
             }
@@ -957,28 +891,4 @@ public sealed class BrowserPageReader : IPageReader
         return count;
     }
 
-    private static string Unquote(string? value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return string.Empty;
-        }
-
-        var text = value!;
-        if (text[0] != (char)34)
-        {
-            // not a JSON string literal, but possibly still escaped: the Windows handler hands back
-            // \u003C for every '<' on some pages, and an escaped document parses as nothing at all
-            return Unescape(text);
-        }
-
-        try
-        {
-            return Unescape(JsonSerializer.Deserialize<string>(text, UnquoteOptions) ?? string.Empty);
-        }
-        catch (JsonException)
-        {
-            return Unescape(text.Trim((char)34));
-        }
-    }
 }

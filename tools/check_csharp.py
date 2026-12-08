@@ -115,7 +115,10 @@ def raw_holes(sources: dict[str, str]) -> list[str]:
                 expression = hole.group("expression").strip()
                 if not expression:
                     continue
-                for name in IDENTIFIER.findall(expression):
+                for match in IDENTIFIER.finditer(expression):
+                    name = match.group(0)
+                    if match.start() > 0 and expression[match.start() - 1] == ".":
+                        continue  # a member of something that is in scope, not a name of its own
                     if name in HOLE_WORDS or name in declared:
                         continue
                     line = text.count("\n", 0, start + hole.start()) + 1
