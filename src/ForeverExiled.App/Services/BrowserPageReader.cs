@@ -37,6 +37,12 @@ public sealed class BrowserPageReader : IPageReader
     private static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(15);
 
     /// <summary>
+    /// How many 300 ms polls a table short of the rows it was asked for must sit still before the read
+    /// believes it. A page fills its ladder in bursts; two polls is a burst's gap, not a finished table.
+    /// </summary>
+    private const int ShortTablePatience = 12;
+
+    /// <summary>
     /// How long the platform browser gets to exist before a read gives up on it. The view is in the
     /// frame from the first layout, but its CoreWebView2 is created asynchronously and only once - a
     /// read that arrives first is a read with nowhere to run, which is what "Failed because a valid
@@ -867,48 +873,63 @@ public sealed class BrowserPageReader : IPageReader
     /// <summary>
     /// Waits for the ladder to exist rather than for the load event: the table is built by the page's
     /// own script, so the document is complete while it is still empty.
+    ///
+    /// A table that owes rows is given a long stall, not a short one. The census came back with
+    /// denominators of thirteen, nine and eight against twenty asked for - coverage rows reading
+    /// `8/8` and `9/9` beside gems that really did have twenty builds - because a table sitting still
+    /// for three hundred milliseconds was taken as a finished one. It was not finished: the site fills
+    /// its table in bursts, and a burst that was three seconds away looked exactly like the end of the
+    /// data. Three seconds of stillness is the answer to that, and only for a table that is short.
     /// </summary>
-    private static async Task WaitForTableAsync(
+    private async Task WaitForTableAsync(
         WebView view,
         int minRows,
         CancellationToken cancellationToken)
     {
+        var clock = Stopwatch.StartNew();
         var deadline = DateTimeOffset.UtcNow + RenderTimeout;
         var last = -1;
         var steady = 0;
+
+        // a table nobody asked a size of is one the caller will take as it finds it; a table that owes
+        // twenty rows has to prove it has stopped rather than be caught mid-fill
+        var patience = minRows > 1 ? ShortTablePatience : 2;
 
         while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
         {
             var rows = await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync("document.querySelectorAll('table tr').length")).ConfigureAwait(false);
 
-            if (int.TryParse(JsText.FromResult(rows), out var count))
+            if (int.TryParse(JsText.FromResult(rows), out var count) && count > 1)
             {
-                // enough rows for what was asked, or a table that has stopped growing: the page fills
-                // its table over a second or two, and reading at the first row is reading a fifth of it
-                if (count > 1 && (count >= minRows || count == last))
+                // enough rows for what was asked: read it now
+                if (count >= minRows)
                 {
-                    if (count == last && ++steady >= 2)
-                    {
-                        return;
-                    }
-
-                    if (count >= minRows)
-                    {
-                        return;
-                    }
+                    return;
                 }
 
-                if (count != last)
+                steady = count == last ? steady + 1 : 0;
+                last = count;
+
+                if (steady >= patience)
                 {
-                    last = count;
-                    steady = 0;
+                    Log?.Invoke(
+                        $"table: {count} rows and still at {count} after {clock.Elapsed.TotalSeconds:0.0}s, " +
+                        $"{minRows} asked for - reading it short");
+                    return;
                 }
             }
 
             // not a poll for its own sake: the page renders when it renders, and asking again is the
             // only way to know it did
             await Task.Delay(300, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (minRows > 1 && last < minRows)
+        {
+            Log?.Invoke(
+                $"table: gave up at {last} rows after {clock.Elapsed.TotalSeconds:0.0}s, {minRows} asked for - " +
+                "the page never held them");
         }
     }
 

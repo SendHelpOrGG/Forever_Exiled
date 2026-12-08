@@ -951,7 +951,12 @@ never a combination, because every one of them would key to the same empty set.
 settings with a floor of twenty, and the read waits for the gem's table to *hold* that many rows
 before it reads it: a ladder page grows its table after the navigation lands, so "the table exists" is
 two rows, and a read that stopped there was a census of two. `ReadAsync` takes `minRows` and polls until
-the table has them or has stopped growing. The gems themselves are the ones at the popularity floor the
+the table has them — and a table that is *short* has to sit still for three seconds before the read
+believes it: the site fills its ladder in bursts, so a gap between two of them looked exactly like the
+end of the data, and coverage rows came back reading `8/8` and `9/9` beside gems that had twenty builds
+to offer. A read that does end short now says so in the log — `table: 13 rows and still at 13 after
+3.6s, 21 asked for - reading it short` — so a short denominator is a row count somebody can check
+rather than a mystery. The gems themselves are the ones at the popularity floor the
 settings name *now*, not whoever was above it when the snapshot was cut.
 
 **A census that did not census says so.** The pass asks each gem's own ladder page for its top twenty.
