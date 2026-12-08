@@ -298,6 +298,14 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private double _busyFraction;
 
+    /// <summary>
+    /// The same progress as <see cref="BusyFraction"/>, as the 0-100 the width converter speaks.
+    /// The bar was bound to the fraction with a converter that reads percents, so every read of a
+    /// census set it to 3.8 and clamped it to the 3px floor - a bar that says 82% and never moves.
+    /// </summary>
+    [ObservableProperty]
+    private double _busyPercent;
+
     [ObservableProperty]
     private string _busyPercentText = string.Empty;
 
@@ -735,8 +743,10 @@ public partial class MainViewModel : ObservableObject
     {
         BusyTitle = progress.Phase.ToUpperInvariant();
         BusyMessage = progress.Message;
+        var percent = Math.Clamp(progress.Fraction, 0, 1) * 100;
         BusyFraction = progress.Fraction;
-        BusyPercentText = Math.Round(progress.Fraction * 100).ToString("0") + "%";
+        BusyPercent = percent;
+        BusyPercentText = Math.Round(percent).ToString("0") + "%";
     }
 
     private void BeginBusy(string title, string message)
@@ -745,6 +755,7 @@ public partial class MainViewModel : ObservableObject
         BusyMessage = message;
         BusyDetail = string.Empty;
         BusyFraction = 0;
+        BusyPercent = 0;
         BusyPercentText = "0%";
         IsBusy = true;
     }
@@ -754,6 +765,7 @@ public partial class MainViewModel : ObservableObject
         IsBusy = false;
         BusyDetail = string.Empty;
         BusyFraction = 0;
+        BusyPercent = 0;
         BusyPercentText = string.Empty;
     }
 

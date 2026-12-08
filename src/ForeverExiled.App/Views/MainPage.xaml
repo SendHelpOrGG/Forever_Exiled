@@ -212,7 +212,7 @@
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 2"
                                 HorizontalOptions="Start"
-                                WidthRequest="{Binding BusyFraction, Converter={StaticResource PercentWidth}, ConverterParameter=380}" />
+                                WidthRequest="{Binding BusyPercent, Converter={StaticResource PercentWidth}, ConverterParameter=380}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto">
