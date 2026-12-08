@@ -236,6 +236,31 @@ never of every build opened.
 | On success | steady interval × 0.95 (floor 1 s) |
 | Persistence | snapshot saved every few characters; sample is resumable |
 
+## The import code on a character page
+
+Every character page prints an **Import Code for Path of Building**, and that code is the build in
+text: base64 over a zlib stream over XML, whose `<Item>` elements carry the same words a hover card
+does - rarity, name, base, modifier lines, separators and all.
+
+```text
+<PathOfBuilding><Build .../><Items>
+  <Item id="1">Rarity: UNIQUE
+Watcher's Eye
+Prismatic Jewel
+--------
+Item Level: 85
+--------
++42% to Critical Strike Multiplier while affected by Hatred
+</Item>
+```
+
+`Net/PoeBuildCode.cs` decodes it (zlib, then raw deflate; URL-encoded XML is unescaped), and
+`ItemTexts` hands each `<Item>` to the parsers unchanged - a Watcher's Eye out of a code is the same
+object as one out of a tooltip, which the tests pin. The Watcher's Eyes panel's paste box accepts
+either a card or a code, so one jewel can be read without a crawl; the reader also logs
+`pob: … chars` per character page, which says whether the code is in the document to be read
+automatically.
+
 ## The browser the app reads with
 
 The reader drives the frame's hidden WebView2, and a WebView2 creates its `CoreWebView2`

@@ -65,6 +65,23 @@ public partial class MainViewModel
     [ObservableProperty]
     private bool _hasEyeCombos;
 
+    /// <summary>
+    /// The text the reader pasted: a hover card's words, or a Path of Building import code. It is here
+    /// because the jewel's modifiers have no other way into this app that does not involve making a
+    /// page draw them - and when the read is wrong, the fastest way to see what the parser does with
+    /// one particular jewel is to hand it that jewel.
+    /// </summary>
+    [ObservableProperty]
+    private string _pastedItemText = string.Empty;
+
+    /// <summary>What the parser read out of <see cref="PastedItemText"/>.</summary>
+    [ObservableProperty]
+    private string _pastedItemResult = string.Empty;
+
+    public bool HasPastedItemResult => PastedItemResult.Length > 0;
+
+    partial void OnPastedItemResultChanged(string value) => OnPropertyChanged(nameof(HasPastedItemResult));
+
     [ObservableProperty]
     private bool _showEyeEmptyState = true;
 
@@ -243,6 +260,87 @@ public partial class MainViewModel
             EyeEmptyMessage = $"{report.BuildsRead} builds were opened and none of them wears one - "
                               + "they run a rare jewel in that socket or none.";
         }
+    }
+
+    /// <summary>
+    /// Reads pasted text the way the census reads a page: an item card from a hover, or a Path of
+    /// Building import code, which carries every item of a build as text - name, base and modifiers.
+    ///
+    /// It exists because "what does the parser make of this jewel" should be answerable without a
+    /// crawl: when a read is wrong, the jewel in question can be handed over here and the answer is
+    /// on the screen beside it.
+    /// </summary>
+    [RelayCommand]
+    private void ReadPastedItem()
+    {
+        var text = (PastedItemText ?? string.Empty).Trim();
+        if (text.Length == 0)
+        {
+            PastedItemResult = "paste an item's card text, or a Path of Building import code, first.";
+            return;
+        }
+
+        var eyes = new List<WatcherEye>();
+        string source;
+
+        if (PoeBuildCode.LooksLikeCode(text))
+        {
+            var xml = PoeBuildCode.Decode(text);
+            if (xml is null)
+            {
+                PastedItemResult = "That looks like a Path of Building import code, but it did not decode: "
+                                   + "nothing in it came back as a readable build.";
+                return;
+            }
+
+            var items = PoeBuildCode.ItemTexts(xml);
+            foreach (var item in items)
+            {
+                var eye = WatcherEyeParser.Parse(item);
+                if (eye is not null)
+                {
+                    eyes.Add(eye);
+                }
+            }
+
+            source = $"{items.Count} item{(items.Count == 1 ? string.Empty : "s")} in the code";
+        }
+        else
+        {
+            var eye = WatcherEyeParser.Parse(text);
+            if (eye is not null)
+            {
+                eyes.Add(eye);
+            }
+
+            source = "the pasted card";
+        }
+
+        if (eyes.Count == 0)
+        {
+            PastedItemResult = $"Read {source}: no Watcher's Eye in it. "
+                               + "The parser looks for the item's own name on a line of its own, then keeps "
+                               + "the lines that are conditional on an aura - a rare Prismatic Jewel has none.";
+            return;
+        }
+
+        var lines = new List<string> { $"Read {source}: {eyes.Count} Watcher's Eye{(eyes.Count == 1 ? string.Empty : "s")}." };
+
+        for (var i = 0; i < eyes.Count; i++)
+        {
+            var eye = eyes[i];
+            var level = eye.ItemLevel is int itemLevel and > 0 ? $" · iLvl {itemLevel}" : string.Empty;
+            lines.Add($"Jewel {i + 1}{level} · {eye.Mods.Count} modifier{(eye.Mods.Count == 1 ? string.Empty : "s")}");
+
+            foreach (var mod in eye.Mods)
+            {
+                var aura = mod.Aura.Length > 0 ? $" · {mod.Aura}" : " · no aura";
+                var resource = mod.IsResource ? " · life/mana" : string.Empty;
+                lines.Add($"   {mod.Pattern}{aura}{resource}");
+            }
+        }
+
+        PastedItemResult = string.Join("\n", lines);
     }
 
     /// <summary>
