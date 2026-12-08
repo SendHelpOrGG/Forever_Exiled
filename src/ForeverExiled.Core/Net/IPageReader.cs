@@ -29,5 +29,10 @@ public interface IPageReader
     /// census does not: it opens one gem at a time and reads the table, and a rail walk costs a fifth of
     /// a second a page and fills the log with rows nothing on that tab shows.
     /// </param>
-    Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken, bool rails = true);
+    /// <param name="minRows">
+    /// How many table rows the caller needs in the document, or 0 when it does not care. A ladder page
+    /// grows its table after the first paint, so "the table exists" is two rows: a read that stops
+    /// there is a read of two builds, and every census that came back short came back short here.
+    /// </param>
+    Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken, bool rails = true, int minRows = 0);
 }

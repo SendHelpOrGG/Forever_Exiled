@@ -484,13 +484,14 @@ public sealed class SyncService
         LeagueInfo league,
         string? skill,
         CancellationToken cancellationToken,
-        bool rails = true)
+        bool rails = true,
+        int minRows = 0)
     {
         var path = BuildsPageScraper.PagePath(LeagueSlug(league), skill);
 
         if (PageReader is { IsReady: true } reader)
         {
-            var rendered = await reader.ReadAsync(path, cancellationToken, rails).ConfigureAwait(false);
+            var rendered = await reader.ReadAsync(path, cancellationToken, rails, minRows).ConfigureAwait(false);
             if (rendered.Length == 0)
             {
                 _client.Log?.Invoke($"ladder page {path} did not render in the browser");
@@ -956,6 +957,7 @@ public sealed class SyncService
     public async Task<SnapshotDocument> SampleWatchersEyesAsync(
         SnapshotDocument document,
         int depth,
+        double minPopularityPercent = 0,
         IProgress<SyncProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
@@ -966,7 +968,17 @@ public sealed class SyncService
 
         var league = ToLeague(document);
         var perGem = Math.Clamp(depth, 1, 100);
-        var skills = document.Skills.ToList();
+        // the gems are the ones at the popularity floor *now*: the setting is the user's, and a
+        // snapshot cut while the floor was lower must not smuggle its extra gems into this pass
+        var skills = document.Skills
+            .Where(skill => skill.PopularityPercent + 0.05 >= minPopularityPercent)
+            .ToList();
+
+        if (skills.Count == 0)
+        {
+            skills = document.Skills.ToList();
+        }
+
         var total = Math.Max(1, skills.Count * perGem);
 
         LastEyePagesAsked = total;
@@ -1206,7 +1218,11 @@ public sealed class SyncService
         CancellationToken cancellationToken)
     {
         var wanted = Math.Max(1, depth);
-        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken, rails: false)
+        // minRows: this gem's own twenty builds have to be on the page before it is read. The table
+        // fills after the navigation, and a read that stopped at its first two rows is a census of two
+        // +1 because a table's first <tr> is its header: nineteen builds and a header is a page read one
+        // build short
+        var html = await ReadLadderPageAsync(league, skill.Name, cancellationToken, rails: false, minRows: wanted + 1)
             .ConfigureAwait(false);
 
         var rows = BuildsPageScraper.ParseBuilds(html, skill.Name)
@@ -1317,7 +1333,9 @@ public sealed class SyncService
         _client.Log?.Invoke(
             $"watcher's eyes: {skill.Name} - page rows {rows.Count}, links {links.Count}, " +
             $"page builds {refs.Count}, opening {targets.Count} of the {wanted} asked for" +
-            (targets.Count < wanted ? " (the page has no more)" : string.Empty));
+            (targets.Count < wanted
+                ? $" - the page itself carries only {refs.Count}, so the gem is read short"
+                : string.Empty));
 
         return (targets, true);
     }

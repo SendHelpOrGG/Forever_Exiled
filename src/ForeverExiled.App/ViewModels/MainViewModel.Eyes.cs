@@ -71,6 +71,13 @@ public partial class MainViewModel
     /// log because the screen above it prints a conclusion: a sample of thirty stands in front of a
     /// question about three hundred and sixty, and the sentence has to say so.
     /// </summary>
+    /// <summary>
+    /// How many builds of each gem the census opens: the sample depth from the settings, and never
+    /// fewer than <see cref="SyncService.WatcherSampleDepth"/> however the ladder was cut - a gem
+    /// contributes twenty builds or the pass has no business calling itself a census of that gem.
+    /// </summary>
+    public int EyeDepth => Math.Max(SyncService.WatcherSampleDepth, _settings.SampleDepth);
+
     [ObservableProperty]
     private string _eyesRunNote = string.Empty;
 
@@ -133,10 +140,12 @@ public partial class MainViewModel
         // the demo carries generated eyes, so the line that describes the crawl has to say which of
         // the two it is describing: a sentence about twenty pages a gem over a file that never touched
         // the network is exactly the kind of quiet lie the sample badge exists to prevent
+        var depth = EyeDepth;
+
         EyesHintText = IsSampleData
-            ? $"demo jewels · a live census would read the top {SyncService.WatcherSampleDepth} builds of every gem " +
+            ? $"demo jewels · a live census would read the top {depth} builds of every gem " +
               $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each"
-            : $"top {SyncService.WatcherSampleDepth} builds of every gem at or above " +
+            : $"top {depth} builds of every gem at or above " +
               $"{DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each, " +
               "read from the items the page carries - no hovering unless it carries none";
 
@@ -234,7 +243,7 @@ public partial class MainViewModel
         else if (report.BuildsRead == 0)
         {
             EyeEmptyTitle = "No character pages read yet";
-            EyeEmptyMessage = $"Press READ EYES to open the top {SyncService.WatcherSampleDepth} builds of every "
+            EyeEmptyMessage = $"Press READ EYES to open the top {EyeDepth} builds of every "
                               + "gem and read the auras on the jewels they wear.";
         }
         else if (report.BuildsWithEye > 0)
@@ -306,7 +315,7 @@ public partial class MainViewModel
         ClearError();
         BeginBusy(
             "WATCHER'S EYES",
-            $"Reading the top {SyncService.WatcherSampleDepth} builds of {_snapshot.Skills.Count} gems…");
+            $"Reading the top {EyeDepth} builds of {_snapshot.Skills.Count} gems…");
 
         _store.AppendLog("census", "eyes: pressed");
 
@@ -315,7 +324,7 @@ public partial class MainViewModel
         try
         {
             _snapshot = await _sync
-                .SampleWatchersEyesAsync(_snapshot, SyncService.WatcherSampleDepth, progress, token)
+                .SampleWatchersEyesAsync(_snapshot, EyeDepth, _settings.MinPopularityPercent, progress, token)
                 .ConfigureAwait(true);
 
             Publish();

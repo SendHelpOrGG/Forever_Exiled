@@ -935,6 +935,13 @@ caption names the smaller bench, so the two can never be read as one. A jewel wh
 modifier line at all counts as worn and is named separately (`N jewels gave no modifier line`); it is
 never a combination, because every one of them would key to the same empty set.
 
+**Twenty builds a gem, or the pass says why it is short.** The depth is the sample depth from the
+settings with a floor of twenty, and the read waits for the gem's table to *hold* that many rows
+before it reads it: a ladder page grows its table after the navigation lands, so "the table exists" is
+two rows, and a read that stopped there was a census of two. `ReadAsync` takes `minRows` and polls until
+the table has them or has stopped growing. The gems themselves are the ones at the popularity floor the
+settings name *now*, not whoever was above it when the snapshot was cut.
+
 **A census that did not census says so.** The pass asks each gem's own ladder page for its top twenty.
 When that page gives neither a row nor a link - it did not render, or the site answered with a shell -
 the gem is left unread instead of being sampled from the builds a previous sync happened to hold. Those

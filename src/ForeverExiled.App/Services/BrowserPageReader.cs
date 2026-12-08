@@ -82,7 +82,11 @@ public sealed class BrowserPageReader : IPageReader
     /// <summary>Hands the reader the frame's hidden view. Called from the frame's constructor.</summary>
     public void Attach(WebView view) => _view = view ?? throw new ArgumentNullException(nameof(view));
 
-    public async Task<string> ReadAsync(string relativePath, CancellationToken cancellationToken, bool rails = true)
+    public async Task<string> ReadAsync(
+        string relativePath,
+        CancellationToken cancellationToken,
+        bool rails = true,
+        int minRows = 0)
     {
         if (_view is not { } view)
         {
@@ -260,7 +264,7 @@ public sealed class BrowserPageReader : IPageReader
         }
         else
         {
-            await WaitForTableAsync(view, cancellationToken).ConfigureAwait(false);
+            await WaitForTableAsync(view, minRows, cancellationToken).ConfigureAwait(false);
             await SelectClusterAsync(view, cancellationToken).ConfigureAwait(false);
 
             // the rails are virtualized: only the rows on screen exist in the document, so a page that
@@ -861,22 +865,47 @@ public sealed class BrowserPageReader : IPageReader
     /// Waits for the ladder to exist rather than for the load event: the table is built by the page's
     /// own script, so the document is complete while it is still empty.
     /// </summary>
-    private static async Task WaitForTableAsync(WebView view, CancellationToken cancellationToken)
+    private static async Task WaitForTableAsync(
+        WebView view,
+        int minRows,
+        CancellationToken cancellationToken)
     {
         var deadline = DateTimeOffset.UtcNow + RenderTimeout;
+        var last = -1;
+        var steady = 0;
+
         while (DateTimeOffset.UtcNow < deadline && !cancellationToken.IsCancellationRequested)
         {
             var rows = await MainThread.InvokeOnMainThreadAsync(
                 () => view.EvaluateJavaScriptAsync("document.querySelectorAll('table tr').length")).ConfigureAwait(false);
 
-            if (int.TryParse(JsText.FromResult(rows), out var count) && count > 1)
+            if (int.TryParse(JsText.FromResult(rows), out var count))
             {
-                return;
+                // enough rows for what was asked, or a table that has stopped growing: the page fills
+                // its table over a second or two, and reading at the first row is reading a fifth of it
+                if (count > 1 && (count >= minRows || count == last))
+                {
+                    if (count == last && ++steady >= 2)
+                    {
+                        return;
+                    }
+
+                    if (count >= minRows)
+                    {
+                        return;
+                    }
+                }
+
+                if (count != last)
+                {
+                    last = count;
+                    steady = 0;
+                }
             }
 
             // not a poll for its own sake: the page renders when it renders, and asking again is the
             // only way to know it did
-            await Task.Delay(400, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(300, cancellationToken).ConfigureAwait(false);
         }
     }
 
