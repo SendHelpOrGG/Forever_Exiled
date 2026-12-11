@@ -2,13 +2,14 @@
 <!--
     Settings, from the study on 8081: a page of its own, not a dialog.
 
-    A 30px title and its one line of intent, two underline tabs, then three cards side by side —
+    A 30px title and its one line of intent, two underline tabs, then two cards side by side —
     each a column of rows, label left, control right, separated by a hairline — and a foot that
     says where the values live and offers the study's two buttons.
 
-    Everything on it is a real setting: the league segments write the same league the picker did,
-    the pacing and depth segments are the crawl's own, and Save/Cancel write or revert the whole
-    page (each change applies immediately, so Cancel is how the page is left untouched).
+    Everything on it is a real setting: the popularity floor and the depth the eye census is read
+    at, the unique-jewel toggle. Save/Cancel write or revert the whole page (each change applies
+    immediately, so Cancel is how the page is left untouched). There is no source to point at any
+    more, so the league, pacing and grading rows the crawler needed are gone.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -93,63 +94,11 @@
             <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,-1,0,0" />
 
             <!-- ================================ General =============================== -->
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" Margin="0,22,0,0"
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,22,0,0"
                   IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
 
-                <!-- = = = = = = = = = = = = = = = = = = = = = = = ladder = = = = = = = = = = = = = = = = = = = = = = = -->
-                <Border Style="{StaticResource ASetCard}">
-                    <VerticalStackLayout Spacing="0">
-                        <Label Text="Ladder" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
-
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="League" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASeg}" Padding="10,4">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PickLeagueCommand}" />
-                                </Border.GestureRecognizers>
-                                <Border.Behaviors>
-                                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                </Border.Behaviors>
-                                <HorizontalStackLayout Spacing="7" VerticalOptions="Center">
-                                    <Label Text="{Binding SelectedLeagueText}" Style="{StaticResource ASegLabel}" />
-                                    <Label Text="▾" Style="{StaticResource ASegLabel}" FontSize="9" />
-                                </HorizontalStackLayout>
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Snapshot" Style="{StaticResource ARowLabel}" />
-                            <Label Grid.Column="1" Text="{Binding SnapshotText}" Style="{StaticResource ARowValue}"
-                                   LineBreakMode="TailTruncation" MaximumWidthRequest="140" />
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Between requests" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding PacingPills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource SegPill}" />
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Source" Style="{StaticResource ARowLabel}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="7">
-                                <Border WidthRequest="6" HeightRequest="6" StrokeThickness="0"
-                                        BackgroundColor="{Binding DataSourceColor}"
-                                        StrokeShape="RoundRectangle 3" VerticalOptions="Center" />
-                                <Label Text="{Binding DataSourceText}" FontFamily="InterSemiBold"
-                                       FontSize="10" CharacterSpacing="0.14"
-                                       TextColor="{Binding DataSourceColor}" VerticalOptions="Center" />
-                            </HorizontalStackLayout>
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
-
                 <!-- ============================== sampling ============================== -->
-                <Border Grid.Column="1" Style="{StaticResource ASetCard}">
+                <Border Style="{StaticResource ASetCard}">
                     <VerticalStackLayout Spacing="0">
                         <Label Text="Sampling" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
 
@@ -172,15 +121,6 @@
 
                         <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Grading" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding GradingPills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource SegPill}" />
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
                             <Label Text="Show unique cluster jewels" Style="{StaticResource ARowLabel}"
                                    LineBreakMode="TailTruncation" />
                             <controls:ToggleSwitch Grid.Column="1" IsOn="{Binding ShowUniqueJewels, Mode=TwoWay}"
@@ -190,7 +130,7 @@
                 </Border>
 
                 <!-- = = = = = = = = = = = = = = = = = = = = = = =- data = = = = = = = = = = = = = = = = = = = = = = =- -->
-                <Border Grid.Column="2" Style="{StaticResource ASetCard}">
+                <Border Grid.Column="1" Style="{StaticResource ASetCard}">
                     <VerticalStackLayout Spacing="0">
                         <Label Text="This device" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
 

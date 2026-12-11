@@ -5,14 +5,15 @@ using ForeverExiled.Core.Models;
 namespace ForeverExiled.Core.Analysis;
 
 /// <summary>
-/// Filesystem cache. One JSON document per league keeps the whole analysis offline-capable
-/// and makes the crawl resumable: characters already sampled are never fetched twice.
+/// The one folder the app owns on this device: the settings file, the run log and the diagnostics
+/// drop. It used to cache a scraped league as well; there is no fetched data to cache any more, so a
+/// snapshot on disk is gone with the crawler that wrote it. What is left is the app's own paperwork.
 /// </summary>
-public sealed class SnapshotStore
+public sealed class AppStore
 {
     private readonly string _root;
 
-    public SnapshotStore(string rootDirectory)
+    public AppStore(string rootDirectory)
     {
         _root = rootDirectory;
         Directory.CreateDirectory(_root);
@@ -22,55 +23,6 @@ public sealed class SnapshotStore
     public static JsonSerializerOptions JsonOptions { get; } = CreateJsonOptions();
 
     public string Root => _root;
-
-    public string GetSnapshotPath(string leagueUrl) =>
-        Path.Combine(_root, $"snapshot-{Sanitize(leagueUrl)}.json");
-
-    public SnapshotDocument? LoadSnapshot(string leagueUrl)
-    {
-        var path = GetSnapshotPath(leagueUrl);
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-
-        try
-        {
-            var json = File.ReadAllText(path);
-            var document = JsonSerializer.Deserialize<SnapshotDocument>(json, JsonOptions);
-
-            // snapshots written before the class shares were measured against the sample carry
-            // percentages diluted by the league-wide build count; the counts are intact, so a
-            // cached league does not have to be re-synced to read 66% instead of 5%
-            if (document is not null)
-            {
-                ClassShares.Repair(document);
-                // and names saved while the parser kept the item text's [id] markup attached
-                NotableNames.Repair(document);
-            }
-
-            return document;
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
-    public void SaveSnapshot(SnapshotDocument snapshot)
-    {
-        ArgumentNullException.ThrowIfNull(snapshot);
-
-        var path = GetSnapshotPath(snapshot.LeagueUrl);
-        var json = JsonSerializer.Serialize(snapshot, JsonOptions);
-        WriteAtomic(path, json);
-    }
-
-    public IEnumerable<string> ListCachedLeagues() =>
-        Directory.EnumerateFiles(_root, "snapshot-*.json")
-            .Select(Path.GetFileNameWithoutExtension)
-            .Where(name => !string.IsNullOrEmpty(name))
-            .Select(name => name!["snapshot-".Length..]);
 
     public AppSettings LoadSettings()
     {
@@ -98,28 +50,6 @@ public sealed class SnapshotStore
         WriteAtomic(path, JsonSerializer.Serialize(settings, JsonOptions));
     }
 
-    /// <summary>Stores a raw payload that failed to parse, so format drift is diagnosable.</summary>
-    public string SaveDiagnostic(string name, byte[] payload)
-    {
-        var safeName = Sanitize(name);
-        var path = Path.Combine(_root, "diagnostics", $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{safeName}.bin");
-        try
-        {
-            File.WriteAllBytes(path, payload);
-        }
-        catch (IOException)
-        {
-            return string.Empty;
-        }
-
-        return path;
-    }
-
-    /// <summary>
-    /// Stores a text report beside the raw payloads, for the failures a screenshot cannot explain:
-    /// what a response contained is not visible anywhere else, and a card that quietly falls back to
-    /// the sample is exactly the kind of thing that looks like a bug in the arithmetic.
-    /// </summary>
     /// <summary>
     /// Appends one line to a running log under the data folder. The debugger's output is where these
     /// get read, but a console that scrolls and a paste that starts halfway are how a diagnosis turns
@@ -203,6 +133,10 @@ public sealed class SnapshotStore
         }
     }
 
+    /// <summary>
+    /// A text report for a failure a screenshot cannot explain. Kept because the next data source will
+    /// need somewhere to say what it was given, and a row in the settings opens the folder.
+    /// </summary>
     public string SaveDiagnosticText(string name, string text)
     {
         var safeName = Sanitize(name);
@@ -238,24 +172,20 @@ public sealed class SnapshotStore
         return total;
     }
 
+    /// <summary>
+    /// Empties everything the app wrote: logs included, because "free up the folder" is the row's
+    /// promise and there is no cached league left for that sentence to be about instead.
+    /// </summary>
     public void ClearCache()
     {
-        foreach (var file in Directory.EnumerateFiles(_root, "snapshot-*.json"))
+        foreach (var folder in new[] { _root, Path.Combine(_root, "diagnostics"), Path.Combine(_root, "logs") })
         {
-            try
+            if (!Directory.Exists(folder))
             {
-                File.Delete(file);
+                continue;
             }
-            catch (IOException)
-            {
-                // ignore
-            }
-        }
 
-        var diagnostics = Path.Combine(_root, "diagnostics");
-        if (Directory.Exists(diagnostics))
-        {
-            foreach (var file in Directory.EnumerateFiles(diagnostics))
+            foreach (var file in Directory.EnumerateFiles(folder))
             {
                 try
                 {
@@ -263,7 +193,6 @@ public sealed class SnapshotStore
                 }
                 catch (IOException)
                 {
-                    // ignore
                 }
             }
         }

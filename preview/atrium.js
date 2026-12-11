@@ -9,7 +9,7 @@
 
    What the preview can do that the study's mock cannot: every number is computed from the bundled
    snapshot, the size chips re-aggregate, the picks re-scope, the palette is worn and remembered, and
-   every settings control changes something. Nothing here talks to the network — the app does the crawl.
+   every settings control changes something. Nothing here talks to the network — the document arrives with the app.
    ============================================================ */
 
 'use strict';
@@ -192,10 +192,6 @@ function barHtml() {
           <path d="M12 1.9v2.4M12 19.7v2.4M3.1 12h2.4M18.5 12h2.4"></path></svg>
         <span>Settings</span></a>
     </nav>
-    <div class="a-barright">
-      <button class="a-sync" data-sync${state.syncing ? ' disabled' : ''}>
-        ${state.syncing ? 'Sampling…' : 'Sync ladder'}</button>
-    </div>
   </header>`;
 }
 
@@ -335,7 +331,7 @@ function emptyHtml() {
     <img src="${SIZE_IMG[state.size === 'All' ? 'Medium' : state.size] || SIZE_IMG.Medium}" alt="">
     <h2>No ${size} combinations${state.showUniques ? '' : ' (uniques hidden)'}</h2>
     <p>${selectedProfile()
-      ? 'No build in this snapshot runs that size. Switch the size chip, or sync the ladder for a fresher sample.'
+      ? 'No build in this snapshot runs that size. Switch the size chip, or load a document that has one.'
       : 'Pick a skill from the panel to see its combinations.'}</p>
   </div>`;
 }
@@ -391,13 +387,13 @@ function notableTitle(n) {
   return esc(`${n.name} · ${n.size} · ${builds}${tail}`);
 }
 
-/* poe.ninja's passives card, cluster tab: the same notables over every build of the gem rather than the
-   snapshot's sample of it, so it answers "what do these builds run" at ladder scale. It carried a select
+/* the passives card the study borrows from poe.ninja, cluster tab: the same notables over every build
+   of the gem rather than the snapshot's sample of it, so it answers "what do these builds run" at ladder scale. It carried a select
    with a single entry — every category it could offer is data the snapshot never fetches — and one
    option behind a chevron is a menu pretending to be a choice. */
 
-/* What the second ranking is drawn from: poe.ninja's own per-notable counts over every build of the
-   gem when it published them, this skill's sample when it did not. Either way the bench is named, and
+/* What the second ranking is drawn from: the document's per-notable counts over every build of the
+   gem when it carries them, this skill's sample when it does not. Either way the bench is named, and
    either way the size chips narrow the rows — to the notables whose base can roll on that size. */
 function gemRanking() {
   const profile = selectedProfile();
@@ -626,12 +622,6 @@ const FLOORS = [
   { label: '2%', value: 2 },
 ];
 
-const REFRESH = [
-  { label: 'Off', value: 0 },
-  { label: '5 min', value: 5 },
-  { label: '15 min', value: 15 },
-  { label: '1 h', value: 60 },
-];
 
 function segHtml(rows, current, key, label) {
   return `<div class="a-seggroup" role="group" aria-label="${label}">${rows.map((row) => `
@@ -651,17 +641,14 @@ function generalPaneHtml() {
   <div class="a-setpane" data-pane="general"${state.subtab === 'general' ? '' : ' hidden'}>
     <div class="a-setcards">
       <section class="a-setcard">
-        <h2>Ladder</h2>
+        <h2>Sampling</h2>
         <div class="a-row"><span>Popularity floor</span>${segHtml(FLOORS, d.floor, 'floor', 'Popularity floor')}</div>
-        <div class="a-row"><span>Snapshot</span><b class="a-val">${esc(snap.snapshotName || snap.snapshotVersion)}</b></div>
-        <div class="a-row"><span>Auto-refresh</span>${segHtml(REFRESH, d.refresh, 'refresh', 'Auto-refresh')}</div>
         <div class="a-row"><span>Tier depth</span><b class="a-val">${d.depth} builds</b></div>
-        <div class="a-row"><span>Request pacing</span><b class="a-val">${d.pacing} req/s</b></div>
+        <div class="a-row"><span>Show unique cluster jewels</span>${switchHtml('uniques', state.showUniques, 'Show unique cluster jewels')}</div>
       </section>
 
       <section class="a-setcard">
         <h2>Cluster jewels</h2>
-        <div class="a-row"><span>Show unique cluster jewels</span>${switchHtml('uniques', state.showUniques, 'Show unique cluster jewels')}</div>
         <div class="a-row"><span>Show item tooltip on hover</span>${switchHtml('tips', state.showTips, 'Show item tooltip on hover')}</div>
         <div class="a-row"><span>Include jewels under iLvl 68</span>${switchHtml('lowIlvl', state.includeLowItemLevel, 'Include jewels under iLvl 68')}</div>
         <div class="a-row"><span>Highlight notables in lists</span>${switchHtml('highlight', state.highlightNotables, 'Highlight notables in lists')}</div>
@@ -901,29 +888,6 @@ function selectCard(index) {
 
 /* ─────────────────────────── interaction ─────────────────────────── */
 
-let refreshTimer = null;
-
-function scheduleRefresh() {
-  if (refreshTimer) clearInterval(refreshTimer);
-  refreshTimer = null;
-  const minutes = state.settings.refresh;
-  if (!minutes) return;
-  refreshTimer = setInterval(() => resync(true), minutes * 60_000);
-}
-
-async function resync(auto) {
-  if (state.syncing) return;
-  state.syncing = true;
-  draw();
-  await new Promise((r) => setTimeout(r, auto ? 0 : 420));
-  state.analysis = analyze(state.snapshot, state.floor);
-  const keep = state.selectedSkill;
-  state.selectedSkill = state.analysis.skills.some((s) => s.name === keep) ? keep : visibleSkills()[0]?.name || null;
-  state.syncing = false;
-  state.lastSync = new Date();
-  draw();
-}
-
 function setFloor(value) {
   state.floor = value;
   state.settings.floor = value;
@@ -941,7 +905,7 @@ function applyPalette(id) {
 }
 
 function onClick(event) {
-  const node = event.target.closest('[data-tab],[data-size],[data-pick],[data-combo],[data-subtab],[data-theme],[data-toggle],[data-seg],[data-sync],[data-return]');
+  const node = event.target.closest('[data-tab],[data-size],[data-pick],[data-combo],[data-subtab],[data-theme],[data-toggle],[data-seg],[data-return]');
   if (!node) return;
 
   if (node.dataset.tab) {
@@ -992,15 +956,9 @@ function onClick(event) {
     const key = node.dataset.seg;
     const raw = node.dataset.value;
     if (key === 'floor') setFloor(Number(raw));
-    if (key === 'refresh') { state.settings.refresh = Number(raw); scheduleRefresh(); }
     if (key === 'density') state.settings.density = raw;
     if (key === 'numbers') state.fullNumbers = raw === 'true';
     draw();
-    return;
-  }
-
-  if (node.dataset.sync !== undefined) {
-    resync(false);
     return;
   }
 
@@ -1049,7 +1007,6 @@ async function boot() {
   state.settings.floor = state.floor;
   wire();
   draw();
-  scheduleRefresh();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

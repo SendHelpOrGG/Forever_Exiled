@@ -50,8 +50,8 @@ public partial class MainViewModel
         HasTopNotables = TopNotables.Count > 0;
 
         // ── the whole-gem ranking, under it ───────────────────────────────────────────────────────
-        // poe.ninja's passives card, cluster tab: what the gem's builds wear, counted by the site over
-        // every one of them rather than over the handful this app opens. The ranking above answers
+        // the passives card the design study borrows from poe.ninja, cluster tab: what the gem's builds
+        // wear, counted over every one of them rather than over the handful this app opens. The ranking above answers
         // "what do they roll on a medium jewel"; this one answers "what do they run", and the size
         // chips narrow it the same way — to the notables whose base can roll on that size — so the
         // two cards no longer disagree about which chip is on.
@@ -233,7 +233,7 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// The size a per-name row shows for a notable that arrived without one. poe.ninja's counts say
+    /// The size a per-name row shows for a notable that arrived without one. A per-notable count says
     /// how many builds run a notable, never which size the jewel was, so the row takes the first size
     /// its pools can roll on — the order the mod tables list them in, Largest first. It only decides
     /// the tint of the bar and the word in the tooltip; the figure is the same either way.

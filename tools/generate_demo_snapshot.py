@@ -3,7 +3,7 @@
 
 !!! THIS DATA IS SYNTHETIC !!!
 
-Nothing in the generated file was scraped from poe.ninja. Skill shares, DPS values,
+Nothing in the generated file was scraped. Skill shares, DPS values,
 class splits, account names and character names are all invented here so the UI can be
 opened, demoed and tested offline. Only the *shape* is realistic: the cluster notables
 come from real PoE cluster-jewel pools, and every sum / average / sampled-build count is
@@ -13,7 +13,8 @@ Do not quote numbers from this file as league statistics. The snapshot is delibe
 marked (league name "Allflame (demo)", snapshotVersion "demo-...", source "sample",
 synthetic true) so both the app and the preview label it as a demo everywhere it shows.
 
-Real data only arrives through Sync, which writes a normal cached snapshot.
+The app reads this file and nothing else; the data layer that replaces it arrives at the same
+seam (see docs/official-poe-api-research.md).
 
 Every jewel is rewritten against preview/assets/notable_weights.json so its base is a
 real cluster base and all of its notables roll from that base's pool - run
@@ -489,9 +490,9 @@ def make_watcher_eye(rng: random.Random, archetype: str) -> dict:
 
 
 def ladder_notables(characters, build_count):
-    """What poe.ninja's own notables card would print for this gem.
+    """What a source's own notables card would print for this gem.
 
-    The site counts a notable over every build of the skill; the demo cannot know those numbers, so
+    Such a count is over every build of the skill; the demo cannot know those numbers, so
     it projects the sample onto the league — the share a notable has in the twenty-odd builds drawn
     here is the share it is given over all of them. That keeps the figures honest in the one way a
     demo can be: they are shares of the same gem's builds, which is the bench the card names.
@@ -609,7 +610,6 @@ def main() -> None:
                 "clusterJewels": jewels,
                 "watcherEyes": eyes,
                 "watcherEyesRead": True,
-                "eyeWalkVersion": 8,
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
 
@@ -624,10 +624,10 @@ def main() -> None:
         "leagueName": LEAGUE_LABEL,
         "source": "sample",
         "synthetic": True,
-        "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, "
+        "syntheticNote": "Generated demo data, not scraped: skill shares, DPS, "
                          "class splits, character names and the per-gem notable counts are invented "
                          "to exercise the UI. The notable counts are the sample projected onto the "
-                         "league: the site's own numbers are counted over every build of a gem.",
+                         "ladder: the real counts are measured over every build of a gem.",
         "snapshotVersion": SNAPSHOT_VERSION,
         "snapshotName": "demo",
         "generatedAt": "2026-11-07T09:15:00+00:00",

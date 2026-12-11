@@ -146,7 +146,7 @@ def main() -> int:
     # them off SelectedSkill and three CS1061s came back from a build this sandbox cannot run
     if "var ladder = SelectedSkill?.Stat.LadderNotables ?? new List<LadderNotable>();" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem ranking does not read the ladder counts "
-             "poe.ninja publishes for the gem")
+             "the document carries for the gem")
     if 'BuildNotableRows(gemRows, ladderBuilds, "on this gem\'s ladder")' not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the ladder counts are not divided by the gem's own "
              "builds, so the figures would be shares of a bench they were not counted over")
@@ -156,15 +156,9 @@ def main() -> int:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem card does not print the bench its "
              "figures are of, or does not say when they are the live ladder's rather than the "
              "snapshot's")
-    # a snapshot written before the crawler read the census - or one synced in quick mode - has none,
-    # so the card must be able to fetch it for the gem on screen instead of asking for a whole re-sync
-    if "public async Task<bool> ReadSkillNotablesAsync(" not in (
-            CORE / "Analysis" / "SyncService.cs").read_text(encoding="utf-8"):
-        fail("Analysis/SyncService.cs: nothing can read one gem's census on demand, so an older "
-             "snapshot's whole-gem card stays on the sample until the league is synced again")
-    clusters = (APP / "ViewModels" / "MainViewModel.Clusters.cs").read_text(encoding="utf-8")
-    if "QueueLadderNotables(skill);" not in clusters:
-        fail("ViewModels/MainViewModel.Clusters.cs: picking a gem does not ask for its census")
+    # The crawler that used to fill a gem's census on demand is gone with the rest of the scraper, so
+    # what is left to check is that the card still reads the counts off the document rather than
+    # inventing them, and that nothing has grown a fetch back in its place.
     if "sampled build" not in meta or "sampled build" not in preview:
         fail("the sampled fallback no longer says \"sampled\", so its bench of 17 reads as a wrong "
              "answer beside the ladder's 1,437")
@@ -183,13 +177,12 @@ def main() -> int:
     if "public List<LadderNotable> LadderNotables" not in skill_stat or "public int LadderBuilds" not in skill_stat:
         fail("Models/SkillStat.cs: the skill no longer carries the ladder counts, so the whole-gem "
              "ranking has nowhere to read them from")
-    if not (CORE / "Net" / "LadderNotables.cs").exists():
-        fail("Net/LadderNotables.cs: nothing reads the passives bucket out of a search response")
-    # the counts now come from the builds page's own passives rail, so the hand-off to the skill is
-    # the page read's rows rather than a search response's bucket
-    if "LadderNotables = notables" not in (
-            CORE / "Analysis" / "SyncService.cs").read_text(encoding="utf-8"):
-        fail("Analysis/SyncService.cs: the crawler reads the passives rail but never hands it to the skill")
+    # and the reader that used to hand those counts to the skill is gone: no network code may come
+    # back through this door without the gate noticing
+    if (CORE / "Net").exists():
+        fail("Core/Net: a network layer is back — the app reads the bundled document and nothing else")
+    if "LadderNotables = notables" in analyzer or "LadderNotables = notables" in clusters:
+        fail("nothing may assign LadderNotables from a response: the counts arrive in the document")
     if "public SkillStat Stat { get; }" not in items:
         fail("ViewModels/DisplayItems.cs: SkillCardItem no longer exposes its SkillStat, so "
              "SelectedSkill?.Stat.LadderNotables has nothing to read")

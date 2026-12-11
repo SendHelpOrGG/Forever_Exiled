@@ -201,7 +201,6 @@ body {
 .m-atrium .a-pick.on { box-shadow: 0 0 0 1px var(--accent), 0 14px 30px -22px var(--glow); }
 
 /* a busy button says so */
-.m-atrium .a-sync[disabled] { opacity: .6; cursor: default; }
 
 /* narrow windows: the inspector moves under the list instead of squeezing it */
 @media (max-width: 1080px) {

@@ -110,42 +110,6 @@
         <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
     </Style>
 
-    <!-- the one filled control in the frame -->
-    <!-- SYNC is the one filled control in the frame, and it is a Border rather than a Button on
-         purpose: a Windows Button brings its own chrome — a border, a grey hover wash, a pressed
-         tint, a focus rectangle and a minimum size — that no amount of setter-fighting removes, and
-         the study's pill has none of it. A Border takes the gradient, the pill radius, the accent
-         ink and the glow exactly, and a tap gesture gives back the click. -->
-    <Style x:Key="ASyncPill" TargetType="Border">
-        <Setter Property="Padding" Value="18,9" />
-        <Setter Property="MinimumHeightRequest" Value="34" />
-        <!-- a transparent 1px edge, so the hover can turn the study's 0 0 0 1px ring on without
-             the pill growing by a pixel when it arrives -->
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Stroke" Value="{DynamicResource ClearBrush}" />
-        <Setter Property="Background" Value="{DynamicResource PrimaryGradient}" />
-        <Setter Property="StrokeShape">
-            <Setter.Value>
-                <RoundRectangle CornerRadius="999" />
-            </Setter.Value>
-        </Setter>
-        <Style.Triggers>
-            <!-- busy: the study has no disabled rule, so the pill simply steps back rather than
-                 turning into a grey system button -->
-            <DataTrigger TargetType="Border" Binding="{Binding IsNotBusy}" Value="False">
-                <Setter Property="Opacity" Value="0.45" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-
-    <Style x:Key="ASyncLabel" TargetType="Label" BasedOn="{StaticResource AText}">
-        <Setter Property="FontFamily" Value="InterSemiBold" />
-        <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-        <Setter Property="HorizontalTextAlignment" Value="Center" />
-        <Setter Property="VerticalTextAlignment" Value="Center" />
-    </Style>
-
     <!-- ============================ size chips ================================= -->
 
     <Style x:Key="ASizeChip" TargetType="Border">

@@ -4,7 +4,7 @@
  "leagueName": "Allflame (demo)",
  "source": "sample",
  "synthetic": true,
- "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, class splits, character names and the per-gem notable counts are invented to exercise the UI. The notable counts are the sample projected onto the league: the site's own numbers are counted over every build of a gem.",
+ "syntheticNote": "Generated demo data, not scraped: skill shares, DPS, class splits, character names and the per-gem notable counts are invented to exercise the UI. The notable counts are the sample projected onto the ladder: the real counts are measured over every build of a gem.",
  "snapshotVersion": "demo-2026-11-07",
  "snapshotName": "demo",
  "generatedAt": "2026-11-07T09:15:00+00:00",
@@ -5533,7 +5533,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5626,7 +5625,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5680,7 +5678,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5773,7 +5770,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5845,7 +5841,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5894,7 +5889,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -5966,7 +5960,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6078,7 +6071,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6177,7 +6169,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6231,7 +6222,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6302,7 +6292,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6436,7 +6425,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6548,7 +6536,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6629,7 +6616,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6699,7 +6685,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6770,7 +6755,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6904,7 +6888,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -6958,7 +6941,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7011,7 +6993,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7103,7 +7084,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7138,7 +7118,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7192,7 +7171,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7242,7 +7220,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7335,7 +7312,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7407,7 +7383,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7478,7 +7453,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7595,7 +7569,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7706,7 +7679,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7760,7 +7732,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7853,7 +7824,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7907,7 +7877,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -7981,7 +7950,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8070,7 +8038,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8143,7 +8110,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8321,7 +8287,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8432,7 +8397,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8487,7 +8451,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8541,7 +8504,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8602,7 +8564,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8637,7 +8598,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8706,7 +8666,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8760,7 +8719,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8813,7 +8771,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8944,7 +8901,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -8979,7 +8935,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9031,7 +8986,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9123,7 +9077,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9191,7 +9144,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9338,7 +9290,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9450,7 +9401,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9541,7 +9491,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9591,7 +9540,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9645,7 +9593,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9718,7 +9665,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9809,7 +9755,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -9921,7 +9866,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10037,7 +9981,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10112,7 +10055,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10203,7 +10145,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10275,7 +10216,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10348,7 +10288,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10420,7 +10359,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10474,7 +10412,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10509,7 +10446,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10562,7 +10498,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10634,7 +10569,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10688,7 +10622,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10777,7 +10710,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10849,7 +10781,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -10960,7 +10891,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11032,7 +10962,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11185,7 +11114,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11235,7 +11163,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11289,7 +11216,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11357,7 +11283,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11393,7 +11318,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11505,7 +11429,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11578,7 +11501,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11708,7 +11630,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11762,7 +11683,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -11896,7 +11816,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12007,7 +11926,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12137,7 +12055,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12206,7 +12123,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12242,7 +12158,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12331,7 +12246,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12399,7 +12313,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12488,7 +12401,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12599,7 +12511,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12670,7 +12581,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12724,7 +12634,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12840,7 +12749,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12894,7 +12802,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -12966,7 +12873,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13016,7 +12922,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13070,7 +12975,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13124,7 +13028,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13196,7 +13099,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13269,7 +13171,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13305,7 +13206,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13340,7 +13240,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13439,7 +13338,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13534,7 +13432,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13588,7 +13485,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13679,7 +13575,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13813,7 +13708,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -13943,7 +13837,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14034,7 +13927,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14088,7 +13980,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14199,7 +14090,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14267,7 +14157,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14321,7 +14210,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14353,7 +14241,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14464,7 +14351,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14601,7 +14487,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14672,7 +14557,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14763,7 +14647,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14879,7 +14762,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -14933,7 +14815,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15005,7 +14886,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15077,7 +14957,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15149,7 +15028,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15222,7 +15100,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15333,7 +15210,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15414,7 +15290,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15525,7 +15400,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15618,7 +15492,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15690,7 +15563,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15744,7 +15616,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15825,7 +15696,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15924,7 +15794,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -15978,7 +15847,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16069,7 +15937,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16160,7 +16027,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16249,7 +16115,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16285,7 +16150,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16321,7 +16185,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16371,7 +16234,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16425,7 +16287,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16536,7 +16397,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16635,7 +16495,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16712,7 +16571,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16805,7 +16663,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16876,7 +16733,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -16929,7 +16785,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17028,7 +16883,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17100,7 +16954,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17217,7 +17070,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17289,7 +17141,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17343,7 +17194,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17415,7 +17265,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17487,7 +17336,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17604,7 +17452,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17677,7 +17524,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17731,7 +17577,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17820,7 +17665,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17892,7 +17736,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -17965,7 +17808,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18037,7 +17879,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18167,7 +18008,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18221,7 +18061,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18295,7 +18134,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18386,7 +18224,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18440,7 +18277,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18476,7 +18312,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18511,7 +18346,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18547,7 +18381,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18619,7 +18452,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18673,7 +18505,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18801,7 +18632,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18855,7 +18685,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -18928,7 +18757,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19040,7 +18868,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19112,7 +18939,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19166,7 +18992,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19238,7 +19063,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19291,7 +19115,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19345,7 +19168,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19380,7 +19202,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19492,7 +19313,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19563,7 +19383,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19617,7 +19436,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19706,7 +19524,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19779,7 +19596,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19868,7 +19684,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -19940,7 +19755,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20072,7 +19886,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20165,7 +19978,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20258,7 +20070,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20294,7 +20105,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20348,7 +20158,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20478,7 +20287,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20575,7 +20383,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20611,7 +20418,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20748,7 +20554,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20876,7 +20681,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20947,7 +20751,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -20983,7 +20786,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21113,7 +20915,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21230,7 +21031,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21283,7 +21083,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21372,7 +21171,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21463,7 +21261,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21619,7 +21416,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21756,7 +21552,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21810,7 +21605,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21882,7 +21676,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21936,7 +21729,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -21989,7 +21781,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22078,7 +21869,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22167,7 +21957,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22221,7 +22010,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22294,7 +22082,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22383,7 +22170,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22437,7 +22223,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22526,7 +22311,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22598,7 +22382,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22715,7 +22498,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22787,7 +22569,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22898,7 +22679,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -22951,7 +22731,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23040,7 +22819,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23111,7 +22889,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23204,7 +22981,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23340,7 +23116,6 @@
     }
    ],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23429,7 +23204,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23483,7 +23257,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23537,7 +23310,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23591,7 +23363,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23645,7 +23416,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23716,7 +23486,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23770,7 +23539,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23806,7 +23574,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   },
   {
@@ -23859,7 +23626,6 @@
    ],
    "watcherEyes": [],
    "watcherEyesRead": true,
-   "eyeWalkVersion": 8,
    "fetchedAt": "2026-11-07T09:15:00+00:00"
   }
  ]

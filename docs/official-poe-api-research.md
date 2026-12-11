@@ -293,8 +293,10 @@ problem. What remains *allowed* on poe.ninja is its **economy** endpoints only
 (`/poe1/api/economy/leagues`, `/exchange/current/overview`, `/stash/current/item/overview` —
 which includes `type=UniqueJewel`, i.e. Watcher's Eye pricing).
 
-`docs/poe-ninja-api.md` in this repo documents the internal endpoints the app calls (protobuf search +
-`/poe1/api/builds/...`). **All of it is now off-limits and has to go.**
+The internal endpoints the app used to call (a protobuf builds search, the per-snapshot version hash,
+`/poe1/api/builds/...`) were deleted from this repository along with the crawler that spoke them: the
+app now reads one bundled document and has no network layer at all. What they looked like is not
+recorded here on purpose — there is nothing left to wire them back into.
 
 ### 4.1 So how *does* poe.ninja get its build data? (the question worth answering)
 
@@ -413,9 +415,10 @@ those ever stop answering.
   more per account, shared across its characters. 20 builds × 18 gems = 360 characters ≈ **720 calls
   ≈ 12 minutes** at one request per second, cacheable by character + league + day. Same order as the
   crawl the app already does, but JSON instead of HTML, so it is far cheaper per byte.
-- **What it fixes in the codebase:** `WatcherEyeParser`'s tooltip regexes get `explicitMods[]` instead
-  of HTML; `passives.jewel_data.subgraph` gives cluster jewels structurally, replacing the heuristic;
-  `CharacterPageScraper` and the WebView2 page reader can go.
+- **What it replaced in the codebase:** the tooltip parser, the character-page scraper and the hidden
+  WebView2 that drove them are already deleted — the app has no network layer at all and reads one
+  bundled document. What comes back is an `Item` deserialiser over `explicitMods[]` and
+  `passives.jewel_data.subgraph`, which is structural where the old path was heuristic.
 - **Risk:** undocumented and explicitly reserved by ToS 7i — *"Requests for access to any other internal
   website APIs … will be denied."* No OAuth token makes this official. It is the same act as scraping,
   with better plumbing, and it is what GGG's own docs call out. If we choose it, we choose it knowing
@@ -485,15 +488,22 @@ it fits a desktop app that already runs its crawl in the background.
 
 ## 8. What changes in the codebase, when we start
 
-| Now | After |
+| Deleted with the old pipeline | What the new one needs |
 | --- | --- |
-| `Services/BrowserPageReader.cs` (WebView2, JS, tooltips, `minRows`, rails) | `Net/OfficialApiClient.cs` (`HttpClient`, UA, header-driven pacing) + `Net/HtmlPageReader.cs` only if C is chosen |
-| `Net/BuildsPageScraper.cs`, `NotablesPageScraper.cs` | `LadderClient` over `/ladders/{league}` — most of the parser is deleted, not ported |
-| `Net/CharacterPageScraper.cs` (tooltip walk, `EyeWalkVersion`, `MinimumMods`) | `Item` deserialiser: `explicitMods` → `WatcherMod{Text, Pattern, Aura, IsResource}` — `WatcherEyeParser`'s regexes survive almost intact, they just eat clean text instead of tooltip HTML |
-| `Analysis/SyncService.SampleWatchersEyesAsync` (per-gem census, 20 a gem) | one pass over a pool: read N characters, classify by their gems, counts fall out per gem (no per-gem page exists to ask) |
-| `AppSettings{ SampleDepth, MinPopularityPercent }` | keep the depth (`SampleDepth` = how many characters to read), drop the popularity floor's page semantics |
-| `SnapshotDocument{ Skills[], Characters[] }` | unchanged in shape; `Skills` gains a "sampled" count instead of a league count |
-| `docs/poe-ninja-api.md` | archived as history; the file stops describing anything the app does |
+| `Core/Net/*` — poe.ninja client, protobuf reader, dictionary decoder, the two page scrapers, the search-response parser | `Net/OfficialApiClient.cs` over `HttpClient` (OAuth token, `User-Agent`, header-driven pacing) |
+| `Analysis/SyncService.cs` — two-phase sync, resumable sampling, per-gem census | `LadderClient` over `/ladders/{league}` (200 a call, 15,000 cap) plus a character reader |
+| `Analysis/WatcherEyeParser.cs` — tooltip text → modifiers | `Item.explicitMods[]` → the same modifier rules, over clean strings |
+| `Analysis/ClusterJewelParser.cs` — item text → size, notables, grants | `passives.jewel_data.subgraph.groups/nodes` and `expansionJewel.size` |
+| `App/Services/BrowserPageReader.cs` + the frame's hidden `WebView2` | nothing: a `HttpClient` and a cache |
+| `Analysis/SnapshotStore.cs` — the league snapshot cache | `Analysis/AppStore.cs` (settings, log, diagnostics) plus a cache of documents |
+| the **Sync** button, its busy veil, the league picker, the pacing/grading settings | an automated refresh; the bar carries the build stamp instead |
+
+| Still here, unchanged | Why |
+| --- | --- |
+| `Analysis/MetaAnalyzer.cs`, `ClassShares`, `NotableNames`, `JewelText` | pure aggregation and text repair, fed by the document |
+| `Models/*` | the document's shape is the contract; `Item` maps onto it |
+| `Analysis/SampleData.cs`, `Resources/demo-snapshot.json` | the demo the UI is laid out against, and the seam the new source plugs into |
+| every screen, the palettes, the share captions | data-shaped, not source-shaped |
 
 The parts that survive untouched are the interesting ones: `MetaAnalyzer`, `WatcherEye`'s
 implicit/roll rule, the whole UI, and the app's honesty rules. **The data layer is a replaceable

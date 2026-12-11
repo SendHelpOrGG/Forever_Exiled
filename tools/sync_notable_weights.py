@@ -283,8 +283,8 @@ def main() -> int:
 
     /// <summary>
     /// The cluster sizes whose bases can roll this notable: the union of the sizes of the pools it
-    /// belongs to. A name on its own never says which size the jewel was — poe.ninja counts a notable
-    /// over every build of a gem without saying either — so a ranking that has to answer the size
+    /// belongs to. A name on its own never says which size the jewel was — a per-notable count over a
+    /// gem's builds does not say either — so a ranking that has to answer the size
     /// chips asks the pools. The sizes field the JSON carries per notable is not this: it lists all
     /// three for every notable, which is the base table's shape, not the pools'.
     /// </summary>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
     The frame, from the study on 8081: full-bleed plate art behind everything, a 64px bar of tab
-    pills and one filled SYNC, the screen, and a 30px footer of counts.
+    pills, the screen, and a 30px footer of counts.
 
     The plate is the study's stack, in its order: the graded painting, the palette's accent washed
     into it, the notable and modifier hues giving it a temperature, the halo the shade throws into
@@ -22,19 +22,6 @@
 
     <Grid RowDefinitions="64,*,30">
 
-        <!--
-            The browser the page reads happen in: poe.ninja serves a rendered tab and 403s a script, so
-            the builds page is loaded by an engine and the document taken from it.
-
-            It is the first child - behind the plate, behind every control - because a WebView on top of
-            a window swallows the taps meant for what is underneath, and a Sync button that never fires
-            is exactly what that looks like. It has a real viewport rather than a pixel, because a site
-            laid out for a reader collapses its side rails at one, and one of those rails is the only
-            place the ranking is written down.
-        -->
-        <WebView x:Name="PageReaderView" Grid.Row="0" Grid.RowSpan="3" ZIndex="0"
-                 Opacity="0"
-                 HorizontalOptions="Fill" VerticalOptions="Fill" />
         <!-- ============================== the plate ============================== -->
         <Grid Grid.Row="0" Grid.RowSpan="3" InputTransparent="True">
             <!-- One painting per destination, all six loaded once and never re-pointed, exactly as
@@ -145,20 +132,6 @@
                        FontSize="9" CharacterSpacing="0.08"
                        TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
 
-                <Border Style="{StaticResource ASyncPill}" IsEnabled="{Binding IsNotBusy}">
-                    <Border.Behaviors>
-                        <!-- the study's pill glows on its own accent before the pointer arrives, and
-                             takes a one-pixel accent-soft ring plus a deeper glow under it -->
-                        <behaviors:HoverBehavior RestingGlowKey="Glow" RestingGlowRadius="26" RestingGlowOffsetY="10"
-                                                 RestingGlowOpacity="0.9"
-                                                 GlowKey="Glow" GlowRadius="32" GlowOffsetY="14" GlowOpacity="0.92"
-                                                 StrokeKey="AccentSoft" RestingStrokeKey="Clear" />
-                    </Border.Behaviors>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding RefreshCommand}" />
-                    </Border.GestureRecognizers>
-                    <Label Text="Sync ladder" Style="{StaticResource ASyncLabel}" />
-                </Border>
             </HorizontalStackLayout>
 
             <BoxView HeightRequest="1" Color="{DynamicResource Border}" VerticalOptions="End" Grid.ColumnSpan="3" />
@@ -185,47 +158,6 @@
                 <Label Text="{Binding PlannedTitle}" Style="{StaticResource AEmptyTitle}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding PlannedSubtitle}" Style="{StaticResource AEmptySub}" />
             </VerticalStackLayout>
-        </Grid>
-
-        <!-- ============================== busy veil ============================== -->
-        <Grid Grid.Row="1" IsVisible="{Binding IsBusy}" BackgroundColor="{DynamicResource Scrim}">
-            <Border Style="{StaticResource APanel}"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    WidthRequest="420"
-                    Padding="20">
-                <VerticalStackLayout Spacing="12">
-                    <HorizontalStackLayout Spacing="10">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}"
-                                           Color="{DynamicResource Accent}"
-                                           WidthRequest="18" HeightRequest="18"
-                                           VerticalOptions="Center" />
-                        <Label Text="{Binding BusyTitle}" Style="{StaticResource ASetTitle}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-
-                    <Label Text="{Binding BusyMessage}" Style="{StaticResource ASub}" FontSize="12.5" />
-                    <Label Text="{Binding BusyDetail}" Style="{StaticResource AGear}" IsVisible="{Binding BusyDetail, Converter={StaticResource HasText}}" />
-
-                    <Grid HeightRequest="4">
-                        <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0" StrokeShape="RoundRectangle 2" />
-                        <Border BackgroundColor="{DynamicResource Accent}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 2"
-                                HorizontalOptions="Start"
-                                WidthRequest="{Binding BusyPercent, Converter={StaticResource PercentWidth}, ConverterParameter=380}" />
-                    </Grid>
-
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="{Binding BusyPercentText}" Style="{StaticResource AGear}" VerticalOptions="Center" />
-                        <Button Grid.Column="1"
-                                Text="CANCEL"
-                                Style="{StaticResource GhostButton}"
-                                FontSize="11"
-                                Padding="12,4"
-                                Command="{Binding CancelBusyCommand}" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
         </Grid>
 
         <!-- ================================ footer =============================== -->

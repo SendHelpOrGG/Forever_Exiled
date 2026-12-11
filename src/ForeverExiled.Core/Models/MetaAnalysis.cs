@@ -1,8 +1,8 @@
 namespace ForeverExiled.Core.Models;
 
 /// <summary>
-/// A character pulled from poe.ninja's per-character endpoint, reduced to what the
-/// cluster analysis needs. Cached on disk keyed by snapshot version + account + name.
+/// One character as the document carries it, reduced to what the cluster analysis needs.
+/// Identified by snapshot version + account + name.
 /// </summary>
 public sealed class CharacterSnapshot
 {
@@ -19,7 +19,7 @@ public sealed class CharacterSnapshot
 
     public int Level { get; set; }
 
-    /// <summary>DPS reported by the ladder row (poe.ninja's weighted meta DPS).</summary>
+    /// <summary>DPS the document reports for this build (the source's weighted meta DPS).</summary>
     public double Dps { get; set; }
 
     public long Life { get; set; }
@@ -30,39 +30,22 @@ public sealed class CharacterSnapshot
 
     public List<ClusterJewel> ClusterJewels { get; set; } = new();
 
-    /// <summary>
-    /// The Watcher's Eyes this build wears, read from the same page visit as the cluster jewels above.
-    /// </summary>
+    /// <summary>The Watcher's Eyes this build wears, beside the cluster jewels above.</summary>
     public List<WatcherEye> WatcherEyes { get; set; } = new();
 
     /// <summary>
-    /// True once this character's item tooltips were harvested. It is stored rather than derived
-    /// because a build wearing no eye and a build whose page was never read both leave an empty list,
-    /// and only the first of those belongs in a denominator - the other is a page to reopen.
+    /// True once this character's jewels were actually read. It is stored rather than derived because a
+    /// build wearing no eye and a build whose items were never read both leave an empty list, and only
+    /// the first of those belongs in a denominator - the other is a character to read.
     /// </summary>
     public bool WatcherEyesRead { get; set; }
 
     /// <summary>
-    /// True when the page carried the character's equipped items as data, so this snapshot's answer to
-    /// "which Watcher's Eye does it wear" is the page's own and not a tooltip's. Such a page needs no
-    /// hover walk at all: the items, the clusters and the eye are all in the same payload.
-    /// </summary>
-    public bool ItemsFromPayload { get; set; }
-
-    /// <summary>
-    /// The gems whose ladder page this character was sampled off. A build can be in the top twenty of
-    /// several gems, and it is one character: the eye census counts it for every gem it was found
-    /// under, which is what a per-gem coverage row has to say. Empty on snapshots written before the
-    /// census recorded it, where <see cref="MainSkill"/> answers for one gem only.
+    /// The gems whose builds this character belongs to. A build can be in the top twenty of several
+    /// gems, and it is one character: the eye census counts it for every gem it was found under, which
+    /// is what a per-gem coverage row has to say.
     /// </summary>
     public List<string> SampledFor { get; set; } = new();
-
-    /// <summary>
-    /// Which version of the item walk produced the eyes above (see CharacterPageScraper.EyeWalkVersion).
-    /// A character read by an older walk - one whose selector missed the eye's tile - is re-opened
-    /// rather than trusted, because "no eye" and "never looked" are the same empty list.
-    /// </summary>
-    public int EyeWalkVersion { get; set; }
 
     public bool HasWatcherEye => WatcherEyes.Count > 0;
 
@@ -72,9 +55,9 @@ public sealed class CharacterSnapshot
 }
 
 /// <summary>
-/// Everything the app knows about a league at one point in time. This is both the
-/// on-disk cache format and the format of the bundled offline sample, so the UI runs
-/// through exactly one code path whether the data is live or sampled.
+/// Everything the app knows about a league at one point in time. It is the format of the bundled
+/// sample today, and it is the shape the next data source will produce, so the UI keeps running
+/// through exactly one code path.
 /// </summary>
 public sealed class SnapshotDocument
 {
@@ -92,7 +75,7 @@ public sealed class SnapshotDocument
 
     public string SnapshotVersion { get; set; } = string.Empty;
 
-    /// <summary>poe.ninja's <c>overview</c> parameter for this snapshot.</summary>
+    /// <summary>The source's own name for this document, kept for the header.</summary>
     public string SnapshotName { get; set; } = string.Empty;
 
     public DateTimeOffset GeneratedAt { get; set; } = DateTimeOffset.UtcNow;

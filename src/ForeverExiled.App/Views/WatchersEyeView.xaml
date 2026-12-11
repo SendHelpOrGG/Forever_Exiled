@@ -4,13 +4,10 @@
 
     Two panes under one header, because the census answers two questions and they want different
     shapes. CENSUS is the one this screen shipped with: the jewel's modifier sets as cards, with the
-    inspector beside them - what the crawl did, the modifiers one row each, per-gem coverage. BY GEM
-    is the same sample read the other way round: a rail of the gems the census walked, and every
-    character it opened for the picked one, each row carrying the eye that character wears on hover.
-    Neither pane is a new crawl; both are the snapshot the button in the inspector fills.
-
-    The button lives in the inspector rather than in the bar: it is a second crawl over pages SYNC
-    already opened, so it is a thing the reader chooses, not a thing a sync does behind them.
+    inspector beside them - the read the document records, the modifiers one row each, per-gem
+    coverage. BY GEM is the same sample read the other way round: a rail of every gem in the
+    document, and every character behind the picked one, each row carrying the eye that character
+    wears on hover. Neither pane fetches anything; both are views of the one document.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -322,9 +319,7 @@
                             TextColor="{DynamicResource Warning}" LineBreakMode="WordWrap"
                             IsVisible="{Binding HasEyesRunNote}" />
 
-                        <Button Text="READ EYES" Style="{StaticResource ABtnPrimary}"
-                            Command="{Binding ReadEyesCommand}" IsEnabled="{Binding CanReadEyes}"
-                            HorizontalOptions="Start" Margin="0,3,0,0" />
+
 
                         <Label Text="{Binding EyesResourceNote}" Style="{StaticResource AGear}"
                             TextColor="{DynamicResource TextFaint}"

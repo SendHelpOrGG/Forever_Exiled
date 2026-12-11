@@ -196,7 +196,7 @@ public sealed class NotableStat
 }
 
 /// <summary>
-/// One notable over a skill's whole ladder, as poe.ninja counts it: the builds of that gem that run
+/// One notable over a skill's whole ladder, as the document counts it: the builds of that gem that run
 /// it, out of every build of the gem. It carries no size because the site's own card does not have
 /// one — the jewel a notable was rolled on is not part of the aggregate, so the size comes from the
 /// mod tables when a surface has to answer the size chips.

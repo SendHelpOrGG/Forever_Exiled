@@ -264,7 +264,7 @@ def blank_noise(text: str) -> str:
 
     A name in a `<see cref>` is documentation, not a reference, and Core's doc comments name types in
     the app's namespaces all the time precisely because it cannot use them. But a hole in an
-    interpolated string is **code**: `$"eye: {WatcherEyeParser.Describe(eye)}"` is a call, and blanking
+    interpolated string is **code**: `$"eye: {Row.Describe(eye)}"` is a call, and blanking
     it would hide exactly the kind of reference this pass exists to find. Blanks rather than
     deletions, so every offset in the result is the offset in the file.
     """
@@ -370,7 +370,7 @@ def missing_namespaces(sources: dict[str, str]) -> list[str]:
     CS0246/CS0103, and the cheapest possible mistake to make: `ForeverExiled.Core.Analysis` and
     `ForeverExiled.Core.Net` are two namespaces in one assembly, so a `using` that is missing for a
     type in the next folder looks exactly like a type that does not exist. That is how
-    `WatcherEyeParser.Describe(eye)` reached a real build with no `using ForeverExiled.Core.Analysis;`
+    `Row.Describe(eye)` reached a real build with no `using ForeverExiled.Core.Analysis;`
     on the file, in a line of logging added at the end of a change.
     """
     # every type the tree declares, with the namespace that holds it - only unambiguous names qualify,
@@ -692,17 +692,10 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     # we counted, not the skill's league-wide build count. The latter is what the app shipped, and
     # it read "Slayer · 5%" for a class the site puts at 34%: the ladder hands back a page of builds,
     # so every share was divided by a population roughly seven times larger than the sample.
-    sync = "src/ForeverExiled.Core/Analysis/SyncService.cs"
+    # The crawler that used to build a skill's classes is gone, so the guard is now aimed at the
+    # thing that must not come back: a share divided by the skill's league-wide build count instead
+    # of the rows the app holds.
     shares = "src/ForeverExiled.Core/Analysis/ClassShares.cs"
-    if sync in sources:
-        body = sources[sync]
-        if "BuildClassShares(" in body:
-            problems.append(f"{sync}: BuildClassShares is back — class shares divided by the skill's "
-                            f"league-wide build count read 5% where the site reads 34%; use "
-                            f"ClassShares.From(rows)")
-        if "Classes = ClassShares.From(" not in body:
-            problems.append(f"{sync}: the skill's classes are not built by ClassShares.From, so the "
-                            f"chips under the title can disagree with the site's class split")
     if shares in sources:
         body = sources[shares]
         if "classed.Count" not in body:
@@ -713,15 +706,15 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                             f"diluted shares it was saved with")
 
     # a notable arrives in the item text as `[id|Name]`, `[id]` or `[id]Name`, and only the name may
-    # reach a screen. The last form is what poe.ninja started sending, and every combination title
-    # read "[affliction_notable_ancestral_echo]Ancestral Echo" until the parser learned it — so the
+    # reach a screen. The last form is what a source began sending, and every combination title
+    # read "[affliction_notable_ancestral_echo]Ancestral Echo" until the reader learned it — so the
     # inline shape, not just the wholly-bracketed one, has to stay handled.
-    parser = "src/ForeverExiled.Core/Analysis/ClusterJewelParser.cs"
+    parser = "src/ForeverExiled.Core/Analysis/JewelText.cs"
     names = "src/ForeverExiled.Core/Analysis/NotableNames.cs"
-    store = "src/ForeverExiled.Core/Analysis/SnapshotStore.cs"
+    store = "src/ForeverExiled.Core/Analysis/SampleData.cs"
     if parser in sources:
         body = sources[parser]
-        if "BracketTokenRegex.Replace(" not in body:
+        if "BracketTokenRegex().Replace(" not in body:
             problems.append(f"{parser}: ReadableName only understands a notable that is entirely "
                             f"bracketed, so `[id]Name` keeps its id and a combination title reads "
                             f"\"[affliction_notable_ancestral_echo]Ancestral Echo\"")
@@ -732,7 +725,7 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
         problems.append(f"{names}: missing — nothing repairs the marked-up names already stored in a "
                         f"snapshot, and the screens read those")
     if store in sources and "NotableNames.Repair(" not in sources[store]:
-        problems.append(f"{store}: a cached snapshot is no longer repaired, so a league saved with "
+        problems.append(f"{store}: the bundled document is no longer repaired, so a sample saved with "
                         f"marked-up notables keeps showing \"[affliction_notable_...]\" titles")
 
     problems.extend(missing_namespaces(sources))

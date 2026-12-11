@@ -1,6 +1,5 @@
 using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
 using Xunit;
 
 namespace ForeverExiled.Core.Tests;
@@ -276,7 +275,6 @@ public class MetaAnalyzerTests
         var snapshot = Snapshot();
         var a = snapshot.Characters.First(character => character.Name == "a");
         a.WatcherEyesRead = true;
-        a.EyeWalkVersion = CharacterPageScraper.EyeWalkVersion;
         a.WatcherEyes.Add(new WatcherEye());
 
         var eyes = new MetaAnalyzer().Analyze(snapshot).WatchersEyes;

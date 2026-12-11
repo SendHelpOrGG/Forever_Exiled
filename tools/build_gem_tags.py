@@ -3,7 +3,7 @@
 
 A gem's tags are part of the gem - "Winter Orb" is Cold, Spell, Channelling, AoE, Duration,
 Projectile, Orb - and they are what the study draws beside the damage type on the title row. They
-are not in poe.ninja's stats feed, so they are carried here as data rather than guessed from the
+are not in any feed the app reads, so they are carried here as data rather than guessed from the
 name: a keyword heuristic would call Winter Orb a spell with an area and miss Channelling, Duration,
 Projectile and Orb, and a tag that is merely plausible is worse than none.
 

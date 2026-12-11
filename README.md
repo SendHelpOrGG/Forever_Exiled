@@ -3,17 +3,17 @@
 A desktop **.NET 10 MAUI (Windows / WinUI 3) MVVM app** that answers one Path of Exile 1
 question properly: **which cluster jewel combinations do the best builds actually use?**
 
-It reads poe.ninja's PoE 1 build ladder, keeps every **main skill above 1% popularity**,
-grades those skills **by DPS**, and then pulls the equipped cluster jewels of their
-top-DPS characters to rank the combinations per skill and across the whole league.
+It ranks the **cluster jewel combinations** the best builds run: every main skill above a 1%
+popularity floor, its top builds by DPS, and the jewels those builds are wearing — per skill and
+across the whole sample.
 
 ```
 Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 builds   73.8M avg DPS
 ```
 
-> Those figures come from the **bundled demo snapshot**, which is synthetic — see
-> [Demo data is not league data](#demo-data-is-not-league-data). Real numbers only exist
-> after a Sync.
+> Those figures come from the **bundled sample document**, which is synthetic. The app has no
+> network layer at all: see [Demo data is not league data](#demo-data-is-not-league-data) and
+> [How the data works](#how-the-data-works).
 
 ---
 
@@ -39,14 +39,10 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   roll, weighted average DPS and the highest-DPS build using it.
 
 **Settings**
-- A page of its own in the study's shape: General and Themes as underline tabs, then three cards
-  side by side — the ladder (league, snapshot, request pacing, source), sampling (builds per skill,
-  popularity floor, grading, unique cluster jewels), and this device (palette, cache, data folder,
-  CSV export). Every control writes through as you touch it; Save keeps the page, Cancel puts the
-  settings back as they were when it opened.
-
-Everything is **cached locally and resumable**: characters already fetched are never
-fetched twice, so re-running an analysis gets faster and pressing Cancel never loses work.
+- A page of its own in the study's shape: General and Themes as underline tabs, then two cards side
+  by side — sampling (builds per skill, popularity floor, unique cluster jewels) and this device
+  (palette, cache, data folder, CSV export). Every control writes through as you touch it; Save keeps
+  the page, Cancel puts the settings back as they were when it opened.
 
 ---
 
@@ -67,41 +63,16 @@ dotnet run   --project src/ForeverExiled.App  # unpackaged, no MSIX certificate 
 dotnet test  tests/ForeverExiled.Core.Tests   # parser + analyzer test suite
 ```
 
-The app ships with a **bundled demo snapshot** so the entire UI is explorable before the
-first network call. It is generated, not scraped: the header shows `SYNTHETIC SAMPLE`,
-the league reads `Allflame (demo)`, and the snapshot version reads `demo — not the live
-ladder`. Press **SYNC** to replace it with the real ladder for the selected league.
+The app reads a **bundled sample document** and nothing else. Every table, count and share on
+screen is drawn from it: the header says `SAMPLE DATA`, the snapshot row reads `sample document`,
+and the status bar says so on arrival. There is no network call anywhere in the app — the data
+layer that will replace the sample is described in
+[`docs/official-poe-api-research.md`](docs/official-poe-api-research.md), and it plugs in at one
+seam (see [How the data works](#how-the-data-works)).
 
 The header shows which build is running — `v1.0.0 · pipeline 9 · built 2026-11-08 17:32`. The
-pipeline revision is bumped whenever sync behaviour changes, so "is this build new enough to have
+pipeline revision is bumped whenever the data layer changes, so "is this build new enough to have
 the fix" is a question the screen answers.
-
-**SYNC is the whole pipeline**: it grades the ladder, then reads the top builds of every
-tracked skill so the cluster lab has characters to work with. One button, two phases, with the
-phase named on the busy panel. The lab's **ANALYZE** / **SAMPLE ALL** buttons remain for
-re-reading a single skill or everything on demand — already-sampled characters are skipped, so
-they cost only what is new.
-
-A skill the ladder could not grade (a failed request, or a pause from poe.ninja) is not left as
-a silent dash: the rail labels it `not graded`, the status banner names how many skills are
-affected and why, and the next sync retries them.
-
-### Getting real data without the UI
-
-The ladder is on poe.ninja, not inside this app. Anything that produces a snapshot JSON can
-feed both the desktop app and the browser preview, so there is also a headless capture tool
-that uses the same `SyncService` (plain .NET 10 console — no MAUI, no Windows):
-
-```bash
-dotnet run --project tools/ForeverExiled.Capture -- --preview
-```
-
-It walks the ladder, samples the top builds per skill, prints the leader combination and
-writes `snapshot-allflame.json`; `--preview` also drops it in `preview/data/live-snapshot.json`
-so the browser preview shows **real** numbers (the synthetic banner disappears once the
-snapshot's `source` is `live`). It grades the same way the app does (one page per skill) unless
-you pass `--quick`. Useful flags: `--skills 5 --depth 6 --pacing 3` for a quick
-look, `--no-sample` for the ladder alone, `--help` for the rest.
 
 ### Demo data is not league data
 
@@ -110,18 +81,13 @@ look, `--no-sample` for the ladder alone, `--help` for the rest.
 peak DPS, class splits, account names, character names and the per-gem notable counts are
 invented. Those counts are the sample projected onto the league — the share a notable has in
 the sampled builds is the share it is given over all of the gem's builds — so the whole-gem
-card has a ladder-sized bench to divide by without pretending the demo was scraped. Only the shape is
+card has a league-sized bench to divide by without pretending the demo was counted. Only the shape is
 realistic — cluster notables come from the actual PoE pools, and every sum, average and
 sampled-build count is internally consistent, so the aggregation can be verified against
 it.
 
-It exists because the alternative was an empty window with no network: the sample lets the
-UI, the analysis and the CSV export be exercised offline and in CI. **Do not quote its
-numbers as league statistics.** For reference, the live Allflame ladder currently has
-Winter Orb near the top of the popularity chart; the demo has its own ordering and numbers.
-
-Real data only arrives through **Sync**, which writes a normal cached snapshot (the demo is
-only the fallback when no cache exists).
+It exists because the alternative was an empty window: the sample lets the UI, the analysis and the
+CSV export be exercised offline and in CI. **Do not quote its numbers as league statistics.**
 
 ### Look at it without Windows
 
@@ -134,9 +100,9 @@ python3 preview/serve.py        # → http://localhost:8080
 ```
 
 It is a design aid, not the app: the aggregation, search, sorting, size switch, meta
-filters, ladder table and the popularity floor are live, while sync/analyze show a progress
-overlay and explain that network access is disabled there. The preview opens on the same
-synthetic demo snapshot and carries an unmissable banner saying so; drop a real crawl in as
+filters and the popularity floor are live, and it draws the same document the app ships —
+there is no network in either of them. The preview opens on the same
+synthetic demo snapshot and carries an unmissable banner saying so; drop a captured document in as
 `preview/data/live-snapshot.json` and the banner disappears. See
 [`preview/README.md`](preview/README.md) for the real-vs-simulated breakdown.
 
@@ -196,7 +162,7 @@ rows themselves wear is built once and worn again rather than rasterised on ever
 ### Shell and tabs
 
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
-hairline, the gear, and one filled SYNC — five destinations, not six: the study has no ladder
+hairline, the gear and the build stamp — five destinations, not six: the study has no ladder
 screen, and the ladder is a column of numbers behind the cluster-jewel analysis rather than a page
 of its own. **Clusters** and **Watcher's Eyes** are working screens; **Rare Items**, **Flasks** and
 **Economy** open onto a line that says what will live there, over their own plate.
@@ -208,11 +174,8 @@ vertical scrim — so the chrome above the cards is the same material as the roo
 plates are graded offline by `tools/make_plate_grading.py` with the study's own filter chain
 (grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
 
-SYNC is a `Border`, not a `Button`, and that is deliberate: a Windows button brings its own border,
-grey hover wash, pressed tint, focus rectangle and minimum size, and the study's pill has none of
-them. A Border takes the gradient, the 999px radius, the accent ink and the accent glow exactly, a
-tap gesture gives the click back, and the busy state steps the whole pill back to 45% rather than
-turning it into a grey system control.
+The one filled pill the study draws for SYNC is gone with the crawler it drove: the data arrives
+with the app now, so the bar's right-hand run carries the build stamp instead.
 
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
@@ -237,8 +200,8 @@ Hover and press are eased too: lift over 90ms, scale over 140ms, return over 110
 
 The UI is the **Atrium** direction from the design study on 8081 — the app's own look, not
 poe.ninja's: a cinematic cover rather than an admin panel. Full-bleed splash art sits behind
-everything, one painting per destination; a 64px bar carries the wordmark, the destinations as
-pill tabs and one filled SYNC; the screen is a wide main column over one glass inspector panel on
+everything, one painting per destination; a 64px bar carries the wordmark and the destinations as
+pill tabs; the screen is a wide main column over one glass inspector panel on
 the right; a 30px footer states the snapshot's counts. Titles are large and letterspaced caps are
 small, numbers are tabular and set big (38px), cards and panels sit on 12-14px radii, and the
 palette's accent appears exactly three times per screen: the selected thing, the primary action,
@@ -479,97 +442,16 @@ level leaves.
 poe.ninja draws a passives card over the builds of one skill, and that card answers a different
 question from the ranking above it: not "what do these builds roll on a medium jewel" but "what do
 they run at all". The panel carries both, the second under the first. It is titled with what it
-covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)` — and every figure in it is
-the site's own count: that notable, out of every build of the gem in the league, not out of the
-twenty-odd this app samples.
+covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)` — and every figure in it is a
+count of the whole gem's builds: that notable, out of every build of the gem, not out of the
+twenty-odd the study opens.
 
-That was not true at first, and the difference is the point. The card used to divide its rows by the
-sample it had read (`BuildsWithJewels`), so a notable five sampled builds ran read as 25% beside a
-league of thousands. The numbers were never ours to compute: the search response that grades each
-skill already carries the site's aggregates beside its ladder rows — one bucket per filter category,
-counted over everything the query matched — and a query filtered by `skills=` is a whole-gem census.
-`LadderNotables.Read` finds the passives bucket rather than trusting an id the site may rename: it
-resolves each bucket through its dictionary and keeps the one whose entries are names the cluster mod
-tables know (`NotableWeights.Knows`). The app lends that predicate to the crawler from its composition
-root, because the tables live beside the item card, not in Core. Nothing extra is requested, no
-character is opened, and `SkillStat.LadderNotables` / `LadderBuilds` carry the result into the panel
-and into the snapshot. When the site publishes nothing for a skill the card falls back to the sample
-it always had, and the scope line under it says which bench that is — it always names one.
-
-An older snapshot has none of these counts at all, and a quick sync never asks per skill, so picking a
-gem whose counts are missing reads them for that gem: `SyncService.ReadSkillNotablesAsync` asks the
-site's own **page** first, and only falls back to the search API. The order is the fix for a long
-detour. The API pins a builds query to a version hash, poe.ninja retires that hash the moment it
-re-snapshots — daily — and the answer is a bare 404, so the census could never complete from a
-snapshot more than a day old, and every version the catalogue advertised turned out to be the same
-retired hash. The page has no version to go stale: it is the table the reader sees when they open the
-site and pick a cluster size from the dropdown.
-
-`NotablesPageScraper` reads that table without assuming a shape. It walks the page's words and, where
-a run of them spells a name the notable tables know, takes the first figure after it — a percentage
-multiplied by the page's own "1,437 builds" line, or a count printed outright. Rows are separated by
-the next name rather than by a fixed window, so a row with no figure cannot be credited with the next
-row's. When the table only appears once a size is chosen, the app follows the cluster links the page
-itself contains (two at most) instead of guessing a query parameter, and the log lists the candidates
-it saw. That is how this stayed broken for so long: a guess at the route, then a guess at the version,
-then a guess at the bucket, each one silent in the same way.
-
-When the page yields nothing either, the app writes the markup to `diagnostics/` beside the report and
-says so in the footer. The card then prints "of the 1,437 builds this gem has on the live ladder"
-rather than the sample's denominator.
-Once per gem per run, never for the demo, and never an error banner — the ranking above the card is
-right either way.
-
-If nothing comes back the panel says so in the footer, because a card that silently keeps the sample is
-indistinguishable from broken arithmetic. Every such read writes its response beside the snapshot as
-`diagnostics/<stamp>-ladder-notables-<gem>.txt` — every bucket's id, dictionary, entry count, how many
-entries the app recognised, the first few names and the verdict — with the raw payload next to it when
-nothing was usable. It is written on success too: "no file at all" and "a file that says the site sent
-nothing" are different bugs that look the same in the panel. Settings ▸ Data folder ▸ OPEN opens the
-folder that holds it. Under a debugger the same lines go to the Output window as well — the crawler's
-log is mirrored to `Debug.WriteLine` with a `[forever-exiled]` prefix, and the census read prints its
-whole bucket report there, which is where it gets read. Every interaction says what it decided: one
-`snapshot:` line at startup (name, version, how many gems already carry a census), one `select:` line
-per gem picked, one `census:` line saying asked or skipped-and-why, and one `notables:` line per
-panel rebuild naming the bench the all-gem card took (`ladder=true ladderRows=87` or
-`ladder=false sampleBench=17`). Hovering the rail never asked for anything — the census is the picked
-gem's, and picking is a click.: a status strip cannot hold a bucket list, and
-the interesting messages arrive when nobody is watching it. That is what tells
-"the site sent no passives for this query" apart from "the parser lost the bucket's dictionary", and it
-is how the reader gets fixed rather than guessed at. Names are the other half of it: a passives bucket
-may key a node as `storm_drinker` or `affliction_notable_storm_drinker` where the item text says
-"Storm Drinker", so `LadderNotables.Displayable` reduces every spelling to the readable one and
-`NotableWeights.Knows` compares them case- and separator-blind. Until it answers, and whenever the site publishes nothing, the fallback says
-**sampled**: `of the 17 sampled builds wearing a medium cluster jewel` against the ladder card's
-`of the 1,437 builds this gem has on the ladder`. Without that word the same sentence covered a bench
-of seventeen and a bench of fourteen hundred, and the smaller one read as a wrong answer rather than
-as a different population.
-
-In the demo, Molten Strike of the Zenith reads Cooked Alive 77%, Feed the Fury 77%, Exposure Therapy
-69%, Martial Prowess 69%, Smite the Weak 46%, Devastator 38%, Fettle 38% — of the 1,114 builds the gem
-has on the demo's ladder, where the sample only ever held twenty-two.
-
-The card follows the size chips, which it also did not at first. The site's counts carry no size: it
-counts a notable once per build and never says which jewel it was rolled on. So the chips narrow the
-*rows* to the notables whose base can roll on that size (`NotableWeights.SizesFor` — the union of the
-sizes of the pools the notable belongs to), while the bench stays the gem's whole ladder, because
-there is no size-split of those counts to divide by instead. A notable that can roll on every size —
-most life notables — legitimately appears under every chip; a cold-damage notable appears under Large
-alone. In the demo, Ice Nova of Frostbolts reads Blanketed Snow 85%, Eye to Eye 77%, Cold to the Core
-69%, Repeater 62%, Snowstorm 62%, Deep Chill 54%, Fettle 31% on All — and on Medium only Eye to Eye,
-Repeater, Deep Chill, Streamlined and Exposure Therapy, because the cold ones are large-base pools.
-The per-notable `sizes` array in the weights JSON is *not* this: it lists all three sizes for all 291
-notables, which is the base table's shape rather than the pools'.
-
-The select is gone. It held exactly one entry — Cluster — because cluster jewel notables are the only
-kind the snapshot indexes; tree notables, keystones and masteries never arrive, as the character
-payload carries items and not the passive tree. One option behind a chevron is a menu pretending to be
-a choice, so both surfaces dropped it (`check_shares.py` fails if a `PassiveKind` selector or an
-`.a-passkind` comes back). Both rankings share one row `DataTemplate` (`NotableRow`), so the
-name/bar/figure row and the tooltip that counts it out cannot drift apart. The preview mirrors the card
-with `.a-allnots` and `gemRanking()`, and the smoke test checks the figures against the snapshot's
-ladder counts, checks that no select is drawn, and walks the three chips to prove each one lists only
-notables that can be rolled on it.
+The difference from the ranking is the point. The cards divide by the sample this app holds
+(`BuildsWithJewels`), because a combination is a thing you can only count where you looked. A
+notable's league-wide count is not ours to compute, so it arrives already counted:
+`SkillStat.LadderNotables` and `LadderBuilds` carry it into the panel, and the document is where
+both came from. When a document carries none for a skill the card falls back to the sample it always
+had, and the scope line under it says which bench that is — it always names one.
 
 ### Why the shares add up past 100%
 
@@ -638,7 +520,7 @@ correct code: a warning that cries wolf on the tests is a warning nobody reads.
 
 A class chip's percentage is a share of the builds we hold for that skill, so the denominator is the
 number of ladder rows that name a class — not the skill's league-wide build count. The latter is what
-shipped, and it read `Slayer · 5%` for a class poe.ninja puts at 34%: the ladder returns a page of
+shipped, and it read `Slayer · 5%` for a class the source puts at 34%: the ladder returns a page of
 builds, so every share was divided by a population roughly seven times larger than the sample, and the
 shares could not add up to 100 while the label said "of this skill's builds". `ClassShares.From` does
 the arithmetic in one place and `ClassShares.Repair` re-derives the figures from the counts when a
@@ -649,13 +531,13 @@ into `data/`. `tools/check_csharp.py` fails if the shares go back to the league-
 against the league count is repaired to 66/34.
 
 A notable's name arrives inside the item text's markup. PoE writes `[id|Name]`, `[id]` when it has no
-display name to offer, and — since poe.ninja changed — `[id]Name`, an id link followed by the name. The
+display name to offer, and — since the source changed — `[id]Name`, an id link followed by the name. The
 parser understood the first two, so the third rode into every combination title as
 `[affliction_notable_ancestral_echo]Ancestral Echo`, and the lookups that go by name (the notable's
-effect text, its weight in the pool) all missed. `ClusterJewelParser.ReadableName` now reduces all three
+effect text, its weight in the pool) all missed. `Core/Analysis/JewelText.ReadableName` reduces all three
 to the readable half and collapses the whitespace a stripped token leaves behind; `NotableNames.Repair`
 does the same to the names already stored in a snapshot, on load, so an existing league reads correctly
-without another crawler pass. `preview/model.js` carries `readableName` / `repairNotableNames` for the
+without re-reading the source. `preview/model.js` carries `readableName` / `repairNotableNames` for the
 same reason it carries the class-share repair. `tools/check_csharp.py` fails if the inline form stops
 being handled, if the stored names stop being repaired, or if a cached snapshot stops going through the
 repair; `tools/preview_smoke_test.js` fails if any rendered combination still shows a bracketed token or
@@ -732,10 +614,9 @@ eleven, that the palettes are genuinely eleven different looks, that no view rea
 colour with `StaticResource` (which would keep the old palette after a switch) or hard-codes a
 colour, and that the wiring — settings, startup, picker, active swatch — is connected.
 
-**Builds sampled per skill is the tracked set.** Choose 20 in Settings and SYNC tracks the twenty
-highest-DPS builds of every skill - not a fixed forty - so the badge on the hero card reads
-"12 of 20", never "x of 40" beside a setting of 20. Changing the depth re-cuts that set on the next
-SYNC; the settings pill says so.
+**Builds sampled per skill is the tracked set.** The setting says how many of a skill's builds are
+expected in front of a percentage, and the badge on the hero card is a ratio of that number -
+"12 of 20", never "x of 40" beside a setting of 20 - so a bench can never outgrow its own sample.
 
 The badge counts builds **inside that set and nothing else**. The snapshot keeps every character
 ever read, so a deeper run from an earlier session can leave characters behind that have dropped out
@@ -856,159 +737,36 @@ rebuild every row per keystroke.
 The second screen asks the same question of a different jewel. A Watcher's Eye is a unique
 Prismatic Jewel whose every modifier is conditional on an aura - `+42% to Critical Strike Multiplier
 while affected by Hatred`, `10% additional Physical Damage Reduction while affected by
-Determination` - so it is a census of what the top builds are standing in, written on one item.
+Determination` - so it is a reading of what the top builds are standing in, written on one item.
 
-The crawl is the cluster screen's, turned at that jewel: the gems at or above the popularity floor,
-the **top twenty builds by DPS of each gem's own ladder page**, one character page each, and the
-jewels read out of the item tooltips. Twenty is its own number (`SyncService.WatcherSampleDepth`),
-not the cluster sample's twelve: a jewel that maybe a third of the builds run needs more builds in
-front of it for the ones that do to be more than a handful.
+**What the census will be.** One pass: the gems at or above the popularity floor, the top twenty
+builds of each, one read per character, and the jewels taken from whatever that read returns. Twenty
+is its own number, larger than the cluster cards' sample: a jewel that maybe a third of the builds run
+needs more builds in front of it for the ones that do to be more than a handful.
 
-Reading it costs a hover per item tile, and the reader already does that walk for cluster jewels,
-so one page visit answers both screens: **every tile under a tooltip trigger** is hovered, jewels
-first, and the pass stops once a jewel has answered. It used to hover the tiles whose alt text
-matched `Cluster Jewel`, `Watcher` or `Prismatic Jewel` - a guess about how the site labels an item,
-and a guess that missed the eye's tile on a hundred and seven pages in a row while the walk reported
-every one of them as read. Nothing asks the site's API for the jewel - it is not in one.
+**Where that data comes from is the open question, and it is not a scraping problem any more.**
+The jewel has no entry in any list endpoint; it exists on a character, and only GGG can say how a
+character is read. [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md) is the
+full account: what the documented OAuth API returns (a character's `jewels[]` and
+`passives.jewel_data`, properly structured, for an account that authorised us), what the PoE 1
+website's legacy character endpoints return for a public profile, and why neither is a substitute
+for the other. The screen is built against the shape that account describes, so the census lands
+here as a document rather than as a rewrite.
 
-The parser (`Analysis/WatcherEyeParser.cs`) takes the lines a jewel can actually roll, stitches the
-ones a narrow tooltip wrapped over two lines, pulls the aura out of the trailing `while affected by
-...`, and replaces the roll with `#` so 41% and 38% are one modifier. A rare Prismatic Jewel carries
-no aura clause and is not parsed as a Watcher's Eye at all.
+**Every share is of the builds that wear one, and the header prints both numbers**, so a 40% beside
+a sample of ninety-six is never read as a share of the league.
 
-**Each tab's log is about that tab.** A character page carries cluster jewels and a jewel socket and
-everything else a build is wearing, and one read serves both screens - but the census runs from the
-Watcher's Eyes tab and is read there. So the pass asks for what it came for (`eyesOnly`): its lines are
-the item tiles, how many eyes came off them, and **each jewel's modifiers as the game printed them**,
-with the roll and the aura clause - `eye: Watcher's Eye iLvl 86 · 3 modifiers · +22% to Damage over Time
-Multiplier while affected by Malevolence · …`. The cluster narrative - sizes, notables, the
-`clusterJewels` key count, the 'Cluster Jewel' label count - belongs to the cluster pass and is printed
-there, not here.
+**The modifiers, not the text.** A modifier is stored with its roll replaced by `#` -
+`+#% to Critical Strike Multiplier while affected by Hatred` - so 41% and 38% are the same
+modifier and the aura is the key it is counted under. The three implicits (life, mana, energy
+shield) are recognised, counted under the panel's note and left out of the ranking: they are what
+the jewel is, not what a build takes it for.
 
-**The text arrives escaped, and that was the whole failure.** A string returned by
-`EvaluateJavaScriptAsync` is a JSON literal, and on a real machine it came back quoted twice: the
-tooltip text carried its line breaks as the two characters `\` and `n`, so every card was one enormous
-line, no line of it named an aura, and every eye the census read was dropped as a block with "fewer
-than 2 modifiers". The census log said so in six words - `1 lines each` - while the page had answered
-perfectly. `Net/JsText.cs` is the one decoder now: the scripts return `b64:` plus a base64 payload
-(UTF-8, so Korean character names survive), nothing on the way out can escape anything inside base64,
-and `FromResult` still accepts a plain or doubly-quoted string for the calls that return one.
-
-**A tile names its card.** Each item tile carries `data-tooltip-id="r_1i"` and its card is
-`#r_1i_tooltip` while the pointer rests on it, so the hover walk asks for the card the tile named
-rather than the newest box on screen - which is what made "read one tooltip" mean "read the right one"
-at all.
-
-**Where the modifiers actually are.** The character page carries a payload of the character, and that
-payload holds `items[]` - every equipped item with its `explicitMods` - beside the `clusterJewels[]`
-this app has been reading since the first screen. The cluster read was never privileged: it asked the
-payload for clusters and asked a hover card for everything else. `CharacterJsonParser` now reads
-Watcher's Eyes out of the same items array, `CharacterPageScraper.Parse` marks such a page
-`ItemsFromPayload`, and the reader skips the hover walk entirely for it - a page that carries its
-items as data needs no pointer, no tooltip and no timing, and the read is a navigation instead of a
-walk. The tooltip path stays as the fallback for a page whose payload is missing.
-
-A block that yields fewer than **two** modifiers is not a jewel at all: the jewel always rolls two or
-three, so a block with one or none is a tooltip this read missed. Such a block is dropped and the page
-is left unread (`WatcherEyesRead` false, walk version 0), which is why the snapshot can no longer
-contain a Watcher's Eye with nothing on it.
-
-A card is read **whole and alone**: the newest popper on screen, all of it. Reading one box of the
-card returns the name, the base and the item level and nothing else - which is what eighty jewels
-with zero modifiers was - and reading every box on screen returns two items at once.
-
-The aura clause is also what keeps another item out of the ranking. The reader copies **one tooltip
-at a time** - the newest box on screen, never the join of everything visible, because two tooltips on
-screen are two items - and a line that does not close on an aura is dropped rather than welded onto
-the line before it. Without both, a block that held the eye and a rare Prismatic Jewel came back as
-one jewel carrying two dozen affixes ("`#% increased Area of Effect +%# Chance to Block Spell Damage
-while wielding a Staff %% increased Global Physical Damage ...`"), and those rows ranked as if builds
-had rolled them. The same rule is applied when the report is built, so a snapshot written before it
-stops showing those rows immediately; `CharacterPageScraper.EyeWalkVersion` is at 7, and the census
-re-reads every character the older walk touched.
-
-Two things are deliberately left out of the ranking, and counted anyway, and the first is exactly
-three lines: **`x% increased maximum Energy Shield`, `x% increased maximum Life`, `x% increased
-maximum Mana`** - the implicits every Watcher's Eye prints whatever it rolls, x between 4 and 6.
-They are read, flagged `IsResource`, and printed as a count under the census. They are the only
-lines flagged, and only as a whole line: a jewel carries them on top of its two or three rolled
-modifiers, so they say nothing about a build, and a phrase list that flagged any mention of life or
-mana also flagged *"Regenerate 1.15% of Life per second while affected by Vitality"* - a modifier
-builds take the jewel for.
-
-The rolled modifiers are what `MinimumMods` counts. Every eye prints the three implicits, so a block
-that yielded the implicits and no rolls is a tooltip this app read badly, not a jewel - the check is
-on `RankedCount`, never on the number of lines.
-
-Every share is **of the builds wearing a Watcher's Eye**, not of the builds opened, for the reason
-the cluster screen had to unlearn: a build with a rare jewel in that socket could not have rolled
-this one. The header prints both numbers (`37 of 96 builds opened wear one`) and the ranking's
-caption names the smaller bench, so the two can never be read as one. A jewel whose tooltip gave no
-modifier line at all counts as worn and is named separately (`N jewels gave no modifier line`); it is
-never a combination, because every one of them would key to the same empty set.
-
-**Two panes: what the jewels carry, and who carries them.** The tab's first pane is the census it
-shipped with - the modifier sets as cards, the inspector beside them. The second is the same sample
-read the other way round: a rail of every gem the census walked, in coverage order, and the picked
-gem's characters under it, most DPS first, each row saying which auras its jewel is conditional on.
-Hovering a character prints the jewel itself - name, item level, its rolled-modifier count and every
-modifier line as the tooltip wrote it. That is the question a set-of-modifiers card cannot answer
-(*which* build runs this, and what exactly is on it), and it is answered from the snapshot, not from
-another crawl: both panes are views of the same census, and the button that fills them lives in the
-inspector. The rail is the coverage list - a gem nobody read has nothing to list and is not offered -
-and stepping it wraps, so the last gem's `›` goes to the first. A character whose page has not been
-read says `not read yet` and never `no eye`: an empty list and a page nobody opened are the same
-list and different facts.
-
-**Twenty builds a gem, or the pass says why it is short.** The depth is the sample depth from the
-settings with a floor of twenty, and the read waits for the gem's table to *hold* that many rows
-before it reads it: a ladder page grows its table after the navigation lands, so "the table exists" is
-two rows, and a read that stopped there was a census of two. `ReadAsync` takes `minRows` and polls until
-the table has them — and a table that is *short* has to sit still for three seconds before the read
-believes it: the site fills its ladder in bursts, so a gap between two of them looked exactly like the
-end of the data, and coverage rows came back reading `8/8` and `9/9` beside gems that had twenty builds
-to offer. A read that does end short now says so in the log — `table: 13 rows and still at 13 after
-3.6s, 21 asked for - reading it short` — so a short denominator is a row count somebody can check
-rather than a mystery. The gems themselves are the ones at the popularity floor the
-settings name *now*, not whoever was above it when the snapshot was cut.
-
-**The sample is the gem's list, not the page's leftovers.** A pass used to take the gem's page
-ranked by DPS and then drop every character the snapshot already held — across every gem and every
-earlier pass — so a gem whose top twenty had been read once opened builds ranked twenty-nine to
-forty-eight on the next run. Ethereal Knives of the Massacre's own ladder named 173M, 162M, 155M down
-to 56M, and the sample opened 43M, 42M, 41M. The builds were real and the ranking was not: nothing on
-the screen said which tranche of a page a pass had reached, so the sample of a gem drifted away from
-its best builds while every label still called them its top builds. `MergeTargets` now opens the
-gem's own tracking list first — the exact list the ladder screen prints — and only *tops it up* from
-the page when that list is shorter than the depth asked for; it never grows past that depth either.
-A build two gems both name is opened once per run and counted by both. And because the page is read
-again on the sampling pass, a read that lands while the site is still sorting its table comes back in
-the site's default order — a hundred builds whose best DPS sits *below* the gem's own twentieth.
-That is not a ranking at all: the page is compared against the tracked list first, and when it
-disagrees to that degree it is not used to extend the sample, nor to pick the eye census's twenty
-(`sampling {gem}: its page came back in a different order …`).
-
-**A census that did not census says so.** The pass asks each gem's own ladder page for its top twenty.
-When that page gives neither a row nor a link - it did not render, or the site answered with a shell -
-the gem is left unread instead of being sampled from the builds a previous sync happened to hold. Those
-are not the gem's top twenty, and sampling around a failed read is how this screen came to print *"30
-builds were opened and none of them wears one"*: thirty builds out of three hundred and sixty, chosen
-by nothing. The panel now carries the pass's own accounting (`asked 360 pages over 18 gems - 30 read,
-12 gems whose ladder page never rendered`) and the empty state says the census did not finish rather
-than claiming the sample wears none.
-
-It is a **button**, not part of SYNC. The census is a second crawl over pages a sync has already
-opened - twelve builds a gem for clusters, twenty here - and a sync that silently doubled its own
-cost would make the button that starts it the last one anybody presses. `CHARACTERS` are cached by
-walk: a page whose tooltips were harvested by **the walk this build reads with**
-(`CharacterSnapshot.EyeWalkVersion`) is not opened again, and every page read by an older walk looks
-unread, because an empty eye list from a selector that missed the tile is not an answer.
-
-A character page is read as a character page. The reader used to run the builds-page sequence on
-it - wait up to fifteen seconds for a table the page does not have, switch and walk a passives rail
-that is not there - and that is where the better part of an hour went for a hundred pages. The two
-are now separate: a character page waits for its first item tile and hovers it, and the log prints
-the elapsed milliseconds of every page.
+**Two panes: what the jewels carry, and who carries them.** The first pane is the census - the
+ranked sets of modifiers, the individual modifiers, and the per-gem coverage underneath. The second
+is the same census read the other way round: a rail of every gem in the document, in coverage order,
+and the picked gem's characters ranked by DPS, with the eye each one wears revealed on hover. Neither
+pane fetches anything; they are two views of one document.
 
 ### The unique cluster jewels
 
@@ -1109,138 +867,50 @@ your use.
 
 ---
 
-## How the data pipeline works
+## How the data works
 
-poe.ninja has no public builds API; the app talks to the same internal endpoints the site
-itself uses. Everything below was verified against live responses and against independent
-open-source clients (see [`docs/poe-ninja-api.md`](docs/poe-ninja-api.md)).
+**One document, read once, analysed in memory.** `Core/Analysis/SampleData.cs` loads
+`Resources/demo-snapshot.json` (an embedded resource), repairs the two fields older data can carry
+wrong (`ClassShares.Repair`, `NotableNames.Repair`), and hands it to `MetaAnalyzer` on startup.
+Everything on screen - the rail, the combinations, the two rankings, the eye census, the CSV export -
+is a projection of that document. There is no client, no cache of a fetched league, and no code path
+that can open a socket: the old crawler (`Core/Net/*`, `SyncService`, `BrowserPageReader`, the hidden
+WebView2 it drove) was deleted rather than disabled.
 
-```
-GET /poe1/api/data/index-state                    JSON   leagues + rotating snapshot versions
-GET /poe1/api/builds/{version}/search             protobuf  ladder rows + popularity aggregates
-GET /poe1/api/builds/dictionary/{hash}            NDIC   string tables for categorical columns
-GET /poe1/api/builds/{version}/character          JSON   one character sheet (items, jewels)
-```
+That deletion is deliberate, and it is why the app has no **Sync** button: the next data source is an
+automated one, fed by GGG's own platform, and it arrives as the same document shape rather than as a
+second analysis path.
 
-**Phase 1 — ladder.**
-Every search is sent with `sort=dps`, the ordering the site's own builds page uses; without
-it the server answers in no particular order and a 100-row page can contain none of the
-league's top-DPS builds. The `skills` bucket that comes back gives every main skill's share of
-the ladder — the same percentages the site prints in its own "main skills" panel.
+**What replaced poe.ninja.** Nothing yet - and the reason is written down rather than guessed at.
+[`docs/official-poe-api-research.md`](docs/official-poe-api-research.md) records, endpoint by
+endpoint: the OAuth 2.1 API and its scopes (`account:characters` returns a character's `equipment`,
+`jewels` and `passives.jewel_data` as structured JSON, for the authorising account); the ladder
+endpoint and its 15,000-entry cap, which carries no skills, items or DPS; the trade site's public
+`data/*` and search endpoints; the PoE 1 website's legacy `character-window` endpoints, alive and
+token-free for a public profile, and the ToS clause that reserves them; and the registration wall
+("We are currently unable to process new applications") that decides which of those we can use
+today.
 
-Full grading (the default: Settings → **skill grading → FULL**, `--grade-all` in the capture
-tool) then reads every skill's own builds page — `?skills=<name>&sort=dps`, the table the site
-shows — with the search API as the fallback when a page cannot be read. One request per tracked
-skill, paced, and the DPS figures are the site's own column rather than a decode of it. That
-matters: the protobuf route answered per-skill searches with a DPS column that only carried the
-first row's value, so every other build looked like it had no damage.
+**What the document carries**, and therefore what the analyzer can be held to:
 
-Quick grading (Settings → **skill grading → QUICK**) skips those and groups the single
-unfiltered page of rows by skill — and escalates to per-skill grading by itself as soon as that
-one page fails to cover a quarter of the tracked skills, because it never covers more than a
-handful. Faster, but twenty skills then share one page of builds, so
-a skill's top row is whatever happened to land on it: fine as a rough ordering, not
-comparable to the site's DPS figures. The sync escalates to full grading by itself when the
-unfiltered response carries no rows at all.
-
-The main-skill rail is ordered by **peak DPS** — the strongest build of that skill — and shows
-that same number, because it is the figure the site's DPS column and its "DPS" sort are about.
-The average is a mean over that skill's ladder page and lives in the skill hero and the
-cluster cards.
-
-**Phase 2 — cluster jewels (polite: rate-limited, cached).**
-For a skill, the top-N builds by DPS get one `/character` request each. The ordering is
-poe.ninja's DPS column per ladder row (`dps_total` in the current payload, and the site sorts
-on it too), highest first. If no column carries that
-name, the parser falls back to the column whose values look like damage (largest numbers,
-excluding level / experience / life and friends) and logs which one it picked; if nothing
-looks like damage at all, the snapshot is flagged and the UI stops calling the sample
-"top-DPS". The rows we ever see
-are capped: one `search` call returns at most ~100 rows for the site's current sort, so a
-skill's sample is its DPS leaders, not a random or complete slice of the ladder. The sample
-size is `SampleDepth` (default 12, Settings → sample depth). Cluster jewels are
-extracted from `clusterJewels[]`, `jewels[].itemData` and `items[]` (all three shapes have
-existed) and reduced to: size, passive count, enchant type line, notables, small-passive
-grants and the `35% increased Effect` fracture.
+| Field | Meaning |
+| --- | --- |
+| `skills[]` | name, popularity share, build count, average/peak/median DPS, damage type, class split |
+| `skills[].topBuilds[]` | the skill's ranked builds: name, account, class, level, DPS |
+| `skills[].ladderNotables[]` | per-notable counts over the gem's whole ladder, and `ladderBuilds` |
+| `characters[]` | one row per build: class, level, DPS, life, ES, `clusterJewels[]`, `watcherEyes[]` |
 
 **Combination identity** is `size + alphabetically sorted notables`, so
 `Eye to Eye + Repeater` and `Repeater + Eye to Eye` are the same combination, and a build
-running the same jewel twice counts once. Popularity is *builds running it ÷ builds
-sampled for that skill*.
+running the same jewel twice counts once. Popularity is *builds running it ÷ builds sampled for that
+skill*.
 
-### When the ladder comes back without rows
+### The sample is not a league, and says so
 
-A sync can return the skills and their popularity but no ladder rows: poe.ninja answers
-the same `search` call with the aggregate buckets alone. That is the shape of the response
-in which nothing can be sampled, so the app now
-
-- retries the call once with the league slug as `overview` (the site's own pages use it)
-  before concluding the ladder is empty;
-- keeps the rows it did get, even without DPS values, and samples them anyway — the
-  character sheet carries the DPS number;
-- records a `ladderWarning` on the snapshot, which the app shows in the status bar and the
-  preview shows as a banner, instead of an empty lab that looks like a league with no
-  cluster jewels.
-
-To see what poe.ninja actually sent, run the capture tool in diagnostic mode:
-
-```powershell
-dotnet run --project tools/ForeverExiled.Capture -- --diagnose
-```
-
-It prints the total, the dimensions and every column it decoded for both `overview`
-values, and writes `diagnostics/search-*.bin` (the raw protobuf) plus a `.txt` summary.
-Those two files are what a parser fix needs.
-
-### Scraping the pages before the API
-
-poe.ninja rate-limits its JSON endpoints, and the character endpoint hardest: a crawl of a few
-hundred characters earns multi-minute penalties. The same character is also published as a
-server-rendered HTML page - the site's own builds table links every row to
-`/poe1/builds/{league}/character/{account}/{name}` - which is cached and served far more freely.
-
-So a character is read from **its page first**: the scraper pulls the JSON the page embeds
-(Astro island props, or a `application/json` script block), unwraps Astro's `[tag, value]`
-encoding, and hands the result to the same parser the JSON endpoint feeds. The jewel sections
-are the same data. If a page carries no item data - the one case where the site renders names
-only - the log says so and the JSON endpoint is asked instead, so the fallback is automatic
-rather than a setting to get right. `--no-pages` (capture tool) and
-`AppSettings.PreferCharacterPages` force the endpoint.
-
-A page the parser cannot read is never silently empty: the log reports its size and how many rows
-were recognised, and the HTML is saved to `diagnostics/builds-<skill>-<time>.html` so the markup
-can be inspected rather than guessed at.
-
-The **builds table is not scraped**: `/poe1/builds/{league}?skills={skill}&sort=dps` arrives as
-a 46 KB client-rendered shell with no rows in the HTML (measured), so the ladder comes from the
-search API, whose per-skill responses name their DPS column after the skill -
-`dps-Righteous Fire.total`. That column, not `dps.total`, is what a filtered table is sorted and
-displayed on, and the parser matches it by name before falling back to magnitude guessing. The
-page scraper survives only as a last resort for a skill the API leaves empty (and reports what
-it found when that happens).
-
-### Rate limiting is deliberate
-
-poe.ninja throttles the character endpoint hard and the `Retry-After` penalty escalates
-(observed 81s → 168s → 865s → 3294s). The app therefore:
-
-- serialises every request through a pacer (default one request every 5 s, configurable) and
-  never crawls faster than the pace you set — relaxing only closes in on it;
-- honours `Retry-After` with a visible countdown on the busy panel, and widens the steady pace
-  by 1.5× after each 429;
-- sits out a stated pause of up to 10 minutes (the penalties are stated in minutes, so a crawl
-  has to be able to absorb one) and stops cleanly beyond that: what was sampled is already
-  saved, and the status line says when to press ANALYZE again. A pause is reported as a
-  status, not as a failure — the ladder and the characters you already have stay usable;
-- saves after every few characters so a long crawl can be cancelled and resumed, and skips
-  characters it has already sampled, so each run continues where the last one stopped.
-
-Ladder and dictionary calls use a separate, faster gate (~1.2 s) because they are served from an
-aggregate cache, and a dictionary is fetched once per hash per session - every per-skill response
-references the same handful — a full sync is ~30–40 s. Only per-character calls use the configurable pacing,
-so sampling one skill at depth 12 takes about a minute.
-
----
+Every surface that prints a share prints its bench beside it: the cluster cards say "of the builds
+wearing a medium cluster jewel", the eye panel says "of the builds wearing a Watcher's Eye", and the
+header badge says `SAMPLE DATA`. `tools/check_shares.py` fails if either surface loses its caption or
+its denominator.
 
 ## Solution layout
 
@@ -1248,22 +918,21 @@ so sampling one skill at depth 12 takes about a minute.
 ForeverExiled.sln
 ├─ src/ForeverExiled.Core            net10.0 (no UI dependencies — unit-testable)
 │  ├─ Models/                        SkillStat, ClusterJewel, ClusterCombo, MetaAnalysis…
-│  ├─ Net/PoeNinjaClient.cs          endpoints, retry/429 handling, pacer
-│  ├─ Net/ProtoWire.cs               minimal protobuf wire reader (no codegen)
-│  ├─ Net/SearchResponseParser.cs    ladder columns + aggregate dimensions
-│  ├─ Net/DictionaryDecoder.cs       NDIC container + legacy protobuf fallback
-│  ├─ Net/CharacterJsonParser.cs     character sheet → CharacterSnapshot
-│  ├─ Analysis/ClusterJewelParser.cs mod text → structured cluster jewel
 │  ├─ Analysis/MetaAnalyzer.cs       per-skill + global aggregation
-│  ├─ Analysis/SyncService.cs        two-phase sync, resumable sampling
-│  ├─ Analysis/SnapshotStore.cs      JSON cache, settings, diagnostics
-│  └─ Resources/demo-snapshot.json   bundled offline sample (embedded resource)
+│  ├─ Analysis/SampleData.cs         the bundled document, repaired and handed to the analyzer
+│  ├─ Analysis/AppStore.cs           settings, log and diagnostics on this device
+│  ├─ Analysis/JewelText.cs          notable names and combination slugs
+│  ├─ Analysis/ClassShares.cs        class shares measured against the rows we hold
+│  ├─ Formatting/DpsFormatter.cs     the number formatting the screens print
+│  └─ Resources/demo-snapshot.json   bundled sample document (embedded resource)
 ├─ src/ForeverExiled.App             net10.0-windows10.0.19041.0 (MAUI / WinUI 3)
 │  ├─ ViewModels/MainViewModel.*.cs  one screen VM, split by screen
 │  ├─ Views/                         MainPage shell + ClusterView / PanelView / SettingsView
+│  ├─ Views/Controls/                the shared pieces (pills, cards, empty states)
 │  ├─ Themes/                        Colours + styles (dark, gold-accented)
-│  └─ Converters, Theming/Palette.cs
-├─ tests/ForeverExiled.Core.Tests    xunit: wire format, dictionaries, jewels, aggregation
+│  └─ Converters, Behaviors, Theming/Palette.cs
+├─ tests/ForeverExiled.Core.Tests    xunit: jewels, class shares, aggregation
+├─ docs/                             the API research: what GGG's platform does and does not give
 └─ preview/                          browser mirror of the UI (design aid, not shipped)
 ```
 
@@ -1281,7 +950,7 @@ from a Path of Building tree file by `tools/build_notable_text.py`.
 
 `python3 tools/build_notable_weights.py ModJewelCluster.lua ClusterJewels.lua` extracts every
 cluster notable's spawn weight per cluster base tag into `preview/assets/notable_weights.json`
-(300 notables, 54 bases, pool totals around 6,000 each), and `tools/sync_notable_weights.py`
+(291 notables, 54 bases, pool totals around 6,000 each), and `tools/sync_notable_weights.py`
 compiles that into `Theming/NotableWeights.g.cs`. Both Lua files come from the Path of Building
 repository (`src/Data/`), which is generated from the game's own mod data.
 
@@ -1298,14 +967,10 @@ lookup. Both sides resolve a skill name the same way — exact slug first, then 
 
 ## Verification without Windows
 
-The app needs Windows, but the risky part — the binary protocol — does not. Two scripts
-in `tools/` keep the parsers honest:
+The app needs Windows, and nothing in this sandbox can compile it. The checks below read the
+source instead — which is why the gates are as literal as they are:
 
 ```bash
-python3 tools/verify_parsers.py   # executable spec: builds real wire-format payloads
-                                  # (protobuf search response, NDIC dictionary, character
-                                  # JSON) and asserts decoding, DPS parsing, jewel parsing
-                                  # and aggregation match the C# logic
 python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar, and does
                                   # the two compiler passes the grammar cannot: missing usings
                                   # (CS0246) and constructor calls that no longer match their
@@ -1318,45 +983,40 @@ python3 tools/check_themes.py     # the eleven palettes: completeness, contrast,
 python3 tools/check_shares.py     # that every percentage is of the builds that run a jewel of
                                   # that size, that a bar is drawn at the figure beside it, and
                                   # that both surfaces print the bench they divide by
+python3 tools/check_reuse.py      # that a shared piece (a pill, a card, an empty state) is used
+                                  # from one place instead of being re-inlined per screen
 node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
+node tools/designs_check.js       # the design study on 8081 is still the study the app follows
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
+python3 tools/stamp_build.py --check      # the build stamp in the bar is the one in the source
+python3 tools/build_standalone.py --check # the single-file preview matches its sources
 ```
 
-`verify_parsers.py` caught two real bugs during development (cluster jewels wrapped in
-`itemData` inside `clusterJewels[]`, and DPS values written with thousands separators), and
-`check_xaml.py` caught a missing binding target and a stale command name.
+`check_xaml.py` catches a binding that names a property the view model no longer has, which is what
+makes deleting a screen safe here: the XAML is checked against the C#, not against memory.
 
 ---
 
 ## Known limitations
 
-- **The builds API is undocumented and versioned per snapshot.** The snapshot hash comes
-  from `index-state` on every sync, so it self-heals across seasons, but poe.ninja can
-  still change the payload shape. When a decode fails the raw payload is written to
-  `…/forever-exiled/diagnostics/` and the status bar reports it instead of silently
-  showing zero builds.
-- **Watcher's Eye data is read from tooltips.** The jewel has no JSON anywhere in the app's reach:
-  its modifiers exist in a hover card the browser reader copies out of the page. A tooltip that does
-  not open, or a build whose jewels are not drawn, is a build counted as "opened, no eye" rather than
-  as an eye with no modifiers - and the census logs both numbers, names the tiles it hovered, and
-  keeps the first few pages that mention the jewel without handing it over.
-- **A page is a page's work.** Character pages and builds pages are read by different sequences; a
-  character page that is asked for while it is already loaded is read where it stands instead of
-  waiting out a navigation that will not fire.
-- **The hidden browser is made, not assumed.** WebView2 creates its `CoreWebView2` asynchronously, so
-  every read waits up to ten seconds for it and asks for it if nobody has. Without that, the first
-  script of the session ran before the browser existed and the census died on
-  `ExecuteScriptAsync(): Failed because a valid CoreWebView2 is not present` - a browser that was not
-  there yet, reported as a census that failed.
-- **Cluster data is a sample, not a census.** Counting every character in a league would
-  mean tens of thousands of rate-limited requests. Sample depth is configurable (6–30
-  builds per skill) and every percentage is shown against the sample size.
-- **DPS is poe.ninja's weighted meta DPS**, not Path of Building's full calculation.
+- **There is no live data yet.** Every screen reads one bundled document. The app is honest about
+  it everywhere it prints a number, and `tools/check_shares.py` fails if a bench caption goes
+  missing — but it is still a sample, not a league.
+- **The source that replaces it is a decision, not a task.** GGG's documented API cannot serve
+  another player's build; the PoE 1 website can, undocumented. Both, and the trade-offs between
+  them, are set out in [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md).
+  Nothing is fetched until that is settled.
+- **Cluster data is a sample, not a census.** The depth pills say how many builds per gem the eye
+  census is expected to cover (never fewer than twenty), and every percentage is printed against the
+  bench it was counted over.
+- **DPS is the source's weighted figure**, not Path of Building's full calculation.
 - Windows only, by design (MAUI/WinUI 3 desktop).
 - The bundled sample data is synthetic-but-realistic and always labelled `SAMPLE DATA`.
 
 ## Roadmap
 
+- **Wire the new data layer** at the one seam `SampleData` occupies today, once the source is
+  chosen; the automated refresh replaces the deleted Sync button.
 - Timemachine comparison (week-over-week shifts in cluster popularity).
 - Keep-percentile filters ("only builds above 50M DPS") before aggregation.
 - Pin/favourite combinations and diff two leagues side by side.

@@ -1,18 +1,17 @@
 namespace ForeverExiled.Core.Models;
 
 /// <summary>
-/// One league snapshot as advertised by poe.ninja's <c>index-state</c> endpoint.
-/// Every builds request is pinned to a <see cref="Version"/> hash, which rotates
-/// whenever poe.ninja re-snapshots the ladder.
+/// The league the document describes: its name, its slug and the version hash the figures
+/// were taken against.
 /// </summary>
 public sealed class LeagueInfo
 {
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>URL slug used by poe.ninja, e.g. <c>allflame</c>.</summary>
+    /// <summary>URL slug for the league, e.g. <c>allflame</c>.</summary>
     public string Url { get; set; } = string.Empty;
 
-    /// <summary>Snapshot name passed as the <c>overview</c> query parameter.</summary>
+    /// <summary>The source's name for this snapshot, e.g. <c>exp</c>.</summary>
     public string SnapshotName { get; set; } = string.Empty;
 
     public string Version { get; set; } = string.Empty;
@@ -113,9 +112,9 @@ public sealed class SkillStat
     public List<BuildRef> TopBuilds { get; set; } = new();
 
     /// <summary>
-    /// The notables this gem's builds run, counted by poe.ninja over every build of the gem rather
-    /// than over the handful the sampler opens. Empty when the site published none for this skill, in
-    /// which case the surfaces fall back to the sample and say so.
+    /// The notables this gem's builds run, counted over every build of the gem rather than over the
+    /// handful a sample holds. Empty when the document carries none for this skill, in which case the
+    /// surfaces fall back to the sample and say so.
     /// </summary>
     public List<LadderNotable> LadderNotables { get; set; } = new();
 
@@ -130,9 +129,9 @@ public sealed class SkillStat
     public int LadderReadBuilds { get; set; }
 
     /// <summary>
-    /// The snapshot version the counts were taken from. poe.ninja retires a version when it
-    /// re-snapshots, so a stale snapshot's census has to be asked for against the live one instead;
-    /// the panel then says "live ladder" beside figures that describe a newer ladder than the rail.
+    /// The snapshot version the counts were taken from. A source retires a version when it
+    /// re-snapshots, so the panel can say "live ladder" beside figures that describe a newer ladder
+    /// than the rail the rest of the screen was read from.
     /// </summary>
     public string LadderVersion { get; set; } = string.Empty;
 

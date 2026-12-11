@@ -6,7 +6,6 @@ using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -156,121 +155,9 @@ public partial class MainViewModel
                     ? "no ladder rows — see the banner"
                     : "no ladder rows";
 
-        CanAnalyze = !IsSampleData && total > 0;
         RebuildCombos();
         // the notables ranking is this skill's, so it moves with the pick
         RebuildTopNotables();
-        // and the whole-gem card under it may still be missing the site's counts (see the queue)
-        QueueLadderNotables(skill);
-    }
-
-    /// <summary>
-    /// Asks poe.ninja for this gem's census the first time it is picked, when the snapshot does not
-    /// already carry it.
-    ///
-    /// A snapshot written before the crawler read those counts has none, and a quick sync never asks
-    /// per skill at all - in both cases the whole-gem card fell back to dividing the sample, so a gem
-    /// with 1,437 builds read "17 of 17". The number is one search away and it is the same request
-    /// the grading pass makes, so it is fetched here instead of asking the reader to sync a whole
-    /// league again for a card. Cached in the snapshot once it arrives; the demo never asks, because
-    /// a synthetic snapshot has nothing live to ask about.
-    /// </summary>
-    private void QueueLadderNotables(SkillCardItem card)
-    {
-        if (IsSampleData)
-        {
-            Trace($"census: {card.Name} skipped - demo data");
-            return;
-        }
-
-        if (card.Stat.HasLadderNotables)
-        {
-            Trace($"census: {card.Name} skipped - the snapshot already carries it");
-            return;
-        }
-
-        if (!_ladderAsked.Add(card.Name))
-        {
-            Trace($"census: {card.Name} skipped - already asked this session");
-            return;
-        }
-
-        Trace($"census: {card.Name} queued");
-
-        _ = LoadLadderNotablesAsync(card);
-    }
-
-    /// <summary>
-    /// The league to ask against: the live catalogue when it has been read, and the snapshot's own
-    /// identity when it has not. A cached snapshot already knows its league, its overview name and the
-    /// version it was written against, which is all a search needs — waiting for the league list to
-    /// arrive before the card can fill was a request that quietly never happened on a cold start.
-    /// </summary>
-    private LeagueInfo? LeagueForRequests()
-    {
-        if (_currentLeague is not null)
-        {
-            return _currentLeague;
-        }
-
-        if (string.IsNullOrWhiteSpace(_snapshot.SnapshotVersion))
-        {
-            return null;
-        }
-
-        return new LeagueInfo
-        {
-            Name = _snapshot.LeagueName,
-            Url = _snapshot.LeagueUrl,
-            SnapshotName = _snapshot.SnapshotName,
-            Version = _snapshot.SnapshotVersion,
-            Type = "exp",
-        };
-    }
-
-    private async Task LoadLadderNotablesAsync(SkillCardItem card)
-    {
-        var league = LeagueForRequests();
-        if (league is null)
-        {
-            Trace($"census: {card.Name} has no league to ask against");
-            StatusMessage =
-                $"{card.Name}: this snapshot does not record the league version poe.ninja counts " +
-                "against, so its notables card has to stay on the sample.";
-            return;
-        }
-
-        try
-        {
-            var filled = await _sync
-                .ReadSkillNotablesAsync(_snapshot, league, card.Name, CancellationToken.None)
-                .ConfigureAwait(true);
-            Trace($"census: {card.Name} {(filled ? "filled from the ladder" : "stayed on the sample")}");
-
-            if (!filled)
-            {
-                // the card cannot fix this on its own: either the site sent no per-notable counts for
-                // this gem or it sent them in a shape this app does not read yet, and only the response
-                // can say which. What it held is written beside the snapshot as a text report
-                StatusMessage =
-                    $"{card.Name}: neither the site's page nor the search API carries a notable " +
-                    "ranking this app recognises, so the card stays on the sample. The whole trail is " +
-                    "in SETTINGS ▸ DATA FOLDER ▸ OPEN ▸ logs ▸ census.log.";
-                return;
-            }
-
-            if (string.Equals(SelectedSkill?.Name, card.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                RebuildTopNotables();
-            }
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or JsonException)
-        {
-            // a card is not worth an error banner: the ranking above it is still right, the fallback
-            // under it still names its bench, and the next pick will try again
-            BusyDetail = $"ladder notables for {card.Name}: {ex.Message}";
-            _ladderAsked.Remove(card.Name);
-        }
     }
 
     private void ClearSelection()
@@ -287,7 +174,6 @@ public partial class MainViewModel
         SelectedSkillSampleText = string.Empty;
         SelectedSkillTags = string.Empty;
         SelectedSkillSubLine = string.Empty;
-        CanAnalyze = false;
         Combos.Clear();
         SelectCraftCombo(null);
         HasCombos = false;
@@ -393,7 +279,7 @@ public partial class MainViewModel
         else if (profile is null || profile.SampledBuilds == 0)
         {
             ComboEmptyTitle = "No character data yet";
-            ComboEmptyMessage = "Run Analyze to fetch this skill's top DPS characters and extract their cluster jewels.";
+            ComboEmptyMessage = "This document carries no characters for the skill, so there are no jewels to count.";
         }
         else
         {
@@ -696,71 +582,4 @@ public partial class MainViewModel
         RebuildSkillRail(SelectedSkill?.Stat.Name);
     }
 
-    [RelayCommand]
-    private Task AnalyzeSelectedSkillAsync() =>
-        AnalyzeSkillInternalAsync(SelectedSkill?.Stat.Name, updateStatus: true);
-
-    private async Task AnalyzeSkillInternalAsync(string? skillName, bool updateStatus)
-    {
-        if (IsBusy || string.IsNullOrWhiteSpace(skillName))
-        {
-            return;
-        }
-
-        if (_snapshot.IsSample)
-        {
-            StatusMessage = "The bundled sample snapshot is read-only — sync live data to sample real builds.";
-            return;
-        }
-
-        _cancellation = new CancellationTokenSource();
-        var token = _cancellation.Token;
-        BeginBusy("SAMPLING CHARACTERS", $"Fetching {skillName} builds…");
-        ClearError();
-
-        var progress = new Progress<SyncProgress>(OnSyncProgress);
-
-        try
-        {
-            _snapshot = await _sync
-                .SampleSkillAsync(_snapshot, skillName, _settings.SampleDepth, progress, token)
-                .ConfigureAwait(true);
-
-            Publish();
-
-            var profile = _analysis.FindProfile(skillName);
-            if (_sync.LastSamplingError.Length > 0)
-            {
-                LastError = $"{skillName}: sampling stopped — {_sync.LastSamplingError}";
-                HasError = true;
-                StatusMessage = LastError;
-            }
-            else if (updateStatus)
-            {
-                StatusMessage = profile is { SampledBuilds: > 0 }
-                    ? $"{skillName}: {profile.SampledBuilds} builds sampled, {profile.Large.Count + profile.Medium.Count + profile.Small.Count} combinations found."
-                    : $"{skillName}: no cluster jewels found in the sampled builds.";
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Sampling cancelled.";
-        }
-        catch (RateLimitedException ex)
-        {
-            LastError = ex.Message;
-            HasError = true;
-            StatusMessage = LastError;
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-        {
-            ReportError("Sampling failed", ex);
-        }
-        finally
-        {
-            EndBusy();
-            _cancellation?.Dispose();
-            _cancellation = null;
-        }
-    }
 }

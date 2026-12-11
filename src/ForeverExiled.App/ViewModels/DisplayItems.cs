@@ -5,7 +5,6 @@ using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -524,106 +523,13 @@ public sealed partial class ComboItem : ObservableObject
     private JewelCard? _itemCard;
 
     /// <summary>
-    /// The jewel as poe.ninja prints it on hover - name over base type in the gold band, then
+    /// The jewel as the game prints it on hover - name over base type in the gold band, then
     /// the mods as coloured lines. Built on first hover: a list rebuild creates a dozen of
     /// these rows, and none of them needs a card until one is actually pointed at.
     /// </summary>
     public JewelCard ItemCard => _itemCard ??= JewelCard.For(Combo);
 
     public List<ChipItem> Chips { get; private set; } = new();
-}
-
-/// <summary>A build row (ladder table / highest DPS lists).</summary>
-public sealed class BuildItem
-{
-    private const string PoeNinjaRoot = "https://poe.ninja/";
-
-    public BuildItem(BuildRef build, int rank, string leagueSlug = "")
-    {
-        RankValue = rank;
-        DpsValue = build.Dps;
-        ClusterValue = build.ClusterJewelCount;
-        RankText = rank.ToString("00");
-        Name = build.Name.Length > 0 ? build.Name : build.Account;
-        ClassText = build.ClassName.Length > 0 ? build.ClassName : "–";
-        ClassImage = Palette.ImageForAscendancy(build.ClassName);
-        GemImage = GemArt.ImageFor(build.MainSkill);
-        SkillText = build.MainSkill.Length > 0 ? build.MainSkill : "–";
-        DpsText = DpsFormatter.Format(build.Dps);
-        LevelText = build.Level > 0 ? build.Level.ToString() : "–";
-        ClusterText = build.ClusterJewelCount > 0 ? build.ClusterJewelCount.ToString() : "–";
-        SourceText = build.Sampled ? "sampled" : "top-DPS pick";
-        IsSampled = build.Sampled;
-        AccentColor = Palette.ForDamageType(DamageTypes.Classify(build.MainSkill));
-
-        // the same page the site's own table links each row to
-        PageUrl = build.Account.Length > 0 && build.Name.Length > 0 && leagueSlug.Length > 0
-            ? PoeNinjaRoot + CharacterPageScraper.PagePath(leagueSlug, build.Account, build.Name)
-            : string.Empty;
-
-        OpenPageCommand = new AsyncRelayCommand(OpenPageAsync);
-    }
-
-    public string RankText { get; }
-
-    public string Name { get; }
-
-    public string ClassText { get; }
-
-    public string ClassImage { get; }
-
-    public bool HasClassImage => ClassImage.Length > 0;
-
-    public string GemImage { get; }
-
-    public bool HasGemImage => GemImage.Length > 0;
-
-    public string SkillText { get; }
-
-    public string DpsText { get; }
-
-    public string LevelText { get; }
-
-    public string ClusterText { get; }
-
-    /// <summary>The ladder position, so a column sort can still show where a build really ranks.</summary>
-    public int RankValue { get; }
-
-    public double DpsValue { get; }
-
-    public int ClusterValue { get; }
-
-    /// <summary>"sampled" once the character sheet was read, else "top-DPS pick".</summary>
-    public string SourceText { get; }
-
-    public bool IsSampled { get; }
-
-    public Color AccentColor { get; }
-
-    /// <summary>This character's page on poe.ninja, empty when the row carries no account.</summary>
-    public string PageUrl { get; }
-
-    public bool HasPage => PageUrl.Length > 0;
-
-    public IAsyncRelayCommand OpenPageCommand { get; }
-
-    private async Task OpenPageAsync()
-    {
-        if (PageUrl.Length == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            await Launcher.Default.OpenAsync(new Uri(PageUrl)).ConfigureAwait(true);
-        }
-        catch (Exception)
-        {
-            // no browser, no handler, or the shell refused: the row is still readable, and a
-            // failing link must never take the view down with it
-        }
-    }
 }
 
 /// <summary>A headline metric tile.</summary>

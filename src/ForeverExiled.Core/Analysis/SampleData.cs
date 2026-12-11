@@ -4,9 +4,9 @@ using ForeverExiled.Core.Models;
 namespace ForeverExiled.Core.Analysis;
 
 /// <summary>
-/// The bundled offline snapshot. It lets the app open with a fully populated UI on a
-/// fresh machine (or while poe.ninja is rate-limiting) and is always labelled as sample
-/// data in the shell so it can never be mistaken for a live pull.
+/// The bundled document. It lets the app open with a fully populated UI on a machine that has
+/// never seen a live source, and every screen it feeds says SAMPLE DATA so it can never be
+/// mistaken for a league.
 /// </summary>
 public static class SampleData
 {
@@ -36,7 +36,7 @@ public static class SampleData
 
         using var reader = new StreamReader(stream);
         var json = reader.ReadToEnd();
-        var document = JsonSerializer.Deserialize<SnapshotDocument>(json, SnapshotStore.JsonOptions)
+        var document = JsonSerializer.Deserialize<SnapshotDocument>(json, AppStore.JsonOptions)
                        ?? new SnapshotDocument();
         document.Source = SnapshotDocument.SourceSample;
         // the sample ships in the repo and is read by the app and by the 8080 preview, so it is
@@ -50,8 +50,8 @@ public static class SampleData
 
     public static SnapshotDocument LoadCopy()
     {
-        var json = JsonSerializer.Serialize(Load(), SnapshotStore.JsonOptions);
-        return JsonSerializer.Deserialize<SnapshotDocument>(json, SnapshotStore.JsonOptions)
+        var json = JsonSerializer.Serialize(Load(), AppStore.JsonOptions);
+        return JsonSerializer.Deserialize<SnapshotDocument>(json, AppStore.JsonOptions)
                ?? new SnapshotDocument();
     }
 }

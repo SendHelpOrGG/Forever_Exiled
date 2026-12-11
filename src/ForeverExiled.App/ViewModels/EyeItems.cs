@@ -217,8 +217,7 @@ public sealed partial class EyeBuildItem : ObservableObject
         if (!WasRead)
         {
             EyeText = "not read yet";
-            DetailText = $"{build.Name} · its character page has not been read for items yet. " +
-                "Press READ EYES to open it.";
+            DetailText = $"{build.Name} · the document carries no items for this character yet.";
         }
         else if (!HasEye)
         {

@@ -81,7 +81,7 @@ public sealed class JewelLine
 }
 
 /// <summary>
-/// The cluster jewel as poe.ninja prints it on hover: a gold band with the name over the base
+/// The cluster jewel as the game prints it on hover: a gold band with the name over the base
 /// type, then centred blocks of properties, notables and the flavour line, closed by the jewel's
 /// own art. Deliberately carries no analysis - weights, tags and pool odds belong to the
 /// crafting surface, not to the item.

@@ -1,24 +1,20 @@
 using System.Collections.ObjectModel;
-using System.Net.Http;
-using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
 using ForeverExiled.Core.Analysis;
 using ForeverExiled.Core.Formatting;
 using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
 
 namespace ForeverExiled.App.ViewModels;
 
 /// <summary>
-/// The Watcher's Eyes tab: which aura modifiers the ladder's unique jewels actually carry, and what
+/// The Watcher's Eyes tab: which aura modifiers the builds in the document actually carry, and what
 /// each set of them is worth.
 ///
-/// The census behind it is the cluster screen's crawl turned at a unique jewel: the gems at or above
-/// the popularity floor, the top-DPS builds of each of their own ladder pages, one character page per
-/// build, and the jewels read out of the item tooltips that page draws on hover. Nothing here asks the
-/// site's API for anything - the items are not in it.
+/// Every row is drawn from the analysed document; nothing on this screen fetches anything. The census
+/// that will fill it - the gems at the popularity floor, the top builds of each, one character each -
+/// is the next data source's job, and it lands here as the same document shape.
 ///
 /// Every share on the screen is of the builds that wear a Watcher's Eye, and the header prints both
 /// numbers, so a 40% beside a sample of ninety-six is never read as a share of the league.
@@ -66,17 +62,12 @@ public partial class MainViewModel
     private bool _hasEyeCombos;
 
     /// <summary>
-    /// The last census's own accounting - asked, read, and the gems whose ladder page never rendered -
-    /// or empty when the pass answered everything it asked. It is on the panel rather than only in the
-    /// log because the screen above it prints a conclusion: a sample of thirty stands in front of a
-    /// question about three hundred and sixty, and the sentence has to say so.
+    /// How many builds of each gem the census is expected to cover: the sample depth from the settings,
+    /// and never fewer than twenty - a gem contributes twenty builds or the pass has no business
+    /// calling itself a census of that gem. It is a stated expectation, not a fetch: the screen prints
+    /// it beside data it did not collect.
     /// </summary>
-    /// <summary>
-    /// How many builds of each gem the census opens: the sample depth from the settings, and never
-    /// fewer than <see cref="SyncService.WatcherSampleDepth"/> however the ladder was cut - a gem
-    /// contributes twenty builds or the pass has no business calling itself a census of that gem.
-    /// </summary>
-    public int EyeDepth => Math.Max(SyncService.WatcherSampleDepth, _settings.SampleDepth);
+    public int EyeDepth => Math.Max(20, _settings.SampleDepth);
 
     [ObservableProperty]
     private string _eyesRunNote = string.Empty;
@@ -125,7 +116,7 @@ public partial class MainViewModel
         EyesScopeText = bench > 0 ? caption : string.Empty;
 
         EyesWearText = report.BuildsRead == 0
-            ? "No character page has been read for its jewels yet"
+            ? "No build in the document carries a jewel yet"
             : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds opened wear one";
 
         EyesSampleText = report.BuildsRead == 0
@@ -139,19 +130,18 @@ public partial class MainViewModel
         EyesWearersText = DpsFormatter.Count(report.BuildsWithEye);
         EyesJewelsText = DpsFormatter.Count(report.EyesRead);
 
-        EyesRunNote = IsSampleData ? string.Empty : _sync.LastEyeCensusNote;
+        EyesRunNote = string.Empty;
 
         // the demo carries generated eyes, so the line that describes the crawl has to say which of
         // the two it is describing: a sentence about twenty pages a gem over a file that never touched
         // the network is exactly the kind of quiet lie the sample badge exists to prevent
         var depth = EyeDepth;
 
-        EyesHintText = IsSampleData
-            ? $"demo jewels · a live census would read the top {depth} builds of every gem " +
-              $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each"
-            : $"top {depth} builds of every gem at or above " +
-              $"{DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, one page each, " +
-              "read from the items the page carries - no hovering unless it carries none";
+        // what the screen is: generated jewels from the sample document, and the shape the real
+        // census will have when it lands - stated as a shape, never as something that happened
+        EyesHintText = $"sample jewels · the census will read the top {depth} builds of every gem " +
+                       $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, " +
+                       "one character each";
 
         var resourceNote = report.ResourceModsSeen > 0
             ? $"{DpsFormatter.Count(report.ResourceModsSeen)} implicit " +
@@ -238,17 +228,10 @@ public partial class MainViewModel
             return;
         }
 
-        if (IsSampleData)
+        if (report.BuildsRead == 0)
         {
-            EyeEmptyTitle = "The demo snapshot has no jewels";
-            EyeEmptyMessage = "Its characters are generated, so there are no item tooltips to read. "
-                              + "Press SYNC on a live league, then READ EYES.";
-        }
-        else if (report.BuildsRead == 0)
-        {
-            EyeEmptyTitle = "No character pages read yet";
-            EyeEmptyMessage = $"Press READ EYES to open the top {EyeDepth} builds of every "
-                              + "gem and read the auras on the jewels they wear.";
+            EyeEmptyTitle = "The sample document carries no jewels";
+            EyeEmptyMessage = "Nothing has been counted for this tab yet, so there is nothing to rank.";
         }
         else if (report.BuildsWithEye > 0)
         {
@@ -260,104 +243,16 @@ public partial class MainViewModel
                 : "Every eye in the sample carries nothing but the three implicits";
 
             EyeEmptyMessage = report.EyesWithoutMods > 0
-                ? $"{report.BuildsWithEye} of the {report.BuildsRead} builds opened wear one, and the reader "
-                  + "could not get a modifier off them. A Watcher's Eye always rolls two or three, so that is "
-                  + "a tooltip this app missed - press READ EYES to read those pages again."
-                : $"{report.BuildsWithEye} builds wear one and every one of those jewels printed nothing "
+                ? $"{report.BuildsWithEye} of the {report.BuildsRead} builds wear one, and no modifier came "
+                  + "off them. A Watcher's Eye always rolls two or three, so the document is missing them."
+                : $"{report.BuildsWithEye} builds wear one and every one of those jewels carries nothing "
                   + "but the three implicits this screen leaves out. Nothing to rank.";
-        }
-        else if (_sync.LastEyeGemsUnread > 0)
-        {
-            // the census asked for twenty pages a gem and did not get them: saying "none of these builds
-            // wears one" over a fragment of the sample is the sentence this screen keeps being wrong in
-            EyeEmptyTitle = "The census did not finish";
-            EyeEmptyMessage = $"{_sync.LastEyeGemsUnread} gem"
-                              + (_sync.LastEyeGemsUnread == 1 ? string.Empty : "s")
-                              + " answered nothing - their ladder pages never rendered, so no build of theirs "
-                              + "was opened. What is counted above is the rest, and it is not the whole sample. "
-                              + "The log says what each page opened with; press READ EYES to try again.";
         }
         else
         {
             EyeEmptyTitle = "No Watcher's Eye in this sample";
-            EyeEmptyMessage = $"{report.BuildsRead} builds were opened and none of them wears one - "
+            EyeEmptyMessage = $"{report.BuildsRead} builds are in the sample and none of them wears one - "
                               + "they run a rare jewel in that socket or none.";
-        }
-    }
-
-    /// <summary>
-    /// Reads the census: the gems at the popularity floor, their top builds, one page each.
-    ///
-    /// It is a button rather than part of SYNC because it is a second crawl over the same pages - the
-    /// cluster pass opens twelve builds a gem and this opens twenty - and a sync that silently doubled
-    /// its own cost would make the button that starts it the last one anybody presses.
-    /// </summary>
-    [RelayCommand]
-    private async Task ReadEyesAsync()
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        if (IsSampleData)
-        {
-            StatusMessage = "The bundled demo snapshot is generated: there are no live character pages to read. "
-                            + "Press SYNC on a live league first.";
-            return;
-        }
-
-        if (_snapshot.Skills.Count == 0)
-        {
-            StatusMessage = "No skills are graded yet, so there is nothing to census. Press SYNC first.";
-            return;
-        }
-
-        _cancellation = new CancellationTokenSource();
-        var token = _cancellation.Token;
-        CanReadEyes = false;
-        ClearError();
-        BeginBusy(
-            "WATCHER'S EYES",
-            $"Reading the top {EyeDepth} builds of {_snapshot.Skills.Count} gems…");
-
-        _store.AppendLog("census", "eyes: pressed");
-
-        var progress = new Progress<SyncProgress>(OnSyncProgress);
-
-        try
-        {
-            _snapshot = await _sync
-                .SampleWatchersEyesAsync(_snapshot, EyeDepth, _settings.MinPopularityPercent, progress, token)
-                .ConfigureAwait(true);
-
-            Publish();
-
-            var report = _analysis.WatchersEyes;
-            StatusMessage = report.BuildsRead == 0
-                ? "The census opened no pages: every gem's page came back without its builds. The log says which."
-                : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds wear a "
-                  + $"Watcher's Eye · {DpsFormatter.Count(report.EyesRead)} jewels read · "
-                  + $"{report.Mods.Count} aura modifiers ranked.";
-        }
-        catch (OperationCanceledException)
-        {
-            _store.AppendLog("census", "eyes: cancelled");
-            StatusMessage = "Census cancelled. Whatever was read is saved.";
-            Publish();
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException
-                                       or TimeoutException or JsonException or InvalidOperationException)
-        {
-            _store.AppendLog("census", $"eyes: failed - {ex.GetType().Name}: {ex.Message}");
-            ReportError("Watcher's Eye census failed", ex);
-        }
-        finally
-        {
-            CanReadEyes = true;
-            EndBusy();
-            _cancellation?.Dispose();
-            _cancellation = null;
         }
     }
 
@@ -550,12 +445,11 @@ public partial class MainViewModel
                 DpsFormatter.Count(jewels) + (jewels == 1 ? " jewel" : " jewels"),
                 "hover a character for the eye it runs");
 
-        EyeGemEmptyTitle = characters.Count == 0 ? "No character for this gem" : "Their pages are unread";
+        EyeGemEmptyTitle = characters.Count == 0 ? "No character for this gem" : "No jewel on record";
         EyeGemEmptyText = characters.Count == 0
-            ? "The rail lists gems by the builds the census opened for them, so this one has none yet - " +
-              "press READ EYES on the census pane."
-            : "Not one of this gem's characters has been opened for its items, so there is no eye to " +
-              "show. Press READ EYES on the census pane.";
+            ? "The rail lists gems by the characters the document carries for them, so this one has none."
+            : "None of this gem's characters carries a Watcher's Eye in the document, so there is no " +
+              "jewel to show.";
 
         SyncEyeGemBuilds(characters);
     }

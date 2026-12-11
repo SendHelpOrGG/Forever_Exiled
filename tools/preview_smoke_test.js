@@ -105,7 +105,7 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
     !tabs.includes('ladder') && !qa('.a-bar nav a').some((a) => /ladder/i.test(a.textContent)),
     qa('.a-bar nav a').map((a) => a.textContent.trim()).join(' · '));
   check('settings is the gear at the end of the bar', !!q('.a-bar .a-tab-set[data-tab="settings"]'));
-  check('the bar carries the sync action', !!q('.a-bar .a-sync'), txt('.a-bar .a-sync'));
+  check('the bar carries no sync action', !q('.a-bar .a-sync') && !qa('.a-bar button').length);
 
   /* ── the cluster screen ────────────────────────────────────────────────── */
   const skill = state().analysis.skills.find((s) => s.name === state().selectedSkill);
@@ -787,14 +787,6 @@ const fmtPct = (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   }
   click(q('.a-tab[data-tab="clusters"]'));
   check('the cluster screen comes back', qa('.a-list .a-card').length > 0);
-
-  /* ── sync ──────────────────────────────────────────────────────────────── */
-  const sync = q('.a-sync');
-  click(sync);
-  check('sync puts the button in a working state', q('.a-sync').disabled === true);
-  await wait(600);
-  check('sync finishes and re-renders', q('.a-sync').disabled === false && !!q('.a-list .a-card'),
-    qa('.a-list .a-card').length + ' cards');
 
   /* ── the footer ────────────────────────────────────────────────────────── */
   const status = txt('.a-status');

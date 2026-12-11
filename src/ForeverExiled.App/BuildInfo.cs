@@ -10,8 +10,8 @@ namespace ForeverExiled.App;
 public static class BuildInfo
 {
     /// <summary>
-    /// Bumped by hand whenever the sync pipeline changes behaviour, so a diagnosis can start
-    /// from "is this build new enough to have the fix" instead of assuming it.
+    /// Bumped by hand whenever the way the document is read changes behaviour, so a diagnosis can
+    /// start from "is this build new enough to have the fix" instead of assuming it.
     /// </summary>
     public const int PipelineVersion = 11;
 

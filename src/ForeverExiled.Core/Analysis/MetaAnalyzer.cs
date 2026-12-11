@@ -59,8 +59,8 @@ public sealed class MetaAnalyzer
     /// <summary>
     /// The builds a skill's statistics may be drawn from: its tracked top builds and nothing else.
     ///
-    /// The snapshot keeps characters across syncs, so builds read in an earlier, deeper run stay
-    /// on disk after the ranking moves on. Counting them as samples is how a card could read
+    /// The document keeps every character it read, so builds sampled for an earlier, deeper pass
+    /// stay in it after the ranking moves on. Counting them as samples is how a card could read
     /// "52 of 40": the numerator was "everything ever read for this skill" while the denominator
     /// was "the top builds right now". A rate that cannot exceed 100% must be drawn from one set.
     ///
@@ -658,7 +658,7 @@ public sealed class MetaAnalyzer
                 GrantType = _grants.Count > 0 ? _grants.MaxBy(kv => kv.Value).Key : _sample.GrantType,
                 PassivesLabel = _passives.Count > 0 ? _passives.MaxBy(kv => kv.Value).Key : "unknown passives",
                 EffectPercent = _effects.Count > 0 ? _effects.MaxBy(kv => kv.Value).Key : 0,
-                Slug = ClusterJewelParser.Slugify(_sample.ComboLabel),
+                Slug = JewelText.Slugify(_sample.ComboLabel),
                 Representative = _sample,
             };
 

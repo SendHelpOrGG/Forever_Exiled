@@ -17,7 +17,7 @@ public partial class App : Application
 
         // before the window exists, so the first frame is already in the user's palette: the XAML
         // layer asks for every colour as a DynamicResource, and this is the dictionary it finds
-        var store = services.GetRequiredService<SnapshotStore>();
+        var store = services.GetRequiredService<AppStore>();
         ThemeManager.Initialize(this, store.LoadSettings().Theme);
 
         // and once more on the way in: a run that was killed rather than closed never reached the
@@ -43,7 +43,7 @@ public partial class App : Application
         // the log is one run's, not the installation's: closing the window ends it, and the run that
         // ended is kept as previous.log rather than thrown away
         window.Destroying += (_, _) =>
-            _services.GetRequiredService<SnapshotStore>().RollLogs();
+            _services.GetRequiredService<AppStore>().RollLogs();
         return window;
     }
 }

@@ -285,9 +285,9 @@ function toBuildRef(c) {
 }
 
 /**
- * poe.ninja publishes no DPS of its own for some Vaal variants - the damage belongs to the gem
- * it is socketed beside - so their column reads zero. Borrowing the base gem's figures is what
- * the site is effectively showing, as long as the row says where they came from.
+ * No source has a DPS of its own for some Vaal variants - the damage belongs to the gem it is
+ * socketed beside - so their column reads zero. Borrowing the base gem's figures is what such a
+ * source is effectively showing, as long as the row says where they came from.
  */
 function borrowBaseGemDps(skills) {
   const byName = new Map(skills.map((skill) => [String(skill.name).toLowerCase(), skill]));
@@ -416,8 +416,6 @@ const state = {
   highlightNotables: true,
   includeLowItemLevel: false,
   subtab: 'general',
-  syncing: false,
-  lastSync: null,
   busy: false,
 };
 
@@ -655,7 +653,7 @@ function notableWeight(name, tag) {
 }
 
 /* The cluster sizes whose bases can roll a notable: the union of the sizes of the pools it belongs to.
-   A name never says which size the jewel was, and poe.ninja's ladder counts do not say either, so a
+   A name never says which size the jewel was, and a per-notable count does not say either, so a
    ranking that has to answer the size chips asks the pools — the same table the app reads for the same
    question. The `sizes` array the JSON carries per notable is not this: it lists all three for every
    notable, which is the base table's shape rather than the pools'. */
@@ -1221,7 +1219,7 @@ function selectCombo(index) {
 
 /** The readable half of a notable, whatever markup the item text arrived in: `[id|Name]`, `[id]Name`
  *  and `[id]` all reduce to the name (or to the id opened out into words). The app's
- *  ClusterJewelParser.ReadableName is the same rule; poe.ninja started sending the linked form and it
+ *  Core/Analysis/JewelText.ReadableName is the same rule; the source started sending the linked form and it
  *  reached the combination titles as "[affliction_notable_ancestral_echo]Ancestral Echo". */
 function readableName(raw) {
   let name = String(raw == null ? '' : raw).trim();
@@ -1290,7 +1288,7 @@ function repairClassShares(snapshot) {
 
 /* ─────────────────────────── load ─────────────────────────── */
 
-/* A real crawl can be dropped in as data/live-snapshot.json (the app's cache file); the bundled demo
+/* A real document can be dropped in as data/live-snapshot.json; the bundled demo
    is the fallback, and anything with source !== 'sample' loses the synthetic banner automatically. */
 async function loadSnapshot() {
   let snapshot = await fetch('data/live-snapshot.json', { cache: 'no-store' })

@@ -165,9 +165,9 @@
                 </VerticalStackLayout>
 
                 <!-- ================== the whole gem's notables ===================
-                     poe.ninja's passives card, cluster tab: the same notables, but over every build of
-                     the gem rather than the snapshot's sample of it, so it answers "what do these
-                     builds run" at ladder scale. The card used to carry a select with a single entry —
+                     the passives card the study borrows from poe.ninja, cluster tab: the same notables,
+                     but over every build of the gem rather than the snapshot's sample of it, so it
+                     answers "what do these builds run" at ladder scale. The card used to carry a select with a single entry —
                      every category it could have offered is data the snapshot never fetches — and one
                      option behind a chevron is a menu pretending to be a choice. -->
                 <VerticalStackLayout Spacing="3" IsVisible="{Binding HasAllNotables}" Margin="0,7,0,0">

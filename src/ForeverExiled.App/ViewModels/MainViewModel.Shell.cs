@@ -27,7 +27,7 @@ public partial class MainViewModel
             "nav_flask.png"),
         [AppTab.Economy] = (
             "Economy",
-            "Currency behind every recommended craft, tracked across syncs so a price move is visible before it bites.",
+            "Currency behind every recommended craft, tracked over time so a price move is visible before it bites.",
             "nav_coin.png"),
     };
 

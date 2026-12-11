@@ -3,8 +3,6 @@ using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
 using ForeverExiled.Core.Analysis;
-using ForeverExiled.App.Services;
-using ForeverExiled.Core.Net;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Storage;
 
@@ -46,31 +44,11 @@ public static class MauiProgram
 #endif
 
         // ---- core services
-        builder.Services.AddSingleton(_ => new PoeNinjaClient());
-        builder.Services.AddSingleton(_ => new SnapshotStore(
+        // The one source is the bundled sample document (Core/Analysis/SampleData). There is no client,
+        // no crawler and no cache: the data layer that will replace the sample plugs in here, and until
+        // then nothing in this app can reach the network.
+        builder.Services.AddSingleton(_ => new AppStore(
             Path.Combine(FileSystem.Current.AppDataDirectory, "forever-exiled")));
-        builder.Services.AddSingleton(provider =>
-        {
-            var sync = new SyncService(
-                provider.GetRequiredService<PoeNinjaClient>(),
-                provider.GetRequiredService<SnapshotStore>());
-
-            // poe.ninja sends per-passive counts as one search dimension; the crawler has to know
-            // which names are cluster-jewel notables to recognise that bucket, and the table that
-            // knows them is the one behind the item card, so it is lent to the crawler from here
-            sync.IsClusterNotable = NotableWeights.Knows;
-            sync.CanonicalNotable = NotableWeights.Canonical;
-
-            // and the browser the pages are read in: poe.ninja refuses the HTTP client outright, and
-            // a page that renders for the reader has to be read by something that renders
-            sync.PageReader = BrowserPageReader.Shared;
-            // and the same browser for the character pages, which are read by the client rather than by
-            // the crawl: one seam, lent twice, so a character is never asked for over a route the site
-            // answers with a 403 or a 404
-            sync.Client.PageReader = BrowserPageReader.Shared;
-            BrowserPageReader.Shared.Log = message => sync.Client.Log?.Invoke(message);
-            return sync;
-        });
         builder.Services.AddSingleton<MetaAnalyzer>();
 
         // ---- mvvm
