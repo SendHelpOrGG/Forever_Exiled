@@ -258,6 +258,54 @@ which includes `type=UniqueJewel`, i.e. Watcher's Eye pricing).
 `docs/poe-ninja-api.md` in this repo documents the internal endpoints the app calls (protobuf search +
 `/poe1/api/builds/...`). **All of it is now off-limits and has to go.**
 
+### 4.1 So how *does* poe.ninja get its build data? (the question worth answering)
+
+It uses GGG's data — but not through the door we are allowed to knock on, and the difference is
+visible in their own announcements.
+
+**They crawl.** The internal endpoints every tool in this space reaches for are the website's
+character window:
+
+```
+https://www.pathofexile.com/character-window/get-characters?accountName={account}&realm=pc
+https://www.pathofexile.com/character-window/get-items?accountName={account}&realm=pc&character={name}
+```
+
+Those are exactly what a builds index needs: an account's character list, and one character's
+`items[]` / `jewel_data`. They take **no OAuth token** — they serve whatever the target account has
+made public — which is why a builds index is possible at all without asking every player's
+permission. They are also undocumented, and GGG's docs describing them as *"other internal website
+APIs"* whose access *"will be denied"* is ToS section 7i aimed at this practice. Reddit's
+r/pathofexiledev reference threads from 2021 through 2025 name these two URLs as *the* way to
+reproduce poe.ninja, alongside the observation that poe.ninja "sometimes keeps the character's items
+after they are deleted" — i.e. they snapshot a crawl, not a live query.
+
+**They have, or had, legacy standing.** The community's summary is that poe.ninja *"has access to a
+legacy API to get ladder builds for PoE1"*, distinct from the documented OAuth API. Whatever its
+exact shape, it is not something a new applicant can register for.
+
+**And they ask for consent where the crawl cannot reach.** This is poe.ninja's own post about
+poe2.ninja's Builds launch (April 2025):
+
+> "Grinding Gear Games have made their OAuth character APIs available, which means that you can now
+> **connect your account** to get your character included in the Builds section if it is high enough
+> level **even if you are not on the game's ladder**."
+
+Read that as a confession of the architecture: on PoE 2, where there is no legacy character-window
+endpoint to crawl, the *only* way poe.ninja gets a character's gear is that the player connects their
+account. If `account:characters` allowed reading arbitrary players' characters, this announcement
+would not exist. It is the clearest proof available that OAuth here means consent, not lookup.
+
+**The myth to bury.** Several popular "how poe.ninja works" write-ups state that the official ladder
+API returns *"class, ascendancy, tree, gems and equipped items"*. It does not — §2.1's `LadderEntry`
+table and GGG's own type list contain `rank`, `dead`, `public`, `character{id,name,level,class,
+experience,depth,score,time}` and `account{name,realm,guild,challenges,twitch}`. The tree and the gear
+come from somewhere else. That sentence, repeated across SEO pages, is most likely where the belief
+that "the official API gives you anyone's build" comes from.
+
+**Net:** poe.ninja is not a counter-example to §2 and §3. It is a demonstration of option **C** —
+crawl the primary source, at scale, with snapshotting — plus an old arrangement we cannot obtain.
+
 ---
 
 ## 5. Gap analysis: the app's five questions against the official platform
@@ -315,8 +363,9 @@ character's equipment and passive-tree jewels, including their modifier text. Th
 poe.ninja itself reads to build its index — the primary source rather than a third party.
 
 - **Answers:** all five questions, with real data, for public profiles.
-- **Cost:** one page load per character (~200–300 KB), a cache, a crawl budget. 360 characters ≈
-  100 MB ≈ 6 minutes at one request per second — the same order as today's run.
+- **Cost:** one page load or one `character-window` call per character (~200–300 KB), a cache, a
+  crawl budget. 360 characters ≈ 100 MB ≈ 6 minutes at one request per second — the same order as
+  today's run. This is, near enough, what poe.ninja itself does for PoE 1 (§4.1).
 - **Risk:** this is still scraping. Not of poe.ninja's private API, but of GGG's site: the docs
   discourage undocumented *endpoints* (§7i) and say nothing explicit about public HTML pages; the
   community has done it for a decade, and GGG's own answer to it was the public-stash API. It is
@@ -421,6 +470,7 @@ organ, and this is the moment to replace it.**
 | Data exports (passive tree, atlas tree only) | `https://www.pathofexile.com/developer/docs/data` |
 | Legacy public ladder reference | `http://s3.pathofexile.com/developer/docs/api-resource-ladders` |
 | poe.ninja's own API policy (builds API closed; economy allowed) | `https://poe.ninja/docs/api` |
+| How poe.ninja actually sources builds (crawl + legacy access + OAuth consent on PoE2) | §4.1 of this doc; `https://poe.ninja/posts/dawn-of-the-hunt` (their own words: "connect your account… even if you are not on the game's ladder"); r/pathofexiledev threads naming `character-window/get-items` |
 | Proof that character reads are per-user consent, not lookup | `https://poeladder.com/faqs` — indexes characters' worn uniques and tree jewels, and requires every user to log in for a token |
 | Live verifications while writing this | `GET api.pathofexile.com/leagues?type=main&limit=50` → `Covens` + 14 others · `GET api.pathofexile.com/ladders/Standard?limit=2` → `total: 15000` · `GET www.pathofexile.com/api/trade/data/static` → currency list · `GET www.pathofexile.com/account/view-profile/PeakingDuck-4718/characters` → character list + items, no login |
 | Trade rate-limit measurements | GGG forum thread 3056323; r/pathofexiledev threads on `trade-search-request-limit`; header policies as reported by maintained clients |
