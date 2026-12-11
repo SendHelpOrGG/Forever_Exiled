@@ -8,26 +8,27 @@ platform instead of poe.ninja, and what data does that platform actually provide
 
 ## 0. The verdict, before the detail
 
-Three sentences, because everything below is a consequence of them.
+1. **The documented OAuth API gives us the ladder and *our own* account's characters — and nobody
+   else's.** `GET /character/<name>` is *"the name of **one of the account's characters**"*, scoped to
+   the token holder's account by construction. No scope changes that; a token is not the missing
+   ingredient. (poe.ninja's own PoE 2 announcement is the proof: their builds only contain players who
+   connected their account.)
+2. **But another player's gear *is* readable on Path of Exile 1** — through GGG's older website
+   endpoints, `character-window/get-items` and `get-passive-skills`, which need **no token**, serve any
+   public profile, and are exactly what Path of Building's "Import By Account Name" and poe.ninja's
+   PoE 1 index use (§2.3). Undocumented, grey, alive as of November 2026 — but available.
+3. **The ladder carries no skills.** A ladder entry is `rank`, `dead`, `public`,
+   `character{ id, name, level, class, experience, depth, score, time }` and `account{ name, realm,
+   guild, challenges, twitch }`. Not the gems, not the items, not the DPS — so "which builds run
+   Righteous Fire" needs per-character reads on top of the ladder, whichever door we use.
+4. **The properly sanctioned version of that door — `service:leagues:ladder`, `service:psapi` — is
+   closed:** the docs say *"We are currently unable to process new applications"*, and `service:*`
+   scopes require a confidential client, i.e. a server on a domain we own.
 
-1. **The official API can give us the ladder and our own account's characters. It cannot give us
-   anyone else's equipped items.** `GET /character` is documented as *"A list of all the account's
-   characters"* and *"`name` is the name of one of the account's characters"* — it is account-scoped
-   by construction, and there is no endpoint anywhere in the reference that returns another
-   player's build.
-2. **The ladder endpoint carries no skills.** A ladder entry is `rank`, `dead`, `public`,
-   `character{ id, name, level, class, experience, depth, score }` and `account{ name, challenges,
-   twitch }`. Not the gems, not the items, not the DPS. So even "which builds run Righteous Fire" —
-   the question the whole app is built on — is not answerable from the official API alone.
-3. **The one thing that would unblock us — a data licence or the public-stash stream — is behind a
-   closed door:** the docs currently say *"We are currently unable to process new applications"*,
-   and `service:*` scopes (ladder, public stashes) are reserved for confidential clients, i.e. a
-   server we own.
-
-None of that means the app is dead. It means the **source of truth has to change shape**, and there
-are exactly four ways forward (§6). The rest of this document is the evidence for those four.
-
----
+So the honest question is not "can we get the data" — **we can, for PoE 1, today, without a token** — it
+is "do we accept that the way we get it is undocumented and reserved by ToS 7i, or do we change the
+product so everything we fetch is sanctioned". Those are options **C** and **A** in §6, and the rest of
+this document is the evidence for choosing between them.
 
 ## 1. What the official platform is
 
@@ -182,7 +183,50 @@ as clean JSON — for our own account.**
 `PassiveNode`'s `name`, `isNotable`, `masteryEffects`, `expansionJewel{size,index,proxy,parent}`.
 That is the cluster tab's data too, properly.
 
-### 2.3 OAuth, service-scoped — the documented ladder and the firehose
+### 2.3 The legacy character endpoints (PoE 1) — alive, and the reason everyone thinks it's an API
+
+The website has its own JSON endpoints for other players' characters. They predate the OAuth API,
+they take **no token**, and for a public profile they answer anyone:
+
+```
+GET https://www.pathofexile.com/character-window/get-characters?accountName={account}&realm=pc
+GET https://www.pathofexile.com/character-window/get-items?accountName={account}&realm=pc&character={name}
+GET https://www.pathofexile.com/character-window/get-passive-skills?accountName={account}&realm=pc&character={name}
+```
+
+- **`get-items`** → `items[]`, each with `name`, `typeLine`, `baseType`, `ilvl`, `corrupted`,
+  `explicitMods`, `implicitMods`, `enchantMods`, sockets and socketed gems.
+- **`get-passive-skills`** → `hashes` (allocated nodes), `hashes_ex`, `mastery_effects`, and
+  **`jewel_data`** — the jewels socketed in the tree, including a Watcher's Eye and any cluster
+  jewel with its full `subgraph`. This single call is the eye census's entire input.
+- `POESESSID` (a session cookie) is needed only for a profile that has characters hidden.
+
+**Status: still working, and verified by people other than me.** A `poe_mcp_suite` issue reproduces
+`character-window/get-items` succeeding on `2026-06-04` while GGG had already shut down
+`get-stash-items` (403, code 6) — *"Character endpoints (get-items) work fine with the same
+POESESSID."* A `pobt` pull request merged `2026-11-24` imports PoE 1 characters *"by account name, with
+a POESESSID for a private profile"*. Path of Building Community Fork's Import tab has, today, exactly
+two routes: **"Import From Your Account"** (OAuth) and **"Import By Account Name"** (a public
+profile). And `poeladder.com` chooses to use OAuth instead — its own choice, not a requirement.
+
+**So: the distinction is not "API vs scraping", it is *whose account*.**
+
+| You want | Mechanism | Token | Game |
+| --- | --- | --- | --- |
+| Your own characters | `api.pathofexile.com/character/<name>`, OAuth `account:characters` | yes, yours | PoE 1 **and** PoE 2 |
+| Anyone's **public** characters | `character-window/*` on `www.pathofexile.com` | **none** | **PoE 1 only** |
+| Anyone's **private** characters | nothing | — | — |
+| Anyone's characters | `www.pathofexile.com/account/view-profile/<name>/characters` (HTML) | none | PoE 1 |
+
+PoE 2 is the tell: there is no `character-window` for it, and poe.ninja's PoE 2 builds only contain
+players who connected their account (§4.1). That asymmetry is the whole story.
+
+**What makes it grey rather than green:** these endpoints are undocumented, and GGG's docs reserve
+"other internal website APIs" for denial (ToS 7i). No OAuth scope makes them official — a token is
+not the missing ingredient, which is the part most summaries get wrong. A scraped page and a
+`character-window` call are the same act with different plumbing.
+
+### 2.4 OAuth, service-scoped — the documented ladder and the firehose
 
 - `GET /league/<league>/ladder?sort=xp|depth|depthsolo|ancestor|time|score&limit=&offset=`
   (`service:leagues:ladder`) — same shape as the legacy ladder, `limit` max **500**, 15,000 cap.
@@ -193,7 +237,7 @@ That is the cluster tab's data too, properly.
 
 Both require a confidential client. Both are closed to us today.
 
-### 2.4 Data exports
+### 2.5 Data exports
 
 Only the passive tree and atlas tree, on GGG's own GitHub:
 `grindinggear/skilltree-export`, `grindinggear/atlastree-export`. Everything else — gems, base
@@ -203,30 +247,24 @@ items, modifier text — is *not* officially exported; the closest thing is `tra
 
 ## 3. What is not available, stated plainly
 
-- **Another player's equipped items.** No endpoint. Not in `reference`, not in `data`, not in the
-  OAuth API. The docs list resources exhaustively and then say: *"Requests for access to any other
-  internal website APIs or in-game resources will be denied."*
+- **Another player's equipped items *through the documented OAuth API*.** No endpoint, no scope. Not in
+  `reference`, not in `data`: `GET /character/<name>` means *one of the account's characters*. The docs
+  list resources exhaustively and then say: *"Requests for access to any other internal website APIs or
+  in-game resources will be denied."*
 
-  **This is the one people doubt, so here is the proof beyond the wording** — the ecosystem's own
-  behaviour. `poeladder.com` ranks players by the uniques on their characters, including *"any jewels
-  placed in their characters' skill trees"*: exactly our feature. Its FAQ says it consumes *"GGG's
-  Account Stashes and Account Characters API endpoints"* and that *"without a valid token, PoE Ladder
-  would be unable to monitor your stashes and characters"* — so it makes **every user log in** and
-  keeps the resulting token for ~90 days. A site whose entire product is "index the jewels on
-  characters" cannot read characters it lacks a token for. That is what "account-scoped" means in
-  practice.
+  **The ecosystem proof, for anyone who doubts the wording:** `poeladder.com` ranks players by the
+  uniques on their characters, including *"any jewels placed in their characters' skill trees"* —
+  exactly our feature. Its FAQ says it consumes *"GGG's Account Stashes and Account Characters API
+  endpoints"* and that *"without a valid token, PoE Ladder would be unable to monitor your stashes and
+  characters"*, so it makes **every user log in** and keeps the token ~90 days. It uses OAuth *by
+  choice*, for its "opt-in service" framing and 90-day durability — not because the alternative is
+  unavailable.
 
-- **Where the intuition is right, and what it actually is.** There *are* endpoints that return another
-  player's items — the website's own internal ones, roughly
-  `www.pathofexile.com/character-window/get-characters?accountName=` and
-  `.../character-window/get-items?accountName=&character=`. These are what poe.ninja-class sites
-  actually use to build a build index, and no OAuth scope unlocks them because **they take no token at
-  all** — they read whatever the target account has made public. They are undocumented, they are the
-  literal subject of ToS section 7i, and "requests for access to other internal website APIs will be
-  denied" is GGG describing them. (The public profile page verified in §7's source list is the same
-  data behind a nicer face.) Using them is option **C** — a choice to make deliberately, not a
-  capability we were missing.
-
+- **Different question, different answer — and this is the part that is genuinely available.** Another
+  player's gear **is** readable for PoE 1, through the legacy `character-window` endpoints (§2.3),
+  which need no token at all, and through the public profile page. That is how Path of Building's
+  "Import By Account Name" and poe.ninja's PoE 1 index work. It is undocumented, it is grey, and it is
+  option **C** — but it is not blocked, and no amount of OAuth would change it either way.
 - **A character's skills/gems as data.** Only as items (`equipment[].socketedItems[]`), and only for
   an account that authorised us.
 - **Ladder filtered by skill.** No such parameter, at any tier.
@@ -308,20 +346,26 @@ crawl the primary source, at scale, with snapshotting — plus an old arrangemen
 
 ---
 
-## 5. Gap analysis: the app's five questions against the official platform
+## 5. Gap analysis: the app's five questions against every source we could use
 
-| # | Question the app answers | Official API | Official website (HTML) | Trade API | poe.ninja economy |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Which builds run gem X | ✗ (ladder has no skills) | ~ derived from socketed gems on a character page | ✗ | ✗ |
-| 2 | Which of them wear a Watcher's Eye | ✗ | ✓ character page: equipped + tree jewels with modifier text | ✗ | ✗ |
-| 3 | Which eye mods, how popular | ✗ | ✓ (same page) | ✓ **for listings**, not builds | ✗ |
-| 4 | Which builds run a given jewel | ✗ | ✓ (same page) | ✗ | ✗ |
-| 5 | Prices / market | ✓ currency exchange | — | ✓ listings | ✓ (economy only) |
-| — | Our own account's builds | ✓ **exactly**, as JSON, via `account:characters` | ✓ | — | — |
-| — | Ladder: who is at the top, per league | ✓ 15,000 per league, public and legacy | ✓ | — | ✗ |
+| # | Question the app answers | OAuth API | `character-window/*` (PoE 1, public) | Profile page HTML | Trade API | poe.ninja economy |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Which builds run gem X | ✗ (ladder has no skills) | ✓ socketed gems in `get-items` | ~ same, as text | ✗ | ✗ |
+| 2 | Which of them wear a Watcher's Eye | own account only | ✓ `get-passive-skills` → `jewel_data` | ✓ | ✗ | ✗ |
+| 3 | Which eye mods, how popular | own account only | ✓ `explicitMods` per jewel | ✓ | ✓ **for listings**, not builds | ✗ |
+| 4 | Which builds run a given jewel | own account only | ✓ same call | ✓ | ✗ | ✗ |
+| 5 | Prices / market | ✓ currency exchange | — | — | ✓ listings | ✓ (economy only) |
+| — | Our own account's builds (incl. private) | ✓ **exactly**, `account:characters`, JSON | ✓ (needs POESESSID) | ✓ | — | — |
+| — | Anyone's builds, PoE 1 | ✗ | ✓ | ✓ | — | — |
+| — | Anyone's builds, PoE 2 | ✗ | **does not exist** | ✗ | — | ✗ |
+| — | Ladder: who is at the top, per league | ✓ 15,000/league, public + legacy | — | ✓ | — | ✗ |
 
-Read column 2 carefully: **every question the eye tab asks is answerable from a character page — just
-not from the API.** "Official API" and "official data" are not the same thing.
+Two things to read off that table. **Every question the eye tab asks is answerable for PoE 1 without a
+token** — just not through the documented API. And **the "no token" column is PoE 1 only**: on PoE 2 the
+same questions need per-user OAuth consent, which is why poe.ninja's PoE 2 builds are opt-in.
+
+"What's available" and "what's supported" are different columns here, and the app has to live in the
+gap between them.
 
 ---
 
@@ -355,24 +399,32 @@ characters — real items, real jewels, real cluster subgraphs, as JSON.
   a real security surface (10-hour access tokens, 7-day refresh), and the shared public-client rate
   budget is a design constraint.
 
-### C. Ladder from the official API, characters from the official website (HTML)
+### C. Ladder from the official API, characters from GGG's legacy character endpoints (PoE 1)
 
-Verified while writing this: `https://www.pathofexile.com/account/view-profile/PeakingDuck-4718/characters`
-renders, **without a login**, the account's character list (name, level, class, league) and a selected
-character's equipment and passive-tree jewels, including their modifier text. That is the same page
-poe.ninja itself reads to build its index — the primary source rather than a third party.
+Ladder from `api.pathofexile.com/leagues` + `/ladders/{league}`. Characters from
+`character-window/get-items` and `character-window/get-passive-skills` (§2.3), which are GGG's own
+endpoints, answer without any token for a public profile, and are exactly what Path of Building's
+"Import By Account Name" and poe.ninja's PoE 1 index use. The public profile page is the fallback if
+those ever stop answering.
 
-- **Answers:** all five questions, with real data, for public profiles.
-- **Cost:** one page load or one `character-window` call per character (~200–300 KB), a cache, a
-  crawl budget. 360 characters ≈ 100 MB ≈ 6 minutes at one request per second — the same order as
-  today's run. This is, near enough, what poe.ninja itself does for PoE 1 (§4.1).
-- **Risk:** this is still scraping. Not of poe.ninja's private API, but of GGG's site: the docs
-  discourage undocumented *endpoints* (§7i) and say nothing explicit about public HTML pages; the
-  community has done it for a decade, and GGG's own answer to it was the public-stash API. It is
-  tolerated-but-unsupported, and it must be polite — one identifiable User-Agent, ≤1 rps, conditional
-  requests, no parallel bursts, stop on 429.
-- **Honest note:** if "we were asked to stop" happens again, it happens here. That is the trade for
-  keeping the product's actual question.
+- **Answers:** all five questions, with real structured data (`explicitMods`, `jewel_data`), for public
+  profiles. This is the only option that keeps the app's actual product.
+- **Calls per character: 2** (`get-items` + `get-passive-skills`); the account's character list is 1
+  more per account, shared across its characters. 20 builds × 18 gems = 360 characters ≈ **720 calls
+  ≈ 12 minutes** at one request per second, cacheable by character + league + day. Same order as the
+  crawl the app already does, but JSON instead of HTML, so it is far cheaper per byte.
+- **What it fixes in the codebase:** `WatcherEyeParser`'s tooltip regexes get `explicitMods[]` instead
+  of HTML; `passives.jewel_data.subgraph` gives cluster jewels structurally, replacing the heuristic;
+  `CharacterPageScraper` and the WebView2 page reader can go.
+- **Risk:** undocumented and explicitly reserved by ToS 7i — *"Requests for access to any other internal
+  website APIs … will be denied."* No OAuth token makes this official. It is the same act as scraping,
+  with better plumbing, and it is what GGG's own docs call out. If we choose it, we choose it knowing
+  the answer to "what happens if they say stop" is "the app goes back to option A".
+- **Why it still looks reasonable:** it is the incumbent's architecture (§4.1), it is PoE 1 only, it
+  respects the privacy settings that hide characters, and a polite client at ~1 rps for a few hundred
+  characters is a rounding error next to a commercial index. That is an argument for it being
+  *tolerated*, not for it being *sanctioned*.
+- **Honest note:** if "we were asked to stop" happens again, it happens here.
 
 ### D. Ask GGG
 
@@ -470,6 +522,7 @@ organ, and this is the moment to replace it.**
 | Data exports (passive tree, atlas tree only) | `https://www.pathofexile.com/developer/docs/data` |
 | Legacy public ladder reference | `http://s3.pathofexile.com/developer/docs/api-resource-ladders` |
 | poe.ninja's own API policy (builds API closed; economy allowed) | `https://poe.ninja/docs/api` |
+| `character-window/*` alive in 2026; PoB's two import routes | `charleslucas/poe_mcp_suite` ISSUES.md (repro 2026-06-04: `get-items` works, `get-stash-items` 403) · `huacnlee/pobt` PR #26 merged 2026-11-24 ("by account name, with a POESESSID for a private profile") · PoB Community Fork Import tab: "Import From Your Account" / "Import By Account Name" |
 | How poe.ninja actually sources builds (crawl + legacy access + OAuth consent on PoE2) | §4.1 of this doc; `https://poe.ninja/posts/dawn-of-the-hunt` (their own words: "connect your account… even if you are not on the game's ladder"); r/pathofexiledev threads naming `character-window/get-items` |
 | Proof that character reads are per-user consent, not lookup | `https://poeladder.com/faqs` — indexes characters' worn uniques and tree jewels, and requires every user to log in for a token |
 | Live verifications while writing this | `GET api.pathofexile.com/leagues?type=main&limit=50` → `Covens` + 14 others · `GET api.pathofexile.com/ladders/Standard?limit=2` → `total: 15000` · `GET www.pathofexile.com/api/trade/data/static` → currency list · `GET www.pathofexile.com/account/view-profile/PeakingDuck-4718/characters` → character list + items, no login |
