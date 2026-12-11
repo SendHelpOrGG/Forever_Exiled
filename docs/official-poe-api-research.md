@@ -152,6 +152,17 @@ digests, public, no auth, history only (never the current hour).
 
 ### 2.2 OAuth, account-scoped — the whole build, for one account
 
+The reference is explicit, in the section titled **Account Characters**, scope `account:characters`:
+
+> `GET /character[/<realm>]/<name>`
+> - `name` is the name of **one of the account's characters** (required)
+> - Returns: The character requested including their equipment, inventory, and passive skill information.
+
+The only parameters are `realm` and `name`. There is **no `accountName=`** anywhere in the endpoint —
+which is why "`account:characters`" is described in the authorisation docs as the grant *"used when your
+application needs access to act on another user's behalf"*: the token belongs to **that user**, handed
+over by that user's own login. It is a consent mechanism, not a lookup.
+
 `GET /character/<name>` returns (`/developer/docs/reference`, `type-Character`):
 
 ```
@@ -195,6 +206,27 @@ items, modifier text — is *not* officially exported; the closest thing is `tra
 - **Another player's equipped items.** No endpoint. Not in `reference`, not in `data`, not in the
   OAuth API. The docs list resources exhaustively and then say: *"Requests for access to any other
   internal website APIs or in-game resources will be denied."*
+
+  **This is the one people doubt, so here is the proof beyond the wording** — the ecosystem's own
+  behaviour. `poeladder.com` ranks players by the uniques on their characters, including *"any jewels
+  placed in their characters' skill trees"*: exactly our feature. Its FAQ says it consumes *"GGG's
+  Account Stashes and Account Characters API endpoints"* and that *"without a valid token, PoE Ladder
+  would be unable to monitor your stashes and characters"* — so it makes **every user log in** and
+  keeps the resulting token for ~90 days. A site whose entire product is "index the jewels on
+  characters" cannot read characters it lacks a token for. That is what "account-scoped" means in
+  practice.
+
+- **Where the intuition is right, and what it actually is.** There *are* endpoints that return another
+  player's items — the website's own internal ones, roughly
+  `www.pathofexile.com/character-window/get-characters?accountName=` and
+  `.../character-window/get-items?accountName=&character=`. These are what poe.ninja-class sites
+  actually use to build a build index, and no OAuth scope unlocks them because **they take no token at
+  all** — they read whatever the target account has made public. They are undocumented, they are the
+  literal subject of ToS section 7i, and "requests for access to other internal website APIs will be
+  denied" is GGG describing them. (The public profile page verified in §7's source list is the same
+  data behind a nicer face.) Using them is option **C** — a choice to make deliberately, not a
+  capability we were missing.
+
 - **A character's skills/gems as data.** Only as items (`equipment[].socketedItems[]`), and only for
   an account that authorised us.
 - **Ladder filtered by skill.** No such parameter, at any tier.
@@ -267,6 +299,8 @@ The user authorises us with a public OAuth client (`account:characters`), and we
 characters — real items, real jewels, real cluster subgraphs, as JSON.
 
 - **Answers:** everything, for the accounts that opt in.
+- **Precedent:** this is precisely how `poeladder.com` works today (see §3) — every user signs in,
+  the token is kept ~90 days, and the site indexes their characters' gear and tree jewels.
 - **Blocker:** we have no client id and cannot get one today (*"unable to process new applications"*).
 - **Shape if it opens:** desktop app + PKCE + `http://127.0.0.1:<port>/callback`, one crawl per
   user-session, aggregate locally, share only what each user chooses to contribute. Token handling is
@@ -387,5 +421,6 @@ organ, and this is the moment to replace it.**
 | Data exports (passive tree, atlas tree only) | `https://www.pathofexile.com/developer/docs/data` |
 | Legacy public ladder reference | `http://s3.pathofexile.com/developer/docs/api-resource-ladders` |
 | poe.ninja's own API policy (builds API closed; economy allowed) | `https://poe.ninja/docs/api` |
+| Proof that character reads are per-user consent, not lookup | `https://poeladder.com/faqs` — indexes characters' worn uniques and tree jewels, and requires every user to log in for a token |
 | Live verifications while writing this | `GET api.pathofexile.com/leagues?type=main&limit=50` → `Covens` + 14 others · `GET api.pathofexile.com/ladders/Standard?limit=2` → `total: 15000` · `GET www.pathofexile.com/api/trade/data/static` → currency list · `GET www.pathofexile.com/account/view-profile/PeakingDuck-4718/characters` → character list + items, no login |
 | Trade rate-limit measurements | GGG forum thread 3056323; r/pathofexiledev threads on `trade-search-request-limit`; header policies as reported by maintained clients |
