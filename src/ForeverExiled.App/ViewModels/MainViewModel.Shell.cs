@@ -51,8 +51,6 @@ public partial class MainViewModel
 
     public bool IsMetaPaneActive => ActivePane == ClusterPane.Meta;
 
-    public bool IsLadderPaneActive => ActivePane == ClusterPane.Ladder;
-
     public bool IsClusterJewelsActive => ActiveTab == AppTab.ClusterJewels;
 
     /// <summary>True on the Watcher's Eyes destination, which is a screen of its own now.</summary>
@@ -107,7 +105,6 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(IsLabPaneActive));
         OnPropertyChanged(nameof(IsMetaPaneActive));
-        OnPropertyChanged(nameof(IsLadderPaneActive));
 
         foreach (var pill in PanePills)
         {

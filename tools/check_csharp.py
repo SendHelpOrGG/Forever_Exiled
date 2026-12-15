@@ -31,6 +31,37 @@ def walk(node):
         stack.extend(current.children)
 
 
+# Types that were deleted with the scraping pipeline. The C# compiler reports a reference to one as
+# CS0246, but nothing before this check did: `_ladderItems` kept `IReadOnlyList<BuildItem>` alive for a
+# whole build of the tree after BuildItem itself was gone, and the only thing that caught it was a human
+# reading the IDE's error list. A name here may not be mentioned anywhere in the source, comments
+# included - the deletion is the point.
+RETIRED_TYPES: list[str] = [
+    "BuildItem",
+    "BuildsPageScraper",
+    "CharacterPageScraper",
+    "CharacterJsonParser",
+    "ClusterJewelParser",
+    "DictionaryDecoder",
+    "DpsParser",
+    "IPageReader",
+    "JsText",
+    "NotablesPageScraper",
+    "PoeNinjaClient",
+    "ProtoWire",
+    "RateLimitedException",
+    "RequestPacer",
+    "SearchResponse",
+    "SnapshotStore",
+    "SyncService",
+    "WatcherEyeParser",
+    # the removed view models and shells of the same era
+    "BrowserPageReader",
+    "EyeCensusCommand",
+    "LadderItems",
+    "SyncCommand",
+]
+
 # API landmines: calls that parse cleanly, look plausible, and are rejected (or obsoleted) by
 # .NET 10 MAUI. Each cost a real build round trip on the Windows machine this cannot build on.
 LANDMINES: list[tuple[str, str]] = [
@@ -1175,6 +1206,13 @@ def main() -> int:
                 problems.append(((row, 0),
                                  "MergedDictionaries is an ICollection — Insert() does not exist, use Add() (CS1501)",
                                  call.group(0).encode("utf-8")))
+
+        for retired in RETIRED_TYPES:
+            for match in re.finditer(rf"\b{retired}\b", text):
+                row = text[:match.start()].count("\n")
+                problems.append(((row, 0),
+                                 f"{retired} was deleted with the scraping pipeline - nothing may "
+                                 f"name it (CS0246)", b""))
 
         for pattern, message in LANDMINES:
             for match in re.finditer(pattern, text):

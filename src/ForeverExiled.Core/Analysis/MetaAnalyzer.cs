@@ -204,9 +204,9 @@ public sealed class MetaAnalyzer
         List<SkillStat> skills,
         List<CharacterSnapshot> characters)
     {
-        // every build the app is using: the characters it has read, plus the top-DPS ladder
-        // rows it picked to sample. Showing only the first group is how the Ladder tab ended
-        // up looking like the sample rather than the selection.
+        // every build the app is using: the characters it holds, plus the top-DPS rows its
+        // skills rank. Showing only the first group is how a ranking ends up looking like the
+        // sample rather than the selection.
         var sampled = characters
             .OrderByDescending(c => c.Dps)
             .Select(ToBuildRef)

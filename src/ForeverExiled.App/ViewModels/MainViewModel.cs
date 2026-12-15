@@ -13,7 +13,7 @@ namespace ForeverExiled.App.ViewModels;
 /// <summary>
 /// Single screen view model for the desktop shell. Every screen behind the sidebar binds
 /// against this instance, which keeps selection, busy state and the persisted snapshot in one
-/// place. The cluster jewel screens (Lab, Meta, Ladder) are three panes of one destination.
+/// place. The cluster jewel screens (Lab, Meta) are two panes of one destination.
 /// Split across partial files by screen.
 /// </summary>
 public partial class MainViewModel : ObservableObject
@@ -82,7 +82,6 @@ public partial class MainViewModel : ObservableObject
         {
             new("Lab", "LAB", string.Empty, SelectPanePill),
             new("Meta", "META", string.Empty, SelectPanePill),
-            new("Ladder", "LADDER", string.Empty, SelectPanePill),
         };
 
         // ActivePane starts on Lab, so the change handler never runs for it: mark the pill here
@@ -119,7 +118,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The settings row, pinned to the foot of the sidebar.</summary>
     public ObservableCollection<NavItem> SettingsNavItems { get; }
 
-    /// <summary>Lab / Meta / Ladder — the three panes of the Cluster Jewels tab.</summary>
+    /// <summary>Lab / Meta — the two panes of the Cluster Jewels tab.</summary>
     public ObservableCollection<PillItem> PanePills { get; }
 
     /// <summary>
@@ -196,14 +195,6 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
-
-    /// <summary>
-    /// The ladder rows on screen. A plain list, replaced in one assignment per filter change:
-    /// with an ObservableCollection the view re-lays out once per added row, which is O(n^2)
-    /// over a few hundred rows and is exactly what made this tab feel stuck.
-    /// </summary>
-    [ObservableProperty]
-    private IReadOnlyList<BuildItem> _ladderItems = Array.Empty<BuildItem>();
 
     // ------------------------------------------------------------------ header
 

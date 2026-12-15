@@ -99,7 +99,7 @@ public sealed class SnapshotDocument
     /// </summary>
     public bool LadderDpsMissing { get; set; }
 
-    /// <summary>Ladder rows the sync could read, for diagnostics.</summary>
+    /// <summary>Ladder rows the document carries, for diagnostics.</summary>
     public int LadderRowCount { get; set; }
 
     /// <summary>How many of those rows carried a DPS value.</summary>

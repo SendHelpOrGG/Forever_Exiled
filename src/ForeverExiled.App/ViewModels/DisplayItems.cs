@@ -9,8 +9,8 @@ using ForeverExiled.Core.Models;
 namespace ForeverExiled.App.ViewModels;
 
 /// <summary>
-/// The sidebar's destinations. The cluster jewel screens are one tab with three panes inside
-/// it, so Lab/Meta/Ladder are not tabs of their own any more.
+/// The sidebar's destinations. The cluster jewel screens are one tab with two panes inside it,
+/// so Lab/Meta are not tabs of their own any more.
 /// </summary>
 public enum AppTab
 {
@@ -22,12 +22,11 @@ public enum AppTab
     Settings,
 }
 
-/// <summary>The three views inside the Cluster Jewels tab.</summary>
+/// <summary>The views inside the Cluster Jewels tab: the combination lab and the whole-gem ranking.</summary>
 public enum ClusterPane
 {
     Lab,
     Meta,
-    Ladder,
 }
 
 /// <summary>A sidebar navigation tile.</summary>
