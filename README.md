@@ -739,10 +739,10 @@ Prismatic Jewel whose every modifier is conditional on an aura - `+42% to Critic
 while affected by Hatred`, `10% additional Physical Damage Reduction while affected by
 Determination` - so it is a reading of what the top builds are standing in, written on one item.
 
-**What the census will be.** One pass: the gems at or above the popularity floor, the top twenty
-builds of each, one read per character, and the jewels taken from whatever that read returns. Twenty
-is its own number, larger than the cluster cards' sample: a jewel that maybe a third of the builds run
-needs more builds in front of it for the ones that do to be more than a handful.
+**What the sample is.** One pass over the document: the gems at or above the popularity floor, the
+top twenty builds of each, and the jewels those characters wear. Twenty is its own number, larger than
+the cluster cards' sample: a jewel that maybe a third of the builds run needs more builds in front of
+it for the ones that do to be more than a handful.
 
 **Where that data comes from is the open question, and it is not a scraping problem any more.**
 The jewel has no entry in any list endpoint; it exists on a character, and only GGG can say how a
@@ -750,7 +750,7 @@ character is read. [`docs/official-poe-api-research.md`](docs/official-poe-api-r
 full account: what the documented OAuth API returns (a character's `jewels[]` and
 `passives.jewel_data`, properly structured, for an account that authorised us), what the PoE 1
 website's legacy character endpoints return for a public profile, and why neither is a substitute
-for the other. The screen is built against the shape that account describes, so the census lands
+for the other. The screen is built against the shape that account describes, so the next source lands
 here as a document rather than as a rewrite.
 
 **Every share is of the builds that wear one, and the header prints both numbers**, so a 40% beside
@@ -763,10 +763,11 @@ shield) are recognised, counted under the panel's note and left out of the ranki
 the jewel is, not what a build takes it for.
 
 **Two panes: what the jewels carry, and who carries them.** The first pane is the census - the
-ranked sets of modifiers, the individual modifiers, and the per-gem coverage underneath. The second
-is the same census read the other way round: a rail of every gem in the document, in coverage order,
-and the picked gem's characters ranked by DPS, with the eye each one wears revealed on hover. Neither
-pane fetches anything; they are two views of one document.
+ranked sets of modifiers, the individual modifiers, and the per-gem coverage underneath, over three
+numbers the header prints: builds in the document, how many of them wear one, and how many eyes they
+carry. The second is the same sample read the other way round: a rail of every gem the document
+covers, in coverage order, and the picked gem's characters ranked by DPS, with the eye each one wears
+revealed on hover. Neither pane fetches anything; they are two views of one document.
 
 ### The unique cluster jewels
 

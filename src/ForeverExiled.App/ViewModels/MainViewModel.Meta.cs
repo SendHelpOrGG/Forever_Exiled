@@ -87,27 +87,12 @@ public partial class MainViewModel
                 });
             }
 
-            // counts read page by page are of the builds that were opened, not of the ladder: the
-            // sentence names the ladder, the tooltip counts what was read, and the share is of the
-            // builds actually looked at so a row can never read 100% off a bench it never filled
-            var readBuilds = SelectedSkill?.Stat.LadderReadBuilds ?? 0;
+            // one bench for the card and for its caption: the gem's builds. A row can never read 100%
+            // off a bench it never filled, and the sentence under it names the same number it divides by
+            AllNotablesScopeText =
+                $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has";
 
-            // the snapshot's own version, or the live one when the snapshot's was retired before
-            // anyone clicked the gem - the counts now come from pages read today either way
-            var onLive = readBuilds > 0
-                         || (SelectedSkill is { } picked
-                             && picked.Stat.LadderVersion.Length > 0
-                             && _snapshot.SnapshotVersion.Length > 0
-                             && !string.Equals(picked.Stat.LadderVersion, _snapshot.SnapshotVersion, StringComparison.Ordinal));
-
-            AllNotablesScopeText = onLive
-                ? $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the live ladder"
-                  + (readBuilds > 0 ? $" · {readBuilds} read" : string.Empty)
-                : $"of the {ladderBuilds} build{(ladderBuilds == 1 ? string.Empty : "s")} this gem has on the ladder";
-
-            SyncNotableRows(AllNotables, readBuilds > 0
-                ? BuildNotableRows(gemRows, readBuilds, $"of {readBuilds} builds read")
-                : BuildNotableRows(gemRows, ladderBuilds, "on this gem's ladder"));
+            SyncNotableRows(AllNotables, BuildNotableRows(gemRows, ladderBuilds, "on this gem's ladder"));
         }
         else
         {

@@ -12,9 +12,8 @@ namespace ForeverExiled.App.ViewModels;
 /// The Watcher's Eyes tab: which aura modifiers the builds in the document actually carry, and what
 /// each set of them is worth.
 ///
-/// Every row is drawn from the analysed document; nothing on this screen fetches anything. The census
-/// that will fill it - the gems at the popularity floor, the top builds of each, one character each -
-/// is the next data source's job, and it lands here as the same document shape.
+/// Every row is drawn from the analysed document; nothing on this screen fetches anything. What fills it
+/// next is the next data source's job, and it lands here as the same document shape.
 ///
 /// Every share on the screen is of the builds that wear a Watcher's Eye, and the header prints both
 /// numbers, so a 40% beside a sample of ninety-six is never read as a share of the league.
@@ -27,13 +26,13 @@ public partial class MainViewModel
     /// <summary>The individual modifiers, most rolled first.</summary>
     public ObservableCollection<LeaderItem> EyeMods { get; } = new();
 
-    /// <summary>How many builds of each gem were opened, and how many of those wear one.</summary>
+    /// <summary>How many builds of each gem the document holds, and how many of those wear one.</summary>
     public ObservableCollection<LeaderItem> EyeSkills { get; } = new();
 
     [ObservableProperty]
     private string _eyesWearText = string.Empty;
 
-    /// <summary>The three numbers over the cards: pages opened, builds wearing one, jewels read.</summary>
+    /// <summary>The three numbers over the cards: builds, builds wearing one, eyes carried.</summary>
     [ObservableProperty]
     private string _eyesBuildsText = "0";
 
@@ -43,11 +42,11 @@ public partial class MainViewModel
     [ObservableProperty]
     private string _eyesJewelsText = "0";
 
-    /// <summary>"96 builds opened · 31 wearing one · 34 jewels read" - the census in three numbers.</summary>
+    /// <summary>"234 builds · 31 wearing one · 34 eyes" - the screen's own document in three numbers.</summary>
     [ObservableProperty]
     private string _eyesSampleText = string.Empty;
 
-    /// <summary>What the crawl is: the gems at the floor, the depth, and that the pages are read, not asked.</summary>
+    /// <summary>How the sample was drawn: the gems at the floor, and how deep into each it goes.</summary>
     [ObservableProperty]
     private string _eyesHintText = string.Empty;
 
@@ -62,19 +61,11 @@ public partial class MainViewModel
     private bool _hasEyeCombos;
 
     /// <summary>
-    /// How many builds of each gem the census is expected to cover: the sample depth from the settings,
-    /// and never fewer than twenty - a gem contributes twenty builds or the pass has no business
-    /// calling itself a census of that gem. It is a stated expectation, not a fetch: the screen prints
-    /// it beside data it did not collect.
+    /// How many builds of each gem the sample reaches: the sample depth from the settings, and never
+    /// fewer than twenty - a gem contributes twenty builds or its coverage row is reading a handful.
+    /// It is a stated expectation, not a count: the screen prints it beside data it did not collect.
     /// </summary>
     public int EyeDepth => Math.Max(20, _settings.SampleDepth);
-
-    [ObservableProperty]
-    private string _eyesRunNote = string.Empty;
-
-    public bool HasEyesRunNote => EyesRunNote.Length > 0;
-
-    partial void OnEyesRunNoteChanged(string value) => OnPropertyChanged(nameof(HasEyesRunNote));
 
     [ObservableProperty]
     private bool _showEyeEmptyState = true;
@@ -91,19 +82,14 @@ public partial class MainViewModel
     [ObservableProperty]
     private bool _hasEyeSkills;
 
-    /// <summary>Disabled while the census runs, so two presses cannot open the same pages twice.</summary>
-    [ObservableProperty]
-    private bool _canReadEyes = true;
-
     /// <summary>
-    /// Rebuilds the whole tab from the current analysis. Called on every publish and on every arrival
-    /// at the tab, so a sync that read characters for their cluster jewels fills the eye screen with
-    /// whatever those same pages carried.
+    /// Rebuilds the whole tab from the current analysis. Called on every publish and on every arrival at
+    /// the tab: the eye screen is a second reading of the same characters the cluster tab counted.
     /// </summary>
     private void RebuildEyes()
     {
-        // the second pane is the same census read the other way round - one gem's characters instead of
-        // one modifier's builds - so a census that lands here fills both without a second press
+        // the second pane is the same sample read the other way round - one gem's characters instead of
+        // one modifier's builds - so one pass over the document fills both
         RebuildEyeGems();
 
         var report = _analysis.WatchersEyes;
@@ -117,29 +103,25 @@ public partial class MainViewModel
 
         EyesWearText = report.BuildsRead == 0
             ? "No build in the document carries a jewel yet"
-            : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds opened wear one";
+            : $"{DpsFormatter.Count(report.BuildsWithEye)} of {DpsFormatter.Count(report.BuildsRead)} builds wear one";
 
         EyesSampleText = report.BuildsRead == 0
-            ? "0 builds opened"
+            ? "no builds in the document"
             : string.Join(" · ",
-                DpsFormatter.Count(report.BuildsRead) + " builds opened",
+                DpsFormatter.Count(report.BuildsRead) + " builds",
                 DpsFormatter.Count(report.BuildsWithEye) + " wearing one",
-                DpsFormatter.Count(report.EyesRead) + (report.EyesRead == 1 ? " jewel read" : " jewels read"));
+                DpsFormatter.Count(report.EyesRead) + (report.EyesRead == 1 ? " eye" : " eyes"));
 
         EyesBuildsText = DpsFormatter.Count(report.BuildsRead);
         EyesWearersText = DpsFormatter.Count(report.BuildsWithEye);
         EyesJewelsText = DpsFormatter.Count(report.EyesRead);
 
-        EyesRunNote = string.Empty;
-
-        // the demo carries generated eyes, so the line that describes the crawl has to say which of
-        // the two it is describing: a sentence about twenty pages a gem over a file that never touched
-        // the network is exactly the kind of quiet lie the sample badge exists to prevent
+        // the sample is generated, so the line says how it was drawn rather than pretending it was
+        // collected: the depth and the floor are the ones the generator used, and the sentence never
+        // claims a page was opened
         var depth = EyeDepth;
 
-        // what the screen is: generated jewels from the sample document, and the shape the real
-        // census will have when it lands - stated as a shape, never as something that happened
-        EyesHintText = $"sample jewels · the census will read the top {depth} builds of every gem " +
+        EyesHintText = $"sample jewels · drawn from the top {depth} builds of every gem " +
                        $"at or above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, " +
                        "one character each";
 
@@ -157,11 +139,11 @@ public partial class MainViewModel
               "implicits - counted, not ranked"
             : string.Empty;
 
-        // and a jewel with no modifier at all is not a jewel: the jewel always rolls two or three, so it
-        // is a tooltip the read missed, and this only ever holds for a snapshot an older build wrote
+        // a jewel with no modifier at all is a malformed entry in the document: the item always rolls
+        // two or three lines, so it is counted and never ranked
         var emptyNote = report.EyesWithoutMods > 0
             ? $"{DpsFormatter.Count(report.EyesWithoutMods)} jewel{(report.EyesWithoutMods == 1 ? string.Empty : "s")} " +
-              "came back with no modifier at all - an older read, and not a jewel"
+              "carry no modifier at all - counted, not ranked"
             : string.Empty;
 
         EyesResourceNote = string.Join(
@@ -261,7 +243,7 @@ public partial class MainViewModel
     /// <summary>The gem the pane is showing, by name. Survives a rebuild that still covers it.</summary>
     private string _eyeGemPicked = string.Empty;
 
-    /// <summary>The rail of gems the census read: one row each, tap to show its builds.</summary>
+    /// <summary>The rail of gems the document covers: one row each, tap to show its builds.</summary>
     public ObservableCollection<EyeGemItem> EyeGems { get; } = new();
 
     /// <summary>The picked gem's characters, most DPS first, with the jewel each one wears.</summary>
@@ -314,9 +296,9 @@ public partial class MainViewModel
     private void PreviousEyeGem() => StepEyeGem(-1);
 
     /// <summary>
-    /// Rebuilds the gem rail from the census and re-shows the picked gem. The rail is the coverage list
-    /// - a gem nobody read has nothing to list and is not offered - and it is synced in place, so a
-    /// census that moves a gem up the order re-points its row instead of rebuilding the rail.
+    /// Rebuilds the gem rail from the document and re-shows the picked gem. The rail is the coverage
+    /// list - a gem with no builds has nothing to list and is not offered - and it is synced in place,
+    /// so a document that moves a gem up the order re-points its row instead of rebuilding the rail.
     /// </summary>
     private void RebuildEyeGems()
     {
@@ -343,7 +325,7 @@ public partial class MainViewModel
         }
 
         // the pick survives a rebuild that still covers it, and falls back to the front of the rail
-        // otherwise: a census that adds a gem must not move the one being read
+        // otherwise: a document that adds a gem must not move the one being read
         if (!EyeGems.Any(gem => string.Equals(gem.Name, _eyeGemPicked, StringComparison.OrdinalIgnoreCase)))
         {
             _eyeGemPicked = rows.Count > 0 ? rows[0].Skill : string.Empty;
@@ -394,9 +376,9 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// The characters the pane lists for a gem: the ones that gem's ladder page named, which is the
-    /// same set its coverage row counts - <see cref="CharacterSnapshot.SampledFor"/> when the census
-    /// recorded it, and the character's own main skill on snapshots written before it did.
+    /// The characters the pane lists for a gem: the ones the document puts under that gem, which is the
+    /// same set its coverage row counts - <see cref="CharacterSnapshot.SampledFor"/> when the document
+    /// records it, and the character's own main skill when it does not.
     /// </summary>
     private List<CharacterSnapshot> CharactersFor(string gem) =>
         _snapshot.Characters
@@ -414,9 +396,9 @@ public partial class MainViewModel
             EyeGemTitle = "No gem to show";
             EyeGemSub = string.Empty;
             EyeGemNavText = string.Empty;
-            EyeGemEmptyTitle = "Nothing has been read yet";
-            EyeGemEmptyText = "Read the census first: every gem it walks gets a row on the left here, " +
-                "with the characters it opened and the jewel each of them wears.";
+            EyeGemEmptyTitle = "No gem to show yet";
+            EyeGemEmptyText = "Every gem the document covers gets a row on the left here, with the " +
+                "characters behind it and the jewel each of them wears.";
             SyncEyeGemBuilds(new List<CharacterSnapshot>());
             return;
         }

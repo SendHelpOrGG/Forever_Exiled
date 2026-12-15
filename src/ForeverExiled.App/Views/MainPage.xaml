@@ -125,7 +125,34 @@
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout Grid.Column="2" Spacing="14" VerticalOptions="Center">
+            <HorizontalStackLayout Grid.Column="2" Spacing="12" VerticalOptions="Center">
+                <!-- the league the document came from, and that it is a sample of one: the footer says it
+                     too, but this is where the eye lands first, and a number with no league over it is
+                     the one thing this app must never print -->
+                <Border BackgroundColor="{DynamicResource SurfaceAlt}" Stroke="{DynamicResource BorderBrush}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 3" Padding="9,5">
+                    <HorizontalStackLayout Spacing="6">
+                        <Label Text="{Binding LeagueName}" Style="{StaticResource AText}" FontSize="11"
+                               FontFamily="InterBold" VerticalOptions="Center" />
+                        <Label Text="·" Style="{StaticResource AGear}" VerticalOptions="Center"
+                               TextColor="{DynamicResource TextFaint}" />
+                        <Label Text="{Binding SnapshotText}" Style="{StaticResource AGear}"
+                               VerticalOptions="Center" TextColor="{DynamicResource TextFaint}" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="{DynamicResource SurfaceSunken}" Stroke="{Binding DataSourceColor}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 3" Padding="8,5"
+                        ToolTipProperties.Text="every figure on every screen is drawn from the bundled sample document">
+                    <HorizontalStackLayout Spacing="6">
+                        <Border WidthRequest="6" HeightRequest="6" StrokeThickness="0"
+                                BackgroundColor="{Binding DataSourceColor}" StrokeShape="RoundRectangle 3"
+                                VerticalOptions="Center" />
+                        <Label Text="{Binding DataSourceText}" Style="{StaticResource ATabLabel}"
+                               TextColor="{Binding DataSourceColor}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+
                 <!-- which build is running: a rebuild that did not take looks exactly like a bug in the
                      new code, and this is where that question gets asked -->
                 <Label Text="{Binding BuildStampText}" Style="{StaticResource ATabLabel}"

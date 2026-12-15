@@ -103,8 +103,7 @@ public partial class MainViewModel
         }
 
         Trace($"select: {skill.Name}, {skill.Stat.BuildCount} ladder builds, " +
-              $"{skill.Stat.LadderNotables.Count} census notables over {skill.Stat.LadderBuilds} builds " +
-              $"(version {(skill.Stat.LadderVersion.Length > 0 ? skill.Stat.LadderVersion : "none")})");
+              $"{skill.Stat.LadderNotables.Count} notables over {skill.Stat.LadderBuilds} builds");
 
         foreach (var item in _allSkillCards)
         {
@@ -151,9 +150,7 @@ public partial class MainViewModel
                 : $"{sampled} builds from an earlier sample"
             : total > 0
                 ? $"0 of {total} {rankWord} sampled"
-                : _snapshot.HasLadderWarning
-                    ? "no ladder rows — see the banner"
-                    : "no ladder rows";
+                : "no ladder rows";
 
         RebuildCombos();
         // the notables ranking is this skill's, so it moves with the pick

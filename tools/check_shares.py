@@ -150,12 +150,15 @@ def main() -> int:
     if 'BuildNotableRows(gemRows, ladderBuilds, "on this gem\'s ladder")' not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the ladder counts are not divided by the gem's own "
              "builds, so the figures would be shares of a bench they were not counted over")
-    # both forms: the snapshot's own ladder, and the live one when the snapshot's version was retired
-    # before anyone clicked the gem
-    if "this gem has on the ladder" not in meta or "this gem has on the live ladder" not in meta:
+    # one bench, named once: the gem's own build count, printed under the card and divided into. There
+    # used to be a second wording for counts read page by page ("on the live ladder") - that path went
+    # with the crawler, and a branch on it would now be a caption for a state nothing can produce
+    if "this gem has" not in meta:
         fail("ViewModels/MainViewModel.Meta.cs: the whole-gem card does not print the bench its "
-             "figures are of, or does not say when they are the live ladder's rather than the "
-             "snapshot's")
+             "figures are of")
+    if "LadderVersion" in meta or "LadderReadBuilds" in meta:
+        fail("ViewModels/MainViewModel.Meta.cs: the card branches on a ladder version or a page count "
+             "again - nothing in the document carries either")
     # The crawler that used to fill a gem's census on demand is gone with the rest of the scraper, so
     # what is left to check is that the card still reads the counts off the document rather than
     # inventing them, and that nothing has grown a fetch back in its place.

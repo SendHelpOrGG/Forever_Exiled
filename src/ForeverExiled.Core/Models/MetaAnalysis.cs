@@ -86,27 +86,10 @@ public sealed class SnapshotDocument
     public int TotalBuildsInLeague { get; set; }
 
     /// <summary>
-    /// Set when the ladder came back without usable rows: the skills and their shares are
-    /// real, but nothing can be sampled, so the UI says why instead of showing an empty lab.
-    /// </summary>
-    public string LadderWarning { get; set; } = string.Empty;
-
-    public bool HasLadderWarning => LadderWarning.Length > 0;
-
-    /// <summary>
     /// True when the ladder rows carried no DPS value, so build order is the site's own
     /// rather than a DPS ranking. The UI must not call that sample "top-DPS".
     /// </summary>
     public bool LadderDpsMissing { get; set; }
-
-    /// <summary>Ladder rows the document carries, for diagnostics.</summary>
-    public int LadderRowCount { get; set; }
-
-    /// <summary>How many of those rows carried a DPS value.</summary>
-    public int LadderDpsRows { get; set; }
-
-    /// <summary>What the search response contained, as the parser described it.</summary>
-    public string LadderResponseSummary { get; set; } = string.Empty;
 
     public List<SkillStat> Skills { get; set; } = new();
 

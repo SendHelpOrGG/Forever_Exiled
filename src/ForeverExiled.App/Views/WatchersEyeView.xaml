@@ -2,12 +2,12 @@
 <!--
     The Watcher's Eyes screen: the cluster lab's shape, turned at the ladder's one unique jewel.
 
-    Two panes under one header, because the census answers two questions and they want different
+    Two panes under one header, because the jewels answer two questions and they want different
     shapes. CENSUS is the one this screen shipped with: the jewel's modifier sets as cards, with the
-    inspector beside them - the read the document records, the modifiers one row each, per-gem
-    coverage. BY GEM is the same sample read the other way round: a rail of every gem in the
-    document, and every character behind the picked one, each row carrying the eye that character
-    wears on hover. Neither pane fetches anything; both are views of the one document.
+    inspector beside them - the document's own totals, the modifiers one row each, per-gem coverage.
+    BY GEM is the same sample read the other way round: a rail of every gem in the document, and every
+    character behind the picked one, each row carrying the eye that character wears on hover. Neither
+    pane fetches anything; both are views of the one document.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -53,7 +53,7 @@
             </Grid>
         </DataTemplate>
 
-        <!-- One gem on the rail: the name, and how many of its builds that were read wear one. -->
+        <!-- One gem on the rail: the name, and how many of its builds wear one. -->
         <DataTemplate x:Key="EyeGemRow">
             <Border Style="{StaticResource ASeg}" StrokeShape="RoundRectangle 8" Padding="10,6" Margin="0,0,0,3">
                 <Border.GestureRecognizers>
@@ -158,8 +158,8 @@
 
             <HorizontalStackLayout Spacing="38" Margin="0,12,0,0">
                 <VerticalStackLayout Spacing="0">
-                    <Label Text="BUILDS OPENED" Style="{StaticResource AStatLabel}"
-                        ToolTipProperties.Text="character pages read for their item tooltips" />
+                    <Label Text="BUILDS" Style="{StaticResource AStatLabel}"
+                        ToolTipProperties.Text="characters in the document, each with the jewels it wears" />
                     <Label Text="{Binding EyesBuildsText}" Style="{StaticResource AStatValue}" />
                 </VerticalStackLayout>
                 <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
@@ -169,7 +169,7 @@
                 </VerticalStackLayout>
                 <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
                 <VerticalStackLayout Spacing="0">
-                    <Label Text="JEWELS READ" Style="{StaticResource AStatLabel}" />
+                    <Label Text="EYES CARRIED" Style="{StaticResource AStatLabel}" />
                     <Label Text="{Binding EyesJewelsText}" Style="{StaticResource AStatValue}" />
                 </VerticalStackLayout>
             </HorizontalStackLayout>
@@ -314,13 +314,6 @@
                         <Label Text="{Binding EyesHintText}" Style="{StaticResource AGear}"
                             TextColor="{DynamicResource TextFaint}" />
 
-                        <!-- what the last census actually did, when it asked for more than it got -->
-                        <Label Text="{Binding EyesRunNote}" Style="{StaticResource AGear}"
-                            TextColor="{DynamicResource Warning}" LineBreakMode="WordWrap"
-                            IsVisible="{Binding HasEyesRunNote}" />
-
-
-
                         <Label Text="{Binding EyesResourceNote}" Style="{StaticResource AGear}"
                             TextColor="{DynamicResource TextFaint}"
                             IsVisible="{Binding EyesResourceNote, Converter={StaticResource HasText}}" />
@@ -337,7 +330,7 @@
 
                         <VerticalStackLayout Spacing="3" IsVisible="{Binding HasEyeSkills}" Margin="0,7,0,0">
                             <Label Text="COVERAGE BY GEM" Style="{StaticResource ACap}" />
-                            <Label Text="builds opened, and how many of them wear one" Style="{StaticResource AGear}"
+                            <Label Text="builds in the document, and how many of them wear one" Style="{StaticResource AGear}"
                                 TextColor="{DynamicResource TextFaint}" Margin="0,-2,0,1" />
                             <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding EyeSkills}"
                                 BindableLayout.ItemTemplate="{StaticResource EyeRow}" />
@@ -346,7 +339,7 @@
                         <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,6" />
 
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
-                            <Label Text="Builds opened" Style="{StaticResource ATotalLabel}" />
+                            <Label Text="Builds" Style="{StaticResource ATotalLabel}" />
                             <Label Grid.Column="1" Text="{Binding EyesBuildsText}" Style="{StaticResource ATotalValue}" />
 
                             <Label Grid.Row="1" Text="Wearing one" Style="{StaticResource ATotalLabel}" />
@@ -364,10 +357,10 @@
         <Grid Grid.Row="1" ColumnDefinitions="248,*" ColumnSpacing="26" Padding="0,14,0,0"
             IsVisible="{Binding EyeGemsPaneActive}">
 
-            <!-- the rail of gems the census read -->
+            <!-- the rail of gems the document covers -->
             <Grid RowDefinitions="Auto,*" RowSpacing="8">
                 <VerticalStackLayout Spacing="2">
-                    <Label Text="GEMS READ" Style="{StaticResource ACap}" />
+                    <Label Text="GEMS COVERED" Style="{StaticResource ACap}" />
                     <Label Text="tap a gem to see its characters" Style="{StaticResource AGear}"
                         TextColor="{DynamicResource TextFaint}" />
                 </VerticalStackLayout>
@@ -393,10 +386,10 @@
                     <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                         <Button Text="‹" Style="{StaticResource ABtn}" Padding="0" WidthRequest="34"
                             FontSize="15" Command="{Binding PreviousEyeGemCommand}"
-                            ToolTipProperties.Text="the previous gem the census read" />
+                            ToolTipProperties.Text="the previous gem in the rail" />
                         <Button Text="›" Style="{StaticResource ABtn}" Padding="0" WidthRequest="34"
                             FontSize="15" Command="{Binding NextEyeGemCommand}"
-                            ToolTipProperties.Text="the next gem the census read" />
+                            ToolTipProperties.Text="the next gem in the rail" />
                     </HorizontalStackLayout>
                 </Grid>
 

@@ -1,38 +1,5 @@
 namespace ForeverExiled.Core.Models;
 
-/// <summary>
-/// The league the document describes: its name, its slug and the version hash the figures
-/// were taken against.
-/// </summary>
-public sealed class LeagueInfo
-{
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>URL slug for the league, e.g. <c>allflame</c>.</summary>
-    public string Url { get; set; } = string.Empty;
-
-    /// <summary>The source's name for this snapshot, e.g. <c>exp</c>.</summary>
-    public string SnapshotName { get; set; } = string.Empty;
-
-    public string Version { get; set; } = string.Empty;
-
-    public string Type { get; set; } = "exp";
-
-    public bool IsChallenge { get; set; }
-
-    public bool IsHardcore { get; set; }
-
-    public bool IsSsf { get; set; }
-
-    public bool IsRuthless { get; set; }
-
-    public string PassiveTree { get; set; } = string.Empty;
-
-    public List<string> TimeMachineLabels { get; set; } = new();
-
-    public string DisplayName => Name;
-}
-
 /// <summary>A share of builds belonging to a single class / ascendancy.</summary>
 public sealed class ClassShare
 {
@@ -60,19 +27,8 @@ public sealed class BuildRef
 
     public string League { get; set; } = string.Empty;
 
-    /// <summary>
-    /// The character page as the ladder printed it, verbatim. It is the only spelling known to resolve:
-    /// the site's own links carry an account id after the account (<c>name-1234</c>) that cannot be
-    /// rebuilt from the row's text, and a URL assembled without it is a 404 whose page still renders -
-    /// so the read fails as "no data" rather than as "not found".
-    /// </summary>
-    public string PagePath { get; set; } = string.Empty;
-
-    /// <summary>Number of cluster jewels the character runs (0 when not sampled yet).</summary>
+    /// <summary>Number of cluster jewels the character runs, as the document states it.</summary>
     public int ClusterJewelCount { get; set; }
-
-    /// <summary>True once this character's sheet has been read, so its jewels are counted.</summary>
-    public bool Sampled { get; set; }
 
     public string DisplayName => string.IsNullOrWhiteSpace(Account) ? Name : $"{Name} ({Account})";
 }
@@ -120,20 +76,6 @@ public sealed class SkillStat
 
     /// <summary>The builds those counts are of — the gem's whole ladder, not the sample.</summary>
     public int LadderBuilds { get; set; }
-
-    /// <summary>
-    /// How many builds the counts were actually read from, when they came from reading the ladder's
-    /// character pages rather than from a ranking the site printed. The shares are of this number;
-    /// the sentence under the card names the ladder, and this is the part of it that was looked at.
-    /// </summary>
-    public int LadderReadBuilds { get; set; }
-
-    /// <summary>
-    /// The snapshot version the counts were taken from. A source retires a version when it
-    /// re-snapshots, so the panel can say "live ladder" beside figures that describe a newer ladder
-    /// than the rail the rest of the screen was read from.
-    /// </summary>
-    public string LadderVersion { get; set; } = string.Empty;
 
     public bool HasLadderNotables => LadderNotables.Count > 0 && LadderBuilds > 0;
 

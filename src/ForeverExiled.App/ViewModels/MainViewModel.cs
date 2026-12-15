@@ -205,12 +205,6 @@ public partial class MainViewModel : ObservableObject
     private string _snapshotText = string.Empty;
 
     [ObservableProperty]
-    private bool _hasLadderWarning;
-
-    [ObservableProperty]
-    private string _ladderWarningText = string.Empty;
-
-    [ObservableProperty]
     private string _dataSourceText = "SAMPLE DATA";
 
     [ObservableProperty]
@@ -385,14 +379,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _combosText = string.Empty;
 
-    // ------------------------------------------------------------------ ladder
-
-    [ObservableProperty]
-    private string _ladderFilter = string.Empty;
-
-    [ObservableProperty]
-    private string _ladderSummary = string.Empty;
-
     // ---------------------------------------------------------------- settings
 
     [ObservableProperty]
@@ -406,12 +392,6 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _settingsPopularityText = string.Empty;
-
-    [ObservableProperty]
-    private string _lastError = string.Empty;
-
-    [ObservableProperty]
-    private bool _hasError;
 
     // ------------------------------------------------------------------- tabs
 
@@ -464,7 +444,7 @@ public partial class MainViewModel : ObservableObject
 
         // both halves, because the app and the core are separate assemblies and this bug has been a
         // stale core under a fresh app three times now
-        _store.AppendLog("census", $"build: {BuildStampText} from {AppContext.BaseDirectory}");
+        _store.AppendLog("build", $"build: {BuildStampText} from {AppContext.BaseDirectory}");
         var core = typeof(MetaAnalyzer).Assembly;
         Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}; " +
               $"core {ForeverExiled.Core.CommitStamp.Head} " +
@@ -507,39 +487,19 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// The header's three facts: the league the document came from, the badge that says the document is
-    /// a sample, and whatever the sample has to admit about itself. Nothing here describes a fetch,
-    /// because the app makes none.
+    /// a sample, and the version it was stamped with. Nothing here describes a fetch, because the app
+    /// makes none - and nothing here describes a failure to fetch either: a document with no builds on
+    /// its skills is a document the screens say is empty, not an error to banner over.
     /// </summary>
     private void UpdateHeader()
     {
         LeagueName = _snapshot.LeagueName.Length > 0 ? _snapshot.LeagueName : "Sample";
         IsSampleData = _snapshot.IsSample;
-        DataSourceText = "SAMPLE DATA";
-        DataSourceColor = ThemeManager.ColorOf("Warning");
+        DataSourceText = IsSampleData ? "SAMPLE DATA" : "SOURCE DATA";
+        DataSourceColor = ThemeManager.ColorOf(IsSampleData ? "Warning" : "Success");
 
         SnapshotText = _snapshot.SnapshotVersion.Length > 0
             ? "sample " + _snapshot.SnapshotVersion
             : "sample document";
-
-        // A document with skills but no builds on them would leave the lab looking broken for no
-        // stated reason, so the strip above the content says which half is missing. It no longer
-        // offers a button to fix it: the tables are what the bundled document says they are.
-        var ladderEmpty = _snapshot.Skills.Count > 0 &&
-                          _snapshot.Skills.All(skill => skill.TopBuilds.Count == 0);
-
-        var ladderDpsMissing = _snapshot.Skills.Count > 0 &&
-                               _snapshot.Skills.All(skill => skill.TopBuilds.All(build => build.Dps <= 0)) &&
-                               _snapshot.Skills.Any(skill => skill.TopBuilds.Count > 0);
-
-        HasLadderWarning = _snapshot.HasLadderWarning || ladderEmpty || ladderDpsMissing;
-
-        LadderWarningText = _snapshot.HasLadderWarning
-            ? _snapshot.LadderWarning
-            : ladderEmpty
-                ? "This sample document carries no builds for its skills, so no cluster combination can "
-                  + "be counted from it."
-                : ladderDpsMissing
-                    ? "The sample document's builds carry no DPS, so nothing here is ranked by damage."
-                    : string.Empty;
     }
 }
