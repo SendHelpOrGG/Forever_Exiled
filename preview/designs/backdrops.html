@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever Exiled — background directions</title>
+<link rel="stylesheet" href="designs.css">
+<link rel="stylesheet" href="backdrops.css">
+</head>
+<body data-strength="medium">
+
+<header class="gal-top">
+  <div class="gal-word">forever<span> </span>exiled</div>
+  <h1>Background directions</h1>
+  <p class="gal-sub">
+    The gallery fills the frame with the ascendancy portrait — a 152 px icon blown up to 1280 px,
+    held at half opacity under three gradient washes. It is soft, and it says “class”, not
+    “Path of Exile”. Six of these seven put real Path of Exile art behind Atrium instead.
+  </p>
+  <p class="gal-sub">
+    <b>Actual art</b> is the fourth pass and the first one that does not draw anything. The originals
+    live in <b>preview/assets/splash/</b>: the official key art at 1600 px, the Labyrinth painting, the
+    near-black character plate, and the wordmark PNG with its background keyed out to real alpha.
+    Each direction is the same DOM — one layer holding an <b>&lt;img&gt;</b> and a palette tint —
+    and the only things that change are the crop, the mask and whether the art is clipped into a
+    frame. The tint is <b>mix-blend-mode: color</b> over desaturated art, so the picture wears the
+    palette instead of fighting it.
+  </p>
+  <p class="gal-sub">
+    The art is Grinding Gear Games’ and is here as a proposal only: it is pulled from the open web,
+    in the same spirit as the ascendancy portraits the gallery already ships. The grove from this
+    set is now what <b>/designs/</b> ships — one plate per destination — and the rest stay here as
+    the directions they were judged as. A fade mask keeps every crop off the card column, and the
+    art layer sits above the mock’s gradient wash but below the panel, so the layout still owns its
+    numbers.
+  </p>
+</header>
+
+<div class="gal-top bg-controls">
+  <p class="bg-ctl-label">Art strength</p>
+  <div class="bg-ctl-group">
+    <button data-strength="subtle">Subtle</button>
+    <button data-strength="medium" class="on">Medium</button>
+    <button data-strength="strong">Strong</button>
+  </div>
+</div>
+
+<main class="bg-list" id="bgList"></main>
+
+<script src="designs.js"></script>
+<script src="backdrops.js"></script>
+</body>
+</html>

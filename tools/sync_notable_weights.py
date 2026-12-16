@@ -11,6 +11,7 @@ Writes src/ForeverExiled.App/Theming/NotableWeights.g.cs.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -34,6 +35,7 @@ def cs_array(values: list[str]) -> str:
 
 
 def main() -> int:
+    check = "--check" in sys.argv[1:]
     data = json.loads(SRC.read_text(encoding="utf-8"))
     categories = data["categories"]
     notables = data["notables"]
@@ -279,6 +281,99 @@ def main() -> int:
     public static string[] TagsFor(string? notable) =>
         notable is not null && Tags.TryGetValue(notable.Trim(), out var tags) ? tags : Array.Empty<string>();
 
+    /// <summary>
+    /// The cluster sizes whose bases can roll this notable: the union of the sizes of the pools it
+    /// belongs to. A name on its own never says which size the jewel was — a per-notable count over a
+    /// gem's builds does not say either — so a ranking that has to answer the size
+    /// chips asks the pools. The sizes field the JSON carries per notable is not this: it lists all
+    /// three for every notable, which is the base table's shape, not the pools'.
+    /// </summary>
+    public static string[] SizesFor(string? notable)
+    {
+        var weights = WeightsOf(notable);
+        if (weights is null)
+        {
+            return Array.Empty<string>();
+        }
+
+        var sizes = new List<string>();
+        foreach (var tag in weights.Keys)
+        {
+            if (!PoolSizes.TryGetValue(tag, out var poolSizes))
+            {
+                continue;
+            }
+
+            foreach (var size in poolSizes)
+            {
+                if (!sizes.Contains(size))
+                {
+                    sizes.Add(size);
+                }
+            }
+        }
+
+        return sizes.ToArray();
+    }
+
+    /// <summary>
+    /// True when the name is a cluster-jewel notable this table knows.
+    ///
+    /// A name arrives from two places and they do not agree on spelling: the item text on a character
+    /// page reads "Storm Drinker", while a passive list counted over a ladder may key the same node as
+    /// "storm_drinker", "storm-drinker" or "StormDrinker". Case and separators are noise here, so the
+    /// lookup falls back to a squashed form of both sides - letters and digits only - which is also the
+    /// spelling the card can print without knowing which one arrived.
+    /// </summary>
+    public static bool Knows(string? notable) => Canonical(notable) is not null;
+
+    /// <summary>The table's own spelling of a name, or null when it is not a cluster notable.</summary>
+    public static string? Canonical(string? notable)
+    {
+        if (string.IsNullOrWhiteSpace(notable))
+        {
+            return null;
+        }
+
+        var trimmed = notable.Trim();
+        if (Weights.ContainsKey(trimmed))
+        {
+            return trimmed;
+        }
+
+        var squashed = Squash(trimmed);
+        return squashed.Length > 0 && Squashed.TryGetValue(squashed, out var name) ? name : null;
+    }
+
+    /// <summary>Two names that differ only in case and separators are the same notable.</summary>
+    private static string Squash(string text)
+    {
+        var buffer = new char[text.Length];
+        var length = 0;
+        foreach (var letter in text)
+        {
+            if (char.IsLetterOrDigit(letter))
+            {
+                buffer[length++] = char.ToLowerInvariant(letter);
+            }
+        }
+
+        return new string(buffer, 0, length);
+    }
+
+    private static readonly Lazy<Dictionary<string, string>> SquashedIndex = new(() =>
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var key in Weights.Keys)
+        {
+            map[Squash(key)] = key;
+        }
+
+        return map;
+    });
+
+    private static Dictionary<string, string> Squashed => SquashedIndex.Value;
+
     public static int WeightFor(string? notable, string? tag)
     {
         var weights = WeightsOf(notable);
@@ -326,7 +421,16 @@ def main() -> int:
     lines.append("}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    text = "\n".join(lines) + "\n"
+    if check:
+        if OUT.read_text(encoding="utf-8") != text:
+            print(f"{OUT.relative_to(ROOT)}: out of date - run python3 tools/sync_notable_weights.py")
+            return 1
+        tagged = sum(1 for entry in notables.values() if entry.get("tags"))
+        print(f"  notable weights: {len(notables)} notables, {tagged} with tags, app and preview in sync")
+        return 0
+
+    OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.1f} KiB)")
     print(f"  pools={len(categories)} grants={len(grants)} notables={len(notables)}")
     return 0

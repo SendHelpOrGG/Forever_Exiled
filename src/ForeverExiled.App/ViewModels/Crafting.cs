@@ -1,5 +1,5 @@
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 

@@ -37,8 +37,8 @@ public sealed class RiseOnLoadBehavior : Behavior<VisualElement>
             }
 
             await Task.WhenAll(
-                view.FadeTo(1, 180, Easing.CubicOut),
-                view.TranslateTo(0, 0, 220, Easing.CubicOut));
+                view.FadeToAsync(1, 180, Easing.CubicOut),
+                view.TranslateToAsync(0, 0, 220, Easing.CubicOut));
         }
         catch (Exception)
         {

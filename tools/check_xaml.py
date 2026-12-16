@@ -67,6 +67,22 @@ def collect_csharp_symbols() -> tuple[set[str], set[str]]:
     return properties, commands
 
 
+def collect_theme_keys() -> set[str]:
+    """The palettes are built in C# (Theming/ThemeCatalog.cs), so their keys are not x:Key anywhere:
+    read the three declared lists instead. Missing one here would let a view ask for a colour that
+    no palette defines — a silent transparent control at runtime."""
+    path = APP / "Theming" / "ThemeCatalog.cs"
+    if not path.exists():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    keys: set[str] = set()
+    for name in ("ColorKeys", "BrushKeys", "GradientKeys"):
+        block = re.search(name + r"\s*=\s*\{(.*?)\};", text, re.S)
+        if block:
+            keys.update(re.findall(r'"([A-Za-z]\w*)"', block.group(1)))
+    return keys
+
+
 def collect_resources() -> set[str]:
     keys: set[str] = set()
     for path in APP.rglob("*.xaml"):
@@ -105,19 +121,55 @@ def check_file(path: Path, keys: set[str], properties: set[str], commands: set[s
     for element in tree.iter():
         tag = local_name(element.tag)
         if tag in single_child:
-            children = [child for child in list(element) if isinstance(child.tag, str)]
+            # a property element (ContentView.Resources, ScrollView.Resources) is not a child
+            children = [child for child in list(element)
+                        if isinstance(child.tag, str) and "." not in local_name(child.tag)]
             if len(children) > 1:
                 fail(f"{relative}:{tag} holds {len(children)} children - it accepts exactly one")
+
+    # Stroke and Background are Brushes, BackgroundColor is a Color. Handing a Setter the wrong one
+    # is not a compile error and not a missing key — it is a property that silently stays empty.
+    brush_properties = {"Stroke", "Background"}
+    for element in tree.iter():
+        tag = local_name(element.tag)
+
+        # a Setter carries the property name, not the attribute name
+        if tag == "Setter":
+            target = strip_ns(element.get("Property", ""))
+            value = element.get("Value", "")
+            match = re.fullmatch(r"\{DynamicResource\s+([^}]+)\}", value.strip())
+            if match is not None:
+                key = match.group(1).strip()
+                is_brush_key = key in BRUSHES
+                if target in brush_properties and not is_brush_key:
+                    fail(f"{relative}: a Setter hands {target} the colour '{key}' — use {key}Brush")
+                if target.endswith("Color") and key.endswith("Brush"):
+                    fail(f"{relative}: a Setter hands {target} the brush '{key}' — use the colour key")
+
+        for attribute, value in element.attrib.items():
+            attribute_name = strip_ns(attribute)
+            match = re.fullmatch(r"\{DynamicResource\s+([^}]+)\}", value.strip())
+            if match is None:
+                continue
+            key = match.group(1).strip()
+            is_brush_key = key in BRUSHES
+            if attribute_name in brush_properties and not is_brush_key:
+                fail(f"{relative}:{tag} {attribute_name} is a Brush but '{key}' is a colour — "
+                     f"use {key}Brush or a gradient")
+            if attribute_name.endswith("Color") and key.endswith("Brush"):
+                fail(f"{relative}:{tag} {attribute_name} is a Color and '{key}' is a Brush")
 
     for element in tree.iter():
         tag = local_name(element.tag)
         for attribute, value in element.attrib.items():
             attribute_name = strip_ns(attribute)
 
-            # 2. static resources
-            for key in re.findall(r"\{StaticResource\s+([^\}]+)\}", value):
-                if key.strip() not in keys:
-                    fail(f"{relative}:{tag} {attribute_name}: unknown StaticResource '{key.strip()}'")
+            # 2. resources — both kinds. A palette colour is a DynamicResource (so a theme change
+            #    repaints it); a style is a StaticResource. Either way the key has to exist.
+            for kind in ("StaticResource", "DynamicResource"):
+                for key in re.findall(r"\{" + kind + r"\s+([^\}]+)\}", value):
+                    if key.strip() not in keys:
+                        fail(f"{relative}:{tag} {attribute_name}: unknown {kind} '{key.strip()}'")
 
             # 3./4. bindings
             for expression in re.findall(r"\{Binding([^\}]*)\}", value):
@@ -151,6 +203,251 @@ def property_target(first: str) -> str | None:
     return name
 
 
+# filled in main(): every brush key the palette can hand a Brush property
+BRUSHES: set[str] = set()
+
+
+def collect_gradient_keys() -> set[str]:
+    """The palette's brush keys, read from the catalogue rather than kept in a second list here."""
+    text = (APP / "Theming" / "ThemeCatalog.cs").read_text(encoding="utf-8")
+    keys: set[str] = set()
+    for block in re.findall(r"(?:GradientKeys|BrushKeys)\s*=\s*\{(.*?)\};", text, re.S):
+        keys.update(re.findall(r'"([^"]+)"', block))
+    return keys
+
+
+def collect_style_targets() -> dict[str, str]:
+    """Every keyed style's TargetType — a style worn by the wrong element crashes the page at load."""
+    targets: dict[str, str] = {}
+    for path in APP.rglob("*.xaml"):
+        try:
+            tree = parse(path)
+        except Exception:
+            continue  # check_file already reports the syntax problem
+        for element in tree.iter():
+            if local_name(element.tag) != "Style":
+                continue
+            key = element.get("{http://schemas.microsoft.com/winfx/2009/xaml}Key")
+            if key:
+                targets[key] = element.get("TargetType", "")
+    return targets
+
+
+def check_style_targets() -> None:
+    targets = collect_style_targets()
+    for path in APP.rglob("*.xaml"):
+        try:
+            tree = parse(path)
+        except Exception:
+            continue
+        relative = path.relative_to(ROOT)
+        for element in tree.iter():
+            style = (element.get("Style") or "").strip()
+            match = re.fullmatch(r"\{StaticResource\s+([A-Za-z0-9_]+)\}", style)
+            if match is None:
+                continue
+            key = match.group(1)
+            worn_by = local_name(element.tag)
+            target = targets.get(key)
+            if target is None:
+                fail(f"{relative}: <{worn_by}> wears style '{key}' which is not defined")
+            elif worn_by != target:
+                fail(f"{relative}: <{worn_by}> wears style '{key}' which targets {target}")
+
+
+# the app's type is the study's type: Inter in the three weights the stylesheet uses, plus the
+# Windows icon face for the one glyph (the gear) that is drawn as text
+ALLOWED_FAMILIES = {"Inter", "InterSemiBold", "InterBold", "Segoe MDL2 Assets"}
+
+
+def family_name(data: bytes) -> str | None:
+    """Name ID 1 (the family) out of a TrueType `name` table, or None if it cannot be read."""
+    import struct
+
+    count = struct.unpack(">H", data[4:6])[0]
+    directory = {data[12 + 16 * i:12 + 16 * i + 4]: struct.unpack(">II", data[12 + 16 * i + 8:12 + 16 * i + 16])
+                 for i in range(count)}
+    if b"name" not in directory:
+        return None
+
+    offset, _ = directory[b"name"]
+    _, records, strings = struct.unpack(">HHH", data[offset:offset + 6])
+    found: dict[int, str] = {}
+    for i in range(records):
+        platform, encoding, language, name_id, length, start = struct.unpack(
+            ">HHHHHH", data[offset + 6 + 12 * i:offset + 18 + 12 * i])
+        if name_id != 1:
+            continue
+        raw = data[offset + strings + start:offset + strings + start + length]
+        found.setdefault(platform, raw.decode("utf-16-be" if platform in (0, 3) else "latin-1", "replace"))
+    return found.get(3) or found.get(1) or found.get(0)
+
+
+def check_fonts() -> None:
+    program = (APP / "MauiProgram.cs").read_text(encoding="utf-8")
+    # the file name matters: MAUI Windows falls back to the file's PostScript name when Win2D cannot
+    # read the family out of it, so a file called "Inter-SemiBold.ttf" would resolve as "Inter SemiBold"
+    # and the label would silently fall back to the system face
+    for alias, file in (("Inter", "Inter.ttf"),
+                        ("InterSemiBold", "InterSemiBold.ttf"),
+                        ("InterBold", "InterBold.ttf")):
+        if f'fonts.AddFont("{file}", "{alias}")' not in program:
+            fail(f"MauiProgram: '{file}' is not registered as '{alias}'")
+        if not (APP / "Resources" / "Fonts" / file).exists():
+            fail(f"Resources/Fonts: {file} is missing")
+
+    # registering a font is only half of it: the file has to be an item the build ships, or the
+    # registration points at nothing and the platform falls back without saying so
+    project = (APP / "ForeverExiled.App.csproj").read_text(encoding="utf-8")
+    listed = set(re.findall(r'<MauiFont\s+Include="Resources/Fonts/([^"]+)"', project))
+    globbed = bool(re.search(r'<MauiFont\s+Include="Resources/Fonts/\*"', project))
+
+    for _, file in (("Inter", "Inter.ttf"),
+                    ("InterSemiBold", "InterSemiBold.ttf"),
+                    ("InterBold", "InterBold.ttf")):
+        if not globbed and file not in listed:
+            fail(f"ForeverExiled.App.csproj: {file} is not a <MauiFont> item, so it never reaches "
+                 f"the app package and every label renders in the system face")
+
+    for font in sorted((APP / "Resources" / "Fonts").glob("*.ttf")):
+        if not globbed and font.name not in listed:
+            fail(f"ForeverExiled.App.csproj: Resources/Fonts/{font.name} is not a <MauiFont> item — "
+                 f"a font in the folder is not a font in the build")
+
+    # and on unpackaged Windows the font has to be beside the executable, not only in the publish
+    # output: the SDK's own font target fills a package, and this app is not one
+    if not re.search(r'<Content Include="Resources/Fonts/\*\.ttf">\s*\n\s*<TargetPath>', project):
+        fail("ForeverExiled.App.csproj: the fonts are not copied to the build output — an unpackaged "
+             "app runs from there, so MAUI finds no font file and everything renders in the system face")
+
+    # a face must declare the weight it was drawn at, or the platform decides the family has no bold
+    # and synthesises one on top of bold outlines (see tools/patch_font_weights.py)
+    import struct
+
+    for file, weight in (("Inter.ttf", 400), ("InterSemiBold.ttf", 600), ("InterBold.ttf", 700)):
+        data = (APP / "Resources" / "Fonts" / file).read_bytes()
+        count = struct.unpack(">H", data[4:6])[0]
+        os2 = next((struct.unpack(">I", data[12 + 16 * i + 8:12 + 16 * i + 12])[0]
+                    for i in range(count)
+                    if data[12 + 16 * i:12 + 16 * i + 4] == b"OS/2"), None)
+        declared = struct.unpack(">H", data[os2 + 4:os2 + 6])[0] if os2 else 400
+        if declared != weight:
+            fail(f"Resources/Fonts/{file}: declares weight {declared}, should declare {weight} "
+                 f"(run python3 tools/patch_font_weights.py)")
+
+    # the family inside the file, which is what Windows resolves "#alias" against: the platform
+    # family is "Inter.ttf#Inter", so the alias, the file stem and name ID 1 have to be the same
+    # string or the file loads and no glyph in it is ever used
+    for alias, file in (("Inter", "Inter.ttf"),
+                        ("InterSemiBold", "InterSemiBold.ttf"),
+                        ("InterBold", "InterBold.ttf")):
+        declared = family_name((APP / "Resources" / "Fonts" / file).read_bytes())
+        if declared is not None and declared != alias:
+            fail(f"Resources/Fonts/{file}: says its family is \"{declared}\", but the app asks for "
+                 f"\"{alias}\" — the platform matches the name after the #, so nothing would render")
+
+    # the picker must not go back to a wrapped FlexLayout: its lines size themselves from the
+    # container, so the 34px tiles were arranged about 13px tall and drew as arches with no bottom
+    # edge. controls:WrapPanel measures every child and arranges it at that size.
+    panel = APP / "Views" / "PanelView.xaml"
+    if panel.exists() and 'Wrap="Wrap"' in panel.read_text(encoding="utf-8"):
+        fail("PanelView.xaml: a wrapped FlexLayout is back — its line height comes from the "
+             "container, which squashes fixed-size children (the 34px pick tiles rendered 13px "
+             "tall). Use controls:WrapPanel, which arranges each child at its own measured size")
+
+    # a wrapped FlexLayout stretches its items across the line's cross axis by default, and MAUI
+    # computes that cross size by dividing the container among the lines - so a 34px tile in a
+    # three-line wrap was arranged about 13px tall: the stroke showed as an arch with no bottom and
+    # every gem looked chopped. Pinning the cross axis to Start is what CSS does for free.
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"<FlexLayout\b[^>]*?Wrap=\"Wrap\"[^>]*?>", text, re.S):
+            tag = match.group(0)
+            if 'AlignItems="Start"' not in tag:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: wrapped FlexLayout without "
+                     f'AlignItems="Start" — MAUI stretches items to a share of the container, which '
+                     f"squashes fixed-size children (AlignContent=\"Start\" too, for the lines)")
+            if 'AlignContent="Start"' not in tag:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: wrapped FlexLayout without "
+                     f'AlignContent="Start" — the lines get stretched over the container instead of '
+                     f"packing at their own height")
+
+    # letter-spacing is stated in em, as the stylesheet states it, and applied as em by
+    # Platforms/Windows/EmCharacterSpacing.cs. A pixel value here is the same mistake that made the
+    # 46px title 2.9x too tight, so anything past a whole em is a pixel value that slipped back in
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'CharacterSpacing="([^"{]*)"|Property="CharacterSpacing" Value="([^"{]*)"',
+                                 text):
+            try:
+                value = abs(float(match.group(1) or match.group(2)))
+            except ValueError:
+                continue
+            if value > 1:
+                row = text[:match.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: CharacterSpacing {match.group(1) or match.group(2)} — tracking is "
+                     f"in em (the study says -.04em, not -1.84px); MAUI's Windows conversion assumes "
+                     f"a 16px em, so a pixel value comes out 2-3x too tight")
+
+    # weight is the family, never the family plus FontAttributes: the bundled faces are single-style
+    # families, so an attribute on top of one of them is a request to embolden it a second time
+    for path in APP.rglob("*.xaml"):
+        if re.search(r'FontAttributes\s*=', path.read_text(encoding="utf-8")):
+            fail(f"{path.relative_to(ROOT)}: FontAttributes — pick the weight by FontFamily "
+                 f"(Inter / InterSemiBold / InterBold)")
+
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        used = set(re.findall(r'FontFamily="([^"]+)"', text))
+        used |= set(re.findall(r'Property="FontFamily" Value="([^"]+)"', text))
+        for family in used:
+            if family.startswith("{"):
+                continue  # a dynamic resource, checked with the other keys
+            if family not in ALLOWED_FAMILIES:
+                fail(f"{path.relative_to(ROOT)}: FontFamily '{family}' is not one of the app's "
+                     f"faces ({', '.join(sorted(ALLOWED_FAMILIES))})")
+
+
+PLATES = ("plate_clusters.jpg", "plate_watchers.jpg", "plate_rare.jpg",
+          "plate_flasks.jpg", "plate_economy.jpg", "plate_settings.jpg")
+
+
+def check_style_setters() -> None:
+    """A style may set a property once.
+
+    Two setters for the same property is a parse error in the app but a silent one in a text diff —
+    and the way it happens is exactly how it happened here: an attribute converted to a family setter
+    next to the family setter that was already there.
+    """
+    for path in APP.rglob("*.xaml"):
+        text = path.read_text(encoding="utf-8")
+        for style in re.finditer(r"<Style [^>]*>.*?</Style>", text, re.S):
+            body = style.group(0).split("<Style.Triggers>")[0]
+            properties = re.findall(r'<Setter Property="([^"]+)"', body)
+            for prop in {item for item in properties if properties.count(item) > 1}:
+                key = re.search(r'x:Key="([^"]+)"', style.group(0))
+                fail(f"{path.relative_to(ROOT)}: style '{key.group(1) if key else 'implicit'}' sets "
+                     f"{prop} more than once")
+
+
+def check_plates() -> None:
+    """The frame keeps one painting per destination and fades between them.
+
+    A single Image whose Source is re-pointed has nothing to draw for a frame while the new file
+    decodes — the background blinks at the end of every tab change. The study keeps all six loaded
+    and only moves opacity, and so must the app: one <Image> per plate, its Source a literal.
+    """
+    text = (APP / "Views" / "MainPage.xaml").read_text(encoding="utf-8")
+    for plate in PLATES:
+        if f'Source="{plate}"' not in text:
+            fail(f"Views/MainPage.xaml: no <Image Source=\"{plate}\" /> — every plate must be a "
+                 f"layer of its own, or the frame blinks while a re-pointed image decodes")
+        if not (APP / "Resources" / "Images" / plate).exists():
+            fail(f"Resources/Images/{plate} is missing")
+
+
 def check_code_behind() -> None:
     for xaml in list(APP.rglob("*.xaml")):
         text = xaml.read_text(encoding="utf-8")
@@ -178,14 +475,468 @@ def check_custom_prefixes(properties: set[str], commands: set[str], keys: set[st
                 fail(f"{xaml.relative_to(ROOT)}: prefix '{prefix}' -> namespace '{namespace}' has no types in the tree")
 
 
+def css_rule(stylesheets: list[Path], selector: str) -> str:
+    """The declaration block for one selector, first match wins across the sheets."""
+    for sheet in stylesheets:
+        if not sheet.exists():
+            continue
+        text = sheet.read_text(encoding="utf-8")
+        match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", text)
+        if match:
+            return match.group(1)
+    return ""
+
+
+def css_px(block: str, prop: str) -> float | None:
+    match = re.search(rf"(?<![\w-]){prop}:\s*([\d.]+)px", block)
+    return float(match.group(1)) if match else None
+
+
+def css_padding(block: str) -> list[float] | None:
+    match = re.search(r"(?<![\w-])padding:\s*([^;]+);", block)
+    if not match:
+        return None
+    values = [float(v) for v in re.findall(r"([\d.]+)px", match.group(1))]
+    if len(values) == 2:
+        return [values[0], values[1], values[0], values[1]]
+    return values
+
+
+def xaml_padding(block: str) -> list[float] | None:
+    """A Thickness in CSS order (top, right, bottom, left).
+
+    MAUI's Thickness(a, b) is horizontal then vertical, and its four-value form is left, top, right,
+    bottom — the stylesheet reads top, right, bottom, left. Translating here is what lets the two be
+    compared at all.
+    """
+    match = (re.search(r'Padding="([^"]+)"', block)
+             or re.search(r'<Setter Property="Padding" Value="([^"]+)"', block))
+    if not match:
+        return None
+    values = [float(v) for v in match.group(1).split(",")]
+    if len(values) == 1:
+        return [values[0]] * 4
+    if len(values) == 2:
+        horizontal, vertical = values
+        return [vertical, horizontal, vertical, horizontal]
+    if len(values) == 4:
+        left, top, right, bottom = values
+        return [top, right, bottom, left]
+    return values
+
+
+def check_header_chips() -> None:
+    """The pills in the skill header must state the study's numbers, not numbers of their own.
+
+    The two rows were measured a size too small — 9px text in a 5/9 pill — and the app followed the
+    study into that. They are now 11px/7,12, and this keeps the pair in step: the stylesheet is the
+    measurement, the XAML is the copy, and a change to one without the other is the drift this
+    catches.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    theme = APP / "Themes" / "Atrium.xaml"
+    view = APP / "Views" / "ClusterView.xaml"
+    if not theme.exists() or not view.exists():
+        return
+
+    theme_text = theme.read_text(encoding="utf-8")
+    view_text = view.read_text(encoding="utf-8")
+
+    def compare(name: str, css_value: float | None, xaml_value: float | None, where: str) -> None:
+        if css_value is None or xaml_value is None:
+            return
+        if abs(css_value - xaml_value) > 0.01:
+            fail(f"{where}: {name} is {xaml_value:g} but the study's stylesheet says {css_value:g}")
+
+    # ---- the size chips (ALL / LARGE / MEDIUM / SMALL)
+    size_block = css_rule(sheets, ".m-atrium .a-size")
+    compare("the size chip's text",
+            css_px(size_block, "font-size"),
+            _style_setter(theme_text, "ASizeLabel", "FontSize"),
+            "Themes/Atrium.xaml ASizeLabel")
+    chip_style = re.search(r'<Style x:Key="ASizeChip".*?</Style>', theme_text, re.S)
+    compare("the size chip's vertical padding",
+            (css_padding(size_block) or [None])[0],
+            (xaml_padding(chip_style.group(0)) or [None])[0] if chip_style else None,
+            "Themes/Atrium.xaml ASizeChip")
+    compare("the size chip's horizontal padding",
+            (css_padding(size_block) or [None, None])[1],
+            (xaml_padding(chip_style.group(0)) or [None, None])[1] if chip_style else None,
+            "Themes/Atrium.xaml ASizeChip")
+
+    # the chips are spaced by a left margin in XAML (CSS `gap` on the row), so the two have to agree
+    size_margin = re.search(r'<Border Style="\{StaticResource ASizeChip\}" Margin="([\d.]+)', view_text)
+    compare("the size row's gap",
+            css_px(css_rule(sheets, ".m-atrium .a-sizes"), "gap"),
+            float(size_margin.group(1)) if size_margin else None,
+            "ClusterView.xaml the size chips")
+
+    # ---- the character chip and the class chips
+    char_block = css_rule(sheets, ".m-atrium .a-char")
+    char_name = re.search(r'<Label Text="\{Binding PickedCombo\.TopBuildText\}".*?/>', view_text, re.S)
+    if char_name:
+        match = re.search(r'FontSize="([\d.]+)"', char_name.group(0))
+        compare("the character chip's name",
+                css_px(css_rule(sheets, ".m-atrium .a-char b"), "font-size"),
+                float(match.group(1)) if match else None,
+                "ClusterView.xaml the character chip")
+    char_border = re.search(r'<Border Padding="([^"]+)"[^>]*IsVisible="\{Binding HasPickedCombo\}"', view_text, re.S)
+    if char_border:
+        compare("the character chip's vertical padding",
+                (css_padding(char_block) or [None])[0],
+                xaml_padding(char_border.group(0))[0],
+                "ClusterView.xaml the character chip")
+
+    cls_block = css_rule(sheets, ".m-atrium .a-cls")
+    cls_label = re.search(r'<Label Text="\{Binding Text\}".*?/>', view_text, re.S)
+    if cls_label:
+        match = re.search(r'FontSize="([\d.]+)"', cls_label.group(0))
+        compare("the class chip's text",
+                css_px(cls_block, "font-size"),
+                float(match.group(1)) if match else None,
+                "ClusterView.xaml the class chip")
+    cls_border = re.search(r'<Border Padding="([^"]+)"[^>]*ToolTipProperties\.Text="\{Binding Tooltip\}"', view_text, re.S)
+    if cls_border:
+        paddings = xaml_padding(cls_border.group(0))
+        css_pads = css_padding(cls_block)
+        if paddings and css_pads:
+            for index in range(min(len(paddings), len(css_pads))):
+                compare(f"the class chip's padding[{index}]", css_pads[index], paddings[index],
+                        "ClusterView.xaml the class chip")
+    portrait = re.search(r'WidthRequest="([\d.]+)" HeightRequest="([\d.]+)"[^>]*IsVisible="\{Binding HasImage\}"', view_text, re.S)
+    if portrait:
+        compare("the class portrait's size",
+                css_px(css_rule(sheets, ".m-atrium .a-cls img"), "width"),
+                float(portrait.group(1)),
+                "ClusterView.xaml the class chip")
+
+
+def _style_setter(text: str, key: str, prop: str) -> float | None:
+    style = re.search(rf'<Style x:Key="{re.escape(key)}".*?</Style>', text, re.S)
+    if not style:
+        return None
+    setter = re.search(rf'<Setter Property="{re.escape(prop)}" Value="([\d.]+)"', style.group(0))
+    return float(setter.group(1)) if setter else None
+
+
+def check_class_chips() -> None:
+    """The row under the skill title is one chip per class, each with its share in the hover.
+
+    It used to be a single pill fed by one class string and one portrait. With the top class
+    missing its art the pill rendered empty — a blank circle in a rounded box — and the classes
+    behind it were simply absent. The study draws up to three chips, each labelled with its class
+    and each explaining itself on hover ("Slayer · 34% of this skill's builds"), and this rule
+    keeps the app on that shape.
+    """
+    view = APP / "Views" / "ClusterView.xaml"
+    if not view.exists():
+        return
+
+    text = view.read_text(encoding="utf-8")
+
+    for legacy in ("SelectedSkillClasses", "SelectedSkillClassImage", "HasSelectedSkillClassImage"):
+        if legacy in text:
+            fail(f"ClusterView.xaml: binds '{legacy}' — the title row is one chip per class "
+                 f"(SelectedSkillClassChips), not one pill made from the top class")
+
+    if 'BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}"' not in text:
+        fail("ClusterView.xaml: the title row no longer repeats over SelectedSkillClassChips, so "
+             "only one class can ever appear beside the skill")
+
+    if 'ToolTipProperties.Text="{Binding Tooltip}"' not in text:
+        fail("ClusterView.xaml: the class chip lost its hover — the study's chip explains its "
+             "share there ('Juggernaut · 66% of this skill's builds')")
+
+    # a chip with no portrait must still print its class: the label is not conditional
+    for label in re.finditer(r'<Label Text="\{Binding Text\}"[^>]*>', text):
+        if "IsVisible" in label.group(0):
+            fail("ClusterView.xaml: the class chip's name is hidden when the portrait is missing — "
+                 "that is the empty pill again; keep the name, hide only the image")
+
+    items = APP / "ViewModels" / "DisplayItems.cs"
+    if items.exists() and "of this skill's builds" not in items.read_text(encoding="utf-8"):
+        fail("DisplayItems.cs: SkillClassChip no longer says \"of this skill's builds\" in its "
+             "tooltip, so the percentage reads as a share of something unnamed")
+
+    study = ROOT / "preview" / "atrium.js"
+    if study.exists():
+        script = study.read_text(encoding="utf-8")
+        if "(skill.classes || []).slice(0, 3)" not in script:
+            fail("preview/atrium.js: the preview stopped capping the class chips at three, so the "
+                 "app and the study no longer draw the same row")
+
+
+
+def check_notable_rows() -> None:
+    """The notables ranking is one line per notable, and its last column is a share.
+
+    The app put "Dagger pool · weight 240" where the study puts "12%", in a 40px column: every row
+    was clipped mid-word and the ranking read as a column of stumps ("Dagger", "Armou", "Elemer").
+    The study's numbers are the measurement — 54px for the bar, 36px for the figure, 8px between —
+    so this compares the row against designs.css and refuses to let the sentence come back into a
+    column that cannot hold it. The sentence belongs on the row's tooltip.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    view = APP / "Views" / "PanelView.xaml"
+    if not view.exists():
+        return
+
+    block = css_rule(sheets, ".m-atrium .a-notrow")
+    if not block:
+        return
+    columns = re.search(r"grid-template-columns:\s*([^;]+);", block)
+    gap = css_px(block, "gap")
+    study = [float(v) for v in re.findall(r"([\d.]+)px", columns.group(1))] if columns else []
+
+    text = view.read_text(encoding="utf-8")
+    start = text.find('BindableLayout.ItemsSource="{Binding TopNotables}"')
+    if start < 0:
+        fail("PanelView.xaml: the notables ranking is gone — nothing binds TopNotables")
+        return
+    end = text.find("</VerticalStackLayout>", start)
+    section = text[start:end if end > 0 else len(text)]
+    line = text[:start].count("\n") + 1
+
+    # The row may be hoisted into a shared DataTemplate so both rankings draw the same one; follow the
+    # key the list names rather than insisting the markup sits inline.
+    shared = re.search(r'BindableLayout\.ItemTemplate="\{StaticResource (\w+)\}"', section)
+    if shared:
+        opener = f'<DataTemplate x:Key="{shared.group(1)}">'
+        template_start = text.find(opener)
+        if template_start < 0:
+            fail(f"PanelView.xaml:{line}: the ranking names the row template {shared.group(1)} but "
+                 f"nothing defines it")
+            return
+        template_end = text.find("</DataTemplate>", template_start)
+        section = text[template_start:template_end]
+        line = text[:template_start].count("\n") + 1
+    else:
+        fail(f"PanelView.xaml:{line}: the ranking draws its row inline, so the second notables card "
+             f"would have to copy it — share one DataTemplate")
+
+    row = re.search(r"<Grid ColumnDefinitions=\"([^\"]+)\"(?: ColumnSpacing=\"([\d.]+)\")?[^>]*>", section)
+    if not row:
+        fail(f"PanelView.xaml:{line}: the notables row is no longer a Grid with stated columns")
+        return
+
+    actual = [part.strip() for part in row.group(1).split(",")]
+    if len(studied := [actual[0]] + actual[1:]) == len(study) + 1:
+        # the name column is the star; the two fixed ones are the study's bar and figure
+        for expected, got, what in zip(study, actual[1:], ("the bar", "the figure")):
+            if abs(expected - float(got.rstrip("px"))) > 0.01:
+                fail(f"PanelView.xaml:{line}: {what} is {got} but the study's `.a-notrow` says "
+                     f"{expected:g}px")
+    else:
+        fail(f"PanelView.xaml:{line}: the notables row states {row.group(1)!r}; the study draws "
+             f"a name, a bar and a figure")
+
+    if gap is not None:
+        stated = float(row.group(2)) if row.group(2) else 0.0
+        if abs(gap - stated) > 0.01:
+            fail(f"PanelView.xaml:{line}: the notables row spaces its columns {stated:g}px apart, "
+                 f"the study {gap:g}px")
+
+    # the figure at the end has to be a figure: a sentence in that column is what overflowed
+    tail = re.search(r'<Label Grid.Column="2"[^>]*Text="\{Binding (\w+)\}', section)
+    if not tail:
+        fail(f"PanelView.xaml:{line}: the notables row has no label in its last column")
+    elif tail.group(1) != "ValueText":
+        fail(f"PanelView.xaml:{line}: the notables row prints {tail.group(1)} in the 36px column — "
+             f"that column holds a share (ValueText); the sentence belongs on the tooltip")
+
+    if 'ToolTipProperties.Text="{Binding DetailText}"' not in section:
+        fail(f"PanelView.xaml:{line}: the notables row carries no DetailText tooltip, so the pool "
+             f"and weight it no longer prints are not reachable at all")
+
+
+
+def check_cards() -> None:
+    """The combination card's type, art and padding are the study's, and they are what was resized.
+
+    The cards were asked to grow 10%: 54px art became 59.4, the title 14 became 15.4, the share 26
+    became 28.6. The study is where those numbers are written down, so this reads them out of
+    `.a-card*` and refuses an app that grew by a different amount — or grew the art frame and not the
+    image inside it, which is how the 54px border would have clipped a 59.4px picture.
+    """
+    sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
+    theme = APP / "Themes" / "Atrium.xaml"
+    view = APP / "Views" / "ClusterView.xaml"
+    if not theme.exists() or not view.exists():
+        return
+
+    theme_text = theme.read_text(encoding="utf-8")
+    view_text = view.read_text(encoding="utf-8")
+
+    def compare(name: str, css_value: float | None, xaml_value: float | None, where: str) -> None:
+        if css_value is None or xaml_value is None:
+            return
+        if abs(css_value - xaml_value) > 0.01:
+            fail(f"{where}: {name} is {xaml_value:g} but the study's stylesheet says {css_value:g}")
+
+    compare("the card art's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width"),
+            _style_setter(theme_text, "ACardArt", "WidthRequest"),
+            "Themes/Atrium.xaml ACardArt")
+    compare("the card title's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardbody b"), "font-size"),
+            _style_setter(theme_text, "ACardTitle", "FontSize"),
+            "Themes/Atrium.xaml ACardTitle")
+    compare("the card share's size",
+            css_px(css_rule(sheets, ".m-atrium .a-cardpct"), "font-size"),
+            _style_setter(theme_text, "APct", "FontSize"),
+            "Themes/Atrium.xaml APct")
+
+    for style, selector in (("ANotable", ".m-atrium .a-cardbody .fx-notable"),
+                            ("AMod", ".m-atrium .a-cardbody .fx-mod"),
+                            ("AGear", ".m-atrium .a-cardbody .fx-gear")):
+        compare(f"{style}'s size",
+                css_px(css_rule(sheets, selector), "font-size"),
+                _style_setter(theme_text, style, "FontSize"),
+                f"Themes/Atrium.xaml {style}")
+
+    card = re.search(r'<Style x:Key="ACard".*?</Style>', theme_text, re.S)
+    if card:
+        css_card = css_rule(sheets, ".m-atrium .a-card")
+        css_pads = css_padding(css_card)
+        pads = xaml_padding(card.group(0))
+        if css_pads and pads:
+            for index in range(min(len(css_pads), len(pads))):
+                compare(f"the card's padding[{index}]", css_pads[index], pads[index],
+                        "Themes/Atrium.xaml ACard")
+        radius = re.search(r'CornerRadius="([\d.]+)"', card.group(0))
+        compare("the card's corner radius",
+                css_px(css_card, "border-radius"),
+                float(radius.group(1)) if radius else None,
+                "Themes/Atrium.xaml ACard")
+
+    # The art column and the image inside it have to grow together: a fixed frame around a bigger
+    # picture is a clipped picture. The card's own row is the only Grid whose columns are a stated art
+    # width, a star and an Auto, and the first Border after it is the art frame (the title's gem sits
+    # above the row).
+    grid = re.search(r'<Grid ColumnDefinitions="([\d.]+),\*,Auto" ColumnSpacing="([\d.]+)">', view_text)
+    css_cols = re.search(r"grid-template-columns:\s*([^;]+);", css_rule(sheets, ".m-atrium .a-card"))
+    if css_cols and grid:
+        art = re.search(r"([\d.]+)px", css_cols.group(1))
+        compare("the card's art column", float(art.group(1)) if art else None,
+                float(grid.group(1)), "ClusterView.xaml the combination card")
+        compare("the card's column gap", css_px(css_rule(sheets, ".m-atrium .a-card"), "gap"),
+                float(grid.group(2)), "ClusterView.xaml the combination card")
+    frame = re.search(r'<Border WidthRequest="([\d.]+)" HeightRequest="([\d.]+)" Padding="([\d.]+)"[^>]*>\s*<Border.StrokeShape>\s*<RoundRectangle CornerRadius="([\d.]+)"',
+                      view_text[grid.end():], re.S) if grid else None
+    if frame:
+        compare("the frame around the card art", css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width"),
+                float(frame.group(1)), "ClusterView.xaml the combination card")
+        compare("the frame's corner radius",
+                css_px(css_rule(sheets, ".m-atrium .a-cardart"), "border-radius"),
+                float(frame.group(4)), "ClusterView.xaml the combination card")
+    else:
+        fail("ClusterView.xaml: the combination card's art frame is no longer a sized Border — the "
+             "image inside it would size itself and the card row would jump")
+
+
+
+# ------------------------------------------------------------------ hover text colours
+
+STYLE_BLOCK = re.compile(r'<Style\s+x:Key="(\w+)"([^>]*)>(.*?)</Style>', re.S)
+# a paired <Label ...>...</Label> and not a self-closing <Label ... />, which has no body to search
+LABEL_BLOCK = re.compile(r'<Label\b(?![^>]*/>)([^>]*)>(.*?)</Label>', re.S)
+
+
+def _dynamic_key(value: str | None) -> str | None:
+    """The key inside {DynamicResource X}, or None for a literal colour."""
+    if not value:
+        return None
+    match = re.fullmatch(r"\{DynamicResource\s+(\w+)\}", value.strip())
+    return match.group(1) if match else None
+
+
+def _label_styles() -> dict[str, tuple[str, str]]:
+    """Style key -> (BasedOn key, the palette key its TextColor comes from)."""
+    styles: dict[str, tuple[str, str]] = {}
+    for path in sorted((APP / "Themes").glob("*.xaml")):
+        text = path.read_text(encoding="utf-8")
+        for match in STYLE_BLOCK.finditer(text):
+            key, attrs, body = match.group(1), match.group(2), match.group(3)
+            if 'TargetType="Label"' not in attrs:
+                continue
+            based = re.search(r'BasedOn="\{StaticResource\s+(\w+)\}', attrs)
+            colour = re.search(r'Property="TextColor"\s+Value="\{DynamicResource\s+(\w+)\}', body)
+            styles[key] = (based.group(1) if based else "", colour.group(1) if colour else "")
+    return styles
+
+
+def _own_text_key(attrs: str, styles: dict[str, tuple[str, str]]) -> str | None:
+    """The palette key a Label's text colour comes from: inline first, then its style chain."""
+    inline = re.search(r'TextColor="([^"]+)"', attrs)
+    if inline:
+        key = _dynamic_key(inline.group(1))
+        if key:
+            return key
+    style = re.search(r'Style="\{StaticResource\s+(\w+)\}', attrs)
+    if not style:
+        return None
+    key, seen = style.group(1), set()
+    while key and key not in seen:
+        seen.add(key)
+        based, colour = styles.get(key, ("", ""))
+        if colour:
+            return colour
+        key = based
+    return None
+
+
+def check_hover_text() -> None:
+    """A label that brightens under the pointer has to come back to the colour it wears.
+
+    The restore was written as a guessed key rather than the label's own, so the two figures that
+    matter most in the panel — the notables ranking's share and the crafting card's target — came back
+    as AccentSoft after one hover and stayed white for the rest of the session. The study never does
+    this: `.a-notrow:hover b` brightens to the text colour and `.a-notrow b` is the same accent-soft
+    underneath. Anything with a HoverBehavior therefore has to rest on the key its own style or its
+    own attribute already names, and this says so by file and line.
+    """
+    styles = _label_styles()
+    for path in sorted(APP.rglob("*.xaml")):
+        text = path.read_text(encoding="utf-8")
+        for label in LABEL_BLOCK.finditer(text):
+            attrs, body = label.group(1), label.group(2)
+            hover = re.search(r'<behaviors:HoverBehavior\b([^>]*)/>', body)
+            if not hover or 'TextKey=' not in hover.group(1):
+                continue
+            own = _own_text_key(attrs, styles)
+            if own is None:
+                continue  # a literal colour or an unknown style: nothing to compare against
+            resting = re.search(r'RestingTextKey="(\w+)"', hover.group(1))
+            if not resting:
+                row = text[:label.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: the label brightens under the pointer but states "
+                     f"no RestingTextKey, so it never comes back to {own}")
+                continue
+            if resting.group(1) != own:
+                row = text[:label.start()].count("\n") + 1
+                fail(f"{path.relative_to(ROOT)}:{row}: the label wears {own} and rests on "
+                     f"{resting.group(1)} — after one hover it never returns to its own colour")
+
+
 def main() -> int:
+    global BRUSHES
     properties, commands = collect_csharp_symbols()
-    keys = collect_resources()
+    BRUSHES = collect_gradient_keys()
+    keys = collect_resources() | collect_theme_keys()
 
     for path in sorted(APP.rglob("*.xaml")):
         check_file(path, keys, properties, commands)
 
     check_code_behind()
+    check_fonts()
+    check_plates()
+    check_style_setters()
+    check_style_targets()
+    check_class_chips()
+    check_header_chips()
+    check_notable_rows()
+    check_cards()
+    check_hover_text()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

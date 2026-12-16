@@ -13,7 +13,7 @@ namespace ForeverExiled.App.Theming;
 /// </summary>
 public static class NotableWeights
 {
-    public const string Source = "PoE mod data via Path of Building, 2026-11-08";
+    public const string Source = "PoE mod data via Path of Building, 2026-12-11";
 
     private static readonly Dictionary<string, string> PoolLabels = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -1055,10 +1055,10 @@ public static class NotableWeights
         ["antifreeze"] = new[] { "elemental", "cold", "resistance", "ailment" },
         ["antivenom"] = new[] { "poison", "chaos", "resistance", "ailment" },
         ["arcane adept"] = new[] { "damage", "attack", "caster", "speed" },
-        ["arcane heroism"] = Array.Empty<string>(),
+        ["arcane heroism"] = new[] { "caster", "speed", "mana" },
         ["arcane pyrotechnics"] = new[] { "damage" },
         ["arcing shot"] = new[] { "damage", "attack", "critical" },
-        ["assert dominance"] = Array.Empty<string>(),
+        ["assert dominance"] = new[] { "area" },
         ["astonishing affliction"] = new[] { "damage", "ailment" },
         ["basics of pain"] = new[] { "damage", "critical" },
         ["battle-hardened"] = new[] { "defences", "armour", "evasion", "physical" },
@@ -1134,7 +1134,7 @@ public static class NotableWeights
         ["eternal suffering"] = new[] { "damage", "chaos" },
         ["evil eye"] = new[] { "damage", "caster", "curse" },
         ["expansive might"] = new[] { "damage", "attack" },
-        ["expendability"] = Array.Empty<string>(),
+        ["expendability"] = new[] { "trap", "mine" },
         ["expert sabotage"] = new[] { "speed" },
         ["exploit weakness"] = new[] { "damage", "physical", "caster", "curse" },
         ["explosive force"] = new[] { "damage", "physical", "chaos", "attack" },
@@ -1165,10 +1165,10 @@ public static class NotableWeights
         ["grim oath"] = new[] { "damage", "physical", "chaos" },
         ["guerilla tactics"] = new[] { "damage", "speed" },
         ["haemorrhage"] = new[] { "damage", "critical", "ailment" },
-        ["haunting shout"] = Array.Empty<string>(),
+        ["haunting shout"] = new[] { "warcry" },
         ["heart of iron"] = new[] { "defences", "armour" },
         ["heavy hitter"] = new[] { "damage", "attack" },
-        ["heraldry"] = Array.Empty<string>(),
+        ["heraldry"] = new[] { "aura", "elemental", "resistance" },
         ["hex breaker"] = new[] { "attack", "caster", "speed", "curse" },
         ["hibernator"] = new[] { "elemental", "cold", "ailment" },
         ["hit and run"] = new[] { "damage", "attack" },
@@ -1197,7 +1197,7 @@ public static class NotableWeights
         ["martial momentum"] = new[] { "damage", "attack", "speed" },
         ["martial prowess"] = new[] { "damage", "attack", "speed" },
         ["master of command"] = new[] { "mana", "aura" },
-        ["master of fire"] = Array.Empty<string>(),
+        ["master of fire"] = new[] { "fire", "resistance" },
         ["master of the maelstrom"] = new[] { "elemental", "caster", "ailment", "curse" },
         ["master the fundamentals"] = new[] { "damage", "physical", "elemental", "resistance" },
         ["mender's wellspring"] = new[] { "flask", "life" },
@@ -1216,7 +1216,7 @@ public static class NotableWeights
         ["opportunistic fusilade"] = new[] { "damage", "attack", "critical" },
         ["overlord"] = new[] { "damage", "attack" },
         ["overshock"] = new[] { "elemental", "lightning", "ailment" },
-        ["overwhelming malice"] = Array.Empty<string>(),
+        ["overwhelming malice"] = new[] { "critical", "chaos", "damage" },
         ["paralysis"] = new[] { "damage", "elemental", "lightning" },
         ["peace amidst chaos"] = new[] { "life", "defences", "armour" },
         ["peak vigour"] = new[] { "flask", "life" },
@@ -1260,7 +1260,7 @@ public static class NotableWeights
         ["savage response"] = new[] { "damage", "critical" },
         ["savour the moment"] = new[] { "defences", "energy_shield" },
         ["scintillating idea"] = new[] { "mana", "damage", "elemental", "lightning" },
-        ["seal mender"] = Array.Empty<string>(),
+        ["seal mender"] = new[] { "caster", "speed" },
         ["second skin"] = new[] { "block", "defences", "armour" },
         ["seeker runes"] = new[] { "damage", "caster" },
         ["self-control"] = new[] { "mana" },
@@ -1271,7 +1271,7 @@ public static class NotableWeights
         ["shrieking bolts"] = new[] { "damage" },
         ["skeletal atrophy"] = new[] { "damage", "physical", "chaos", "minion" },
         ["skullbreaker"] = new[] { "damage", "critical" },
-        ["sleepless sentries"] = Array.Empty<string>(),
+        ["sleepless sentries"] = new[] { "totem", "speed" },
         ["smite the weak"] = new[] { "damage", "attack" },
         ["smoking remains"] = new[] { "damage", "elemental", "fire" },
         ["snaring spirits"] = new[] { "damage" },
@@ -1975,6 +1975,99 @@ public static class NotableWeights
     /// <summary>The game's mod tags for a notable (fossils, harvest and influences key off these).</summary>
     public static string[] TagsFor(string? notable) =>
         notable is not null && Tags.TryGetValue(notable.Trim(), out var tags) ? tags : Array.Empty<string>();
+
+    /// <summary>
+    /// The cluster sizes whose bases can roll this notable: the union of the sizes of the pools it
+    /// belongs to. A name on its own never says which size the jewel was — a per-notable count over a
+    /// gem's builds does not say either — so a ranking that has to answer the size
+    /// chips asks the pools. The sizes field the JSON carries per notable is not this: it lists all
+    /// three for every notable, which is the base table's shape, not the pools'.
+    /// </summary>
+    public static string[] SizesFor(string? notable)
+    {
+        var weights = WeightsOf(notable);
+        if (weights is null)
+        {
+            return Array.Empty<string>();
+        }
+
+        var sizes = new List<string>();
+        foreach (var tag in weights.Keys)
+        {
+            if (!PoolSizes.TryGetValue(tag, out var poolSizes))
+            {
+                continue;
+            }
+
+            foreach (var size in poolSizes)
+            {
+                if (!sizes.Contains(size))
+                {
+                    sizes.Add(size);
+                }
+            }
+        }
+
+        return sizes.ToArray();
+    }
+
+    /// <summary>
+    /// True when the name is a cluster-jewel notable this table knows.
+    ///
+    /// A name arrives from two places and they do not agree on spelling: the item text on a character
+    /// page reads "Storm Drinker", while a passive list counted over a ladder may key the same node as
+    /// "storm_drinker", "storm-drinker" or "StormDrinker". Case and separators are noise here, so the
+    /// lookup falls back to a squashed form of both sides - letters and digits only - which is also the
+    /// spelling the card can print without knowing which one arrived.
+    /// </summary>
+    public static bool Knows(string? notable) => Canonical(notable) is not null;
+
+    /// <summary>The table's own spelling of a name, or null when it is not a cluster notable.</summary>
+    public static string? Canonical(string? notable)
+    {
+        if (string.IsNullOrWhiteSpace(notable))
+        {
+            return null;
+        }
+
+        var trimmed = notable.Trim();
+        if (Weights.ContainsKey(trimmed))
+        {
+            return trimmed;
+        }
+
+        var squashed = Squash(trimmed);
+        return squashed.Length > 0 && Squashed.TryGetValue(squashed, out var name) ? name : null;
+    }
+
+    /// <summary>Two names that differ only in case and separators are the same notable.</summary>
+    private static string Squash(string text)
+    {
+        var buffer = new char[text.Length];
+        var length = 0;
+        foreach (var letter in text)
+        {
+            if (char.IsLetterOrDigit(letter))
+            {
+                buffer[length++] = char.ToLowerInvariant(letter);
+            }
+        }
+
+        return new string(buffer, 0, length);
+    }
+
+    private static readonly Lazy<Dictionary<string, string>> SquashedIndex = new(() =>
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var key in Weights.Keys)
+        {
+            map[Squash(key)] = key;
+        }
+
+        return map;
+    });
+
+    private static Dictionary<string, string> Squashed => SquashedIndex.Value;
 
     public static int WeightFor(string? notable, string? tag)
     {

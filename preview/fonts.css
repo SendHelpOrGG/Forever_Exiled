@@ -1,0 +1,37 @@
+/* ============================================================================
+   THE FACE, SELF-HOSTED
+
+   The study names Inter in --ui and --font, and the app ships the same three weights as
+   Resources/Fonts/*.ttf (the csproj comment there explains why they are listed one by one).
+   This file is the browser's half of that: the same three files, from assets/fonts/, so the
+   preview and the design pages make no request to a font CDN - which are the only requests
+   they used to make at all.
+
+   The files are copies, not links: a page served from preview/designs/ and one served from
+   preview/ resolve a relative url() against this stylesheet, so every page that links this
+   file gets the same bytes.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/Inter.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(assets/fonts/InterSemiBold.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(assets/fonts/InterBold.ttf) format("truetype");
+}

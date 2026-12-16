@@ -11,6 +11,17 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
 
+    <!-- XC0022 asks for x:DataType on every binding so bindings can be compiled. The app's bindings
+         live in a shared style vocabulary — one style serves pills, tabs, skill cards, routes and so
+         on — so the context type is deliberately unknown at that level, and the hint has no
+         satisfiable answer there. It is silenced once, here, rather than by sprinkling x:DataType
+         onto every template. -->
+    <!-- MVVMTK0045: the toolkit warns that a field-backed [ObservableProperty] generates code
+         CsWinRT cannot marshal. That only matters for a WinRT component; this app is a WinUI
+         application whose view models are never projected, so the warning is noise over every
+         binding in the app and buries the ones that are real. -->
+    <NoWarn>$(NoWarn);XC0022;MVVMTK0045</NoWarn>
+
     <!-- Desktop-only, unpackaged: run with `dotnet run`, no MSIX signing required. -->
     <WindowsPackageType>None</WindowsPackageType>
     <UseWinUI>true</UseWinUI>
@@ -26,10 +37,60 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
 
+  <!--
+    The short commit, baked in as assembly metadata so the bar can say which build is running. Exec is
+    tolerant: a source drop without git still builds, and the stamp reads "unknown" instead.
+  -->
+  <Target Name="AppendGitHead" BeforeTargets="GenerateAssemblyInfo">
+    <!--
+      The short commit as assembly metadata, which is what a CI build has and what a machine with git on
+      the IDE's path gets. It is a convenience rather than the source of truth: the checked-in stamp in
+      BuildInfo.g.cs (tools/stamp_build.py) is what the bar reads when this comes back empty, because
+      MSBuild hosted by the IDE does not always inherit a PATH that has git on it.
+    -->
+    <PropertyGroup>
+      <GitHeadFile>$(IntermediateOutputPath)git-head.txt</GitHeadFile>
+    </PropertyGroup>
+    <Exec Command="git rev-parse --short HEAD &gt; &quot;$(GitHeadFile)&quot;" IgnoreExitCode="true"
+          StandardOutputImportance="low" StandardErrorImportance="low" />
+    <PropertyGroup>
+      <GitHead Condition="Exists('$(GitHeadFile)')">$([System.IO.File]::ReadAllText('$(GitHeadFile)').Trim())</GitHead>
+      <GitHead Condition="'$(GitHead)' == ''">local</GitHead>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>GitHead</_Parameter1>
+        <_Parameter2>$(GitHead)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <MauiIcon Include="Resources/AppIcon/appicon.png" />
     <MauiSplashScreen Include="Resources/AppIcon/appicon.png" Color="#080A0E" BaseSize="192,192" />
     <MauiImage Include="Resources/Images/*" />
+
+    <!-- The study's face. A .ttf sitting in Resources/Fonts is *not* bundled on its own: without these
+         items, ConfigureFonts binds an alias to a file that never reaches the app, the Windows font
+         registrar throws, MAUI swallows it, and every label quietly falls back to the system face.
+         Named one by one rather than globbed, because the three faces *are* the app's three weights —
+         a glob that matches nothing is exactly the failure this is guarding against, and the tooling
+         checks that every .ttf in the folder is an item here. -->
+    <MauiFont Include="Resources/Fonts/Inter.ttf" />
+    <MauiFont Include="Resources/Fonts/InterSemiBold.ttf" />
+    <MauiFont Include="Resources/Fonts/InterBold.ttf" />
+
+    <!-- ...and the copy that an unpackaged app actually needs.
+         The SDK's font target hands the fonts to the Windows build as ContentWithTargetPath with
+         CopyToPublishDirectory only, at the root of the app. That fills an MSIX package, and it fills
+         `dotnet publish` — but it does not put anything in the *build output*, and this app is
+         unpackaged (`WindowsPackageType=None`), so it runs from the build output. The registrar then
+         finds no file at any of its four locations, logs a warning nobody reads, and the whole UI is
+         drawn in Segoe UI. Copying them beside the executable is the first place it looks. -->
+    <Content Include="Resources/Fonts/*.ttf">
+      <TargetPath>%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -41,7 +102,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ForeverExiled.Core\ForeverExiled.Core.csproj" />
+    <!-- The dataset, embedded in the app itself: there is one assembly now, so the document and the
+         gem tag table travel inside it. LogicalName is stated rather than inferred, because the name
+         GemTags and SampleData look up must not depend on which folder the file happens to sit in. -->
+    <EmbeddedResource Include="Models\Resources\demo-snapshot.json"
+                      LogicalName="ForeverExiled.App.Models.Resources.demo-snapshot.json" />
+    <EmbeddedResource Include="Models\Resources\gem-tags.json"
+                      LogicalName="ForeverExiled.App.Models.Resources.gem-tags.json" />
   </ItemGroup>
 
 </Project>

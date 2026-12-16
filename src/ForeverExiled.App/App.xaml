@@ -6,8 +6,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/Colors.xaml" />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
+                <ResourceDictionary Source="Themes/Atrium.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <converters:PercentWidthConverter x:Key="PercentWidth" />

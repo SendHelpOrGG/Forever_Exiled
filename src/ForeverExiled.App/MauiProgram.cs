@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
-using ForeverExiled.Core.Analysis;
-using ForeverExiled.Core.Net;
+using ForeverExiled.App.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Storage;
 
@@ -14,17 +14,41 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
 
-        builder.UseMauiApp<App>();
+        // The study's own face. preview/designs/designs.css states
+        //     --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif
+        // and sets its weights as 400 / 600 / 700. Inter is bundled rather than hoped for, so the
+        // app renders what the study was drawn in on a machine that has never installed it, and
+        // each weight is its own family so nothing depends on the platform's weight matching.
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("Inter.ttf", "Inter");
+                fonts.AddFont("InterSemiBold.ttf", "InterSemiBold");
+                fonts.AddFont("InterBold.ttf", "InterBold");
+            });
+
+#if WINDOWS
+        // registering is not the same as resolving: an unpackaged Windows app cannot reach a font
+        // through the ms-appx URI MAUI builds, so the platform family is set by hand
+        Platforms.Windows.UnpackagedFonts.Register();
+
+        // and MAUI's Windows tracking conversion assumes a 16px em, so a stylesheet's em value has
+        // to be set on the platform control rather than passed through: the 46px title was 2.9x
+        // tighter than the study
+        Platforms.Windows.EmCharacterSpacing.Register();
+#endif
 
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
 
-        // ---- core services
-        builder.Services.AddSingleton(_ => new PoeNinjaClient());
-        builder.Services.AddSingleton(_ => new SnapshotStore(
+        // ---- the model
+        // The one source is the bundled sample document (Models/SampleData). There is no client,
+        // no crawler and no cache: the data layer that will replace the sample plugs in here, and until
+        // then nothing in this app can reach the network.
+        builder.Services.AddSingleton(_ => new AppStore(
             Path.Combine(FileSystem.Current.AppDataDirectory, "forever-exiled")));
-        builder.Services.AddSingleton<SyncService>();
         builder.Services.AddSingleton<MetaAnalyzer>();
 
         // ---- mvvm

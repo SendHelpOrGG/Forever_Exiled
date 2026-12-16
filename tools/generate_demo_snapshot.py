@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates the bundled offline snapshot (src/ForeverExiled.Core/Resources/demo-snapshot.json).
+"""Generates the bundled offline snapshot (src/ForeverExiled.App/Models/Resources/demo-snapshot.json).
 
 !!! THIS DATA IS SYNTHETIC !!!
 
-Nothing in the generated file was scraped from poe.ninja. Skill shares, DPS values,
+Nothing in the generated file was scraped. Skill shares, DPS values,
 class splits, account names and character names are all invented here so the UI can be
 opened, demoed and tested offline. Only the *shape* is realistic: the cluster notables
 come from real PoE cluster-jewel pools, and every sum / average / sampled-build count is
@@ -13,7 +13,8 @@ Do not quote numbers from this file as league statistics. The snapshot is delibe
 marked (league name "Allflame (demo)", snapshotVersion "demo-...", source "sample",
 synthetic true) so both the app and the preview label it as a demo everywhere it shows.
 
-Real data only arrives through Sync, which writes a normal cached snapshot.
+The app reads this file and nothing else; the data layer that replaces it arrives at the same
+seam (see docs/official-poe-api-research.md).
 
 Every jewel is rewritten against preview/assets/notable_weights.json so its base is a
 real cluster base and all of its notables roll from that base's pool - run
@@ -24,10 +25,11 @@ from __future__ import annotations
 import json
 import math
 import random
+import re
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "src" / "ForeverExiled.Core" / "Resources" / "demo-snapshot.json"
+OUT = ROOT / "src" / "ForeverExiled.App" / "Models" / "Resources" / "demo-snapshot.json"
 
 LEAGUE_LABEL = "Allflame (demo)"
 SNAPSHOT_VERSION = "demo-2026-11-07"
@@ -377,8 +379,151 @@ def make_clusters(rng: random.Random, archetype: str, heavy: bool) -> list[dict]
     return jewels
 
 
+# ------------------------------------------------------------- Watcher's Eyes
+
+# The auras each archetype actually stands in, and the modifiers it takes the jewel for. Real lines,
+# with the roll left to the seed; the resource ones are here because a real tooltip carries them and
+# the parser has to be seen to drop them, not because the tab ranks them.
+EYE_MODS = {
+    "cold-projectile": [
+        ("+#% to Critical Strike Multiplier while affected by Hatred", "Hatred", 9),
+        ("#% of Physical Damage Converted to Cold Damage while affected by Hatred", "Hatred", 6),
+        ("#% increased Cast Speed while affected by Zealotry", "Zealotry", 4),
+        ("Damage Penetrates #% Elemental Resistances while affected by Zealotry", "Zealotry", 3),
+        ("#% increased Attack Speed while affected by Haste", "Haste", 2),
+        ("#% increased Life Recovery Rate while affected by Vitality", "Vitality", 2),
+    ],
+    "fire-melee": [
+        ("#% increased Fire Damage while affected by Anger", "Anger", 8),
+        ("#% additional Physical Damage Reduction while affected by Determination", "Determination", 6),
+        ("#% increased Attack Speed while affected by Haste", "Haste", 4),
+        ("Damage Penetrates #% Elemental Resistances while affected by Anger", "Anger", 3),
+        ("#% increased Recovery rate of Life and Energy Shield while affected by Malevolence", "Malevolence", 2),
+    ],
+    "chaos-dot": [
+        ("+#% to Damage over Time Multiplier while affected by Malevolence", "Malevolence", 9),
+        ("#% faster start of Energy Shield Recharge while affected by Discipline", "Discipline", 5),
+        ("#% increased Skill Effect Duration while affected by Malevolence", "Malevolence", 4),
+        ("+#% chance to Suppress Spell Damage while affected by Grace", "Grace", 3),
+        ("Gain #% of Maximum Mana as Extra Maximum Energy Shield while affected by Clarity", "Clarity", 2),
+    ],
+    "physical-impale": [
+        ("#% additional Physical Damage Reduction while affected by Determination", "Determination", 8),
+        ("Intimidate nearby Enemies for # seconds while affected by Pride", "Pride", 5),
+        ("+#% to Critical Strike Chance while affected by Precision", "Precision", 4),
+        ("#% chance to deal Double Damage while affected by Pride", "Pride", 3),
+        ("+#% chance to Evade Attack Hits while affected by Grace", "Grace", 2),
+    ],
+    "lightning": [
+        ("#% increased Lightning Damage while affected by Wrath", "Wrath", 8),
+        ("#% increased Cast Speed while affected by Haste", "Haste", 5),
+        ("Damage Penetrates #% Elemental Resistances while affected by Wrath", "Wrath", 4),
+        ("#% increased Energy Shield Recovery Rate while affected by Discipline", "Discipline", 2),
+    ],
+    "minion": [
+        ("Minions have #% increased Attack Speed while affected by Haste", "Haste", 7),
+        ("#% increased Damage while affected by Pride", "Pride", 6),
+        ("Minions deal #% increased Damage while affected by Hatred", "Hatred", 4),
+        ("Regenerate #% of Life per second while affected by Vitality", "Vitality", 2),
+    ],
+}
+
+# The three implicits every Watcher's Eye carries, printed before the rolls, rolled 4 to 6. They are
+# the only lines this screen flags out - a rolled modifier that happens to mention a maximum life is a
+# rolled modifier - so the match is the whole sentence and not a word in it.
+EYE_IMPLICITS = ("#% increased maximum Energy Shield",
+                 "#% increased maximum Life",
+                 "#% increased maximum Mana")
+
+RESOURCE_MOD = re.compile(
+    r"^\+?\s*\d+(?:\.\d+)?\s*%\s+increased\s+maximum\s+(?:energy\s+shield|life|mana)$",
+    re.IGNORECASE)
+
+
+def eye_pattern(text: str) -> str:
+    return re.sub(r"\d+(?:\.\d+)?", "#", text)
+
+
+def make_watcher_eye(rng: random.Random, archetype: str) -> dict:
+    """One synthetic Watcher's Eye: two or three real modifiers, a roll for each."""
+    pool = EYE_MODS[archetype]
+    # two or three, never one: a Watcher's Eye rolls two or three modifiers and no such jewel exists,
+    # so a demo that prints one would be a demo of a failed read
+    count = rng.choices([2, 3], weights=[52, 48])[0]
+    # the pool's own order, not a set's: a set of strings iterates in an order that depends on the
+    # interpreter's hash seed, and a generator that draws different eyes on every run is a snapshot
+    # that churns for no reason
+    names = list(dict.fromkeys(text for text, _, _ in pool))
+    weights = [next(w for t, _, w in pool if t == name) for name in names]
+    picks = []
+    while len(picks) < count:
+        name = rng.choices(names, weights=weights)[0]
+        if name not in picks:
+            picks.append(name)
+
+    # the implicits first, then the rolls, in the order the game prints them
+    mods = [{
+        "text": text.replace("#", str(rng.randint(4, 6))),
+        "pattern": eye_pattern(text),
+        "aura": "",
+        "isResource": True,
+    } for text in EYE_IMPLICITS]
+
+    for text in picks:
+        aura = next(a for t, a, _ in pool if t == text)
+        roll = rng.randint(8, 30)
+        printed = text.replace("#", str(roll))
+        mods.append({
+            "text": printed,
+            "pattern": eye_pattern(printed),
+            "aura": aura,
+            "isResource": bool(RESOURCE_MOD.match(printed.strip())),
+        })
+
+    return {
+        "itemName": "Watcher's Eye",
+        "baseType": "Prismatic Jewel",
+        "itemLevel": rng.choice([84, 85, 86]),
+        "corrupted": rng.random() < 0.08,
+        "mods": mods,
+    }
+
+
+def ladder_notables(characters, build_count):
+    """What a source's own notables card would print for this gem.
+
+    Such a count is over every build of the skill; the demo cannot know those numbers, so
+    it projects the sample onto the league — the share a notable has in the twenty-odd builds drawn
+    here is the share it is given over all of them. That keeps the figures honest in the one way a
+    demo can be: they are shares of the same gem's builds, which is the bench the card names.
+    """
+    with_jewels = [character for character in characters if character["clusterJewels"]]
+    if not with_jewels or build_count <= 0:
+        return []
+
+    counts: dict[str, int] = {}
+    for character in with_jewels:
+        seen: set[str] = set()
+        for jewel in character["clusterJewels"]:
+            for notable in jewel["notables"]:
+                if notable not in seen:
+                    seen.add(notable)
+        for notable in seen:
+            counts[notable] = counts.get(notable, 0) + 1
+
+    rows = [
+        {"name": name, "count": max(1, round(count * build_count / len(with_jewels)))}
+        for name, count in counts.items()
+    ]
+    rows.sort(key=lambda row: (-row["count"], row["name"].lower()))
+    return rows[:60]
+
+
 def main() -> None:
     rng = random.Random(20260707)
+    # a second stream for the jewels: the eye draw must not move the cluster draw, or every
+    # combination in the file changes because a feature was added beside it
+    eye_rng = random.Random(20260708)
     used_names: set[str] = set()
 
     def character_name() -> str:
@@ -428,7 +573,7 @@ def main() -> None:
                 "percent": float(weight),
             })
 
-        skills.append({
+        skill = {
             "name": name,
             "buildCount": build_count,
             "popularityPercent": popularity,
@@ -441,11 +586,18 @@ def main() -> None:
             }[archetype],
             "classes": classes,
             "topBuilds": top_builds,
-        })
+        }
 
+        sampled = []
         for index, build in enumerate(top_builds[:SAMPLED_PER_SKILL]):
             jewels = make_clusters(rng, archetype, heavy=index < 5)
-            characters.append({
+            # roughly a third of the builds run a Watcher's Eye, and a fourth of the rest run a second
+            eyes = []
+            if eye_rng.random() < 0.36:
+                eyes.append(make_watcher_eye(eye_rng, archetype))
+                if eye_rng.random() < 0.12:
+                    eyes.append(make_watcher_eye(eye_rng, archetype))
+            sampled.append({
                 "account": build["account"],
                 "name": build["name"],
                 "className": build["className"],
@@ -456,8 +608,15 @@ def main() -> None:
                 "life": rng.randint(4200, 6800),
                 "energyShield": rng.choice([0, 0, 240, 900, 1800]),
                 "clusterJewels": jewels,
+                "watcherEyes": eyes,
+                "watcherEyesRead": True,
                 "fetchedAt": "2026-11-07T09:15:00+00:00",
             })
+
+        characters.extend(sampled)
+        skill["ladderNotables"] = ladder_notables(sampled, build_count)
+        skill["ladderBuilds"] = build_count if skill["ladderNotables"] else 0
+        skills.append(skill)
 
     document = {
         "schemaVersion": 1,
@@ -465,8 +624,10 @@ def main() -> None:
         "leagueName": LEAGUE_LABEL,
         "source": "sample",
         "synthetic": True,
-        "syntheticNote": "Generated demo data. Not scraped from poe.ninja: skill shares, DPS, "
-                         "class splits and character names are invented to exercise the UI.",
+        "syntheticNote": "Generated demo data, not scraped: skill shares, DPS, "
+                         "class splits, character names and the per-gem notable counts are invented "
+                         "to exercise the UI. The notable counts are the sample projected onto the "
+                         "ladder: the real counts are measured over every build of a gem.",
         "snapshotVersion": SNAPSHOT_VERSION,
         "snapshotName": "demo",
         "generatedAt": "2026-11-07T09:15:00+00:00",
@@ -482,7 +643,10 @@ def main() -> None:
     jewels = sum(len(c["clusterJewels"]) for c in characters)
     combos = {(j["size"], tuple(sorted(j["notables"]))) for c in characters for j in c["clusterJewels"]}
     print(f"{OUT.relative_to(ROOT)}")
+    eyes = sum(len(c["watcherEyes"]) for c in characters)
+    wearers = sum(1 for c in characters if c["watcherEyes"])
     print(f"  skills={len(skills)} characters={len(characters)} jewels={jewels} combos={len(combos)}")
+    print(f"  watcher's eyes: {eyes} jewels over {wearers} of {len(characters)} characters")
     print(f"  size={OUT.stat().st_size / 1024:.0f} KiB")
 
 

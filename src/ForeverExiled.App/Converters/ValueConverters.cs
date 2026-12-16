@@ -1,10 +1,16 @@
 using System.Globalization;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.Converters;
 
-/// <summary>Maps a 0-100 progress value onto a bar width in device-independent pixels.</summary>
+/// <summary>
+/// Maps a 0-100 progress value onto a bar width in device-independent pixels.
+///
+/// The input is a percentage, not a fraction, and the converter clamps to 0-100 with a 3px floor - so a
+/// 0-1 fraction bound to it is 3px wide forever, which is a bar that says 82% and never moves. The busy
+/// veil did exactly that: its source was BusyFraction (0-1) while every card's BarPercent is 0-100.
+/// </summary>
 public sealed class PercentWidthConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

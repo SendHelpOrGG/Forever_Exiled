@@ -1,70 +1,73 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Analysis;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 
 /// <summary>
 /// Single screen view model for the desktop shell. Every screen behind the sidebar binds
 /// against this instance, which keeps selection, busy state and the persisted snapshot in one
-/// place. The cluster jewel screens (Lab, Meta, Ladder) are three panes of one destination.
+/// place. The cluster jewel screens (Lab, Meta) are two panes of one destination.
 /// Split across partial files by screen.
 /// </summary>
 public partial class MainViewModel : ObservableObject
 {
-    private readonly SyncService _sync;
     private readonly MetaAnalyzer _analyzer;
-    private readonly SnapshotStore _store;
+    private readonly AppStore _store;
     private readonly AppSettings _settings;
     private List<SkillCardItem> _allSkillCards = new();
-    private List<BuildItem> _allLadderItems = new();
 
     private SnapshotDocument _snapshot = new();
+
+    /// <summary>
+    /// Which build is running, in the bar beside the league: the commit, and nothing else. The rest of
+    /// the stamp - the commit count and when the assembly was written - is one hover away, because it
+    /// answers a different question (is this build older than the tree?) than the bar is asked.
+    /// </summary>
+    public string BuildStampText => BuildInfo.Commit;
+
+    /// <summary>
+    /// The full stamp: commit count, commit, and the assembly's own timestamp. Logged at startup and
+    /// shown on the bar's tooltip - a rebuild that did not take looks exactly like a bug in new code,
+    /// and this is where that question gets answered.
+    /// </summary>
+    public string BuildStampDetail => BuildInfo.Built.Length > 0
+        ? $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit} · {BuildInfo.Built}"
+        : $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit}";
+
+    /// <summary>
+    /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
+    /// a single filter in the Output window isolates the app's trail from the framework's - and the
+    /// trail is the point: a card that quietly picks the wrong bench looks identical to one that never
+    /// asked, and only the decision line tells them apart. Debug.WriteLine is compiled out of a release
+    /// build by itself.
+    /// </summary>
+    private static void Trace(string message) => Debug.WriteLine("[forever-exiled] " + message);
     private MetaAnalysis _analysis = new();
-    private CancellationTokenSource? _cancellation;
-    private LeagueInfo? _currentLeague;
     private bool _initialized;
 
-    public MainViewModel(SyncService sync, MetaAnalyzer analyzer, SnapshotStore store)
+    public MainViewModel(MetaAnalyzer analyzer, AppStore store)
     {
-        _sync = sync;
         _analyzer = analyzer;
         _store = store;
         _settings = _store.LoadSettings();
         ShowUniqueJewels = _settings.ShowUniqueJewels;
-        var pace = TimeSpan.FromSeconds(Math.Clamp(_settings.PacingSeconds, 2, 60));
-        _sync.Client.Pacer.Interval = pace;
-        _sync.Client.Pacer.Floor = pace;
-        _sync.Client.PreferCharacterPages = _settings.PreferCharacterPages;
-        _sync.Client.DumpDirectory = System.IO.Path.Combine(_store.Root, "diagnostics");
-
-        // a crawl spends most of its time waiting on the server; say what it is waiting for
-        _sync.Client.Log = message => BusyDetail = message;
-        _sync.Client.Pacer.Waiting += (_, wait) =>
-        {
-            if (wait.TotalSeconds >= 2)
-            {
-                BusyDetail = $"waiting {wait.TotalSeconds:0}s for poe.ninja";
-            }
-        };
 
         // one destination per screen. The cluster jewel screens are panes inside the first
         // destination, switched by the pills above them, not separate sidebar rows.
         ToolNavItems = new ObservableCollection<NavItem>
         {
             new(string.Empty, "cluster_medium.png", "Cluster Jewels", AppTab.ClusterJewels, SelectTab),
+            new(string.Empty, "nav_eye.png", "Watcher's Eyes", AppTab.WatchersEyes, SelectTab),
         };
 
         // the screens that do not exist yet still open, onto a page that says what will live there
         PlannedNavItems = new ObservableCollection<NavItem>
         {
-            new(string.Empty, "nav_eye.png", "Watcher's Eyes", AppTab.WatchersEyes, SelectTab, "SOON"),
             new(string.Empty, "nav_ring.png", "Rare Items", AppTab.RareItems, SelectTab, "SOON"),
             new(string.Empty, "nav_flask.png", "Flasks", AppTab.Flasks, SelectTab, "SOON"),
             new(string.Empty, "nav_coin.png", "Economy", AppTab.Economy, SelectTab, "SOON"),
@@ -72,14 +75,17 @@ public partial class MainViewModel : ObservableObject
 
         SettingsNavItems = new ObservableCollection<NavItem>
         {
-            new("\uE713", string.Empty, "Settings", AppTab.Settings, SelectTab),
+            new("\uE713", string.Empty, "Settings", AppTab.Settings, SelectTab) { HasSeparator = true },
         };
+
+        // the bar across the top of the frame: every destination, in the order the study draws them,
+        // with Settings last. One collection, so the tab row is data rather than six copies of it.
+        TabItems = new ObservableCollection<NavItem>(ToolNavItems.Concat(PlannedNavItems).Concat(SettingsNavItems));
 
         PanePills = new ObservableCollection<PillItem>
         {
             new("Lab", "LAB", string.Empty, SelectPanePill),
             new("Meta", "META", string.Empty, SelectPanePill),
-            new("Ladder", "LADDER", string.Empty, SelectPanePill),
         };
 
         // ActivePane starts on Lab, so the change handler never runs for it: mark the pill here
@@ -87,6 +93,8 @@ public partial class MainViewModel : ObservableObject
 
         SizePills = new ObservableCollection<PillItem>
         {
+            // the study opens the row with an All chip: the four sizes are a filter, not a mode
+            new("All", "ALL", string.Empty, SelectSizePill),
             new("Large", "LARGE", string.Empty, SelectSizePill),
             new("Medium", "MEDIUM", string.Empty, SelectSizePill),
             new("Small", "SMALL", string.Empty, SelectSizePill),
@@ -99,10 +107,13 @@ public partial class MainViewModel : ObservableObject
         };
 
         BuildPillCollections();
+        BuildThemeOptions();
         SelectTab(AppTab.ClusterJewels);
     }
 
     /// <summary>Sidebar rows: the one destination that has a screen behind it today.</summary>
+    public ObservableCollection<NavItem> TabItems { get; }
+
     public ObservableCollection<NavItem> ToolNavItems { get; }
 
     /// <summary>Sidebar rows for the features still to be built, marked SOON.</summary>
@@ -111,7 +122,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The settings row, pinned to the foot of the sidebar.</summary>
     public ObservableCollection<NavItem> SettingsNavItems { get; }
 
-    /// <summary>Lab / Meta / Ladder — the three panes of the Cluster Jewels tab.</summary>
+    /// <summary>Lab / Meta — the two panes of the Cluster Jewels tab.</summary>
     public ObservableCollection<PillItem> PanePills { get; }
 
     /// <summary>
@@ -123,12 +134,15 @@ public partial class MainViewModel : ObservableObject
     private IReadOnlyList<SkillCardItem> _skills = Array.Empty<SkillCardItem>();
 
     /// <summary>
-    /// The combination cards on screen. A plain list replaced in one assignment: with an
-    /// observable collection every add re-lays-out the stack, and each card is a heavy template
-    /// (two images, chips, tags, a bar), so ten adds meant ten layout passes.
+    /// The combination cards on screen. One collection that keeps its rows for the life of the
+    /// screen: assigning a fresh list made the stack destroy every card view and build it again, and
+    /// a card is a heavy template (two images, eight labels, chips, tags, a bar) — thirteen of them
+    /// rebuilt is the hitch felt when a fat size tab opens. The rows are re-pointed at the new
+    /// combinations instead (ComboItem.Apply) and only the tail is added or dropped, so the stack
+    /// lays out against views it already has. The old plain list avoided ten layout passes per add;
+    /// this avoids ten rebuilt cards per click.
     /// </summary>
-    [ObservableProperty]
-    private IReadOnlyList<ComboItem> _combos = Array.Empty<ComboItem>();
+    public ObservableCollection<ComboItem> Combos { get; } = new();
 
     public ObservableCollection<PillItem> SizePills { get; }
 
@@ -143,55 +157,61 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<PillItem> DepthPills { get; } = new();
 
-    public ObservableCollection<PillItem> PacingPills { get; } = new();
-
-    /// <summary>Quick (one ladder request) or full (one request per skill) grading.</summary>
-    public ObservableCollection<PillItem> GradingPills { get; } = new();
-
     public ObservableCollection<PillItem> PopularityPills { get; } = new();
+
+    /// <summary>The active palette, written out beside the picker.</summary>
+    [ObservableProperty]
+    private string _settingsThemeText = string.Empty;
+
+    /// <summary>The appearance picker: every palette the app can wear, in the study's order.</summary>
+    public ObservableCollection<ThemeOptionItem> ThemeOptions { get; } = new();
 
     public ObservableCollection<StatCardItem> StatCards { get; } = new();
 
     public ObservableCollection<LeaderItem> TopNotables { get; } = new();
 
+    /// <summary>Whether anything is ranked: a skill with no cluster data has no notables, and a
+    /// header over an empty list reads as a panel that failed to load.</summary>
+    [ObservableProperty]
+    private bool _hasTopNotables = true;
+
+    /// <summary>"of the 5 builds wearing a medium cluster jewel" — what the ranking's shares are of.</summary>
+    [ObservableProperty]
+    private string _notablesScopeText = string.Empty;
+
+    /// <summary>
+    /// The whole gem's ranking, the way the study's passives card draws it: every size together and
+    /// none of the size chips involved, so it answers "what do this gem's builds run" rather than
+    /// "...on a medium jewel". Sits under the chip-scoped ranking it does not replace.
+    /// </summary>
+    public ObservableCollection<LeaderItem> AllNotables { get; } = new();
+
+    [ObservableProperty]
+    private bool _hasAllNotables;
+
+    /// <summary>"MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)".</summary>
+    [ObservableProperty]
+    private string _allNotablesTitle = string.Empty;
+
+    /// <summary>"of the 12 builds wearing a cluster jewel" — the whole gem's bench, said out loud.</summary>
+    [ObservableProperty]
+    private string _allNotablesScopeText = string.Empty;
+
     [ObservableProperty]
     private IReadOnlyList<ComboItem> _topCombos = Array.Empty<ComboItem>();
 
-    /// <summary>
-    /// The ladder rows on screen. A plain list, replaced in one assignment per filter change:
-    /// with an ObservableCollection the view re-lays out once per added row, which is O(n^2)
-    /// over a few hundred rows and is exactly what made this tab feel stuck.
-    /// </summary>
-    [ObservableProperty]
-    private IReadOnlyList<BuildItem> _ladderItems = Array.Empty<BuildItem>();
-
-    public ObservableCollection<string> LeagueNames { get; } = new();
-
     // ------------------------------------------------------------------ header
 
-    [ObservableProperty]
-    private string _leagueName = "Sample";
-
+    /// <summary>The document's own version, which the footer prints: the bar carries the commit only.</summary>
     [ObservableProperty]
     private string _snapshotText = string.Empty;
 
-    [ObservableProperty]
-    private bool _hasLadderWarning;
-
-    [ObservableProperty]
-    private string _ladderWarningText = string.Empty;
-
-    [ObservableProperty]
-    private string _dataSourceText = "SAMPLE DATA";
-
+    /// <summary>
+    /// Whether the document is a sample. Nothing in the bar says so any more - it holds the commit and
+    /// nothing else - so this is what the screens themselves read when they have to admit it.
+    /// </summary>
     [ObservableProperty]
     private bool _isSampleData = true;
-
-    [ObservableProperty]
-    private string _lastSyncText = string.Empty;
-
-    [ObservableProperty]
-    private Color _dataSourceColor = Color.FromArgb("#E0A24A");
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -199,31 +219,23 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasStatusMessage;
 
-    // ------------------------------------------------------------------- busy
+    partial void OnStatusMessageChanged(string value)
+    {
+        HasStatusMessage = !string.IsNullOrWhiteSpace(value);
 
+        // the footer's right run carries the last thing the app said, so it moves with it
+        UpdateFooters();
+    }
+
+    /// <summary>
+    /// Empty unless the app's own typeface failed to reach the build — in which case the footer
+    /// says so, because a font that silently did not ship looks like a design mistake and not like
+    /// a missing file. See <see cref="Diagnostics.FontProbe"/>.
+    /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotBusy))]
-    private bool _isBusy;
+    private string _fontNote = string.Empty;
 
-    [ObservableProperty]
-    private string _busyTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _busyMessage = string.Empty;
-
-    /// <summary>The client's last log line or pacer wait, shown under the busy message.</summary>
-    [ObservableProperty]
-    private string _busyDetail = string.Empty;
-
-    [ObservableProperty]
-    private double _busyFraction;
-
-    [ObservableProperty]
-    private string _busyPercentText = string.Empty;
-
-    public bool IsNotBusy => !IsBusy;
-
-    partial void OnStatusMessageChanged(string value) => HasStatusMessage = !string.IsNullOrWhiteSpace(value);
+    partial void OnFontNoteChanged(string value) => UpdateFooters();
 
     // ------------------------------------------------------------ cluster lab
 
@@ -236,14 +248,18 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _selectedSkillName = "Select a skill";
 
+    /// <summary>
+    /// One chip per class that plays the selected skill, best first (the study prints three).
+    /// This used to be a single string plus one portrait, which is how the row came to show one
+    /// chip made of the top class and a blank pill whenever that class had no portrait.
+    /// </summary>
     [ObservableProperty]
-    private string _selectedSkillClasses = string.Empty;
+    private IReadOnlyList<SkillClassChip> _selectedSkillClassChips = Array.Empty<SkillClassChip>();
 
-    [ObservableProperty]
-    private string _selectedSkillClassImage = string.Empty;
+    public bool HasSelectedSkillClassChips => SelectedSkillClassChips.Count > 0;
 
-    [ObservableProperty]
-    private bool _hasSelectedSkillClassImage;
+    partial void OnSelectedSkillClassChipsChanged(IReadOnlyList<SkillClassChip> value) =>
+        OnPropertyChanged(nameof(HasSelectedSkillClassChips));
 
     [ObservableProperty]
     private string _selectedSkillGemImage = string.Empty;
@@ -264,16 +280,39 @@ public partial class MainViewModel : ObservableObject
     private string _selectedSkillPeakDps = string.Empty;
 
     [ObservableProperty]
-    private string _selectedSkillDamageType = string.Empty;
-
-    [ObservableProperty]
     private string _selectedSkillSampleText = string.Empty;
+
+    /// <summary>
+    /// The gem's own tags, in the game's order — Cold · Spell · Channelling · AoE — from the table
+    /// in GemTags. Empty when the table does not know the gem, which is what the line falls back to.
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedSkillTags = string.Empty;
+
+    /// <summary>
+    /// The study's byline: the damage type, then the tags. "LIGHTNING damage · Attack · Melee ·
+    /// Strike · Duration · Lightning · Chaining" — the study draws exactly this line under the
+    /// title, and the sample counts moved to the BUILDS tooltip so the tags could have their place.
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedSkillSubLine = string.Empty;
 
     [ObservableProperty]
     private Color _selectedSkillAccent = Colors.Gray;
 
     [ObservableProperty]
     private ClusterSize _currentSize = ClusterSize.Medium;
+
+    /// <summary>True while the All chip is the one chosen: the list then folds every size together.</summary>
+    [ObservableProperty]
+    private bool _showAllSizes;
+
+    /// <summary>
+    /// The gem picks in the inspector: the selected skill first, then the next most-tracked ones. The
+    /// study draws one row of eight — the whole rail wrapped onto three rows and clipped the third.
+    /// </summary>
+    [ObservableProperty]
+    private IReadOnlyList<SkillCardItem> _pickSkills = Array.Empty<SkillCardItem>();
 
     [ObservableProperty]
     private string _comboHeaderText = string.Empty;
@@ -309,8 +348,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _comboEmptyMessage = string.Empty;
 
-    [ObservableProperty]
-    private bool _canAnalyze;
 
     [ObservableProperty]
     private string _globalLeaderLabel = string.Empty;
@@ -342,21 +379,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _combosText = string.Empty;
 
-    [ObservableProperty]
-    private string _leaguesText = string.Empty;
-
-    // ------------------------------------------------------------------ ladder
-
-    [ObservableProperty]
-    private string _ladderFilter = string.Empty;
-
-    [ObservableProperty]
-    private string _ladderSummary = string.Empty;
-
     // ---------------------------------------------------------------- settings
-
-    [ObservableProperty]
-    private string _selectedLeagueName = string.Empty;
 
     [ObservableProperty]
     private string _cacheSizeText = string.Empty;
@@ -368,19 +391,7 @@ public partial class MainViewModel : ObservableObject
     private string _settingsSampleDepthText = string.Empty;
 
     [ObservableProperty]
-    private string _settingsGradingText = string.Empty;
-
-    [ObservableProperty]
-    private string _settingsPacingText = string.Empty;
-
-    [ObservableProperty]
     private string _settingsPopularityText = string.Empty;
-
-    [ObservableProperty]
-    private string _lastError = string.Empty;
-
-    [ObservableProperty]
-    private bool _hasError;
 
     // ------------------------------------------------------------------- tabs
 
@@ -390,8 +401,10 @@ public partial class MainViewModel : ObservableObject
     partial void OnActiveTabChanged(AppTab value)
     {
         OnPropertyChanged(nameof(IsClusterJewelsActive));
+        OnPropertyChanged(nameof(IsWatchersEyesActive));
         OnPropertyChanged(nameof(IsSettingsActive));
         OnPropertyChanged(nameof(IsPlannedTabActive));
+        OnPropertyChanged(nameof(ActivePlate));
         ApplyShellCopy();
     }
 
@@ -406,216 +419,48 @@ public partial class MainViewModel : ObservableObject
         if (tab == AppTab.Settings)
         {
             RefreshSettingsSurface();
+            BeginSettingsDraft();
+        }
+
+        // the eye screen is built from the document, so arriving at it is enough to have it right -
+        // it is a second reading of the same characters the cluster tab counted
+        if (tab == AppTab.WatchersEyes)
+        {
+            RebuildEyes();
         }
     }
 
     // -------------------------------------------------------------- lifecycle
 
     [RelayCommand]
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         if (_initialized)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         _initialized = true;
 
-        var cached = _store.LoadSnapshot(_settings.LeagueUrl);
-        if (cached is { Skills.Count: > 0 })
-        {
-            _snapshot = cached;
-            Publish();
-            StatusMessage = "Cached snapshot loaded. Press Sync to refresh from poe.ninja.";
-        }
-        else
-        {
-            _snapshot = SampleData.LoadCopy();
-            _settings.LeagueUrl = _snapshot.LeagueUrl;
-            Publish();
-            StatusMessage = "Showing the bundled demo snapshot: skill shares, DPS and character names are generated for the demo, not scraped. Press Sync to pull the real ladder.";
-        }
+        // one assembly, one stamp: the hash the bar prints and the build the tree was stamped at, so
+        // "which build is this" is answered from the log as well as from the corner of the bar
+        _store.AppendLog("build", $"build: {BuildStampDetail} from {AppContext.BaseDirectory}");
+        Trace($"build: {BuildStampDetail} from {AppContext.BaseDirectory}; " +
+              $"stamped {CommitStamp.Head} at commit {CommitStamp.Build}");
 
-        await RefreshLeaguesSilentlyAsync().ConfigureAwait(true);
-    }
+        // The app's one source is the bundled sample document. There is no crawl behind it and no
+        // network call on this path: the screens are laid out against a fixed document so the shape of
+        // every table is decided before the data source that will fill it exists.
+        _snapshot = SampleData.LoadCopy();
+        Trace($"snapshot: bundled sample, {_snapshot.Skills.Count} skills, " +
+              $"{_snapshot.Characters.Count} characters");
+        Publish();
+        StatusMessage = "Demo data. Every table is drawn from the bundled sample document; nothing is fetched.";
 
-    [RelayCommand]
-    private async Task RefreshAsync()
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        _cancellation = new CancellationTokenSource();
-        var token = _cancellation.Token;
-        BeginBusy("SYNCING LADDER", "Contacting poe.ninja…");
-        ClearError();
-
-        var progress = new Progress<SyncProgress>(OnSyncProgress);
-
-        try
-        {
-            var index = await _sync.GetLeaguesAsync(token).ConfigureAwait(true);
-            ApplyLeagues(index);
-
-            var league = index.BuildLeagues.FirstOrDefault(l =>
-                             string.Equals(l.Url, _settings.LeagueUrl, StringComparison.OrdinalIgnoreCase))
-                         ?? index.BuildLeagues.FirstOrDefault();
-
-            if (league is null)
-            {
-                throw new PoeDataException("poe.ninja listed no PoE 1 build leagues. Try again in a minute.");
-            }
-
-            _currentLeague = league;
-            _settings.LeagueUrl = league.Url;
-            _store.SaveSettings(_settings);
-
-            _snapshot = await _sync.RefreshLadderAsync(league, _settings, progress, token).ConfigureAwait(true);
-            Publish();
-
-            StatusMessage = _snapshot.HasLadderWarning
-                ? _snapshot.LadderWarning
-                : $"{_snapshot.Skills.Count} skills above {DpsFormatter.Percent(_settings.MinPopularityPercent)} popularity, sorted by peak DPS.";
-
-            // the ladder is only half the data, and asking for a second click to fetch the
-            // other half is a design mistake: sync means sync
-            var sampleNames = _snapshot.Skills.Select(skill => skill.Name).ToList();
-            if (!_snapshot.IsSample && sampleNames.Count > 0)
-            {
-                BeginBusy(
-                    "SAMPLING CHARACTERS",
-                    $"Reading the top {_settings.SampleDepth} builds of {sampleNames.Count} skills…");
-
-                _snapshot = await _sync
-                    .SampleManyAsync(_snapshot, sampleNames, _settings.SampleDepth, progress, token)
-                    .ConfigureAwait(true);
-
-                Publish();
-
-                if (_sync.LastSamplingError.Length > 0)
-                {
-                    LastError = _sync.LastSamplingError;
-                    HasError = true;
-                    StatusMessage = LastError;
-                }
-                else
-                {
-                    // the same figure the per-skill badges add up to, not every character ever read:
-                    // a count taken from the snapshot instead of the tracked sets is one more number
-                    // that fails to add up beside the others
-                    StatusMessage =
-                        $"{_analysis.Global.CharactersSampled} characters sampled across {_snapshot.Skills.Count} skills " +
-                        $"— top {_settings.SampleDepth} builds each.";
-                }
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Sync cancelled. Whatever was sampled is saved.";
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
-        {
-            ReportError("Sync failed", ex);
-        }
-        finally
-        {
-            EndBusy();
-            _cancellation?.Dispose();
-            _cancellation = null;
-        }
-
-    }
-
-    [RelayCommand]
-    private void CancelBusy() => _cancellation?.Cancel();
-
-    private async Task RefreshLeaguesSilentlyAsync()
-    {
-        try
-        {
-            var index = await _sync.GetLeaguesAsync(CancellationToken.None).ConfigureAwait(true);
-            ApplyLeagues(index);
-            _currentLeague = index.BuildLeagues.FirstOrDefault(l =>
-                string.Equals(l.Url, _settings.LeagueUrl, StringComparison.OrdinalIgnoreCase));
-            if (_currentLeague is not null && LeagueNames.Contains(_currentLeague.Name))
-            {
-                SelectedLeagueName = _currentLeague.Name;
-            }
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-        {
-            // Offline is fine: the sample snapshot keeps the app usable.
-            LeaguesText = "League list unavailable (offline)";
-        }
-    }
-
-    private void ApplyLeagues(IndexState index)
-    {
-        _lastIndexState = index;
-        LeagueNames.Clear();
-        foreach (var league in index.BuildLeagues)
-        {
-            LeagueNames.Add(league.Name);
-        }
-
-        var active = index.BuildLeagues.FirstOrDefault(l =>
-            string.Equals(l.Url, _settings.LeagueUrl, StringComparison.OrdinalIgnoreCase));
-        if (active is not null)
-        {
-            SelectedLeagueName = active.Name;
-        }
-
-        LeaguesText = index.BuildLeagues.Count == 0
-            ? "No leagues advertised"
-            : $"{index.BuildLeagues.Count} leagues advertised";
-    }
-
-    private void OnSyncProgress(SyncProgress progress)
-    {
-        BusyTitle = progress.Phase.ToUpperInvariant();
-        BusyMessage = progress.Message;
-        BusyFraction = progress.Fraction;
-        BusyPercentText = Math.Round(progress.Fraction * 100).ToString("0") + "%";
-    }
-
-    private void BeginBusy(string title, string message)
-    {
-        BusyTitle = title;
-        BusyMessage = message;
-        BusyDetail = string.Empty;
-        BusyFraction = 0;
-        BusyPercentText = "0%";
-        IsBusy = true;
-    }
-
-    private void EndBusy()
-    {
-        IsBusy = false;
-        BusyDetail = string.Empty;
-        BusyFraction = 0;
-        BusyPercentText = string.Empty;
-    }
-
-    private void ReportError(string title, Exception ex)
-    {
-        LastError = $"{title}: {ex.Message}";
-        HasError = true;
-        StatusMessage = LastError;
-        _sync.Client.Log?.Invoke(LastError);
-    }
-
-    private void ClearError()
-    {
-        HasError = false;
-        LastError = string.Empty;
+        return Task.CompletedTask;
     }
 
     // --------------------------------------------------------------- publishing
-
-    /// <summary>Version, pipeline revision and build time - see <see cref="BuildInfo"/>.</summary>
-    public string BuildLabel => BuildInfo.Label;
 
     private void Publish()
     {
@@ -630,94 +475,23 @@ public partial class MainViewModel : ObservableObject
 
         RebuildSkillRail(previousName);
         RebuildMetaView();
-        RebuildLadderView();
+        RebuildEyes();
         UpdateHeader();
         RefreshSettingsSurface();
     }
 
+    /// <summary>
+    /// The one thing the document says about itself that the chrome still prints: the version it was
+    /// stamped with, in the footer. Nothing here describes a fetch, because the app makes none - and
+    /// nothing here describes a failure to fetch either: a document with no builds on its skills is a
+    /// document the screens say is empty, not an error to banner over.
+    /// </summary>
     private void UpdateHeader()
     {
-        LeagueName = _snapshot.LeagueName.Length > 0 ? _snapshot.LeagueName : "Allflame";
         IsSampleData = _snapshot.IsSample;
-        DataSourceText = IsSampleData ? "SYNTHETIC SAMPLE" : "LIVE LADDER";
-        DataSourceColor = IsSampleData ? Palette.Warning : Palette.Success;
 
-        // The bundled demo snapshot is generated, not scraped, so it must never be
-        // labelled like a real snapshot version.
-        if (IsSampleData)
-        {
-            SnapshotText = "demo — not the live ladder";
-        }
-        else if (_snapshot.SnapshotVersion.Length > 0)
-        {
-            var version = _snapshot.SnapshotVersion;
-            var dash = version.LastIndexOf('-');
-            var shortVersion = dash > 0 ? version[(dash + 1)..] : version;
-            SnapshotText = "snapshot " + shortVersion;
-        }
-        else
-        {
-            SnapshotText = "no snapshot version";
-        }
-
-        // a live snapshot with skills but no ladder rows: the lab would look empty for no
-        // stated reason, so say it in a strip above the content as well as the status bar.
-        // Older snapshots predate the warning field, so the empty ladder is also derived.
-        var ladderEmpty = !_snapshot.IsSample &&
-                          _snapshot.Skills.Count > 0 &&
-                          _snapshot.Skills.All(skill => skill.TopBuilds.Count == 0);
-
-        // older snapshots predate both fields: no DPS anywhere in the sample says the same thing
-        var ladderDpsMissing = _snapshot.LadderDpsMissing ||
-                               (!_snapshot.IsSample &&
-                                _snapshot.Skills.Count > 0 &&
-                                _snapshot.Skills.All(skill => skill.TopBuilds.All(build => build.Dps <= 0)) &&
-                                _snapshot.Skills.Any(skill => skill.TopBuilds.Count > 0));
-
-        HasLadderWarning = _snapshot.HasLadderWarning || ladderEmpty || ladderDpsMissing;
-
-        var sampled = _snapshot.Characters.Count;
-        var summary = _snapshot.LadderResponseSummary;
-        var summaryTail = summary.Length > 0 ? " Response: " + summary : string.Empty;
-
-        LadderWarningText = _snapshot.HasLadderWarning
-            ? _snapshot.LadderWarning
-            : ladderEmpty
-                ? sampled > 0
-                    ? $"This sync returned no ladder rows, so the {sampled} builds on screen are the characters "
-                      + "sampled earlier and the skills carry no DPS. Press SYNC to refresh them." + summaryTail
-                    : "poe.ninja listed this league's skills and their popularity, but returned no ladder rows, "
-                      + "so there are no characters to sample. Press SYNC to retry; if it stays empty, run "
-                      + "tools/ForeverExiled.Capture with --diagnose and send the dump." + summaryTail
-                : ladderDpsMissing
-                    ? "The ladder rows carried no DPS value, so builds are sampled in poe.ninja's order "
-                      + "instead of by DPS. The cluster numbers are real, but the sample is not the top-DPS "
-                      + "builds. Press SYNC to retry, or run the capture tool with --diagnose."
-                    : string.Empty;
-
-        LastSyncText = Humanize(_snapshot.GeneratedAt);
-        LeaguesText = LeagueNames.Count == 0 ? LeaguesText : $"{ LeagueNames.Count} leagues available";
-    }
-
-    private static string Humanize(DateTimeOffset timestamp)
-    {
-        if (timestamp == default)
-        {
-            return string.Empty;
-        }
-
-        var delta = DateTimeOffset.UtcNow - timestamp;
-        if (delta < TimeSpan.Zero)
-        {
-            return "just now";
-        }
-
-        return delta.TotalMinutes switch
-        {
-            < 1 => "just now",
-            < 60 => $"{(int)delta.TotalMinutes}m ago",
-            < 60 * 24 => $"{(int)delta.TotalHours}h ago",
-            _ => $"{(int)delta.TotalDays}d ago",
-        };
+        SnapshotText = _snapshot.SnapshotVersion.Length > 0
+            ? _snapshot.SnapshotVersion
+            : "no version";
     }
 }

@@ -1,10 +1,9 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Analysis;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
-using ForeverExiled.Core.Net;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -37,6 +36,9 @@ public partial class MainViewModel
         ApplySkillFilter(preferredName);
     }
 
+    private static bool ReferenceMatches(SkillCardItem card, SkillCardItem? other) =>
+        other is not null && ReferenceEquals(card, other);
+
     private void ApplySkillFilter(string? preferredName)
     {
         var query = (SearchText ?? string.Empty).Trim();
@@ -54,6 +56,18 @@ public partial class MainViewModel
         var target = filtered.FirstOrDefault(c => string.Equals(c.Name, preferredName, StringComparison.OrdinalIgnoreCase))
                      ?? filtered.FirstOrDefault(c => c.IsSelected)
                      ?? filtered.FirstOrDefault();
+
+        // every gem, the chosen one first: the picker is the only way to another skill, so it cannot
+        // be a top-eight. The row wraps under the panel the way it always did; the tiles and the art
+        // inside them are the study's (34px tile, 26px fit art), which is what fixed the cropping.
+        var picks = new List<SkillCardItem>();
+        if (target is not null)
+        {
+            picks.Add(target);
+        }
+
+        picks.AddRange(filtered.Where(card => !ReferenceMatches(card, target)));
+        PickSkills = picks;
 
         if (target is not null)
         {
@@ -86,6 +100,9 @@ public partial class MainViewModel
             return;
         }
 
+        Trace($"select: {skill.Name}, {skill.Stat.BuildCount} ladder builds, " +
+              $"{skill.Stat.LadderNotables.Count} notables over {skill.Stat.LadderBuilds} builds");
+
         foreach (var item in _allSkillCards)
         {
             item.IsSelected = ReferenceEquals(item, skill);
@@ -93,17 +110,30 @@ public partial class MainViewModel
 
         SelectedSkill = skill;
         SelectedSkillName = skill.Name;
-        SelectedSkillClasses = skill.ClassText;
-        SelectedSkillClassImage = skill.ClassImage;
-        HasSelectedSkillClassImage = skill.HasClassImage;
+        // up to three classes, ordered by the share of this skill's builds each one takes
+        SelectedSkillClassChips = skill.Stat.Classes
+            .Where(share => share.Name.Length > 0)
+            .Take(3)
+            .Select(share => new SkillClassChip(share))
+            .ToList();
         SelectedSkillGemImage = skill.GemImage;
         HasSelectedSkillGemImage = skill.HasGemImage;
         SelectedSkillPopularity = skill.PopText;
         SelectedSkillBuilds = skill.BuildsText;
         SelectedSkillAverageDps = DpsFormatter.Format(skill.Stat.AverageDps);
         SelectedSkillPeakDps = DpsFormatter.Format(skill.Stat.PeakDps);
-        SelectedSkillDamageType = skill.Stat.DamageType.ToUpperInvariant();
         SelectedSkillAccent = skill.AccentColor;
+        SelectedSkillTags = GemTags.Line(skill.Name);
+
+        // The byline is the study's, and so is its case: "Cold damage · Cold · Spell · Duration"
+        // (designs.js: `${D.skill.damage} damage · ${tags.join(' · ')}`). It is sentence case there,
+        // not the all-caps of a section label — the app uppercased it, which made the damage word
+        // read as a stray tag left over from the line this one replaced. A gem the table does not
+        // know shows the damage type alone rather than an empty tail.
+        var damage = skill.Stat.DamageType;
+        SelectedSkillSubLine = SelectedSkillTags.Length > 0
+            ? $"{damage} damage · {SelectedSkillTags}"
+            : $"{damage} damage";
 
         var profile = _analysis.FindProfile(skill.Name);
 
@@ -118,75 +148,113 @@ public partial class MainViewModel
                 : $"{sampled} builds from an earlier sample"
             : total > 0
                 ? $"0 of {total} {rankWord} sampled"
-                : _snapshot.HasLadderWarning
-                    ? "no ladder rows — see the banner"
-                    : "no ladder rows";
+                : "no ladder rows";
 
-        CanAnalyze = !IsSampleData && total > 0;
         RebuildCombos();
+        // the notables ranking is this skill's, so it moves with the pick
+        RebuildTopNotables();
     }
 
     private void ClearSelection()
     {
         SelectedSkill = null;
         SelectedSkillName = "No match";
-        SelectedSkillClasses = string.Empty;
-        SelectedSkillClassImage = string.Empty;
-        HasSelectedSkillClassImage = false;
+        SelectedSkillClassChips = Array.Empty<SkillClassChip>();
         SelectedSkillGemImage = string.Empty;
         HasSelectedSkillGemImage = false;
         SelectedSkillPopularity = "–";
         SelectedSkillBuilds = string.Empty;
         SelectedSkillAverageDps = "–";
         SelectedSkillPeakDps = "–";
-        SelectedSkillDamageType = string.Empty;
         SelectedSkillSampleText = string.Empty;
-        CanAnalyze = false;
-        Combos = Array.Empty<ComboItem>();
+        SelectedSkillTags = string.Empty;
+        SelectedSkillSubLine = string.Empty;
+        Combos.Clear();
         SelectCraftCombo(null);
         HasCombos = false;
         ShowComboEmptyState = true;
         ComboEmptyTitle = "Nothing matches that filter";
         ComboEmptyMessage = "Try a different skill, class or damage type.";
+        // no skill, so the ranking goes back to the league list rather than the last skill's
+        RebuildTopNotables();
     }
 
     private void RebuildCombos()
     {
         var skill = SelectedSkill;
         var profile = skill is null ? null : _analysis.FindProfile(skill.Stat.Name);
-        var combos = (profile?.ForSize(CurrentSize) ?? new List<ClusterCombo>())
+        var combos = (ShowAllSizes && profile is not null
+                ? profile.ForSize(ClusterSize.Large)
+                    .Concat(profile.ForSize(ClusterSize.Medium))
+                    .Concat(profile.ForSize(ClusterSize.Small))
+                    .OrderByDescending(combo => combo.BuildCount)
+                    .ToList()
+                : profile?.ForSize(CurrentSize) ?? new List<ClusterCombo>())
             .Where(combo => ShowUniqueJewels || !combo.IsUnique)
             .ToList();
 
         RefreshSizePills(profile);
 
-        var maxBuilds = combos.Count > 0 ? combos.Max(c => c.BuildCount) : 0;
-        var rank = 1;
-        var cards = combos
-            .Take(10)
-            .Select(combo => new ComboItem(
-                combo, rank++, profile?.SampledBuilds ?? 0, maxBuilds, showSkills: false, SelectCraftCombo))
-            .ToList();
+        var sample = profile?.SampledBuilds ?? 0;
+        var cards = combos.Take(10).ToList();
 
-        // one assignment, so the stack lays out once rather than once per card
-        Combos = cards;
+        // The bench every share on this screen is measured against: the builds that run a jewel of
+        // the size being shown (or, on All, of any size). A build with no medium jewel in it could
+        // not have run a medium combination, so it does not belong in that denominator — counting it
+        // turned five players who all run the same jewel into 10% each.
+        var bench = ShowAllSizes
+            ? profile?.BuildsWithJewels ?? 0
+            : profile?.BuildsUsing(CurrentSize) ?? 0;
+        var scope = ShowAllSizes ? "cluster jewel" : CurrentSize.ToLabel().ToLowerInvariant() + " cluster jewel";
+        var caption = bench > 0
+            ? $"of the {bench} sampled build{(bench == 1 ? string.Empty : "s")} wearing a {scope}"
+            : "of the sampled builds";
 
-        // the first combination is priced until another one is picked
-        SelectCraftCombo(cards.FirstOrDefault());
+        // Pooled rather than replaced: the rows that are already on screen are re-pointed at the new
+        // combinations, so the stack keeps its card views instead of destroying and rebuilding one
+        // per row. A shorter list drops its tail; only a longer one builds anything.
+        SyncRows(Combos, cards, bench, caption, ranked: true);
+        SyncRows(UniqueCombos, combos.Where(combo => combo.IsUnique).ToList(), bench, caption, ranked: false);
 
-        HasCombos = cards.Count > 0;
+        RefreshUniqueEmptyState(profile);
+
+        // the first combination is priced until another one is picked — the row on screen, not a
+        // fresh object, so the lit card and the priced jewel are the same combination
+        SelectCraftCombo(Combos.FirstOrDefault());
+
+        HasCombos = Combos.Count > 0;
         ShowComboEmptyState = !HasCombos;
 
-        var sizeLabel = CurrentSize.ToLabel();
+        var sizeLabel = ShowAllSizes ? "All" : CurrentSize.ToLabel();
+        var sizeWord = ShowAllSizes ? "cluster sizes" : "combinations";
         ComboHeaderText = HasCombos
-            ? $"{sizeLabel} combinations"
+            ? $"{sizeLabel} {sizeWord}"
             : $"{sizeLabel} clusters";
 
-        ComboHintText = skill is null
+        // How many (build, combination) pairs this list is made of. More than the bench means some
+        // build wears more than one jewel of the size, and that is why the shares can add up past
+        // 100%: a card counts the builds running its combination, and a build with two large jewels
+        // is in two rows. Summing the column as if it partitioned the bench is what made 68 + 47 +
+        // 5.3 + 5.3 + 5.3 on a 19-build sample look like a broken total.
+        var instances = profile is null
+            ? 0
+            : ShowAllSizes
+                ? profile.Large.Concat(profile.Medium).Concat(profile.Small).Sum(combo => combo.BuildCount)
+                : CurrentSize switch
+                {
+                    ClusterSize.Large => profile.Large.Sum(combo => combo.BuildCount),
+                    ClusterSize.Medium => profile.Medium.Sum(combo => combo.BuildCount),
+                    ClusterSize.Small => profile.Small.Sum(combo => combo.BuildCount),
+                    _ => 0,
+                };
+
+        // what the shares are of, in the header where the chips are: without it a 40% reads as a
+        // share of the whole sample, and the panel's own footer says 4,195 builds. The last clause
+        // is only there when some build actually wears more than one jewel of this size.
+        ComboHintText = skill is null || bench == 0
             ? string.Empty
-            : HasCombos
-                ? "Ranked by how many sampled builds run the combination"
-                : string.Empty;
+            : $"{bench} of {sample} sampled builds run a {scope}"
+              + (instances > bench ? " · a build can wear more than one, so the shares add up past 100%" : string.Empty);
 
         if (HasCombos)
         {
@@ -206,7 +274,7 @@ public partial class MainViewModel
         else if (profile is null || profile.SampledBuilds == 0)
         {
             ComboEmptyTitle = "No character data yet";
-            ComboEmptyMessage = "Run Analyze to fetch this skill's top DPS characters and extract their cluster jewels.";
+            ComboEmptyMessage = "This document carries no characters for the skill, so there are no jewels to count.";
         }
         else
         {
@@ -215,10 +283,54 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// Re-points the rows already in the list, then adds or drops the difference. A card view is the
+    /// expensive half of this screen and the combination behind it is a dozen strings, so the rows
+    /// outlive the data: replacing the collection made every card view be destroyed and built again
+    /// on each size chip, each gem pick, each swap back and forth.
+    /// </summary>
+    private void SyncRows(
+        ObservableCollection<ComboItem> rows,
+        IReadOnlyList<ClusterCombo> combos,
+        int denominator,
+        string percentCaption,
+        bool ranked)
+    {
+        for (var i = 0; i < combos.Count; i++)
+        {
+            // uniques carry no rank: they are the row above the ranking, not a place in it
+            var rank = ranked ? i + 1 : 0;
+            if (i < rows.Count)
+            {
+                rows[i].Apply(combos[i], rank, denominator, percentCaption, showSkills: false);
+            }
+            else
+            {
+                rows.Add(new ComboItem(combos[i], rank, denominator, percentCaption, false, SelectCraftCombo));
+            }
+        }
+
+        while (rows.Count > combos.Count)
+        {
+            rows.RemoveAt(rows.Count - 1);
+        }
+    }
+
     private void RefreshSizePills(SkillClusterProfile? profile)
     {
         foreach (var pill in SizePills)
         {
+            if (pill.Key == "All")
+            {
+                var all = profile is null
+                    ? 0
+                    : Enum.GetValues<ClusterSize>()
+                        .Sum(size => profile.ForSize(size).Count(combo => ShowUniqueJewels || !combo.IsUnique));
+                pill.CountText = all > 0 ? all.ToString() : string.Empty;
+                pill.IsSelected = ShowAllSizes;
+                continue;
+            }
+
             if (!Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
             {
                 continue;
@@ -226,7 +338,7 @@ public partial class MainViewModel
 
             var count = profile?.ForSize(size).Count(combo => ShowUniqueJewels || !combo.IsUnique) ?? 0;
             pill.CountText = count > 0 ? count.ToString() : string.Empty;
-            pill.IsSelected = size == CurrentSize;
+            pill.IsSelected = !ShowAllSizes && size == CurrentSize;
         }
     }
 
@@ -252,9 +364,49 @@ public partial class MainViewModel
         return routes;
     }
 
+    /// <summary>
+    /// The combination the right-hand panel is about: the one that was clicked, or the top-ranked
+    /// one until something is. The crafting target and the panel always agree, because both read it.
+    /// </summary>
+    [ObservableProperty]
+    private ComboItem? _pickedCombo;
+
+    /// <summary>
+    /// Whether the title row can name a character. The study only prints the chip when a
+    /// combination is being shown, and an absent character must leave the row without a chip
+    /// rather than with an empty pill.
+    /// </summary>
+    public bool HasPickedCombo => PickedCombo is not null;
+
+    partial void OnPickedComboChanged(ComboItem? value) => OnPropertyChanged(nameof(HasPickedCombo));
+
+    /// <summary>
+    /// The picked combination's share, and the population it is a share of — "90% of the builds
+    /// wearing a medium cluster jewel". The panel's only percentage: beside the league's own 4,195 it
+    /// read as a share of the league, so it carries its bench in the same breath.
+    /// </summary>
+    [ObservableProperty]
+    private string _pickedComboShareText = string.Empty;
+
+    public bool HasPickedComboShare => PickedComboShareText.Length > 0;
+
+    partial void OnPickedComboShareTextChanged(string value)
+        => OnPropertyChanged(nameof(HasPickedComboShare));
+
+    /// <summary>Voices and Megalomaniac — the uniques, kept apart from the rollable combinations.</summary>
+    public ObservableCollection<ComboItem> UniqueCombos { get; } = new();
+
     private void SelectCraftCombo(ComboItem? item)
     {
         _craftedCombo = item?.Combo;
+        PickedCombo = item;
+
+        // the figure arrives re-pointed by SyncRows a moment earlier, so it is already the share of
+        // the chip's bench; the scope names that bench. Mirrors `scopeSentence()` in the preview.
+        var scopeText = ShowAllSizes ? "cluster" : CurrentSize.ToLabel().ToLowerInvariant();
+        PickedComboShareText = item is null || item.PercentText.Length == 0
+            ? string.Empty
+            : $"{item.PercentText} of the builds wearing a {scopeText} jewel";
 
         foreach (var combo in Combos)
         {
@@ -311,6 +463,52 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// The unique row is the current size's jewels, so it is regularly empty — a skill whose only
+    /// unique is a large jewel has nothing to show at the default medium. A blank line under the
+    /// caption read as a panel that had not repainted, and the browser preview said the same thing in
+    /// a chip, so both now name the size that is empty and the size that has the jewel. The words are
+    /// the preview's words: "none at medium", with the longer sentence in the tooltip.
+    /// </summary>
+    [ObservableProperty]
+    private bool _showUniqueEmpty;
+
+    [ObservableProperty]
+    private string _uniqueEmptyText = string.Empty;
+
+    [ObservableProperty]
+    private string _uniqueEmptyHint = string.Empty;
+
+    private void RefreshUniqueEmptyState(SkillClusterProfile? profile)
+    {
+        var empty = ShowUniqueJewels && UniqueCombos.Count == 0;
+        ShowUniqueEmpty = empty;
+
+        if (!empty)
+        {
+            UniqueEmptyText = string.Empty;
+            UniqueEmptyHint = string.Empty;
+            return;
+        }
+
+        if (ShowAllSizes || profile is null)
+        {
+            UniqueEmptyText = "none sampled";
+            UniqueEmptyHint = "no unique cluster jewel in the sample";
+            return;
+        }
+
+        var size = CurrentSize.ToLabel().ToLowerInvariant();
+        var elsewhere = new[] { ClusterSize.Large, ClusterSize.Medium, ClusterSize.Small }
+            .Where(other => other != CurrentSize && profile.ForSize(other).Any(combo => combo.IsUnique))
+            .Select(other => other.ToLabel().ToLowerInvariant())
+            .ToList();
+
+        UniqueEmptyText = $"none at {size}";
+        UniqueEmptyHint = $"no unique cluster jewel among this skill's {size} combinations"
+            + (elsewhere.Count > 0 ? $" — it runs one at {string.Join(" / ", elsewhere)}" : string.Empty);
+    }
+
     /// <summary>Shows or hides the unique cluster jewels (Voices, Megalomaniac) in the lists.</summary>
     [RelayCommand]
     private void ToggleUniqueJewels() => ShowUniqueJewels = !ShowUniqueJewels;
@@ -347,18 +545,25 @@ public partial class MainViewModel
 
     private void SelectSizePill(PillItem pill)
     {
-        if (!Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
+        ShowAllSizes = pill.Key == "All";
+        if (!ShowAllSizes && !Enum.TryParse<ClusterSize>(pill.Key, ignoreCase: true, out var size))
         {
             return;
         }
 
-        CurrentSize = size;
+        if (!ShowAllSizes)
+        {
+            CurrentSize = Enum.Parse<ClusterSize>(pill.Key, ignoreCase: true);
+        }
+
         foreach (var item in SizePills)
         {
             item.IsSelected = string.Equals(item.Key, pill.Key, StringComparison.Ordinal);
         }
 
         RebuildCombos();
+        // the notables ranking is per size too, so it moves with the chips
+        RebuildTopNotables();
     }
 
     private void SelectSortPill(PillItem pill)
@@ -372,71 +577,4 @@ public partial class MainViewModel
         RebuildSkillRail(SelectedSkill?.Stat.Name);
     }
 
-    [RelayCommand]
-    private Task AnalyzeSelectedSkillAsync() =>
-        AnalyzeSkillInternalAsync(SelectedSkill?.Stat.Name, updateStatus: true);
-
-    private async Task AnalyzeSkillInternalAsync(string? skillName, bool updateStatus)
-    {
-        if (IsBusy || string.IsNullOrWhiteSpace(skillName))
-        {
-            return;
-        }
-
-        if (_snapshot.IsSample)
-        {
-            StatusMessage = "The bundled sample snapshot is read-only — sync live data to sample real builds.";
-            return;
-        }
-
-        _cancellation = new CancellationTokenSource();
-        var token = _cancellation.Token;
-        BeginBusy("SAMPLING CHARACTERS", $"Fetching {skillName} builds…");
-        ClearError();
-
-        var progress = new Progress<SyncProgress>(OnSyncProgress);
-
-        try
-        {
-            _snapshot = await _sync
-                .SampleSkillAsync(_snapshot, skillName, _settings.SampleDepth, progress, token)
-                .ConfigureAwait(true);
-
-            Publish();
-
-            var profile = _analysis.FindProfile(skillName);
-            if (_sync.LastSamplingError.Length > 0)
-            {
-                LastError = $"{skillName}: sampling stopped — {_sync.LastSamplingError}";
-                HasError = true;
-                StatusMessage = LastError;
-            }
-            else if (updateStatus)
-            {
-                StatusMessage = profile is { SampledBuilds: > 0 }
-                    ? $"{skillName}: {profile.SampledBuilds} builds sampled, {profile.Large.Count + profile.Medium.Count + profile.Small.Count} combinations found."
-                    : $"{skillName}: no cluster jewels found in the sampled builds.";
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Sampling cancelled.";
-        }
-        catch (RateLimitedException ex)
-        {
-            LastError = ex.Message;
-            HasError = true;
-            StatusMessage = LastError;
-        }
-        catch (Exception ex) when (ex is PoeDataException or HttpRequestException or TaskCanceledException)
-        {
-            ReportError("Sampling failed", ex);
-        }
-        finally
-        {
-            EndBusy();
-            _cancellation?.Dispose();
-            _cancellation = null;
-        }
-    }
 }

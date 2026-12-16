@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    ============================================================================
+    ATRIUM — the app's look, taken from the design study on 8081.
+    ============================================================================
+
+    The study's frame is a cinematic cover: full-bleed plate art behind everything, a top bar of
+    tab pills, big tabular numbers, full-width combination cards over a glass body, and one glass
+    inspector panel on the right. This file is that frame's vocabulary as styles — no colour of its
+    own beyond the palette's, so every key here repaints when the theme changes.
+
+    Type is the study's own, at its own sizes: Inter (bundled — the study names it first) in the
+    three weights the stylesheet uses (400 / 600 / 700, each registered as its own family so nothing
+    depends on the platform's weight matching). Sizes and tracking are the stylesheet's numbers, not
+    approximations: a 46px title tracked -1.84 (that is -.04em), 40px tabular stats at -.8,
+    letterspaced caps at 2.2 / 1.9 / 1.76 / 1.17 (their .22 / .2 / .16 / .13 em at that size),
+    26px card percentages, 9.5-11.5px small type, 12-14px radii, 999px pills.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ======================== type: one scale, five jobs ======================== -->
+
+    <Style x:Key="AText" TargetType="Label">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <!-- the kicker above the title: 9-10px, so wide it reads as a rule with words in it -->
+    <Style x:Key="AKicker" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="0.22" />
+        <!-- gold in the palettes that ask for it, the accent in the rest: the palette decides -->
+        <Setter Property="TextColor" Value="{DynamicResource Kicker}" />
+    </Style>
+
+    <Style x:Key="ATitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="46" />
+        <Setter Property="CharacterSpacing" Value="-0.04" />
+        <Setter Property="LineHeight" Value="0.95" />
+    </Style>
+
+    <Style x:Key="ASub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <!-- a section label: 9.5px caps, letterspaced, faint -->
+    <Style x:Key="ACap" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="CharacterSpacing" Value="0.2" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <Style x:Key="AStatLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="0.16" />
+        <Setter Property="Opacity" Value="0.62" />
+    </Style>
+
+    <Style x:Key="AStatValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="LineHeight" Value="1.05" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="CharacterSpacing" Value="-0.02" />
+        <!-- the second and third numbers: gold-soft where the palette gilds its values, plain text elsewhere -->
+        <Setter Property="TextColor" Value="{DynamicResource StatSecondary}" />
+    </Style>
+
+    <Style x:Key="AStatValueAccent" TargetType="Label" BasedOn="{StaticResource AStatValue}">
+        <Setter Property="TextColor" Value="{DynamicResource StatPrimary}" />
+    </Style>
+
+    <!-- ============================== the top bar ============================== -->
+
+    <Style x:Key="ABrand" TargetType="Label" BasedOn="{StaticResource AText}">
+        <!-- weight is the family, never the family plus FontAttributes: the bundled faces declare
+             one style each, so asking a 700 face for Bold makes the platform embolden it again -->
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="CharacterSpacing" Value="0.18" />
+    </Style>
+
+    <Style x:Key="ATab" TargetType="Border">
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ATabLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="ATabLabelOn" TargetType="Label" BasedOn="{StaticResource ATabLabel}">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+    </Style>
+
+    <!-- ============================ size chips ================================= -->
+
+    <Style x:Key="ASizeChip" TargetType="Border">
+        <!-- .a-size: 9.9px in a 6.3/10.8 pill — the 11px/7,12 the study shipped before, less the 10%
+             asked for: the two chip rows were crowding the title at 1280 -->
+        <Setter Property="Padding" Value="10.8,6.3" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GhostFill}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASizeLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <!-- .a-size is 600 and its count is 700: two clauses, two families -->
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="9.9" />
+        <Setter Property="CharacterSpacing" Value="0.13" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="ASizeCount" TargetType="Label" BasedOn="{StaticResource ASizeLabel}">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <!-- ========================== the combination card ========================= -->
+
+    <Style x:Key="ACard" TargetType="Border">
+        <!-- .a-card: 16.5/9.9 in a 13.2 radius — the 15/9/12 it shipped before, plus the 10% asked for -->
+        <Setter Property="Padding" Value="16.5,9.9" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="13.2" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ACardArt" TargetType="Image">
+        <Setter Property="WidthRequest" Value="59.4" />
+        <Setter Property="HeightRequest" Value="59.4" />
+        <Setter Property="Aspect" Value="AspectFit" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ACardTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="15.4" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- notables carry the palette's notable hue; cluster modifiers its modifier hue. Never the same.
+         These are the card's sizes (.a-cardbody .fx-notable is 11px); the panel's bigger copies are the
+         Big variants below, so growing the cards cannot grow the panel's notables with them. -->
+    <Style x:Key="ANotable" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+    </Style>
+
+    <Style x:Key="ANotableBig" TargetType="Label" BasedOn="{StaticResource ANotable}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="AMod" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12.1" />
+        <Setter Property="TextColor" Value="{DynamicResource Mod}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="AModBig" TargetType="Label" BasedOn="{StaticResource AMod}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="AGear" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11.55" />
+        <Setter Property="Opacity" Value="0.65" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="APct" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="28.6" />
+        <Setter Property="TextColor" Value="{DynamicResource Percent}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="AChar" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="0.1" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- ============================== the panel ================================ -->
+
+    <Style x:Key="APanel" TargetType="Border">
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceGlass}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="14" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="#000000" Offset="0,30" Radius="60" Opacity="0.42" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASelectedCard" TargetType="Border">
+        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassSel}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="10" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASelTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="1.3" />
+    </Style>
+
+    <Style x:Key="APick" TargetType="Border">
+        <Setter Property="WidthRequest" Value="34" />
+        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="7" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ACharLine" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+        <Setter Property="HorizontalTextAlignment" Value="Start" />
+    </Style>
+
+    <Style x:Key="ANotName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="ANotPct" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource Percent}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="ARouteName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Opacity" Value="0.68" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="ARouteBest" TargetType="Label" BasedOn="{StaticResource ARouteName}">
+        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+    </Style>
+
+    <Style x:Key="ARouteValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Opacity" Value="0.68" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <Style x:Key="ATotalLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <Style x:Key="ATotalValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- ============================= settings page ============================= -->
+
+    <Style x:Key="ASetCard" TargetType="Border">
+        <Setter Property="Padding" Value="14,16" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="12" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASetTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="ARowLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ARowValue" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- a segmented choice: a dark track, held inside one hairline, the picked one filled -->
+    <Style x:Key="ASegGroup" TargetType="Border">
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource SwitchTrack}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASeg" TargetType="Border">
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ASegLabel" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Style.Triggers>
+            <!-- .a-seg.on is 600 and sits on the accent, so its ink is the accent's ink -->
+            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="FontFamily" Value="InterSemiBold" />
+                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- the settings page's own header and the two underline tabs under it -->
+    <Style x:Key="ASetHead" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="LineHeight" Value="1.05" />
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="CharacterSpacing" Value="-0.03" />
+    </Style>
+
+    <Style x:Key="ASetSub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style x:Key="ASubtab" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Style.Triggers>
+            <!-- .a-subtab.on carries font-weight 600; the chosen pane is the heavier one -->
+            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="FontFamily" Value="InterSemiBold" />
+                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- one palette tile: five swatch chips, the name, what the palette is -->
+    <Style x:Key="AThemeTile" TargetType="Border">
+        <Setter Property="Padding" Value="11,12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GlassHi}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="10" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AThemeName" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="11.5" />
+    </Style>
+
+    <Style x:Key="AThemeTag" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <Style x:Key="ANote" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+    <!-- the two buttons at the foot of Settings: a quiet one and the accented one -->
+    <Style x:Key="ABtn" TargetType="Button">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource GhostFill}" />
+        <Setter Property="BorderColor" Value="{DynamicResource BorderStrong}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="MinimumHeightRequest" Value="32" />
+    </Style>
+
+    <Style x:Key="ABtnPrimary" TargetType="Button" BasedOn="{StaticResource ABtn}">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- ============================ the empty plates =========================== -->
+
+    <Style x:Key="AEmptyTitle" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="CharacterSpacing" Value="-0.03" />
+    </Style>
+
+    <Style x:Key="AEmptySub" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="AEmptyTag" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="CharacterSpacing" Value="0.2" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+    </Style>
+
+    <!-- the footer strip: two runs of 9.5px, one at each end -->
+    <Style x:Key="AStatus" TargetType="Label" BasedOn="{StaticResource AText}">
+        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+    </Style>
+
+</ResourceDictionary>
