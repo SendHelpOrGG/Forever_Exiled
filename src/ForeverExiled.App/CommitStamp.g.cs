@@ -8,7 +8,7 @@ namespace ForeverExiled.App;
 /// line repeats next to the build count.</summary>
 public static class CommitStamp
 {
-    public const string Head = "db2b0ac";
+    public const string Head = "00d8899";
 
-    public const int Build = 252;
+    public const int Build = 253;
 }

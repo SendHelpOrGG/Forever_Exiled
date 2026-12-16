@@ -397,6 +397,34 @@ def blank_noise(text: str) -> str:
 
     return "".join(out)
 
+def model_layer_problems(sources: dict[str, str]) -> list[str]:
+    """The model may not reach for the view.
+
+    Splitting the model into its own project used to enforce this for free: a net10.0 library could
+    not name MAUI if it wanted to. The model is a folder now, in the same assembly as the XAML, so the
+    rule has to be said out loud - `Models/` importing the view models, the views or MAUI itself is
+    how a "model" turns into a second view model nobody can test or reason about.
+    """
+    problems: list[str] = []
+    forbidden = ("Microsoft.Maui", "ForeverExiled.App.ViewModels", "ForeverExiled.App.Views",
+                 "ForeverExiled.App.Theming", "ForeverExiled.App.Behaviors",
+                 "ForeverExiled.App.Converters", "ForeverExiled.App.Themes")
+    for path, text in sources.items():
+        if "/Models/" not in path.replace("\\", "/"):
+            continue
+        for row, line in enumerate(text.splitlines(), start=1):
+            imported = re.match(r"using\s+(?:static\s+)?([\w.]+)\s*;", line.strip())
+            if imported is None:
+                continue
+            name = imported.group(1)
+            for namespace in forbidden:
+                if name == namespace or name.startswith(namespace + "."):
+                    problems.append(
+                        f"{path}:{row}: the model imports {name} — Models/ is the bottom of the tree "
+                        f"and may not reach up into the view or into MAUI")
+    return problems
+
+
 def embedded_resource_problems() -> list[str]:
     """The resources the app loads by name, from the project that has to embed them.
 
@@ -728,6 +756,7 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     # failure is silent - every gem loses its tags, every screen loses its document. The file list here
     # is .cs only, so this reads the project file off disk rather than out of `sources`.
     problems.extend(embedded_resource_problems())
+    problems.extend(model_layer_problems(sources))
     if byline in sources and "ToUpperInvariant()" in sources[byline]:
         problems.append(f"{byline}: uppercases something on the byline path - the study's byline is "
                         f"sentence case (\"Cold damage · Cold · Spell · Duration\"), and all-caps "
