@@ -977,10 +977,11 @@ The app needs Windows, and nothing in this sandbox can compile it. The checks be
 source instead — which is why the gates are as literal as they are:
 
 ```bash
-python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar, and does
-                                  # the two compiler passes the grammar cannot: missing usings
-                                  # (CS0246) and constructor calls that no longer match their
-                                  # signature (CS1503/CS1729)
+python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# grammar and does the
+                                  # compiler passes the grammar cannot: missing usings (CS0246),
+                                  # constructor calls that no longer match a signature (CS1503/CS1729),
+                                  # and object initializers naming a member the type no longer has
+                                  # (CS0117) - the shape a deleted property leaves behind
 python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths, command
                                   # names and image references against the C#
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen

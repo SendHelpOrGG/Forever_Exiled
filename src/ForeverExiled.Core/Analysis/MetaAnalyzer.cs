@@ -240,7 +240,6 @@ public sealed class MetaAnalyzer
         Dps = character.Dps,
         League = character.League,
         ClusterJewelCount = character.ClusterJewels.Count,
-        Sampled = true,
     };
 
     private static List<ClusterCombo> BuildCombos(

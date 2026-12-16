@@ -5,9 +5,11 @@ The sandbox has no .NET SDK (and MAUI cannot build on Linux anyway), so this is 
 closest thing to a compiler pass: it parses each file with the official C# grammar and
 reports syntax errors plus unresolved `using` namespaces that don't exist in the tree.
 
-It also catches the two mistakes generated files make that the grammar happily accepts
-but the compiler rejects: `new[] { }` (CS0826, nothing to infer the element type from)
-and nullable annotations in an auto-generated file without a `#nullable` context (CS8669).
+It also catches the mistakes the grammar happily accepts and the compiler rejects: `new[] { }`
+(CS0826, nothing to infer the element type from), nullable annotations in an auto-generated file
+without a `#nullable` context (CS8669), and - the one that keeps reaching real builds - an object
+initializer that names a member its type no longer has (CS0117), which is what deleting a property
+leaves behind.
 """
 from __future__ import annotations
 
@@ -1107,6 +1109,159 @@ def shadowing_problems(root) -> list[tuple[int, str]]:
     return problems
 
 
+TYPE_KINDS = (
+    "class_declaration",
+    "struct_declaration",
+    "record_declaration",
+    "interface_declaration",
+)
+
+
+def declared_member_map(root) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Every type this tree declares, and the members each one has.
+
+    Two members of that map are the ones that bite: a property (`public string Name { get; set; }`)
+    and a field with `[ObservableProperty]`, whose generated property is the field's name without the
+    underscore. A `new Foo { Bar = ... }` that names something neither of them has is CS0117, and it is
+    the one compiler error a deleted member produces that a syntax check cannot see: `_ladderItems`
+    kept a deleted `BuildItem` alive, and `Sampled = true` kept a deleted `BuildRef.Sampled` alive,
+    and both reached a real build before anyone noticed.
+    """
+    members: dict[str, set[str]] = {}
+    bases: dict[str, set[str]] = {}
+
+    for node in walk(root):
+        if node.type not in TYPE_KINDS:
+            continue
+        name = node.child_by_field_name("name")
+        if name is None:
+            continue
+        type_name = name.text.decode("utf-8", "replace")
+        found = members.setdefault(type_name, set())
+
+        inherited = bases.setdefault(type_name, set())
+        for child in node.children:
+            if child.type != "base_list":
+                continue
+            for base in child.children:
+                if base.type in ("identifier", "generic_name", "qualified_name"):
+                    inherited.add(base.text.decode("utf-8", "replace").split("<")[0].split(".")[-1])
+
+        body = node.child_by_field_name("body")
+        if body is None:
+            continue
+
+        for member in body.children:
+            if member.type == "property_declaration":
+                prop = member.child_by_field_name("name")
+                if prop is not None:
+                    found.add(prop.text.decode("utf-8", "replace"))
+            elif member.type == "field_declaration":
+                observable = any(
+                    attribute.type == "attribute_list"
+                    and b"ObservableProperty" in attribute.text
+                    for attribute in member.children
+                )
+                for declarator in member.children:
+                    if declarator.type != "variable_declaration":
+                        continue
+                    for assignment in declarator.children:
+                        if assignment.type != "variable_declarator":
+                            continue
+                        field = assignment.child_by_field_name("name")
+                        if field is None:
+                            continue
+                        field_name = field.text.decode("utf-8", "replace")
+                        found.add(field_name)
+                        if observable and len(field_name) > 1:
+                            found.add(field_name[1].upper() + field_name[2:])
+
+    return members, bases
+
+
+def resolves(members: dict[str, set[str]], name: str) -> str:
+    """The declared type a simple name refers to, or an empty string when it is not ours."""
+    name = name.strip().split("<")[0].strip()
+    return name if name in members else ""
+
+
+# where a `new() { ... }`'s type is written, and where it stops being knowable: a lambda's, an
+# argument's or another initializer's element type is not in the syntax here
+DECLARATION_TYPES = {
+    "method_declaration": "returns",
+    "local_function_statement": "returns",
+    "property_declaration": "type",
+    "field_declaration": "type",
+    "variable_declaration": "type",
+}
+TYPE_BOUNDARIES = {
+    "argument",
+    "argument_list",
+    "lambda_expression",
+    "initializer_expression",
+    "object_creation_expression",
+    "implicit_object_creation_expression",
+    "anonymous_object_creation_expression",
+}
+
+
+def initializer_type(node, ancestors, members: dict[str, set[str]]) -> str:
+    """What `new X { ... }` is building: the X on the `new`, or for `new() { ... }` the type of the
+    declaration it is the value of. The first declaration found decides - and when it is `var`, a
+    lambda or a collection element, it decides nothing and the initializer is left alone."""
+    declared = node.child_by_field_name("type")
+    if declared is not None:
+        return resolves(members, declared.text.decode("utf-8", "replace"))
+
+    for ancestor in reversed(ancestors):
+        if ancestor.type in TYPE_BOUNDARIES:
+            return ""
+        field = DECLARATION_TYPES.get(ancestor.type)
+        if field is None:
+            continue
+        declared = ancestor.child_by_field_name(field)
+        if declared is None:
+            return ""
+        return resolves(members, declared.text.decode("utf-8", "replace"))
+    return ""
+
+
+def object_initializer_problems(root, members: dict[str, set[str]]) -> list[tuple[int, str]]:
+    """`new Foo { Bar = ... }` where Foo has no Bar.
+
+    Nodes are rebuilt on every access in this binding, so the enclosing declaration is carried down the
+    recursive walk instead of looked up by identity afterwards.
+    """
+    problems: list[tuple[int, str]] = []
+
+    def visit(node, ancestors):
+        if node.type in ("object_creation_expression", "implicit_object_creation_expression"):
+            initializer = next((child for child in node.children if child.type == "initializer_expression"), None)
+            if initializer is not None:
+                type_name = initializer_type(node, ancestors, members)
+                if type_name:
+                    for assignment in initializer.children:
+                        if assignment.type != "assignment_expression":
+                            continue
+                        left = assignment.child_by_field_name("left")
+                        if left is None or left.type != "identifier":
+                            continue
+                        member = left.text.decode("utf-8", "replace")
+                        if member in members[type_name]:
+                            continue
+                        problems.append((
+                            left.start_point.row + 1,
+                            f"{type_name} has no member '{member}' - it was deleted or renamed, so this "
+                            f"initializer no longer compiles (CS0117)",
+                        ))
+
+        for child in node.children:
+            visit(child, ancestors + [node])
+
+    visit(root, [])
+    return problems
+
+
 def check_build_stamp(text: str) -> str | None:
     """The stamp has to be a commit at all. It cannot equal HEAD: writing the file changes the hash it
     would have to name, so it is always the commit before the one that carries it - which is exactly what
@@ -1126,6 +1281,29 @@ def check_build_stamp(text: str) -> str | None:
 def main() -> int:
     parser = Parser(LANGUAGE)
     files = sorted(p for p in ROOT.rglob("*.cs") if "/obj/" not in str(p) and "/bin/" not in str(p))
+
+    # every declared type and its members, gathered before the per-file pass: a partial class can put
+    # the property in one file and the initializer in another
+    members: dict[str, set[str]] = {}
+    bases: dict[str, set[str]] = {}
+    for path in files:
+        found, inherited = declared_member_map(parser.parse(path.read_bytes()).root_node)
+        for type_name, names in found.items():
+            members.setdefault(type_name, set()).update(names)
+        for type_name, names in inherited.items():
+            bases.setdefault(type_name, set()).update(names)
+
+    # a member inherited from a base class in this tree is a member: `class Foo : Bar` may set Bar's
+    # properties in its own initializer
+    for type_name in list(members):
+        pending = list(bases.get(type_name, ()))
+        while pending:
+            base = pending.pop()
+            if base not in members or base == type_name:
+                continue
+            members[type_name].update(members[base])
+            pending.extend(bases.get(base, ()))
+
     failures = 0
     for path in files:
         source = path.read_bytes()
@@ -1142,6 +1320,8 @@ def main() -> int:
             if stamp_ok is not None:
                 problems.append(((0, 0), stamp_ok, b""))
         for row, message in shadowing_problems(tree.root_node):
+            problems.append(((row - 1, 0), message, b""))
+        for row, message in object_initializer_problems(tree.root_node, members):
             problems.append(((row - 1, 0), message, b""))
         for match in re.finditer(r"new\[\]\s*\{\s*\}", text):
             row = text.count("\n", 0, match.start())
