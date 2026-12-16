@@ -246,7 +246,7 @@ body {
    same breath what it is a share of rather than sitting beside the league's own total unexplained. */
 .m-atrium .a-share { margin: 1px 0 0; font-size: 10.5px; color: var(--faint); letter-spacing: .01em; }
 
-/* The second ranking under the first: poe.ninja's passives card, cluster tab. The caption gets the whole
+/* The second ranking under the first: the study's passives card, cluster tab. The caption gets the whole
    row — the gem's name is long and it wraps rather than ending in an ellipsis. */
 .m-atrium .a-allnots { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .m-atrium .a-captop { display: flex; align-items: flex-start; gap: 8px; }

@@ -387,7 +387,7 @@ function notableTitle(n) {
   return esc(`${n.name} · ${n.size} · ${builds}${tail}`);
 }
 
-/* the passives card the study borrows from poe.ninja, cluster tab: the same notables over every build
+/* the study's passives card, cluster tab: the same notables over every build
    of the gem rather than the snapshot's sample of it, so it answers "what do these builds run" at ladder scale. It carried a select
    with a single entry — every category it could offer is data the snapshot never fetches — and one
    option behind a chevron is a menu pretending to be a choice. */

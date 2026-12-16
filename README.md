@@ -101,7 +101,9 @@ python3 preview/serve.py        # → http://localhost:8080
 
 It is a design aid, not the app: the aggregation, search, sorting, size switch, meta
 filters and the popularity floor are live, and it draws the same document the app ships —
-there is no network in either of them. The preview opens on the same
+there is no network in either of them. Even the typeface is local: `preview/fonts.css` declares the
+same three Inter weights the app bundles, from `preview/assets/fonts/`, so the page and the one-file
+build ask no font CDN for anything. The preview opens on the same
 synthetic demo snapshot and carries an unmissable banner saying so; drop a captured document in as
 `preview/data/live-snapshot.json` and the banner disappears. See
 [`preview/README.md`](preview/README.md) for the real-vs-simulated breakdown.
@@ -202,7 +204,7 @@ Hover and press are eased too: lift over 90ms, scale over 140ms, return over 110
 ### Visual language
 
 The UI is the **Atrium** direction from the design study on 8081 — the app's own look, not
-poe.ninja's: a cinematic cover rather than an admin panel. Full-bleed splash art sits behind
+the reference site's: a cinematic cover rather than an admin panel. Full-bleed splash art sits behind
 everything, one painting per destination; a 64px bar carries the wordmark and the destinations as
 pill tabs; the screen is a wide main column over one glass inspector panel on
 the right; a 30px footer states the snapshot's counts. Titles are large and letterspaced caps are
@@ -442,7 +444,7 @@ level leaves.
 
 ### The whole gem's notables, under that one
 
-poe.ninja draws a passives card over the builds of one skill, and that card answers a different
+The design study's passives card answers a different
 question from the ranking above it: not "what do these builds roll on a medium jewel" but "what do
 they run at all". The panel carries both, the second under the first. It is titled with what it
 covers — `MOST USED NOTABLES (ALL MOLTEN STRIKE OF THE ZENITH BUILDS)` — and every figure in it is a
@@ -659,7 +661,7 @@ a skill has, not only the graded ones, so a skill without a DPS column still car
 portrait.
 
 Hovering any cluster jewel - in the combination list, the meta table or the global-leader card -
-opens the item card exactly as poe.ninja prints it: a gold band carrying the rarity-coloured name
+opens the item card exactly as the game prints it: a gold band carrying the rarity-coloured name
 over the base type with the jewel's art pinned to its left, then centred blocks separated by
 hairlines - item level, "Adds N Passive Skills" and the jewel sockets, "Added Small Passive Skills
 grant: ...", one gold "1 Added Passive Skill is X" per notable, then each notable spelled out with
@@ -865,9 +867,8 @@ exactly like the game's own inventory icons:
   four to five times the 23-26px the chips draw them at. They are those ascendancies' faces, not the
   Scion's and not a stand-in — the Ascendant's plate is a different picture.
 
-The art itself belongs to Grinding Gear Games and is used here the way poe.ninja uses it, as
-identification for a free, non-commercial fan tool. Replace or drop it if that is a problem for
-your use.
+The art itself belongs to Grinding Gear Games and is used here as identification for a free,
+non-commercial fan tool. Replace or drop it if that is a problem for your use.
 
 ---
 
@@ -879,13 +880,14 @@ wrong (`ClassShares.Repair`, `NotableNames.Repair`), and hands it to `MetaAnalyz
 Everything on screen - the rail, the combinations, the two rankings, the eye census, the CSV export -
 is a projection of that document. There is no client, no cache of a fetched league, and no code path
 that can open a socket: the old crawler (`Core/Net/*`, `SyncService`, `BrowserPageReader`, the hidden
-WebView2 it drove) was deleted rather than disabled.
+WebView2 it drove) was deleted rather than disabled, and `tools/check_offline.py` fails if a networking
+API, an external URL or the site's name comes back into anything the app or the preview ships.
 
 That deletion is deliberate, and it is why the app has no **Sync** button: the next data source is an
 automated one, fed by GGG's own platform, and it arrives as the same document shape rather than as a
 second analysis path.
 
-**What replaced poe.ninja.** Nothing yet - and the reason is written down rather than guessed at.
+**What replaces the old source.** Nothing yet - and the reason is written down rather than guessed at.
 [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md) records, endpoint by
 endpoint: the OAuth 2.1 API and its scopes (`account:characters` returns a character's `equipment`,
 `jewels` and `passives.jewel_data` as structured JSON, for the authorising account); the ladder
@@ -989,6 +991,8 @@ python3 tools/check_shares.py     # that every percentage is of the builds that 
                                   # that both surfaces print the bench they divide by
 python3 tools/check_reuse.py      # that a shared piece (a pill, a card, an empty state) is used
                                   # from one place instead of being re-inlined per screen
+python3 tools/check_offline.py    # that the app and the preview make no requests: no networking
+                                  # API, no external URL, no font CDN, no poe.ninja in either
 node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
 node tools/designs_check.js       # the design study on 8081 is still the study the app follows
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot

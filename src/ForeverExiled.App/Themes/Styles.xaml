@@ -209,7 +209,7 @@
         <Setter Property="VerticalOptions" Value="Start" />
     </Style>
 
-    <!-- Ascendancy portrait beside a class name (15-18px tile, as on poe.ninja) -->
+    <!-- Ascendancy portrait beside a class name (15-18px tile, as the study draws it) -->
     <Style x:Key="Portrait" TargetType="Border">
         <Setter Property="WidthRequest" Value="16" />
         <Setter Property="HeightRequest" Value="16" />

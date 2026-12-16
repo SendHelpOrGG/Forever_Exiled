@@ -2,8 +2,9 @@
 """Build the browser mirror as one file.
 
 The preview under `preview/` is a set of CSS, JS and assets that expects a web server. This packs the
-whole thing into a single HTML file that opens from disk: the stylesheets, the scripts, every asset JSON
-and every image the clusters screen draws, all inline.
+whole thing into a single HTML file that opens from disk: the stylesheets, the three Inter weights they
+name, the scripts, every asset JSON and every image the clusters screen draws, all inline - so the file
+asks no server for anything, not even a font.
 
     python3 tools/build_standalone.py            # -> preview/forever-exiled.html
     python3 tools/build_standalone.py --check    # exit 1 when the file is behind its sources
@@ -33,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREVIEW = ROOT / "preview"
 TARGET = PREVIEW / "forever-exiled.html"
 
-STYLES = ("designs/designs.css", "atrium.css")
+STYLES = ("fonts.css", "designs/designs.css", "atrium.css")
 SCRIPTS = ("palettes.js", "model.js", "atrium.js")
 
 SHRINK_OVER = 400_000
@@ -46,6 +47,8 @@ MIME = {
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
     ".json": "application/json",
+    ".ttf": "font/ttf",
+    ".woff2": "font/woff2",
 }
 
 # Directories the clusters screen never asks for: source art, the design study's tab key art and splash
@@ -187,6 +190,10 @@ def build() -> str:
     head, body = html.split("<body>", 1)
     head = re.sub(r'<link rel="stylesheet"[^>]*>', "", head)
     head = head.replace("</head>", "<style>%s</style>\n</head>" % inline_css(css, assets))
+
+    # the fonts are in the stylesheet now, as data URIs, so they must not ride along a second time in
+    # the asset map the fetch shim answers from - that map is for the JSON and the art
+    assets = {key: value for key, value in assets.items() if not key.startswith("assets/fonts/")}
 
     body = re.sub(r'<script src="[^"]*"></script>', "", body)
     body = inline_attributes(body, assets)

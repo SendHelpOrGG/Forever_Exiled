@@ -182,7 +182,7 @@ public partial class MainViewModel : ObservableObject
     private string _notablesScopeText = string.Empty;
 
     /// <summary>
-    /// The whole gem's ranking, the way poe.ninja draws its passives card: every size together and
+    /// The whole gem's ranking, the way the study's passives card draws it: every size together and
     /// none of the size chips involved, so it answers "what do this gem's builds run" rather than
     /// "...on a medium jewel". Sits under the chip-scoped ranking it does not replace.
     /// </summary>

@@ -40,7 +40,7 @@ TARGET = PREVIEW / "atrium-gallery.html"
 # classes' icons, the three cluster base plates, the two unique jewel icons, the wordmark, and one
 # splash plate per destination. Everything else under assets/ (the print plates, the source art) is
 # for other pages.
-ASSET_DIRS = ("gems", "asc", "asc_icons", "splash")
+ASSET_DIRS = ("gems", "asc", "asc_icons", "splash", "fonts")
 ASSET_FILES = (
     "cluster_large.png",
     "cluster_medium.png",
@@ -63,6 +63,8 @@ MIME = {
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
+    ".ttf": "font/ttf",
+    ".woff2": "font/woff2",
 }
 
 # the swap: anything whose src or style still carries the token gets its data URI. It runs before the
@@ -157,10 +159,18 @@ def build(workdir: Path) -> str:
     if not assets:
         raise SystemExit("no assets collected - the gallery would render with no art")
 
+    # the study's fonts come from the same stylesheet the app's mirror uses, inlined the same way
+    fonts = inline_css((PREVIEW / "fonts.css").read_text(encoding="utf-8"), assets)
+
+    # ...and then out of the swap map: the three weights are in that stylesheet as data URIs now, and
+    # carrying them here as well would put three megabytes of the same font into the file twice
+    assets = {key: value for key, value in assets.items() if not key.startswith("fonts/")}
+
     html = html.replace('<link rel="stylesheet" href="designs.css">', "<style>%s</style>" % inline_css(css, assets))
+    html = html.replace('<link rel="stylesheet" href="../fonts.css">', "<style>%s</style>" % fonts)
     html = html.replace('<script src="designs.js"></script>',
                         SHIM.replace("__ASSETS__", json.dumps(assets)) + "<script>%s</script>" % js)
-    if 'href="designs.css"' in html or 'src="designs.js"' in html:
+    if 'href="designs.css"' in html or 'src="designs.js"' in html or 'href="../fonts.css"' in html:
         raise SystemExit("a stylesheet or script link survived - the page would need the server")
 
     return html

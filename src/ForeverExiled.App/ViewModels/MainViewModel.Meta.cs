@@ -50,8 +50,8 @@ public partial class MainViewModel
         HasTopNotables = TopNotables.Count > 0;
 
         // ── the whole-gem ranking, under it ───────────────────────────────────────────────────────
-        // the passives card the design study borrows from poe.ninja, cluster tab: what the gem's builds
-        // wear, counted over every one of them rather than over the handful this app opens. The ranking above answers
+        // the design study's passives card, cluster tab: what the gem's builds wear, counted over every
+        // one of them rather than over the handful this app opens. The ranking above answers
         // "what do they roll on a medium jewel"; this one answers "what do they run", and the size
         // chips narrow it the same way — to the notables whose base can roll on that size — so the
         // two cards no longer disagree about which chip is on.

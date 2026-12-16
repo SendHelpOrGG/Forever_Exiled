@@ -5,9 +5,10 @@ Windows-only .NET MAUI binary: you can look at, click through and judge the inte
 the first `dotnet build`.
 
 **One file, no server.** `preview/forever-exiled.html` is the same app packed into a single HTML
-file — stylesheets, scripts, asset JSONs and art inline — so it opens by double-clicking it. Rebuild it
-with `python3 tools/build_standalone.py` after changing anything under `preview/`; the art over 400 kB
-is downscaled on the way in, which is what keeps it around six megabytes.
+file — stylesheets, the three Inter weights, scripts, asset JSONs and art inline — so it opens by
+double-clicking it and asks no network for anything. Rebuild it with
+`python3 tools/build_standalone.py` after changing anything under `preview/`; the art over 400 kB is
+downscaled on the way in, which is what keeps it around eight megabytes.
 
 The design study packs the same way: `preview/atrium-gallery.html` is the whole of 8081 - the
 header, the ten directions, every palette, the plates, the gem icons and the ascendancy portraits -
@@ -88,7 +89,8 @@ missing asset or a console error.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | the page: the fonts, the study's stylesheet, `atrium.css`, and one empty frame |
+| `index.html` | the page: `fonts.css`, the study's stylesheet, `atrium.css`, and one empty frame |
+| `fonts.css` | the three Inter weights as `@font-face` rules over `assets/fonts/`, so no page asks a font CDN |
 | `atrium.js` | the screens — bar, clusters, inspector, settings, the four pending pages |
 | `model.js` | the data half: aggregation, formatting, craft maths, state, palette choice. No DOM |
 | `palettes.js` | generated: the eleven palettes the picker lists |

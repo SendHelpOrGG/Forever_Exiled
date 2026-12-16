@@ -808,7 +808,7 @@ let tipEl = null;
 
 
 /**
- * The cluster jewel card poe.ninja shows on hover, rebuilt line for line: a gold header band
+ * The cluster jewel card the game shows on hover, rebuilt line for line: a gold header band
  * carrying the name and the base type, then centred blocks of properties, notables and the
  * flavour line, separated by hairlines and closed by the jewel's own art. It carries no
  * analytics - the weights and tags belong to the crafting surface, not to the item.
