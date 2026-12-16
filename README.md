@@ -60,7 +60,7 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
 dotnet workload install maui-windows          # once
 dotnet build src/ForeverExiled.App -c Debug   # build the app
 dotnet run   --project src/ForeverExiled.App  # unpackaged, no MSIX certificate needed
-dotnet test  tests/ForeverExiled.Core.Tests   # parser + analyzer test suite
+dotnet test  tests/ForeverExiled.Core.Tests   # the analyzer, share and formatting suite
 ```
 
 The app reads a **bundled sample document** and nothing else. Every table, count and share on
@@ -939,7 +939,7 @@ ForeverExiled.sln
 │  ├─ Views/Controls/                the shared pieces (pills, cards, empty states)
 │  ├─ Themes/                        Colours + styles (dark, gold-accented)
 │  └─ Converters, Behaviors, Theming/Palette.cs
-├─ tests/ForeverExiled.Core.Tests    xunit: jewels, class shares, aggregation
+├─ tests/ForeverExiled.Core.Tests    xunit: aggregation, class shares, gem tags, share format
 ├─ docs/                             the API research: what GGG's platform does and does not give
 └─ preview/                          browser mirror of the UI (design aid, not shipped)
 ```
