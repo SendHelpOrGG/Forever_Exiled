@@ -115,8 +115,6 @@ public partial class MainViewModel
             return;
         }
 
-        DataSourceColor = IsSampleData ? ThemeManager.ColorOf("Warning") : ThemeManager.ColorOf("Success");
-
         // the one place a colour is baked into a view model rather than read by XAML: the meta
         // table's stat card bars. Cheap to rebuild, and it must not keep the old accent.
         RebuildMetaView();

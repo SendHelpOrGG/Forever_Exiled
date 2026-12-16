@@ -5,8 +5,9 @@ namespace ForeverExiled.Core.Analysis;
 
 /// <summary>
 /// The bundled document. It lets the app open with a fully populated UI on a machine that has
-/// never seen a live source, and every screen it feeds says SAMPLE DATA so it can never be
-/// mistaken for a league.
+/// never seen a live source, and every screen it feeds admits what it is - the footer calls the
+/// version a sample dataset, and a screen that can come up empty says so in the sample's terms - so
+/// it can never be mistaken for a league.
 /// </summary>
 public static class SampleData
 {

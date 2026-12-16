@@ -64,8 +64,9 @@ dotnet test  tests/ForeverExiled.Core.Tests   # parser + analyzer test suite
 ```
 
 The app reads a **bundled sample document** and nothing else. Every table, count and share on
-screen is drawn from it: the header says `SAMPLE DATA`, the snapshot row reads `sample document`,
-and the status bar says so on arrival. There is no network call anywhere in the app — the data
+screen is drawn from it: the footer prints the version the document is stamped with and calls it a
+sample dataset, and a screen that can come up empty says so in the sample's own words. The bar
+carries the commit and nothing else. There is no network call anywhere in the app — the data
 layer that will replace the sample is described in
 [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md), and it plugs in at one
 seam (see [How the data works](#how-the-data-works)).
@@ -177,10 +178,11 @@ plates are graded offline by `tools/make_plate_grading.py` with the study's own 
 (grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
 
 The one filled pill the study draws for SYNC is gone with the crawler it drove: the data arrives
-with the app now, so the bar's right-hand run carries the league, the `SAMPLE DATA` badge and the
-build stamp. The stamp is one short hash — the commit this build was made from — and hovering it
-gives the commit count and the assembly's timestamp, which is what tells two builds of the same
-commit apart.
+with the app now, so the bar's right-hand run carries the build stamp and nothing else. The stamp is
+one short hash — the commit this build was made from — and hovering it gives the commit count and
+the assembly's timestamp, which is what tells two builds of the same commit apart. Everything the
+bar used to say about the document besides the commit — the league, its version, that the document
+is a sample — lives in the footer's right run now, where the paperwork belongs.
 
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
@@ -915,8 +917,8 @@ skill*.
 
 Every surface that prints a share prints its bench beside it: the cluster cards say "of the builds
 wearing a medium cluster jewel", the eye panel says "of the builds wearing a Watcher's Eye", and the
-header badge says `SAMPLE DATA`. `tools/check_shares.py` fails if either surface loses its caption or
-its denominator.
+footer's right run says `sample dataset` beside the snapshot's version. `tools/check_shares.py` fails
+if either surface loses its caption or its denominator.
 
 ## Solution layout
 
@@ -1020,7 +1022,9 @@ makes deleting a screen safe here: the XAML is checked against the C#, not again
   bench it was counted over.
 - **DPS is the source's weighted figure**, not Path of Building's full calculation.
 - Windows only, by design (MAUI/WinUI 3 desktop).
-- The bundled sample data is synthetic-but-realistic and always labelled `SAMPLE DATA`.
+- The bundled sample data is synthetic-but-realistic and always labelled a sample: the footer says
+  `sample dataset` beside the snapshot's version, and a screen that can come up empty says so in the
+  sample's terms. The bar itself holds the commit alone.
 
 ## Roadmap
 

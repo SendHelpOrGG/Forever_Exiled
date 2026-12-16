@@ -75,11 +75,16 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>The footer's right run: the snapshot, and whatever the last action said.</summary>
+    /// <summary>
+    /// The footer's right run: the snapshot, and whatever the last action said. The bar carries the
+    /// commit and nothing else, so this is where the document says what it is - a sample admits it
+    /// here, beside the version it came stamped with, and never in the bar.
+    /// </summary>
     public string FooterRightText =>
         (FontNote.Length > 0 ? FontNote + " · " : string.Empty) +
         (StatusMessage.Length > 0 ? StatusMessage + " · " : string.Empty) +
-        (SnapshotText.Length > 0 ? "snapshot " + SnapshotText : "no snapshot loaded");
+        (SnapshotText.Length > 0 ? "snapshot " + SnapshotText : "no snapshot loaded") +
+        (IsSampleData ? " · sample dataset" : string.Empty);
 
     public string TotalBuildsText => DpsFormatter.Count(_analysis.Global.TotalBuildsInLeague);
 

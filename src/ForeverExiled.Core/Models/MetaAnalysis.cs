@@ -75,7 +75,7 @@ public sealed class SnapshotDocument
 
     public string SnapshotVersion { get; set; } = string.Empty;
 
-    /// <summary>The source's own name for this document, kept for the header.</summary>
+    /// <summary>The source's own name for this document, kept for the footer's paperwork line.</summary>
     public string SnapshotName { get; set; } = string.Empty;
 
     public DateTimeOffset GeneratedAt { get; set; } = DateTimeOffset.UtcNow;

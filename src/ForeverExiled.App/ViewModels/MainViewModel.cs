@@ -204,20 +204,16 @@ public partial class MainViewModel : ObservableObject
 
     // ------------------------------------------------------------------ header
 
-    [ObservableProperty]
-    private string _leagueName = "Sample";
-
+    /// <summary>The document's own version, which the footer prints: the bar carries the commit only.</summary>
     [ObservableProperty]
     private string _snapshotText = string.Empty;
 
-    [ObservableProperty]
-    private string _dataSourceText = "SAMPLE DATA";
-
+    /// <summary>
+    /// Whether the document is a sample. Nothing in the bar says so any more - it holds the commit and
+    /// nothing else - so this is what the screens themselves read when they have to admit it.
+    /// </summary>
     [ObservableProperty]
     private bool _isSampleData = true;
-
-    [ObservableProperty]
-    private Color _dataSourceColor = Palette.Warning;
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -489,20 +485,17 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// The header's three facts: the league the document came from, the badge that says the document is
-    /// a sample, and the version it was stamped with. Nothing here describes a fetch, because the app
-    /// makes none - and nothing here describes a failure to fetch either: a document with no builds on
-    /// its skills is a document the screens say is empty, not an error to banner over.
+    /// The one thing the document says about itself that the chrome still prints: the version it was
+    /// stamped with, in the footer. Nothing here describes a fetch, because the app makes none - and
+    /// nothing here describes a failure to fetch either: a document with no builds on its skills is a
+    /// document the screens say is empty, not an error to banner over.
     /// </summary>
     private void UpdateHeader()
     {
-        LeagueName = _snapshot.LeagueName.Length > 0 ? _snapshot.LeagueName : "Sample";
         IsSampleData = _snapshot.IsSample;
-        DataSourceText = IsSampleData ? "SAMPLE DATA" : "SOURCE DATA";
-        DataSourceColor = ThemeManager.ColorOf(IsSampleData ? "Warning" : "Success");
 
         SnapshotText = _snapshot.SnapshotVersion.Length > 0
-            ? "sample " + _snapshot.SnapshotVersion
-            : "sample document";
+            ? _snapshot.SnapshotVersion
+            : "no version";
     }
 }
