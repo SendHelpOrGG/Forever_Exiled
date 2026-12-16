@@ -19,9 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "src" / "ForeverExiled.App"
-CORE = ROOT / "src" / "ForeverExiled.Core"
-ANALYZER = CORE / "Analysis" / "MetaAnalyzer.cs"
-PROFILE = CORE / "Models" / "MetaAnalysis.cs"
+MODELS = APP / "Models"
+ANALYZER = MODELS / "MetaAnalyzer.cs"
+PROFILE = MODELS / "MetaAnalysis.cs"
 ITEMS = APP / "ViewModels" / "DisplayItems.cs"
 CLUSTERS = APP / "ViewModels" / "MainViewModel.Clusters.cs"
 META = APP / "ViewModels" / "MainViewModel.Meta.cs"
@@ -48,20 +48,20 @@ def main() -> int:
     preview = PREVIEW.read_text(encoding="utf-8")
     preview_model = PREVIEW_MODEL.read_text(encoding="utf-8")
 
-    # ── Core: one bench per size, handed to the builders ────────────────────────────────────────
+    # ── the model: one bench per size, handed to the builders ────────────────────────────────────────
     if "private static Dictionary<ClusterSize, int> CountAdopters(" not in analyzer:
-        fail("Analysis/MetaAnalyzer.cs: no CountAdopters — nothing computes the builds that run a "
+        fail("Models/MetaAnalyzer.cs: no CountAdopters — nothing computes the builds that run a "
              "jewel of each size")
     if "BuildCombos(builds, ClusterSize.Medium, adopters[ClusterSize.Medium]" not in analyzer:
-        fail("Analysis/MetaAnalyzer.cs: the per-skill medium list is not measured against the builds "
+        fail("Models/MetaAnalyzer.cs: the per-skill medium list is not measured against the builds "
              "that run a medium jewel — it is back to the whole sample")
     if "BuildCombos(characters, ClusterSize.Medium, adopters[ClusterSize.Medium]" not in analyzer:
-        fail("Analysis/MetaAnalyzer.cs: the league's medium list is not measured against its own bench")
+        fail("Models/MetaAnalyzer.cs: the league's medium list is not measured against its own bench")
     if "BuildNotableStats(IReadOnlyList<CharacterSnapshot> builds)" in analyzer:
-        fail("Analysis/MetaAnalyzer.cs: BuildNotableStats has no adopters map, so its shares are of "
+        fail("Models/MetaAnalyzer.cs: BuildNotableStats has no adopters map, so its shares are of "
              "every sampled build again")
     if "adopters.TryGetValue(pair.Value.Size, out var run)" not in analyzer:
-        fail("Analysis/MetaAnalyzer.cs: notable shares are not per size")
+        fail("Models/MetaAnalyzer.cs: notable shares are not per size")
     if "public int BuildsWithJewels { get; set; }" not in profile:
         fail("Models/MetaAnalysis.cs: the profile does not carry the All chip's bench")
     if "public int BuildsUsing(ClusterSize size)" not in profile:
@@ -176,14 +176,14 @@ def main() -> int:
     # the model, the reader and the crawler are three files that have to agree about a name, and the
     # compiler is not always in the room (this repository is developed from a Linux sandbox): renaming
     # either side is caught here instead, along with reading the counts off the rail's card item
-    skill_stat = (CORE / "Models" / "SkillStat.cs").read_text(encoding="utf-8")
+    skill_stat = (MODELS / "SkillStat.cs").read_text(encoding="utf-8")
     if "public List<LadderNotable> LadderNotables" not in skill_stat or "public int LadderBuilds" not in skill_stat:
         fail("Models/SkillStat.cs: the skill no longer carries the ladder counts, so the whole-gem "
              "ranking has nowhere to read them from")
     # and the reader that used to hand those counts to the skill is gone: no network code may come
     # back through this door without the gate noticing
-    if (CORE / "Net").exists():
-        fail("Core/Net: a network layer is back — the app reads the bundled document and nothing else")
+    if (APP / "Net").exists():
+        fail("App/Net: a network layer is back — the app reads the bundled document and nothing else")
     if "LadderNotables = notables" in analyzer or "LadderNotables = notables" in clusters:
         fail("nothing may assign LadderNotables from a response: the counts arrive in the document")
     if "public SkillStat Stat { get; }" not in items:

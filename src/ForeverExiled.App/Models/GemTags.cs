@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// A skill gem's tags, in the game's own order — Winter Orb is Cold, Spell, Channelling, AoE,
@@ -20,7 +20,7 @@ namespace ForeverExiled.Core.Analysis;
 /// </summary>
 public static class GemTags
 {
-    private const string ResourceName = "ForeverExiled.Core.Resources.gem-tags.json";
+    private const string ResourceName = "ForeverExiled.App.Models.Resources.gem-tags.json";
 
     private static readonly Lazy<IReadOnlyDictionary<string, string[]>> Table =
         new(Load, isThreadSafe: true);

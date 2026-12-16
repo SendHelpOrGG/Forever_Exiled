@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Models;
+namespace ForeverExiled.App.Models;
 
 /// <summary>Cluster jewel footprint. PoE only spawns three sizes.</summary>
 public enum ClusterSize

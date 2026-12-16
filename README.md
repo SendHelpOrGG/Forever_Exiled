@@ -60,8 +60,11 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
 dotnet workload install maui-windows          # once
 dotnet build src/ForeverExiled.App -c Debug   # build the app
 dotnet run   --project src/ForeverExiled.App  # unpackaged, no MSIX certificate needed
-dotnet test  tests/ForeverExiled.Core.Tests   # the analyzer, share and formatting suite
 ```
+
+One project, one assembly. There is nothing to run afterwards: the checks under `tools/` are the
+things that fail loudly (`python3 tools/check_csharp.py`, `check_xaml.py`, `check_shares.py`,
+`check_offline.py`, …), and the app's own log is where a bug is found at runtime.
 
 The app reads a **bundled sample document** and nothing else. Every table, count and share on
 screen is drawn from it: the footer prints the version the document is stamped with and calls it a
@@ -71,13 +74,13 @@ layer that will replace the sample is described in
 [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md), and it plugs in at one
 seam (see [How the data works](#how-the-data-works)).
 
-The header shows which build is running — `v1.0.0 · pipeline 9 · built 2026-11-08 17:32`. The
-pipeline revision is bumped whenever the data layer changes, so "is this build new enough to have
-the fix" is a question the screen answers.
+The bar shows which build is running, as the commit and nothing else — `45b39be`. Hovering it gives
+the commit count and the assembly's timestamp, which is how two builds of the same commit are told
+apart.
 
 ### Demo data is not league data
 
-`src/ForeverExiled.Core/Resources/demo-snapshot.json` is produced by
+`src/ForeverExiled.App/Models/Resources/demo-snapshot.json` is produced by
 `tools/generate_demo_snapshot.py` and is **entirely synthetic**: skill shares, average and
 peak DPS, class splits, account names, character names and the per-gem notable counts are
 invented. Those counts are the sample projected onto the league — the share a notable has in
@@ -416,7 +419,7 @@ builds run Blanketed Snow and Eye to Eye). Each skill's profile now carries its 
 cannot drift in method) and the panel prints that; the share is over the skill's own sample, and the
 row's tooltip says so with its build count. No skill selected falls back to the league list, and a
 skill with no cluster sample shows no ranking at all — the header goes with the list rather than
-sitting over a gap (`HasTopNotables`). `MetaAnalyzerTests` pins the distinction: Sadist is 100% of
+sitting over a gap (`HasTopNotables`). The distinction is worth stating: Sadist is 100% of
 Molten Strike's three sampled builds and 100% of the league's three characters that wear a cluster
 jewel, while the fourth Molten Strike character — outside that skill's tracked ladder rows —
 contributes to neither. In the preview,
@@ -495,8 +498,8 @@ line — the panel's only percentage, said with its bench for the same reason.
 The bars are drawn at the figure beside them on both surfaces — the study's own mock draws its cards
 that way, and the app had been scaling bars to the leader under absolute percentages; and both
 figures go through `DpsFormatter.Share`, so a card and a row can no longer spell 2-in-19 as two
-different numbers. `MetaAnalyzerTests` holds the rule from the Core side
-(`A_build_with_no_cluster_jewel_is_not_in_the_denominator`), `preview_smoke_test` recomputes every
+different numbers. A build with no cluster jewel is in no size's denominator, `preview_smoke_test`
+recomputes every
 card's and row's figure from the model's own counts, and `tools/check_shares.py` fails if either
 surface stops printing the bench or starts scaling a bar to the leader again.
 
@@ -523,7 +526,7 @@ names it has — its own parameters, its locals, its pattern designations, its t
 and everything a lambda or local function can see from the method it is nested in — and reports the
 first identifier in a body that belongs to nobody. Members, named arguments (`dictionary: "gem"`) and
 `x.name` are not references to a local, so they are not leaks. The pass is meant to be silent on
-correct code: a warning that cries wolf on the tests is a warning nobody reads.
+correct code: a warning that cries wolf on code that already compiles is a warning nobody reads.
 
 A class chip's percentage is a share of the builds we hold for that skill, so the denominator is the
 number of ladder rows that name a class — not the skill's league-wide build count. The latter is what
@@ -541,7 +544,7 @@ A notable's name arrives inside the item text's markup. PoE writes `[id|Name]`, 
 display name to offer, and — since the source changed — `[id]Name`, an id link followed by the name. The
 parser understood the first two, so the third rode into every combination title as
 `[affliction_notable_ancestral_echo]Ancestral Echo`, and the lookups that go by name (the notable's
-effect text, its weight in the pool) all missed. `Core/Analysis/JewelText.ReadableName` reduces all three
+effect text, its weight in the pool) all missed. `Models/JewelText.ReadableName` reduces all three
 to the readable half and collapses the whitespace a stripped token leaves behind; `NotableNames.Repair`
 does the same to the names already stored in a snapshot, on load, so an existing league reads correctly
 without re-reading the source. `preview/model.js` carries `readableName` / `repairNotableNames` for the
@@ -629,8 +632,8 @@ The badge counts builds **inside that set and nothing else**. The snapshot keeps
 ever read, so a deeper run from an earlier session can leave characters behind that have dropped out
 of a skill's ranked builds; they stay on disk and in the snapshot's ladder rows, but they are not samples of the
 skill any more. Counting them produced a numerator larger than its own denominator - "52 of 40" - and
-they no longer inflate the combination percentages either. The invariant, tested in both the Core
-analysis and the preview: `SampledBuilds <= TrackedBuilds`, always.
+they no longer inflate the combination percentages either. The invariant, held in the analysis and
+the preview alike: `SampledBuilds <= TrackedBuilds`, always.
 
 Sampling walks *down* a skill's list: a pass reads whichever tracked builds are still unsampled, so a
 partial run tops itself up ("12 of 20" → "20 of 20") and stays put only when there is genuinely
@@ -645,8 +648,8 @@ tags are data: a keyword rule would give Winter Orb its damage type and its area
 Channelling, Duration, Projectile or Orb, and one plausible-but-wrong tag is worse than an empty
 line. So `tools/build_gem_tags.py` extracts each gem's own `tagString` from PathOfBuilding's
 `src/Data/Gems.lua` — 561 active skill gems, transfigured variants included, support gems dropped —
-and writes it twice, to `src/ForeverExiled.Core/Resources/gem-tags.json` (embedded, read by
-`Core.Analysis.GemTags`) and `preview/gem-tags.js` (read by the 8080 preview), so the app and its
+and writes it twice, to `src/ForeverExiled.App/Models/Resources/gem-tags.json` (embedded, read by
+`Models.GemTags`) and `preview/gem-tags.js` (read by the 8080 preview), so the app and its
 mirror cannot disagree about a gem. `GemTags` matches by exact name first; a variant newer than the
 table falls back to its base gem rather than to nothing, and a gem the table has never heard of
 shows the damage type alone. The counts that used to sit in the byline moved to the BUILDS stat's
@@ -876,13 +879,13 @@ non-commercial fan tool. Replace or drop it if that is a problem for your use.
 
 ## How the data works
 
-**One document, read once, analysed in memory.** `Core/Analysis/SampleData.cs` loads
-`Resources/demo-snapshot.json` (an embedded resource), repairs the two fields older data can carry
+**One document, read once, analysed in memory.** `Models/SampleData.cs` loads
+`Models/Resources/demo-snapshot.json` (an embedded resource), repairs the two fields older data can carry
 wrong (`ClassShares.Repair`, `NotableNames.Repair`), and hands it to `MetaAnalyzer` on startup.
 Everything on screen - the rail, the combinations, the two rankings, the eye census, the CSV export -
 is a projection of that document. There is no client, no cache of a fetched league, and no code path
-that can open a socket: the old crawler (`Core/Net/*`, `SyncService`, `BrowserPageReader`, the hidden
-WebView2 it drove) was deleted rather than disabled, and `tools/check_offline.py` fails if a networking
+that can open a socket: the old crawler, its page reader and the hidden WebView2 it drove were
+deleted rather than disabled, and `tools/check_offline.py` fails if a networking
 API, an external URL or the site's name comes back into anything the app or the preview ships.
 
 That deletion is deliberate, and it is why the app has no **Sync** button: the next data source is an
@@ -924,24 +927,24 @@ if either surface loses its caption or its denominator.
 
 ```
 ForeverExiled.sln
-├─ src/ForeverExiled.Core            net10.0 (no UI dependencies — unit-testable)
-│  ├─ Models/                        SkillStat, ClusterJewel, ClusterCombo, MetaAnalysis…
-│  ├─ Analysis/MetaAnalyzer.cs       per-skill + global aggregation
-│  ├─ Analysis/SampleData.cs         the bundled document, repaired and handed to the analyzer
-│  ├─ Analysis/AppStore.cs           settings, log and diagnostics on this device
-│  ├─ Analysis/JewelText.cs          notable names and combination slugs
-│  ├─ Analysis/ClassShares.cs        class shares measured against the rows we hold
-│  ├─ Formatting/DpsFormatter.cs     the number formatting the screens print
-│  └─ Resources/demo-snapshot.json   bundled sample document (embedded resource)
-├─ src/ForeverExiled.App             net10.0-windows10.0.19041.0 (MAUI / WinUI 3)
-│  ├─ ViewModels/MainViewModel.*.cs  one screen VM, split by screen
-│  ├─ Views/                         MainPage shell + ClusterView / PanelView / SettingsView
-│  ├─ Views/Controls/                the shared pieces (pills, cards, empty states)
-│  ├─ Themes/                        Colours + styles (dark, gold-accented)
-│  └─ Converters, Behaviors, Theming/Palette.cs
-├─ tests/ForeverExiled.Core.Tests    xunit: aggregation, class shares, gem tags, share format
-├─ docs/                             the API research: what GGG's platform does and does not give
-└─ preview/                          browser mirror of the UI (design aid, not shipped)
+└─ src/ForeverExiled.App             net10.0-windows10.0.19041.0 (MAUI / WinUI 3) — the only project
+   ├─ Models/                        the model: SkillStat, ClusterJewel, MetaAnalysis, AppSettings…
+   │  ├─ MetaAnalyzer.cs             per-skill + global aggregation
+   │  ├─ SampleData.cs               the bundled document, repaired and handed to the analyzer
+   │  ├─ AppStore.cs                 settings, log and diagnostics on this device
+   │  ├─ JewelText.cs                notable names and combination slugs
+   │  ├─ ClassShares.cs              class shares measured against the rows we hold
+   │  ├─ GemTags.cs, NotableNames.cs, DamageTypes.cs
+   │  ├─ DpsFormatter.cs             the number formatting the screens print
+   │  └─ Resources/                  demo-snapshot.json, gem-tags.json (embedded resources)
+   ├─ ViewModels/MainViewModel.*.cs  one screen VM, split by screen, + the display items
+   ├─ Views/                         MainPage shell + ClusterView / PanelView / SettingsView
+   │  └─ Controls/                   the shared pieces (pills, cards, empty states)
+   ├─ Themes/                        Colours + styles (dark, gold-accented)
+   └─ Converters, Behaviors, Theming/Palette.cs, Diagnostics/
+docs/                                the API research: what GGG's platform does and does not give
+preview/                             browser mirror of the UI (design aid, not shipped)
+tools/                               the generators and the checks that fail loudly
 ```
 
 The MAUI layer is pure MVVM: `MainViewModel` (CommunityToolkit.Mvvm source generators)

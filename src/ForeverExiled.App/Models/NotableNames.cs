@@ -1,6 +1,5 @@
-using ForeverExiled.Core.Models;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// Repairs notable names that were stored with the item text's markup still attached.

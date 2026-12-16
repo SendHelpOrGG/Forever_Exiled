@@ -295,8 +295,8 @@ def _declared_names(scope) -> set[str]:
 def blank_noise(text: str) -> str:
     """The file with comments and string literals replaced by spaces - but not their holes.
 
-    A name in a `<see cref>` is documentation, not a reference, and Core's doc comments name types in
-    the app's namespaces all the time precisely because it cannot use them. But a hole in an
+    A name in a `<see cref>` is documentation, not a reference: a doc comment may name a type the file
+    never imports. But a hole in an
     interpolated string is **code**: `$"eye: {Row.Describe(eye)}"` is a call, and blanking
     it would hide exactly the kind of reference this pass exists to find. Blanks rather than
     deletions, so every offset in the result is the offset in the file.
@@ -397,14 +397,52 @@ def blank_noise(text: str) -> str:
 
     return "".join(out)
 
+def embedded_resource_problems() -> list[str]:
+    """The resources the app loads by name, from the project that has to embed them.
+
+    `SampleData` and `GemTags` ask for a logical name and get null back when the name is wrong: no
+    exception, no log, an app with no document and no tags. The name is written twice - once as a
+    constant in the C#, once as `LogicalName` in the csproj - so the check is that the two agree and
+    that the file is embedded at all.
+    """
+    project = ROOT / "src" / "ForeverExiled.App" / "ForeverExiled.App.csproj"
+    if not project.exists():
+        return [f"{project.relative_to(ROOT)}: missing - there is no project to embed the dataset in"]
+    xml = project.read_text(encoding="utf-8").replace("\\", "/")
+
+    problems: list[str] = []
+    for reader, settings in (("Models/SampleData.cs", "demo-snapshot.json"),
+                             ("Models/GemTags.cs", "gem-tags.json")):
+        source = ROOT / "src" / "ForeverExiled.App" / reader
+        if not source.exists():
+            problems.append(f"src/ForeverExiled.App/{reader}: missing - nothing reads {settings}")
+            continue
+        found = re.search(r'ResourceName\s*=\s*"([^"]+)"', source.read_text(encoding="utf-8"))
+        if found is None:
+            problems.append(f"src/ForeverExiled.App/{reader}: no ResourceName constant to check against "
+                            f"the project's LogicalName")
+            continue
+        wanted = found.group(1)
+        item = re.search(rf'<EmbeddedResource[^>]*Include="[^"]*{re.escape(settings)}"[^>]*>', xml)
+        if item is None:
+            problems.append(f"src/ForeverExiled.App/{reader}: {settings} is not an <EmbeddedResource> in "
+                            f"the app project, so {reader.split('/')[-1]} loads nothing and the failure "
+                            f"is silent")
+        elif f'LogicalName="{wanted}"' not in item.group(0):
+            logical = re.search(r'LogicalName="([^"]+)"', item.group(0))
+            problems.append(f"src/ForeverExiled.App/{reader}: asks for '{wanted}' but the project embeds "
+                            f"{settings} as '{logical.group(1) if logical else 'no LogicalName'}' - the "
+                            f"resource comes back null and nothing says so")
+    return problems
+
+
 def missing_namespaces(sources: dict[str, str]) -> list[str]:
     """A type this file names, declared in a namespace this file does not have.
 
-    CS0246/CS0103, and the cheapest possible mistake to make: `ForeverExiled.Core.Analysis` and
-    `ForeverExiled.Core.Net` are two namespaces in one assembly, so a `using` that is missing for a
-    type in the next folder looks exactly like a type that does not exist. That is how
-    `Row.Describe(eye)` reached a real build with no `using ForeverExiled.Core.Analysis;`
-    on the file, in a line of logging added at the end of a change.
+    CS0246/CS0103, and the cheapest possible mistake to make: `ForeverExiled.App.Models` and
+    `ForeverExiled.App.ViewModels` are two namespaces in one assembly, so a `using` that is missing for
+    a type in the next folder looks exactly like a type that does not exist. That is how a log line
+    naming `DpsFormatter` reached a real build with no `using ForeverExiled.App.Models;` on the file.
     """
     # every type the tree declares, with the namespace that holds it - only unambiguous names qualify,
     # because a name declared twice says nothing about which one a file meant
@@ -588,31 +626,6 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
                             f"constructor (CS1503); use a plain list, or a HashSet/Dictionary when the "
                             f"comparer is what is wanted")
 
-    # CS0122: a type declared internal in one project, reached from another. Core's stamp was internal
-    # and the app read it for the bar; both compiled alone and the solution did not.
-    internal_core: dict[str, str] = {}
-    for _path, text in sources.items():
-        if "/ForeverExiled.Core/" not in _path.replace("\\", "/") or "/Tests" in _path:
-            continue
-        for match in re.finditer(r"^\s*internal\s+(?:static\s+|sealed\s+|abstract\s+|partial\s+)*"
-                                 r"(?:class|record|struct|interface|enum)\s+([A-Za-z_]\w*)", text, re.M):
-            internal_core[match.group(1)] = _path
-
-    if internal_core:
-        for _path, text in sources.items():
-            normalised = _path.replace("\\", "/")
-            if "/ForeverExiled.Core/" in normalised:
-                continue
-            for name, home in internal_core.items():
-                match = re.search(rf"\bForeverExiled\.Core\.{re.escape(name)}\b", text)
-                if match is None:
-                    continue
-                row = text.count("\n", 0, match.start()) + 1
-                problems.append(
-                    f"{_path}:{row}: ForeverExiled.Core.{name} is internal in {home} — another "
-                    f"assembly cannot see it (CS0122); make it public, or reach it through something "
-                    f"that already is")
-
     # CS0101: the same type declared twice in one namespace. A generated file and a hand-written one
     # reached for the same name — BuildInfo — and nothing here noticed until the compiler did.
     declared_types: dict[tuple[str, str], str] = {}
@@ -705,14 +718,16 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
 
     # the byline under a skill's title is the gem's tags, not a count of builds: the study prints
     # "${damage} damage · ${tags}" and the app has to print the same thing from the same table
-    core = "src/ForeverExiled.Core/ForeverExiled.Core.csproj"
-    tags_file = "src/ForeverExiled.Core/Resources/gem-tags.json"
+    tags_file = "src/ForeverExiled.App/Models/Resources/gem-tags.json"
     byline = "src/ForeverExiled.App/ViewModels/MainViewModel.Clusters.cs"
-    if core in sources and 'Resources/gem-tags.json' not in sources[core]:
-        problems.append(f"{core}: Resources/gem-tags.json is not an <EmbeddedResource>, so GemTags "
-                        f"loads nothing and every gem loses its tags")
     if not (ROOT / tags_file).exists():
         problems.append(f"{tags_file}: missing - run python3 tools/build_gem_tags.py")
+
+    # The dataset rides inside the assembly as embedded resources, and the name it is embedded under is
+    # a string in the C# that reads it. Both halves have to agree or the loader finds nothing and the
+    # failure is silent - every gem loses its tags, every screen loses its document. The file list here
+    # is .cs only, so this reads the project file off disk rather than out of `sources`.
+    problems.extend(embedded_resource_problems())
     if byline in sources and "ToUpperInvariant()" in sources[byline]:
         problems.append(f"{byline}: uppercases something on the byline path - the study's byline is "
                         f"sentence case (\"Cold damage · Cold · Spell · Duration\"), and all-caps "
@@ -728,7 +743,7 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     # The crawler that used to build a skill's classes is gone, so the guard is now aimed at the
     # thing that must not come back: a share divided by the skill's league-wide build count instead
     # of the rows the app holds.
-    shares = "src/ForeverExiled.Core/Analysis/ClassShares.cs"
+    shares = "src/ForeverExiled.App/Models/ClassShares.cs"
     if shares in sources:
         body = sources[shares]
         if "classed.Count" not in body:
@@ -742,9 +757,9 @@ def semantic_pass(sources: dict[str, str]) -> list[str]:
     # reach a screen. The last form is what a source began sending, and every combination title
     # read "[affliction_notable_ancestral_echo]Ancestral Echo" until the reader learned it — so the
     # inline shape, not just the wholly-bracketed one, has to stay handled.
-    parser = "src/ForeverExiled.Core/Analysis/JewelText.cs"
-    names = "src/ForeverExiled.Core/Analysis/NotableNames.cs"
-    store = "src/ForeverExiled.Core/Analysis/SampleData.cs"
+    parser = "src/ForeverExiled.App/Models/JewelText.cs"
+    names = "src/ForeverExiled.App/Models/NotableNames.cs"
+    store = "src/ForeverExiled.App/Models/SampleData.cs"
     if parser in sources:
         body = sources[parser]
         if "BracketTokenRegex().Replace(" not in body:

@@ -1,7 +1,6 @@
 using System.Text.Json;
-using ForeverExiled.Core.Models;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// The bundled document. It lets the app open with a fully populated UI on a machine that has
@@ -11,7 +10,7 @@ namespace ForeverExiled.Core.Analysis;
 /// </summary>
 public static class SampleData
 {
-    private const string ResourceName = "ForeverExiled.Core.Resources.demo-snapshot.json";
+    private const string ResourceName = "ForeverExiled.App.Models.Resources.demo-snapshot.json";
 
     private static SnapshotDocument? _cached;
 

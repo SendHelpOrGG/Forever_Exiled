@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 

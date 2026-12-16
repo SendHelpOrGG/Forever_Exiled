@@ -1219,7 +1219,7 @@ function selectCombo(index) {
 
 /** The readable half of a notable, whatever markup the item text arrived in: `[id|Name]`, `[id]Name`
  *  and `[id]` all reduce to the name (or to the id opened out into words). The app's
- *  Core/Analysis/JewelText.ReadableName is the same rule; the source started sending the linked form and it
+ *  Models/JewelText.ReadableName is the same rule; the source started sending the linked form and it
  *  reached the combination titles as "[affliction_notable_ancestral_echo]Ancestral Echo". */
 function readableName(raw) {
   let name = String(raw == null ? '' : raw).trim();

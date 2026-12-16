@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Models;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// One character as the document carries it, reduced to what the cluster analysis needs.

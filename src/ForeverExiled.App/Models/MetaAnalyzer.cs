@@ -1,6 +1,5 @@
-using ForeverExiled.Core.Models;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// Turns a raw snapshot (ladder statistics + sampled characters) into the aggregates the

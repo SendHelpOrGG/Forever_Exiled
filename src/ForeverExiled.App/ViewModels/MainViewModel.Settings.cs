@@ -7,8 +7,7 @@ using Microsoft.Maui.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 

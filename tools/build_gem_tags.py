@@ -17,7 +17,7 @@ since a support gem is never a build's main skill.
     python3 tools/build_gem_tags.py --from Gems.lua   # rebuild from a local copy
 
 Writes both mirrors of the same table:
-  * src/ForeverExiled.Core/Resources/gem-tags.json  - what the app loads (embedded resource)
+  * src/ForeverExiled.App/Models/Resources/gem-tags.json  - what the app loads (embedded resource)
   * preview/gem-tags.js                            - what the 8080 preview loads
 so the app and its preview cannot disagree about a gem's tags.
 """
@@ -32,7 +32,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE_JSON = ROOT / "src" / "ForeverExiled.Core" / "Resources" / "gem-tags.json"
+CORE_JSON = ROOT / "src" / "ForeverExiled.App" / "Models" / "Resources" / "gem-tags.json"
 PREVIEW_JS = ROOT / "preview" / "gem-tags.js"
 
 UPSTREAM = "PathOfBuildingCommunity/PathOfBuilding"
@@ -131,7 +131,7 @@ def main() -> int:
           f"{PREVIEW_JS.relative_to(ROOT)}")
 
     # the demo snapshot is what the app opens with, so every skill in it must resolve
-    snapshot = json.loads((ROOT / "src" / "ForeverExiled.Core" / "Resources" /
+    snapshot = json.loads((ROOT / "src" / "ForeverExiled.App" / "Models" / "Resources" /
                            "demo-snapshot.json").read_text(encoding="utf-8"))
     skills = [stat.get("name") for stat in snapshot.get("skills", []) if stat.get("name")]
     if not skills:

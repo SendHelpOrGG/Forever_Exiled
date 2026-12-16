@@ -1,8 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ForeverExiled.Core.Models;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// The one folder the app owns on this device: the settings file, the run log and the diagnostics

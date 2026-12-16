@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using ForeverExiled.App.Theming;
 using ForeverExiled.App.Views;
-using ForeverExiled.Core.Analysis;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App;
 

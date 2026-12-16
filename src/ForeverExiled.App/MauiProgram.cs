@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ForeverExiled.App.Theming;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
-using ForeverExiled.Core.Analysis;
+using ForeverExiled.App.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Storage;
 
@@ -43,8 +43,8 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        // ---- core services
-        // The one source is the bundled sample document (Core/Analysis/SampleData). There is no client,
+        // ---- the model
+        // The one source is the bundled sample document (Models/SampleData). There is no client,
         // no crawler and no cache: the data layer that will replace the sample plugs in here, and until
         // then nothing in this app can reach the network.
         builder.Services.AddSingleton(_ => new AppStore(

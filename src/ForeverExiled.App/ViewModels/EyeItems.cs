@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 

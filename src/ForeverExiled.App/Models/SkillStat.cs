@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Models;
+namespace ForeverExiled.App.Models;
 
 /// <summary>A share of builds belonging to a single class / ascendancy.</summary>
 public sealed class ClassShare

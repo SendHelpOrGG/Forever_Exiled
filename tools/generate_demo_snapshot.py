@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the bundled offline snapshot (src/ForeverExiled.Core/Resources/demo-snapshot.json).
+"""Generates the bundled offline snapshot (src/ForeverExiled.App/Models/Resources/demo-snapshot.json).
 
 !!! THIS DATA IS SYNTHETIC !!!
 
@@ -29,7 +29,7 @@ import re
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "src" / "ForeverExiled.Core" / "Resources" / "demo-snapshot.json"
+OUT = ROOT / "src" / "ForeverExiled.App" / "Models" / "Resources" / "demo-snapshot.json"
 
 LEAGUE_LABEL = "Allflame (demo)"
 SNAPSHOT_VERSION = "demo-2026-11-07"

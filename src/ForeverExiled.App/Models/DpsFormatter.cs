@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ForeverExiled.Core.Formatting;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// How a number is printed. It lived beside the DPS text parser that read "1.2M dps" out of a page;

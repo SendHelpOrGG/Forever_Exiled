@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// Maps a main skill to the damage type used for colour-coding the UI. A curated table

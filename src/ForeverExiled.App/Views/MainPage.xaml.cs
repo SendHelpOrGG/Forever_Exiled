@@ -2,7 +2,7 @@ using System.ComponentModel;
 using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
-using ForeverExiled.Core.Analysis;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.Views;
 

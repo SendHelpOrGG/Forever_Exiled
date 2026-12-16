@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using ForeverExiled.Core.Formatting;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 

@@ -4,9 +4,7 @@ using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
-using ForeverExiled.Core.Analysis;
-using ForeverExiled.Core.Formatting;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -444,13 +442,11 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
-        // both halves, because the app and the core are separate assemblies and this bug has been a
-        // stale core under a fresh app three times now
+        // one assembly, one stamp: the hash the bar prints and the build the tree was stamped at, so
+        // "which build is this" is answered from the log as well as from the corner of the bar
         _store.AppendLog("build", $"build: {BuildStampDetail} from {AppContext.BaseDirectory}");
-        var core = typeof(MetaAnalyzer).Assembly;
         Trace($"build: {BuildStampDetail} from {AppContext.BaseDirectory}; " +
-              $"core {ForeverExiled.Core.CommitStamp.Head} " +
-              $"{(File.Exists(core.Location) ? File.GetLastWriteTime(core.Location).ToString("yyyy-MM-dd HH:mm") : "unknown")}");
+              $"stamped {CommitStamp.Head} at commit {CommitStamp.Build}");
 
         // The app's one source is the bundled sample document. There is no crawl behind it and no
         // network call on this path: the screens are laid out against a fixed document so the shape of

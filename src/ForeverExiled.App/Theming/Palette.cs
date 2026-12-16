@@ -1,5 +1,4 @@
-using ForeverExiled.Core.Analysis;
-using ForeverExiled.Core.Models;
+using ForeverExiled.App.Models;
 
 namespace ForeverExiled.App.Theming;
 

@@ -1,6 +1,5 @@
-using ForeverExiled.Core.Models;
 
-namespace ForeverExiled.Core.Analysis;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// How a skill's builds are split across ascendancies.

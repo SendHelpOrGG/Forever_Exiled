@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Models;
+namespace ForeverExiled.App.Models;
 
 /// <summary>
 /// One modifier line off a Watcher's Eye, with the two things the analysis needs from it: the

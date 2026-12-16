@@ -4,11 +4,11 @@
 
 namespace ForeverExiled.App;
 
-/// <summary>The commit this source tree is at. Shown in the bar, and logged against the
-/// core assembly too, because a stale Core next to a fresh App looks like a bug.</summary>
+/// <summary>The commit this source tree is at: what the bar prints, and what the startup log
+/// line repeats next to the build count.</summary>
 public static class CommitStamp
 {
-    public const string Head = "45b39be";
+    public const string Head = "db2b0ac";
 
-    public const int Build = 251;
+    public const int Build = 252;
 }

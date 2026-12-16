@@ -1,4 +1,4 @@
-namespace ForeverExiled.Core.Models;
+namespace ForeverExiled.App.Models;
 
 /// <summary>User preferences persisted in the app's data folder.</summary>
 public sealed class AppSettings
