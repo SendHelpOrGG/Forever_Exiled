@@ -153,11 +153,14 @@
                     </HorizontalStackLayout>
                 </Border>
 
-                <!-- which build is running: a rebuild that did not take looks exactly like a bug in the
-                     new code, and this is where that question gets asked -->
+                <!-- which build is running, as the commit and nothing else: a rebuild that did not take
+                     looks exactly like a bug in the new code, and the hover carries the rest of the
+                     stamp - the commit count and the assembly's timestamp - for the times when "which
+                     commit" is not enough to tell two builds apart -->
                 <Label Text="{Binding BuildStampText}" Style="{StaticResource ATabLabel}"
                        FontSize="9" CharacterSpacing="0.08"
-                       TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
+                       TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center"
+                       ToolTipProperties.Text="{Binding BuildStampDetail}" />
 
             </HorizontalStackLayout>
 

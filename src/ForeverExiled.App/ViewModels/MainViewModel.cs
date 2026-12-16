@@ -25,15 +25,21 @@ public partial class MainViewModel : ObservableObject
 
     private SnapshotDocument _snapshot = new();
 
-    /// <summary>Which build is running, in the bar beside Settings. Same text as the log's first line.</summary>
     /// <summary>
-    /// The pipeline number first: the checked-in commit stamps the tree one commit before the one that
-    /// carries it, by construction, so it can never name the build it is in — but this number is bumped
-    /// by hand with the code, and "is this build new enough" is answered by reading one integer.
+    /// Which build is running, in the bar beside the league: the commit, and nothing else. The rest of
+    /// the stamp - the commit count and when the assembly was written - is one hover away, because it
+    /// answers a different question (is this build older than the tree?) than the bar is asked.
     /// </summary>
-    public string BuildStampText =>
-        $"BUILD b{BuildInfo.Build} · p{BuildInfo.PipelineVersion} · " +
-        $"{BuildInfo.Commit} · {BuildInfo.Built}";
+    public string BuildStampText => BuildInfo.Commit;
+
+    /// <summary>
+    /// The full stamp: commit count, commit, and the assembly's own timestamp. Logged at startup and
+    /// shown on the bar's tooltip - a rebuild that did not take looks exactly like a bug in new code,
+    /// and this is where that question gets answered.
+    /// </summary>
+    public string BuildStampDetail => BuildInfo.Built.Length > 0
+        ? $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit} · {BuildInfo.Built}"
+        : $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit}";
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
@@ -444,9 +450,9 @@ public partial class MainViewModel : ObservableObject
 
         // both halves, because the app and the core are separate assemblies and this bug has been a
         // stale core under a fresh app three times now
-        _store.AppendLog("build", $"build: {BuildStampText} from {AppContext.BaseDirectory}");
+        _store.AppendLog("build", $"build: {BuildStampDetail} from {AppContext.BaseDirectory}");
         var core = typeof(MetaAnalyzer).Assembly;
-        Trace($"build: {BuildStampText} from {AppContext.BaseDirectory}; " +
+        Trace($"build: {BuildStampDetail} from {AppContext.BaseDirectory}; " +
               $"core {ForeverExiled.Core.CommitStamp.Head} " +
               $"{(File.Exists(core.Location) ? File.GetLastWriteTime(core.Location).ToString("yyyy-MM-dd HH:mm") : "unknown")}");
 
@@ -463,9 +469,6 @@ public partial class MainViewModel : ObservableObject
     }
 
     // --------------------------------------------------------------- publishing
-
-    /// <summary>Version, pipeline revision and build time - see <see cref="BuildInfo"/>.</summary>
-    public string BuildLabel => BuildInfo.Label;
 
     private void Publish()
     {

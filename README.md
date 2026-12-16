@@ -175,7 +175,10 @@ plates are graded offline by `tools/make_plate_grading.py` with the study's own 
 (grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
 
 The one filled pill the study draws for SYNC is gone with the crawler it drove: the data arrives
-with the app now, so the bar's right-hand run carries the build stamp instead.
+with the app now, so the bar's right-hand run carries the league, the `SAMPLE DATA` badge and the
+build stamp. The stamp is one short hash — the commit this build was made from — and hovering it
+gives the commit count and the assembly's timestamp, which is what tells two builds of the same
+commit apart.
 
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over

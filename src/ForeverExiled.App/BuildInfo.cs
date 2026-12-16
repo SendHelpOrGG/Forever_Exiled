@@ -10,12 +10,6 @@ namespace ForeverExiled.App;
 public static class BuildInfo
 {
     /// <summary>
-    /// Bumped by hand whenever the way the document is read changes behaviour, so a diagnosis can
-    /// start from "is this build new enough to have the fix" instead of assuming it.
-    /// </summary>
-    public const int PipelineVersion = 11;
-
-    /// <summary>
     /// The short commit this assembly was built from: the build target bakes it in when git is
     /// reachable from MSBuild, and the checked-in CommitStamp is what answers when it is not - MSBuild
     /// hosted by the IDE does not always inherit a PATH that has git on it.
@@ -33,28 +27,6 @@ public static class BuildInfo
     public static string Built { get; } = BuildTime(typeof(BuildInfo).Assembly) is { } stamp
         ? stamp.ToString("yyyy-MM-dd HH:mm")
         : string.Empty;
-
-    public static string Label { get; } = Compose(includeTime: true);
-
-    public static string Short { get; } = Compose(includeTime: false);
-
-    private static string Compose(bool includeTime)
-    {
-        var assembly = typeof(BuildInfo).Assembly;
-        var version = assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-        var parts = new List<string> { $"v{version}", $"pipeline {PipelineVersion}", Commit };
-
-        if (includeTime)
-        {
-            var built = BuildTime(assembly);
-            if (built is { } stamp)
-            {
-                parts.Add($"built {stamp:yyyy-MM-dd HH:mm}");
-            }
-        }
-
-        return string.Join(" · ", parts);
-    }
 
     private static string ReadCommit()
     {
