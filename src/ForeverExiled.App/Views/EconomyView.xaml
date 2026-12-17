@@ -112,7 +112,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="EconomyMarketRowTemplate">
-            <Border Style="{StaticResource ACard}" Padding="9,7" Margin="0,0,0,4"
+            <Border Style="{StaticResource ACard}" Padding="9,12" Margin="0,0,0,4"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi"
