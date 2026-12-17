@@ -229,7 +229,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Opens the selected-league prices.json snapshot for manual inspection.</summary>
+    /// <summary>Opens the selected-league prices.json snapshot in Notepad++ for manual inspection.</summary>
     [RelayCommand]
     private async Task OpenEconomySnapshotAsync()
     {
@@ -258,32 +258,14 @@ public partial class MainViewModel
             return;
         }
 
-        try
+        // Also try the registered executable name for portable installs or installs outside the usual folders.
+        if (StartEditor("notepad++.exe", arguments))
         {
-            await Launcher.Default.OpenAsync(new OpenFileRequest("prices.json", new ReadOnlyFile(path)))
-                .ConfigureAwait(true);
-            StatusMessage = "Economy snapshot opened.";
-            return;
-        }
-        catch (Exception)
-        {
-            // If no application is associated with JSON, try the built-in editor before showing the file.
-        }
-
-        if (StartEditor("notepad.exe", arguments))
-        {
-            StatusMessage = "Economy snapshot opened in Notepad.";
+            StatusMessage = "Economy snapshot opened in Notepad++.";
             return;
         }
 
-        if (StartEditor("explorer.exe", "/select," + arguments))
-        {
-            StatusMessage = "Could not open the JSON editor; selected prices.json in its folder.";
-        }
-        else
-        {
-            StatusMessage = "Could not open Economy snapshot: " + path;
-        }
+        StatusMessage = "Could not launch Notepad++. Check that it is installed; the Economy JSON is at " + path;
     }
 
     /// <summary>
