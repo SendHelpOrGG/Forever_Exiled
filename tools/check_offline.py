@@ -34,9 +34,15 @@ ALLOWED_NETWORK_FILES = {
     "src/ForeverExiled.App/Services/RateLimitTracker.cs",
     "src/ForeverExiled.App/Services/PoeUserAgent.cs",
 }
+# Static icon URIs aren't network clients, but keep their hosts and paths inside the same allowlist.
+ALLOWED_URL_FILES = {
+    "src/ForeverExiled.App/Services/EconomyAnalyzer.cs",
+    "src/ForeverExiled.App/ViewModels/EconomyItems.cs",
+}
 ALLOWED_URLS = {
     ("web.poecdn.com", "/api/currency-exchange/"),
     ("web.poecdn.com", "/image/"),
+    ("web.poecdn.com", "/gen/image/"),
     ("www.pathofexile.com", "/api/trade/data/static"),
     ("www.pathofexile.com", "/api/trade/data/items"),
     ("api.pathofexile.com", "/leagues"),
@@ -126,7 +132,7 @@ def main() -> int:
             # XAML namespace declarations are identifiers, not requests.
             if host in {"schemas.microsoft.com", "schemas.openxmlformats.org", "www.w3.org", "json.schemastore.org"}:
                 continue
-            if relative in ALLOWED_NETWORK_FILES or relative == "src/ForeverExiled.App/Services/EconomyAnalyzer.cs":
+            if relative in ALLOWED_NETWORK_FILES or relative in ALLOWED_URL_FILES:
                 if not url_is_approved(host, url_path):
                     report(path, text, at, f"unapproved runtime URL `{url}`")
             else:

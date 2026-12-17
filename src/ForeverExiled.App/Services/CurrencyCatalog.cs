@@ -612,7 +612,18 @@ public sealed class CurrencyCatalog
         var leaf = value.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? value;
         leaf = leaf.ToLowerInvariant();
         if (leaf.StartsWith("divinationcard", StringComparison.Ordinal)) leaf = leaf[13..];
-        if (leaf.StartsWith("currency", StringComparison.Ordinal)) leaf = leaf[8..];
+        // Essence catalog IDs commonly use the short art key (for example Rage5), while the
+        // exchange metadata wraps it as CurrencyEssenceRage5. Canonicalize that family prefix so
+        // all essence tiers resolve to their catalog entries without deriving names from labels.
+        const string currencyEssencePrefix = "currencyessence";
+        if (leaf.StartsWith(currencyEssencePrefix, StringComparison.Ordinal) && leaf.Length > currencyEssencePrefix.Length)
+        {
+            leaf = leaf[currencyEssencePrefix.Length..];
+        }
+        else if (leaf.StartsWith("currency", StringComparison.Ordinal))
+        {
+            leaf = leaf[8..];
+        }
         return new string(leaf.Where(char.IsLetterOrDigit).ToArray());
     }
 

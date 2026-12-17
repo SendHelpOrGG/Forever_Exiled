@@ -16,6 +16,41 @@ public static class EconomyAnalyzer
         Dictionary<string, double> ItemVolumes,
         double DivineInChaos);
 
+    public static EconomySnapshot RefreshImageUris(EconomySnapshot snapshot, CurrencyCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var markets = snapshot.Markets.Select(point =>
+        {
+            var item = catalog.Resolve(point.Metadata);
+            var marketImage = string.IsNullOrWhiteSpace(item.Image) ? point.Image : item.Image;
+            return point with { Image = MakeImageUri(marketImage, point.Metadata, point.Name, point.Category) };
+        }).ToArray();
+        var cardFlips = snapshot.DivinationCardFlips.Select(flip =>
+        {
+            var cardItem = catalog.Resolve(flip.Metadata);
+            var cardImage = string.IsNullOrWhiteSpace(cardItem.Image) ? flip.Image : cardItem.Image;
+            return flip with { Image = MakeImageUri(cardImage, flip.Metadata, flip.Name, "Divination Cards") };
+        }).ToArray();
+
+        return new EconomySnapshot
+        {
+            League = snapshot.League,
+            LeagueName = snapshot.LeagueName,
+            HistoryHours = snapshot.HistoryHours,
+            LatestHour = snapshot.LatestHour,
+            FetchedAt = snapshot.FetchedAt,
+            NextRefreshAt = snapshot.NextRefreshAt,
+            DivineInChaos = snapshot.DivineInChaos,
+            Markets = markets,
+            DivinationCardFlips = cardFlips,
+            CrossPairFlips = snapshot.CrossPairFlips,
+            SpreadFlips = snapshot.SpreadFlips,
+            Status = snapshot.Status,
+        };
+    }
+
     public static EconomySnapshot BuildSnapshot(
         IReadOnlyCollection<CurrencyExchangeDigest> history,
         CurrencyCatalog catalog,
@@ -538,21 +573,29 @@ public static class EconomyAnalyzer
     private static string MakeImageUri(string image, string metadata, string name, string category)
     {
         const string imageBaseUri = "https://web.poecdn.com/image/";
+        const string generatedImageBaseUri = "https://web.poecdn.com/gen/image/";
         if (!string.IsNullOrWhiteSpace(image))
         {
             var normalizedImage = image.StartsWith("//", StringComparison.Ordinal) ? "https:" + image : image;
-            if (Uri.TryCreate(normalizedImage, UriKind.Absolute, out var absolute))
+            if (Uri.TryCreate(normalizedImage, UriKind.Absolute, out var absolute) &&
+                absolute.Scheme == Uri.UriSchemeHttps &&
+                absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
+                (absolute.AbsolutePath.StartsWith("/image/", StringComparison.OrdinalIgnoreCase) ||
+                 absolute.AbsolutePath.StartsWith("/gen/image/", StringComparison.OrdinalIgnoreCase)))
             {
-                if (absolute.Scheme == Uri.UriSchemeHttps &&
-                    absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
-                    absolute.AbsolutePath.StartsWith("/image/", StringComparison.OrdinalIgnoreCase))
-                {
-                    return absolute.ToString();
-                }
+                return absolute.ToString();
             }
-            else
+
+            // Trade catalogs use root-relative /gen/image URLs as well as absolute CDN URLs.
+            // Handle these before falling back to synthesized Art paths; only the trusted CDN paths
+            // above are allowed, so a catalog value cannot redirect image requests to another host.
+            if (!normalizedImage.Contains("://", StringComparison.Ordinal))
             {
-                var path = image.StartsWith('/') ? image : "/" + image;
+                var path = normalizedImage.StartsWith('/') ? normalizedImage : "/" + normalizedImage;
+                if (path.StartsWith("/gen/image/", StringComparison.OrdinalIgnoreCase))
+                {
+                    return generatedImageBaseUri + path["/gen/image/".Length..];
+                }
                 if (path.StartsWith("/image/", StringComparison.OrdinalIgnoreCase))
                 {
                     return imageBaseUri + path["/image/".Length..];

@@ -116,7 +116,18 @@ public sealed class EconomyService
         else if (cachedSnapshot is not null &&
                  (_league.Length == 0 || string.Equals(cachedSnapshot.League, _league, StringComparison.OrdinalIgnoreCase)))
         {
+            // Older saved prices may contain synthesized /image URLs. Rebind their item icons from
+            // the current catalog even when raw hourly digests aren't available to rebuild prices.
+            cachedSnapshot = EconomyAnalyzer.RefreshImageUris(cachedSnapshot, _catalog);
             lock (_sync) _snapshot = cachedSnapshot;
+            try
+            {
+                _store.SaveEconomySnapshot(cachedSnapshot);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The refreshed in-memory snapshot remains usable when the cache folder is read-only.
+            }
             SnapshotChanged?.Invoke(cachedSnapshot);
         }
         else
