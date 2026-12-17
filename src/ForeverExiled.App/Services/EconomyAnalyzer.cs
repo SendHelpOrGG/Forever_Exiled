@@ -263,7 +263,7 @@ public static class EconomyAnalyzer
                 if (string.IsNullOrEmpty(match.Key))
                 {
                     results.Add(new EconomyDivinationCardFlip(resolvedCard.Metadata, resolvedCard.Name, MakeImageUri(resolvedCard.Image),
-                        Math.Max(1, resolvedCard.StackSize), reward, rewardCategory, 0, 0, 0, false));
+                        Math.Max(0, resolvedCard.StackSize), reward, rewardCategory, 0, 0, 0, false));
                     continue;
                 }
                 cardChaos = match.Value;
@@ -275,11 +275,11 @@ public static class EconomyAnalyzer
                 resolvedCard.Metadata,
                 resolvedCard.Name,
                 MakeImageUri(resolvedCard.Image),
-                Math.Max(1, resolvedCard.StackSize),
+                Math.Max(0, resolvedCard.StackSize),
                 reward,
                 rewardCategory,
                 cardChaos,
-                cardChaos * Math.Max(1, resolvedCard.StackSize),
+                resolvedCard.StackSize > 0 ? cardChaos * resolvedCard.StackSize : 0,
                 volume,
                 true));
         }

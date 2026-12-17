@@ -237,22 +237,15 @@
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="9,0"
                                 HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
                                 VerticalOptions="Center">
-                            <Grid ColumnDefinitions="*,16" ColumnSpacing="6">
-                                <Label Text="{Binding EconomyLeagueDisplayText}"
-                                       Style="{StaticResource ARowLabel}" LineBreakMode="TailTruncation"
-                                       VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
-                                       FontSize="10" TextColor="{DynamicResource TextFaint}"
-                                       HorizontalTextAlignment="Center" VerticalOptions="Center" />
-                                <Picker Grid.ColumnSpan="2" AutomationId="EconomyLeaguePicker"
-                                        ItemsSource="{Binding EconomyLeagueOptions}"
-                                        ItemDisplayBinding="{Binding DisplayName}"
-                                        SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                        Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
-                                        TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
-                                        Opacity="0" HorizontalOptions="Fill" VerticalOptions="Fill"
-                                        HeightRequest="28" MinimumHeightRequest="28" />
-                            </Grid>
+                            <Picker AutomationId="EconomyLeaguePicker"
+                                    ItemsSource="{Binding EconomyLeagueOptions}"
+                                    ItemDisplayBinding="{Binding DisplayName}"
+                                    SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                    Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
+                                    TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
+                                    FontFamily="Inter" FontSize="12"
+                                    HorizontalOptions="Fill" VerticalOptions="Center"
+                                    HeightRequest="28" MinimumHeightRequest="28" />
                         </Border>
                         <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />

@@ -38,6 +38,35 @@ public sealed partial class EconomyCategoryItem : ObservableObject
     private void Leave() => IsHovered = false;
 }
 
+/// <summary>A styleable, accessible sort pill in the Market toolbar.</summary>
+public sealed partial class EconomySortPillItem : ObservableObject
+{
+    public EconomySortPillItem(string key, string label, Action<EconomySortPillItem> onSelected)
+    {
+        Key = key;
+        _label = label;
+        Command = new RelayCommand(() => onSelected(this));
+    }
+
+    public string Key { get; }
+    public RelayCommand Command { get; }
+
+    [ObservableProperty]
+    private string _label;
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void Hover() => IsHovered = true;
+
+    [RelayCommand]
+    private void Leave() => IsHovered = false;
+}
+
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
 public sealed class EconomyMarketRow
 {
@@ -46,9 +75,6 @@ public sealed class EconomyMarketRow
         Point = point;
         Name = point.Name;
         Category = point.Category;
-        IsCraftingCurrency = point.Name is "Orb of Alteration" or "Orb of Augmentation" or "Regal Orb" or
-            "Chaos Orb" or "Orb of Scouring" or "Orb of Transmutation" or "Orb of Alchemy" or
-            "Exalted Orb" or "Divine Orb";
         Image = point.Image;
         HasImage = !string.IsNullOrWhiteSpace(point.Image);
         ChaosText = point.IsTradedInLatestHour ? FormatCurrency(point.Chaos) + " c" : "—";
@@ -70,7 +96,6 @@ public sealed class EconomyMarketRow
     public EconomyPricePoint Point { get; }
     public string Name { get; }
     public string Category { get; }
-    public bool IsCraftingCurrency { get; }
     public string Image { get; }
     public bool HasImage { get; }
     public string ChaosText { get; }
@@ -106,14 +131,20 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
         Name = flip.Name;
         Image = flip.Image;
         HasImage = !string.IsNullOrWhiteSpace(flip.Image);
-        StackText = "× " + flip.StackSize.ToString(CultureInfo.InvariantCulture);
+        StackText = flip.StackSize > 0
+            ? "× " + flip.StackSize.ToString(CultureInfo.InvariantCulture)
+            : "× ?";
         Reward = flip.Reward;
         RewardCategory = flip.RewardCategory;
-        CostText = flip.HasMarketData ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos) + " c" : "—";
+        CostText = flip.HasMarketData && flip.StackSize > 0
+            ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos) + " c"
+            : "—";
         VolumeText = flip.HasMarketData ? EconomyMarketRow.FormatVolume(flip.VolumeChaosPerHour) : "—";
-        DetailText = flip.HasMarketData
-            ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price is not requested in Faustus-only v1."
-            : $"No Faustus trade for {flip.Name} in the latest closed hour.";
+        DetailText = !flip.HasMarketData
+            ? $"No Faustus trade for {flip.Name} in the latest closed hour."
+            : flip.StackSize > 0
+                ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price is not requested in Faustus-only v1."
+                : $"{flip.Name} traded at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each, but its stack size is unavailable, so set cost cannot be calculated. Reward price is not requested in Faustus-only v1.";
         HasMarketData = flip.HasMarketData;
     }
 

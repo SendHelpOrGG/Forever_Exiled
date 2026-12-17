@@ -24,6 +24,7 @@ public partial class MainViewModel
     public ObservableCollection<EconomyOpportunityRow> EconomyCrossPairFlips { get; } = new();
     public ObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
     public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
+    public ObservableCollection<EconomySortPillItem> EconomySortPills { get; } = new();
     public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
     public ObservableCollection<PillItem> EconomyRewardFilterPills { get; } = new();
 
@@ -60,7 +61,7 @@ public partial class MainViewModel
     private string _economyTrendHeader = "24H TREND";
 
     [ObservableProperty]
-    private string _economyChangeSortLabel = "24h";
+    private bool _isRefreshHovered;
 
     [ObservableProperty]
     private string _economyRewardFilter = "All";
@@ -199,6 +200,17 @@ public partial class MainViewModel
         }
         EconomyCategories[0].IsSelected = true;
 
+        foreach (var (key, label) in new[]
+                 {
+                     ("value", "VALUE"),
+                     ("change", "24H"),
+                     ("volume", "VOLUME"),
+                 })
+        {
+            EconomySortPills.Add(new EconomySortPillItem(key, label, SelectEconomySort));
+        }
+        EconomySortPills.First(pill => pill.Key == _marketSort).IsSelected = true;
+
         foreach (var hours in new[] { 24, 168 })
         {
             var label = hours == 24 ? "24h" : "7d";
@@ -245,6 +257,12 @@ public partial class MainViewModel
     private void SortMarketByChange() => SetSort("change");
 
     [RelayCommand]
+    private void HoverRefresh() => IsRefreshHovered = true;
+
+    [RelayCommand]
+    private void LeaveRefresh() => IsRefreshHovered = false;
+
+    [RelayCommand]
     private async Task RefreshEconomyAsync()
     {
         if (!_economy.HasValidContactEmail)
@@ -267,6 +285,8 @@ public partial class MainViewModel
             EconomyStatusText = "Refresh failed; saved prices are still available. " + ex.Message;
         }
     }
+
+    private void SelectEconomySort(EconomySortPillItem item) => SetSort(item.Key);
 
     private void SelectEconomyCategory(EconomyCategoryItem item)
     {
@@ -319,6 +339,11 @@ public partial class MainViewModel
         {
             _marketSort = sort;
             _sortDescending = sort != "change";
+        }
+
+        foreach (var pill in EconomySortPills)
+        {
+            pill.IsSelected = pill.Key == _marketSort;
         }
 
         var window = _settings.EconomyHistoryHours >= 168 ? "7d" : "24h";
@@ -447,30 +472,12 @@ public partial class MainViewModel
                                       item.Category.Contains(search, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (SelectedEconomyCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase))
+        rows = _marketSort switch
         {
-            rows = _marketSort switch
-            {
-                "value" => _sortDescending
-                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.Point.Chaos)
-                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.Point.Chaos),
-                "change" => _sortDescending
-                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.ChangePercent)
-                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.ChangePercent),
-                _ => _sortDescending
-                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.Point.VolumeChaosPerHour)
-                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.Point.VolumeChaosPerHour),
-            };
-        }
-        else
-        {
-            rows = _marketSort switch
-            {
-                "value" => _sortDescending ? rows.OrderByDescending(item => item.Point.Chaos) : rows.OrderBy(item => item.Point.Chaos),
-                "change" => _sortDescending ? rows.OrderByDescending(item => item.ChangePercent) : rows.OrderBy(item => item.ChangePercent),
-                _ => _sortDescending ? rows.OrderByDescending(item => item.Point.VolumeChaosPerHour) : rows.OrderBy(item => item.Point.VolumeChaosPerHour),
-            };
-        }
+            "value" => _sortDescending ? rows.OrderByDescending(item => item.Point.Chaos) : rows.OrderBy(item => item.Point.Chaos),
+            "change" => _sortDescending ? rows.OrderByDescending(item => item.ChangePercent) : rows.OrderBy(item => item.ChangePercent),
+            _ => _sortDescending ? rows.OrderByDescending(item => item.Point.VolumeChaosPerHour) : rows.OrderBy(item => item.Point.VolumeChaosPerHour),
+        };
 
         EconomyMarketRows.Clear();
         foreach (var item in rows)
@@ -555,7 +562,11 @@ public partial class MainViewModel
 
             var historyLabel = _settings.EconomyHistoryHours >= 168 ? "7d" : "24h";
             EconomyTrendHeader = historyLabel.ToUpperInvariant() + " TREND";
-            EconomyChangeSortLabel = historyLabel;
+            var changeSortPill = EconomySortPills.FirstOrDefault(pill => pill.Key == "change");
+            if (changeSortPill is not null)
+            {
+                changeSortPill.Label = historyLabel.ToUpperInvariant();
+            }
             if (_marketSort == "change")
             {
                 MarketSortText = historyLabel + " change · " + (_sortDescending ? "high to low" : "low to high");

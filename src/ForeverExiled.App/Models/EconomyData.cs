@@ -107,6 +107,8 @@ public sealed class EconomySnapshot
 /// <summary>Persistent catalog payload (data/static + data/items + public league list).</summary>
 public sealed class EconomyCatalogDocument
 {
+    /// <summary>Incremented when catalog parsing or category semantics change.</summary>
+    public int SchemaVersion { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public string PatchVersion { get; set; } = string.Empty;
     public List<EconomyLeague> Leagues { get; set; } = new();

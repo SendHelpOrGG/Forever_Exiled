@@ -10,6 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
+    private const int CurrentCatalogSchemaVersion = 1;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -53,9 +54,11 @@ public sealed class CurrencyCatalog
         // The static item mapping changes infrequently, but `category.current` on the public league
         // list is session-sensitive. Refresh leagues once per app session even when the item catalog
         // is still fresh, so the default softcore league does not linger into a new league launch.
-        var cacheFresh = cached is not null && DateTimeOffset.UtcNow - cached.UpdatedAt < RefreshAge;
+        var cacheFresh = cached is not null && cached.SchemaVersion == CurrentCatalogSchemaVersion &&
+                         DateTimeOffset.UtcNow - cached.UpdatedAt < RefreshAge;
         var document = new EconomyCatalogDocument
         {
+            SchemaVersion = cached?.SchemaVersion ?? 0,
             UpdatedAt = cached?.UpdatedAt ?? DateTimeOffset.MinValue,
             Items = cached?.Items?.ToList() ?? SeedItems().ToList(),
             Leagues = cached?.Leagues ?? new List<EconomyLeague>(),
@@ -116,10 +119,18 @@ public sealed class CurrencyCatalog
         }
         if (!cacheFresh && staticParsed && itemsParsed)
         {
+            document.SchemaVersion = CurrentCatalogSchemaVersion;
             document.UpdatedAt = DateTimeOffset.UtcNow;
         }
 
-        document.Items = MergeItems(document.Items, downloadedItems);
+        // Fresh endpoint data must win over cached entries so corrected categories, stack sizes,
+        // and names are not held hostage by an older catalog. Coalesce the two feeds first so an
+        // omitted stack size in one feed does not erase a known value in the other; when the fresh
+        // catalog still has no card stack size, keep it unknown instead of reviving a stale default 1.
+        var freshItems = MergeItems(downloadedItems, Array.Empty<EconomyCatalogItem>());
+        document.Items = freshItems.Count > 0
+            ? MergeItems(freshItems, document.Items, replaceUnknownCardStackSize: true)
+            : MergeItems(document.Items, Array.Empty<EconomyCatalogItem>());
         document = MergeSeeds(document);
         SetDocument(document);
         try
@@ -140,7 +151,7 @@ public sealed class CurrencyCatalog
         var map = EnsureMap();
         if (map.TryGetValue(key, out var direct))
         {
-            return direct with { Metadata = metadata };
+            return direct with { Metadata = metadata, Category = NormalizeCategory(direct.Category, direct.Name, metadata) };
         }
 
         // Trade catalog image names often omit the type prefix; try the basename suffix too.
@@ -149,11 +160,12 @@ public sealed class CurrencyCatalog
             : key;
         if (map.TryGetValue(leaf, out var byLeaf))
         {
-            return byLeaf with { Metadata = metadata };
+            return byLeaf with { Metadata = metadata, Category = NormalizeCategory(byLeaf.Category, byLeaf.Name, metadata) };
         }
 
+        var fallbackCategory = GuessCategory(metadata);
         return new EconomyCatalogItem(metadata, string.Empty, HumanizeMetadata(metadata), string.Empty,
-            GuessCategory(metadata));
+            fallbackCategory, fallbackCategory == "Divination Cards" ? 0 : 1);
     }
 
     public EconomyLeague? CurrentSoftcoreLeague()
@@ -284,14 +296,16 @@ public sealed class CurrencyCatalog
         var image = ReadString(element, "image");
         var id = ReadString(element, "id");
         var metadata = FirstNonEmpty(ReadString(element, "metadata"), ReadString(element, "type"));
-        var stackSize = ReadInt32(element, "stackSize", 1);
+        var normalizedCategory = NormalizeCategory(category, name, metadata);
+        var stackSize = ReadInt32(element, "stackSize", normalizedCategory == "Divination Cards" ? 0 : 1);
+        stackSize = normalizedCategory == "Divination Cards" ? Math.Max(0, stackSize) : Math.Max(1, stackSize);
 
         if (name.Length > 0 && (image.Length > 0 || metadata.Length > 0))
         {
             var alias = metadata.Length > 0 ? metadata : ImageBasename(image);
             if (alias.Length > 0)
             {
-                result.Add(new EconomyCatalogItem(alias, id, name, image, NormalizeCategory(category), Math.Max(1, stackSize)));
+                result.Add(new EconomyCatalogItem(alias, id, name, image, normalizedCategory, stackSize));
             }
         }
 
@@ -309,6 +323,7 @@ public sealed class CurrencyCatalog
         var items = MergeItems(SeedItems(), document.Items ?? new List<EconomyCatalogItem>());
         return new EconomyCatalogDocument
         {
+            SchemaVersion = document.SchemaVersion,
             UpdatedAt = document.UpdatedAt,
             PatchVersion = document.PatchVersion,
             Leagues = document.Leagues ?? new List<EconomyLeague>(),
@@ -316,11 +331,15 @@ public sealed class CurrencyCatalog
         };
     }
 
-    private static List<EconomyCatalogItem> MergeItems(IEnumerable<EconomyCatalogItem> preferred, IEnumerable<EconomyCatalogItem> extra)
+    private static List<EconomyCatalogItem> MergeItems(
+        IEnumerable<EconomyCatalogItem> preferred,
+        IEnumerable<EconomyCatalogItem> extra,
+        bool replaceUnknownCardStackSize = false)
     {
         var result = new Dictionary<string, EconomyCatalogItem>(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in extra.Concat(preferred))
+        foreach (var source in extra.Concat(preferred))
         {
+            var item = NormalizeCatalogItem(source);
             var alias = NormalizeMetadata(item.Metadata);
             if (alias.Length == 0)
             {
@@ -333,19 +352,38 @@ public sealed class CurrencyCatalog
                 continue;
             }
 
+            var category = item.Category.Equals("Other", StringComparison.OrdinalIgnoreCase) &&
+                           !existing.Category.Equals("Other", StringComparison.OrdinalIgnoreCase)
+                ? existing.Category
+                : item.Category;
+            var stackSize = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) && replaceUnknownCardStackSize
+                ? item.StackSize
+                : item.StackSize > 0 ? item.StackSize : existing.StackSize;
             result[alias] = new EconomyCatalogItem(
                 item.Metadata,
                 item.TradeId.Length > 0 ? item.TradeId : existing.TradeId,
                 item.Name.Length > 0 ? item.Name : existing.Name,
                 item.Image.Length > 0 ? item.Image : existing.Image,
-                item.Category.Length > 0 ? item.Category : existing.Category,
-                item.StackSize > 1 ? item.StackSize : existing.StackSize,
+                category,
+                stackSize,
                 item.Reward.Length > 0 ? item.Reward : existing.Reward,
                 item.RewardTradeId.Length > 0 ? item.RewardTradeId : existing.RewardTradeId,
                 item.RewardCategory.Length > 0 ? item.RewardCategory : existing.RewardCategory);
         }
 
         return result.Values.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static EconomyCatalogItem NormalizeCatalogItem(EconomyCatalogItem item)
+    {
+        var category = NormalizeCategory(item.Category, item.Name, item.Metadata);
+        return item with
+        {
+            Category = category,
+            StackSize = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase)
+                ? Math.Max(0, item.StackSize)
+                : Math.Max(1, item.StackSize),
+        };
     }
 
     private static IEnumerable<EconomyCatalogItem> SeedItems()
@@ -459,35 +497,81 @@ public sealed class CurrencyCatalog
         league.Id.Contains("ruthless", StringComparison.OrdinalIgnoreCase) ||
         league.Category.Contains("hardcore", StringComparison.OrdinalIgnoreCase);
 
-    private static string NormalizeCategory(string category)
+    private static string NormalizeCategory(string category, string name = "", string metadata = "")
     {
-        if (category.Contains("divination", StringComparison.OrdinalIgnoreCase) || category.Contains("card", StringComparison.OrdinalIgnoreCase))
+        // The trade catalog groups oils, fossils and resonators under the broad "Currency" label.
+        // Use the entry name and metadata as well, or those subcategories silently show zero rows.
+        if (category.Contains("divination", StringComparison.OrdinalIgnoreCase) ||
+            category.Contains("card", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase))
             return "Divination Cards";
-        if (category.Contains("fragment", StringComparison.OrdinalIgnoreCase) || category.Contains("scarab", StringComparison.OrdinalIgnoreCase))
+        if (category.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("scarab", StringComparison.OrdinalIgnoreCase))
+            return "Scarabs";
+        if (category.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("splinter", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("splinter", StringComparison.OrdinalIgnoreCase))
             return "Fragments";
-        if (category.Contains("fossil", StringComparison.OrdinalIgnoreCase)) return "Fossils";
-        if (category.Contains("resonator", StringComparison.OrdinalIgnoreCase)) return "Resonators";
-        if (category.Contains("essence", StringComparison.OrdinalIgnoreCase)) return "Essences";
-        if (category.Contains("omen", StringComparison.OrdinalIgnoreCase)) return "Omens";
-        if (category.Contains("oil", StringComparison.OrdinalIgnoreCase)) return "Oils";
-        if (category.Contains("scarab", StringComparison.OrdinalIgnoreCase)) return "Scarabs";
+        if (category.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveCrafting", StringComparison.OrdinalIgnoreCase))
+            return "Fossils";
+        if (category.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase))
+            return "Resonators";
+        if (category.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("essence", StringComparison.OrdinalIgnoreCase))
+            return "Essences";
+        if (category.Contains("omen", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("omen", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("omen", StringComparison.OrdinalIgnoreCase))
+            return "Omens";
+        if (category.Contains("oil", StringComparison.OrdinalIgnoreCase) || HasWord(name, "oil") ||
+            HasWord(name, "oils") || metadata.Contains("oil", StringComparison.OrdinalIgnoreCase))
+            return "Oils";
         if (category.Contains("currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return category.Length == 0 ? "Other" : category;
     }
 
     private static string GuessCategory(string metadata)
     {
-        var value = metadata;
-        if (value.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase)) return "Divination Cards";
-        if (value.Contains("Fossil", StringComparison.OrdinalIgnoreCase)) return "Fossils";
-        if (value.Contains("Resonator", StringComparison.OrdinalIgnoreCase)) return "Resonators";
-        if (value.Contains("Essence", StringComparison.OrdinalIgnoreCase)) return "Essences";
-        if (value.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Scarabs";
-        if (value.Contains("Oil", StringComparison.OrdinalIgnoreCase)) return "Oils";
-        if (value.Contains("Omen", StringComparison.OrdinalIgnoreCase)) return "Omens";
-        if (value.Contains("Fragment", StringComparison.OrdinalIgnoreCase) || value.Contains("Splinter", StringComparison.OrdinalIgnoreCase)) return "Fragments";
-        if (value.Contains("Currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
+        if (metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase)) return "Divination Cards";
+        if (metadata.Contains("Fossil", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveCrafting", StringComparison.OrdinalIgnoreCase)) return "Fossils";
+        if (metadata.Contains("Resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase)) return "Resonators";
+        if (metadata.Contains("Essence", StringComparison.OrdinalIgnoreCase)) return "Essences";
+        if (metadata.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Scarabs";
+        if (metadata.Contains("Oil", StringComparison.OrdinalIgnoreCase)) return "Oils";
+        if (metadata.Contains("Omen", StringComparison.OrdinalIgnoreCase)) return "Omens";
+        if (metadata.Contains("Fragment", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("Splinter", StringComparison.OrdinalIgnoreCase)) return "Fragments";
+        if (metadata.Contains("Currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return "Other";
+    }
+
+    private static bool HasWord(string text, string word)
+    {
+        var start = 0;
+        while ((start = text.IndexOf(word, start, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            var end = start + word.Length;
+            var leftBoundary = start == 0 || !char.IsLetterOrDigit(text[start - 1]);
+            var rightBoundary = end == text.Length || !char.IsLetterOrDigit(text[end]);
+            if (leftBoundary && rightBoundary)
+            {
+                return true;
+            }
+            start = end;
+        }
+        return false;
     }
 
     private static string HumanizeMetadata(string metadata)

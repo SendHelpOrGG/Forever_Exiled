@@ -13,7 +13,7 @@ This document is the contract for implementation. It does not contain code.
 
 | # | Decision |
 |---|---|
-| Scope | Full Faustus volume (all stackables), not just 9 crafting currencies. Crafting 9 pinned at top of Currency. |
+| Scope | Full Faustus volume (all stackables); no special label or sort priority for crafting currencies. |
 | Subtabs | Economy → Market + Flips (2). Flips → Divination Cards + Cross-Pair + Spread (3). 6-Link/Vendor/Harvest greyed with `!` until trade search arrives. |
 | `!` | Badge next to value. `!` = needs trade search, not requested yet. `—` = no Faustus trade this hour. |
 | League | Settings picker, default = current softcore (resolved from `category.current`, never hardcoded). |
@@ -164,8 +164,8 @@ Economy HTTP requests.
   (hour HH:00 UTC)` + subtitle *"Faustus hourly history (not live)…"* + warning banner),
   left rail (`Filter categories` + Faustus categories with counts, Equipment greyed with `!`),
   main table (`Item | 24h sparkline+% | Value (divine top/chaos bottom) | Volume c/h + bars`,
-  `Filter Currency` search). Crafting 9 pinned at top of Currency. `CollectionView`
-  virtualization, debounced search, sort by Value/Volume/Change.
+  `Filter Currency` search). All currencies follow the selected Value/Volume/Change sort.
+  `CollectionView` virtualization, debounced search, and sort by Value/Volume/Change.
 - **Flips:** header + warning banner, sub-subtabs (Divination Cards / Cross-Pair / Spread),
   filters (`All/Uniques/Currency/Other` for div cards), table
   (`Item+count | Cost | Revenue | Profit | Margin | Confidence` + expand chevron).

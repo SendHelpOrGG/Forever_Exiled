@@ -6,6 +6,41 @@
              x:Class="ForeverExiled.App.Views.EconomyView">
 
     <ContentView.Resources>
+        <Style x:Key="EconomyToolbarButton" TargetType="Button" BasedOn="{StaticResource ABtn}">
+            <Setter Property="FontFamily" Value="InterSemiBold" />
+            <Setter Property="FontSize" Value="9.9" />
+            <Setter Property="CharacterSpacing" Value="0.13" />
+            <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource GhostFill}" />
+            <Setter Property="BorderColor" Value="{DynamicResource Border}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10.8,6.3" />
+            <Setter Property="MinimumHeightRequest" Value="0" />
+        </Style>
+
+        <DataTemplate x:Key="EconomySortPill">
+            <Button Text="{Binding Label}" Style="{StaticResource EconomyToolbarButton}"
+                    Command="{Binding Command}" Margin="3.6,0,0,0">
+                <Button.GestureRecognizers>
+                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                                              PointerExitedCommand="{Binding LeaveCommand}" />
+                </Button.GestureRecognizers>
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsHovered}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource HoverFill}" />
+                        <Setter Property="BorderColor" Value="{DynamicResource Accent}" />
+                        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                        <Setter Property="BorderColor" Value="{DynamicResource Accent}" />
+                        <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </DataTemplate>
+
         <!-- SettingsView's SegPill resource is page-scoped, so EconomyView owns its matching template. -->
         <DataTemplate x:Key="EconomySegPill">
             <Border Style="{StaticResource ASeg}" Margin="0,0,2,0">
@@ -93,7 +128,7 @@
                                              GlowOpacity="0.18" LiftX="1" LiftY="-1" />
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="2.1*,150,150,150" ColumnSpacing="10">
-                    <Grid ColumnDefinitions="30,*,Auto" ColumnSpacing="9" VerticalOptions="Center">
+                    <Grid ColumnDefinitions="30,*" ColumnSpacing="9" VerticalOptions="Center">
                         <Border WidthRequest="26" HeightRequest="26" Padding="2"
                                 BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.5"
                                 Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center">
@@ -106,9 +141,6 @@
                             <Label Text="{Binding Category}" Style="{StaticResource AGear}"
                                    FontSize="9.5" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="CRAFTING" Style="{StaticResource AKicker}"
-                               FontSize="8" TextColor="{DynamicResource AccentSoft}"
-                               VerticalOptions="Center" IsVisible="{Binding IsCraftingCurrency}" />
                     </Grid>
 
                     <Grid Grid.Column="1" ColumnDefinitions="110,*" ColumnSpacing="5" VerticalOptions="Center">
@@ -287,12 +319,20 @@
                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
                            HorizontalTextAlignment="End" />
                 </VerticalStackLayout>
-                <Button Text="Refresh" Style="{StaticResource ABtn}" Command="{Binding RefreshEconomyCommand}"
-                        IsEnabled="{Binding HasEconomyContactEmail}"
+                <Button Text="REFRESH" Style="{StaticResource EconomyToolbarButton}"
+                        Command="{Binding RefreshEconomyCommand}" IsEnabled="{Binding HasEconomyContactEmail}"
                         ToolTipProperties.Text="Requires a valid email saved in Settings; checks only the latest closed hour.">
-                    <Button.Behaviors>
-                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="GhostFill" LiftY="-1" />
-                    </Button.Behaviors>
+                    <Button.GestureRecognizers>
+                        <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverRefreshCommand}"
+                                                  PointerExitedCommand="{Binding LeaveRefreshCommand}" />
+                    </Button.GestureRecognizers>
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsRefreshHovered}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource HoverFill}" />
+                            <Setter Property="BorderColor" Value="{DynamicResource Accent}" />
+                            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                        </DataTrigger>
+                    </Button.Triggers>
                 </Button>
             </HorizontalStackLayout>
         </Grid>
@@ -301,8 +341,6 @@
             <VerticalStackLayout Spacing="2">
                 <Label Text="Market" Style="{StaticResource AEmptyTitle}" FontSize="29"
                        IsVisible="{Binding IsMarketPaneActive}" />
-                <Label Text="Full-volume prices and hourly history from Faustus — not live listing prices."
-                       Style="{StaticResource ASub}" LineBreakMode="WordWrap" IsVisible="{Binding IsMarketPaneActive}" />
                 <Label Text="Flips" Style="{StaticResource AEmptyTitle}" FontSize="29"
                        IsVisible="{Binding FlipsPaneActive}" />
                 <Label Text="Local opportunities from hourly exchange history. Trade-dependent reward prices are marked with !."
@@ -365,15 +403,8 @@
         <BoxView Grid.Row="2" HeightRequest="1" Color="{DynamicResource Border}" VerticalOptions="End" />
 
         <!-- Market subtab. -->
-        <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="10" Padding="0,12,0,0"
-              IsVisible="{Binding IsMarketPaneActive}">
-            <Border Style="{StaticResource APanel}" Padding="8,6">
-                <Label Text="Always verify in-game before committing currency. Faustus rows summarize the previous closed hour; prices are not a live order book."
-                       Style="{StaticResource AGear}" FontSize="11.5" TextColor="{DynamicResource TextSecondary}"
-                       Opacity="1" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
-            </Border>
-
-            <Grid Grid.Row="1" ColumnDefinitions="220,*" ColumnSpacing="18">
+        <Grid Grid.Row="3" Padding="0,12,0,0" IsVisible="{Binding IsMarketPaneActive}">
+            <Grid ColumnDefinitions="220,*" ColumnSpacing="18">
                 <Border Style="{StaticResource APanel}" Padding="12">
                     <Grid RowDefinitions="Auto,*" RowSpacing="8">
                         <VerticalStackLayout Spacing="2">
@@ -408,24 +439,8 @@
                             </Border>
                             <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                                 <Label Text="SORT" Style="{StaticResource ACap}" VerticalOptions="Center" />
-                                <Button Text="Value" Style="{StaticResource ABtn}" Padding="9,4" FontSize="10"
-                                        Command="{Binding SortMarketByValueCommand}">
-                                    <Button.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="GhostFill" LiftY="-1" />
-                                    </Button.Behaviors>
-                                </Button>
-                                <Button Text="{Binding EconomyChangeSortLabel}" Style="{StaticResource ABtn}" Padding="9,4" FontSize="10"
-                                        Command="{Binding SortMarketByChangeCommand}">
-                                    <Button.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="GhostFill" LiftY="-1" />
-                                    </Button.Behaviors>
-                                </Button>
-                                <Button Text="Volume" Style="{StaticResource ABtn}" Padding="9,4" FontSize="10"
-                                        Command="{Binding SortMarketByVolumeCommand}">
-                                    <Button.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="GhostFill" LiftY="-1" />
-                                    </Button.Behaviors>
-                                </Button>
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomySortPills}"
+                                                       BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
                             </HorizontalStackLayout>
                         </Grid>
 
