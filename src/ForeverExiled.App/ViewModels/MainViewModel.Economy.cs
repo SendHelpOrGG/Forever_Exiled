@@ -32,6 +32,8 @@ public partial class MainViewModel
 
     public bool IsMarketPaneActive => !FlipsPaneActive;
     public bool HasEconomyData => _economySnapshot.LatestHour > 0;
+    public bool HasEconomyContactEmail => _economy.HasValidContactEmail;
+    public bool ShowEconomyContactWarning => !_economy.HasValidContactEmail;
     public bool HasMarketRows => EconomyMarketRows.Count > 0;
     public bool HasCardFlips => EconomyCardFlips.Count > 0;
     public bool HasCrossPairFlips => EconomyCrossPairFlips.Count > 0;
@@ -77,6 +79,7 @@ public partial class MainViewModel
     [ObservableProperty]
     private EconomyLeague? _selectedEconomyLeague;
 
+    // Separate editor draft: this is copied into AppSettings only when Save is pressed.
     [ObservableProperty]
     private string _settingsContactEmail = string.Empty;
 
@@ -153,8 +156,6 @@ public partial class MainViewModel
         }
     }
 
-    partial void OnSettingsContactEmailChanged(string value) => _settings.ContactEmail = value.Trim();
-
     partial void OnSettingsAutoRefreshEconomyChanged(bool value)
     {
         _settings.AutoRefreshEconomy = value;
@@ -212,6 +213,7 @@ public partial class MainViewModel
         _economy.LeaguesChanged += OnEconomyLeaguesChanged;
         _economy.DefaultLeagueResolved += OnDefaultEconomyLeagueResolved;
         PopulateEconomyLeagues();
+        SettingsContactEmail = _settings.ContactEmail;
         RefreshEconomySettingsSurface();
         ApplyEconomySnapshot(_economy.CurrentSnapshot);
     }
@@ -243,6 +245,12 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task RefreshEconomyAsync()
     {
+        if (!_economy.HasValidContactEmail)
+        {
+            EconomyStatusText = "Enter your email in setting to get Economy data updates";
+            return;
+        }
+
         EconomyStatusText = "Checking for the latest closed Faustus digest…";
         try
         {
@@ -351,6 +359,8 @@ public partial class MainViewModel
         var priceDataChanged = marketChanged || previous.LatestHour != snapshot.LatestHour ||
                                !string.Equals(previous.League, snapshot.League, StringComparison.OrdinalIgnoreCase);
         _economySnapshot = snapshot;
+        OnPropertyChanged(nameof(HasEconomyContactEmail));
+        OnPropertyChanged(nameof(ShowEconomyContactWarning));
         EconomyStatusText = snapshot.Status;
         MarketDivineText = snapshot.DivineInChaos > 0
             ? "1 Divine Orb = " + EconomyMarketRow.FormatCurrency(snapshot.DivineInChaos) + " chaos"
@@ -525,7 +535,6 @@ public partial class MainViewModel
         _syncingEconomySettings = true;
         try
         {
-            SettingsContactEmail = _settings.ContactEmail;
             SettingsAutoRefreshEconomy = _settings.AutoRefreshEconomy;
             SettingsShowPrivateLeagues = _settings.ShowPrivateLeagues;
             _syncingEconomyLeaguePicker = true;
@@ -555,6 +564,8 @@ public partial class MainViewModel
             }
             OnPropertyChanged(nameof(IsHistory24Hours));
             OnPropertyChanged(nameof(IsHistory7Days));
+            OnPropertyChanged(nameof(HasEconomyContactEmail));
+            OnPropertyChanged(nameof(ShowEconomyContactWarning));
         }
         finally
         {

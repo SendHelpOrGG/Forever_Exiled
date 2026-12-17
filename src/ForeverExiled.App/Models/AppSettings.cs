@@ -29,7 +29,7 @@ public sealed class AppSettings
     /// <summary>Retained hourly Faustus history: 24 hours or 168 hours (seven days).</summary>
     public int EconomyHistoryHours { get; set; } = 24;
 
-    /// <summary>Optional contact in the identifying GGG User-Agent; empty uses the public repository URL.</summary>
+    /// <summary>Required contact in the identifying GGG User-Agent; without a valid email Economy makes no requests.</summary>
     public string ContactEmail { get; set; } = string.Empty;
 
     /// <summary>Fetch the just-closed Faustus digest on the hourly schedule.</summary>

@@ -20,7 +20,7 @@ This document is the contract for implementation. It does not contain code.
 | Refresh | Hour boundary + 5–10 min grace, but use header time if GGG ever sends one (parse headers first, fallback to grace). |
 | Limiter | Per-policy, header-driven trackers. One `HttpClient`, one tracker per policy. |
 | Storage | JSON-only, no SQLite. 24h default, Settings pill to extend to 7 days. |
-| UA contact | Settings field for email, default = repo URL. |
+| UA contact | A valid email must be saved in Settings before any Economy HTTP requests; otherwise remain offline and show a warning. |
 | Value display | Divine top / chaos bottom. |
 | History | 24h now, 7d via Settings. |
 
@@ -117,11 +117,15 @@ verified override table for top ~20 cards.
 
 ## 3. Data flow
 
+Every Economy network source is gated by a valid email explicitly saved in Settings. With no valid
+saved email, keep the local cache available, show the warning in the Economy header, and make no
+Economy HTTP requests.
+
 | Moment | Action |
 |---|---|
-| Startup | Read `prices.json` → publish instantly. Read `state.json` → compute missing closed hours. |
-| Hourly tick | HH:05–HH:10 UTC, fetch hour that just closed (1 call). If headers give exact next-refresh, use it. Never fetch current hour. |
-| Backfill | Missing closed hours paced 1/sec with progress + cancel. 24h = 24 calls. 24h→7d = 144 extra once. |
+| Startup | Read `prices.json` and local catalog/state → publish cached data. Only with a valid saved email, refresh catalog and compute missing closed hours. |
+| Hourly tick | With a valid saved email, at HH:05–HH:10 UTC fetch the hour that just closed (1 call). If headers give exact next-refresh, use it. Never fetch current hour. |
+| Backfill | With a valid saved email, missing closed hours paced 1/sec with progress + cancel. 24h = 24 calls. 24h→7d = 144 extra once. |
 | League change | Re-filter locally + re-run flips. No refetch. |
 | History change | 24h→7d: backfill. 7d→24h: prune. |
 | Offline/error | Keep showing last `prices.json` with hour + age. Never spin. |
@@ -177,19 +181,20 @@ verified override table for top ~20 cards.
 |---|---|---|
 | League | Picker (dropdown from leagues endpoint, cached) | Current softcore |
 | History | Pills `24h / 7d` | 24h |
-| Contact email | Entry | Empty → fallback to repo URL |
+| Contact email | Entry | Required before requests; blank/invalid = cache-only with a warning |
 | Auto-refresh | Toggle | On |
 | Show private leagues | Toggle | Off |
 
-`AppSettings.ContactEmail` stored in `settings.json`, used to build the header:
+`AppSettings.ContactEmail` is stored in `settings.json` when the user presses Save. A valid
+email builds the identifying header:
 
 ```
-User-Agent: OAuth ForeverExiled/1.0.0 (contact: {ContactEmail or repo URL})
+User-Agent: OAuth ForeverExiled/1.0.0 (contact: {ContactEmail})
 ```
 
-Set once on `HttpClient.DefaultRequestHeaders`, updated on Settings Save. Never sent
-anywhere except the HTTPS header to GGG. Default (empty) =
-`https://github.com/SendHelpOrGG/Forever_Exiled`.
+The address is sent only in HTTPS request headers to GGG. Blank or invalid email means the app
+makes no Economy network requests; cached data remains available and the Economy view shows
+"Enter your email in setting to get Economy data updates". There is no repository-URL fallback.
 
 ## 8. Request budget + anti-ban checklist
 

@@ -50,8 +50,10 @@ public partial class MainViewModel
     [RelayCommand]
     private void SaveSettings()
     {
+        _settings.ContactEmail = SettingsContactEmail.Trim();
         _store.SaveSettings(_settings);
         _economy.Configure(_settings);
+        SettingsContactEmail = _settings.ContactEmail;
         RefreshEconomySettingsSurface();
         _settingsDraft = null;
         StatusMessage = "Settings saved.";
@@ -88,6 +90,7 @@ public partial class MainViewModel
         _economy.Configure(_settings);
 
         ShowUniqueJewels = _settings.ShowUniqueJewels;
+        SettingsContactEmail = _settings.ContactEmail;
         ThemeManager.Apply(_settings.Theme);
         RefreshSettingsSurface();
         RefreshEconomySettingsSurface();

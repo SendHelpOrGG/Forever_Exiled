@@ -249,7 +249,8 @@
                            HorizontalTextAlignment="End" />
                 </VerticalStackLayout>
                 <Button Text="Refresh" Style="{StaticResource ABtn}" Command="{Binding RefreshEconomyCommand}"
-                        ToolTipProperties.Text="Checks for the latest closed hour; never polls the current hour." />
+                        IsEnabled="{Binding HasEconomyContactEmail}"
+                        ToolTipProperties.Text="Requires a valid email saved in Settings; checks only the latest closed hour." />
             </HorizontalStackLayout>
         </Grid>
 
@@ -264,9 +265,16 @@
                 <Label Text="Local opportunities from hourly exchange history. Trade-dependent reward prices are marked with !."
                        Style="{StaticResource ASub}" LineBreakMode="WordWrap" IsVisible="{Binding FlipsPaneActive}" />
             </VerticalStackLayout>
-            <Label Grid.Column="1" Text="{Binding EconomyStatusText}" Style="{StaticResource AChar}"
-                   VerticalOptions="Center" HorizontalTextAlignment="End" LineBreakMode="TailTruncation"
-                   MaximumWidthRequest="400" />
+            <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="End"
+                                 VerticalOptions="Center" MaximumWidthRequest="440">
+                <Label Text="Enter your email in setting to get Economy data updates"
+                       Style="{StaticResource AChar}" FontFamily="InterSemiBold"
+                       TextColor="{DynamicResource Note}" IsVisible="{Binding ShowEconomyContactWarning}"
+                       HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
+                <Label Text="{Binding EconomyStatusText}" Style="{StaticResource AChar}"
+                       IsVisible="{Binding HasEconomyContactEmail}"
+                       HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+            </VerticalStackLayout>
         </Grid>
 
         <!-- The two Economy subtabs. -->

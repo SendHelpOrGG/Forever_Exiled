@@ -45,12 +45,22 @@ public sealed class CurrencyExchangeSource : IEconomySource
         {
             throw new ArgumentOutOfRangeException(nameof(hour), "Faustus digest ids are UTC hour boundaries.");
         }
+        if (!_userAgent.HasValidContactEmail)
+        {
+            throw new InvalidOperationException("Enter your email in setting to get Economy data updates.");
+        }
 
         await _rateLimiter.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var userAgentHeader = _userAgent.Header;
+        if (userAgentHeader.Length == 0)
+        {
+            throw new InvalidOperationException("Enter your email in setting to get Economy data updates.");
+        }
+
         var uri = new Uri(BaseUri, hour.ToString(CultureInfo.InvariantCulture));
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.TryAddWithoutValidation("User-Agent", _userAgent.Header);
+        request.Headers.TryAddWithoutValidation("User-Agent", userAgentHeader);
 
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);

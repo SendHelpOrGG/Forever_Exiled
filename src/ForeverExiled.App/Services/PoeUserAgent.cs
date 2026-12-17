@@ -2,13 +2,23 @@ using System.Net.Mail;
 
 namespace ForeverExiled.App.Services;
 
-/// <summary>Builds the public app-identifying User-Agent without ever treating it as authentication.</summary>
+/// <summary>Builds the public app-identifying User-Agent only after a valid contact email is saved.</summary>
 public sealed class PoeUserAgent
 {
-    private const string RepositoryContact = "https://github.com/SendHelpOrGG/Forever_Exiled";
-    private string _contact = RepositoryContact;
+    private string _contactEmail = string.Empty;
 
-    public string Header => "OAuth ForeverExiled/1.0.0 (contact: " + Volatile.Read(ref _contact) + ")";
+    public bool HasValidContactEmail => Volatile.Read(ref _contactEmail).Length > 0;
+
+    public string Header
+    {
+        get
+        {
+            var contact = Volatile.Read(ref _contactEmail);
+            return contact.Length == 0
+                ? string.Empty
+                : "OAuth ForeverExiled/1.0.0 (contact: " + contact + ")";
+        }
+    }
 
     public void UpdateContact(string? contact)
     {
@@ -17,9 +27,9 @@ public sealed class PoeUserAgent
             !MailAddress.TryCreate(value, out var parsed) || parsed is null ||
             !string.Equals(parsed.Address, value, StringComparison.OrdinalIgnoreCase))
         {
-            value = RepositoryContact;
+            value = string.Empty;
         }
 
-        Volatile.Write(ref _contact, value);
+        Volatile.Write(ref _contactEmail, value);
     }
 }

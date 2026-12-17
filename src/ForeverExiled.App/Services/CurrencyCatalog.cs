@@ -43,6 +43,13 @@ public sealed class CurrencyCatalog
             SetDocument(MergeSeeds(cached));
         }
 
+        if (!_userAgent.HasValidContactEmail)
+        {
+            var localOnly = MergeSeeds(cached ?? new EconomyCatalogDocument { UpdatedAt = DateTimeOffset.MinValue });
+            SetDocument(localOnly);
+            return localOnly;
+        }
+
         // The static item mapping changes infrequently, but `category.current` on the public league
         // list is session-sensitive. Refresh leagues once per app session even when the item catalog
         // is still fresh, so the default softcore league does not linger into a new league launch.
@@ -184,10 +191,21 @@ public sealed class CurrencyCatalog
 
     private async Task<byte[]?> DownloadJsonAsync(Uri uri, CancellationToken cancellationToken)
     {
+        if (!_userAgent.HasValidContactEmail)
+        {
+            return null;
+        }
+
         await _rateLimiter.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var userAgentHeader = _userAgent.Header;
+        if (userAgentHeader.Length == 0)
+        {
+            return null;
+        }
+
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.TryAddWithoutValidation("User-Agent", _userAgent.Header);
+        request.Headers.TryAddWithoutValidation("User-Agent", userAgentHeader);
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         _rateLimiter.Observe(response);

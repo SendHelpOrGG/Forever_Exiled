@@ -424,6 +424,7 @@ public partial class MainViewModel : ObservableObject
 
         if (tab == AppTab.Settings)
         {
+            SettingsContactEmail = _settings.ContactEmail;
             RefreshSettingsSurface();
             RefreshEconomySettingsSurface();
             BeginSettingsDraft();

@@ -11,6 +11,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class EconomyService
 {
+    private const string ContactEmailRequiredMessage = "Enter your email in setting to get Economy data updates";
     private static readonly TimeSpan RefreshGrace = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RequestSpacing = TimeSpan.FromSeconds(1);
     private readonly IEconomySource _source;
@@ -75,6 +76,8 @@ public sealed class EconomyService
         get { lock (_sync) return _league; }
     }
 
+    public bool HasValidContactEmail => _userAgent.HasValidContactEmail;
+
     public void Initialize(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -118,7 +121,9 @@ public sealed class EconomyService
         }
         else
         {
-            PublishSnapshot("Waiting for the first closed-hour digest.");
+            PublishSnapshot(_userAgent.HasValidContactEmail
+                ? "Waiting for the first closed-hour digest."
+                : ContactEmailRequiredMessage);
         }
 
         _backgroundTask = Task.Run(() => BackgroundLoopAsync(_stop.Token));
@@ -136,8 +141,10 @@ public sealed class EconomyService
         var scheduleLocalMaintenance = false;
         var leagueChanged = false;
         var showPrivateLeagues = false;
-        var contactEmail = string.Empty;
         var settingsPendingSave = false;
+        var shouldScheduleBackfill = false;
+        var economyStarted = false;
+        var needsLocalMaintenance = false;
         lock (_sync)
         {
             var oldHistoryHours = _historyHours;
@@ -152,6 +159,7 @@ public sealed class EconomyService
             leagueChanged = !string.Equals(_league, resolvedLeague, StringComparison.OrdinalIgnoreCase);
             _league = resolvedLeague;
             _contactEmail = settings.ContactEmail?.Trim() ?? string.Empty;
+            UpdateUserAgent(_contactEmail);
             _autoRefresh = settings.AutoRefreshEconomy;
             _showPrivateLeagues = settings.ShowPrivateLeagues;
             _settingsPendingSave = !backfill;
@@ -188,20 +196,22 @@ public sealed class EconomyService
             }
 
             showPrivateLeagues = _showPrivateLeagues;
-            contactEmail = _contactEmail;
             settingsPendingSave = _settingsPendingSave;
-            scheduleBackfill = backfill && _started && _autoRefresh;
-            scheduleLocalMaintenance = _started && !scheduleBackfill &&
-                (_needsCacheReload || (!_settingsPendingSave && _needsCachePrune));
+            shouldScheduleBackfill = backfill && _started && _autoRefresh;
+            economyStarted = _started;
+            needsLocalMaintenance = _needsCacheReload || (!_settingsPendingSave && _needsCachePrune);
         }
 
-        UpdateUserAgent(contactEmail);
+        scheduleBackfill = shouldScheduleBackfill && _userAgent.HasValidContactEmail;
+        scheduleLocalMaintenance = economyStarted && !scheduleBackfill && needsLocalMaintenance;
         LeaguesChanged?.Invoke(_catalog.VisibleLeagues(showPrivateLeagues));
-        PublishSnapshot(leagueChanged
-            ? "League changed; loading the selected league's local history."
-            : settingsPendingSave
-                ? "Economy changes are applied locally; save settings to refresh or prune history."
-                : "League and history filters applied locally.");
+        PublishSnapshot(!_userAgent.HasValidContactEmail
+            ? ContactEmailRequiredMessage
+            : leagueChanged
+                ? "League changed; loading the selected league's local history."
+                : settingsPendingSave
+                    ? "Economy changes are applied locally; save settings to refresh or prune history."
+                    : "League and history filters applied locally.");
         WakeBackgroundLoop();
 
         if (scheduleBackfill && _stop is { IsCancellationRequested: false } stop)
@@ -248,6 +258,11 @@ public sealed class EconomyService
     {
         if (_stop is null || _stop.IsCancellationRequested)
         {
+            return;
+        }
+        if (!_userAgent.HasValidContactEmail)
+        {
+            PublishSnapshot(ContactEmailRequiredMessage);
             return;
         }
 
@@ -314,22 +329,43 @@ public sealed class EconomyService
     {
         try
         {
-            await _catalog.LoadAsync(cancellationToken).ConfigureAwait(false);
-            LeaguesChanged?.Invoke(_catalog.VisibleLeagues(_showPrivateLeagues));
-            var useCurrentLeague = _useCurrentLeague;
-            if (useCurrentLeague || string.IsNullOrWhiteSpace(_league))
-            {
-                var current = _catalog.CurrentSoftcoreLeague();
-                if (current is not null)
-                {
-                    lock (_sync) _league = current.Id;
-                    DefaultLeagueResolved?.Invoke(current.Id);
-                    PublishSnapshot("Current softcore league resolved from GGG's public league list.");
-                }
-            }
-
+            var catalogLoaded = false;
             while (!cancellationToken.IsCancellationRequested)
             {
+                if (_userAgent.HasValidContactEmail && !catalogLoaded)
+                {
+                    await _catalog.LoadAsync(cancellationToken).ConfigureAwait(false);
+                    bool showPrivateLeagues;
+                    lock (_sync) showPrivateLeagues = _showPrivateLeagues;
+                    LeaguesChanged?.Invoke(_catalog.VisibleLeagues(showPrivateLeagues));
+                    catalogLoaded = true;
+
+                    var current = _catalog.CurrentSoftcoreLeague();
+                    var resolvedCurrentLeague = false;
+                    var leagueChanged = false;
+                    if (current is not null)
+                    {
+                        lock (_sync)
+                        {
+                            if (_useCurrentLeague || string.IsNullOrWhiteSpace(_league))
+                            {
+                                resolvedCurrentLeague = true;
+                                leagueChanged = !string.Equals(_league, current.Id, StringComparison.OrdinalIgnoreCase);
+                                _league = current.Id;
+                            }
+                        }
+                    }
+                    if (resolvedCurrentLeague)
+                    {
+                        DefaultLeagueResolved?.Invoke(current!.Id);
+                        if (leagueChanged)
+                        {
+                            PublishSnapshot("Current softcore league resolved from GGG's public league list.");
+                        }
+                    }
+                }
+
+                var hasContactEmail = _userAgent.HasValidContactEmail;
                 var now = DateTimeOffset.UtcNow;
                 bool autoRefresh;
                 bool haltedForRateLimit;
@@ -350,7 +386,7 @@ public sealed class EconomyService
                     completedInitialSync = _completedInitialSync;
                 }
                 var scheduled = GetScheduledRefreshTime();
-                if (autoRefresh && !haltedForRateLimit &&
+                if (hasContactEmail && autoRefresh && !haltedForRateLimit &&
                     (!completedInitialSync || retryAfterElapsed || now >= scheduled) && !settingsPendingSave)
                 {
                     await EnsureHistoryAndPublishAsync(cancellationToken).ConfigureAwait(false);
@@ -359,7 +395,8 @@ public sealed class EconomyService
                 else
                 {
                     // Re-emit the immutable data once a minute so the "updated N min ago" labels
-                    // remain truthful while the hourly digest itself stays untouched.
+                    // remain truthful. With no saved contact email, this is the only work the
+                    // Economy loop does; all HTTP/catalog loading stays gated above.
                     SnapshotChanged?.Invoke(CurrentSnapshot);
                 }
 
@@ -449,6 +486,11 @@ public sealed class EconomyService
             if (settingsPendingSave && !allowPendingHistory)
             {
                 PublishSnapshot("Economy changes are applied locally; save settings before refreshing history.");
+                return;
+            }
+            if (!_userAgent.HasValidContactEmail)
+            {
+                PublishSnapshot(ContactEmailRequiredMessage);
                 return;
             }
 

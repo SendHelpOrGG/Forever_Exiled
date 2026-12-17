@@ -229,7 +229,7 @@
                     IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
                 <VerticalStackLayout Spacing="0">
                     <Label Text="Economy" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
-                    <Label Text="Faustus is a public hourly feed. The contact below identifies this app; it is not OAuth and does not grant account access."
+                    <Label Text="Save a valid contact email to allow Economy requests. Without one, the app makes no Economy network requests and shows only cached data. This identifies the app; it is not OAuth and grants no account access."
                            Style="{StaticResource ANote}" FontSize="11" LineBreakMode="WordWrap" Margin="0,0,0,7" />
 
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
@@ -266,7 +266,7 @@
                                PlaceholderColor="{DynamicResource TextFaint}"
                                BackgroundColor="{DynamicResource SurfaceSunken}"
                                Keyboard="Email" MaxLength="200" />
-                        <Label Grid.Column="2" Text="HTTPS request header only" Style="{StaticResource ARowValue}"
+                        <Label Grid.Column="2" Text="Valid email required" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" />
                     </Grid>
 

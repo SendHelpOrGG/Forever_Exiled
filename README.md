@@ -907,8 +907,9 @@ the hour boundary plus a five-minute grace period; an explicit next-refresh head
 if the service ever provides one. The league picker resolves the current softcore league from GGG's
 public metadata. History is 24 hours by default, with an optional seven-day window; changing league
 re-filters the saved all-league digests locally. The User-Agent identifies the app and uses the
-optional Settings contact email or the public repository URL. The full approved architecture and
-schemas are in [`docs/faustus-economy-design.md`](docs/faustus-economy-design.md).
+valid contact email explicitly saved in Settings. Until one is saved, the app makes no Economy
+network requests and continues to show any cached data. The full approved architecture and schemas
+are in [`docs/faustus-economy-design.md`](docs/faustus-economy-design.md).
 
 The broader official-API investigation remains in
 [`docs/official-poe-api-research.md`](docs/official-poe-api-research.md): the OAuth 2.1 API and its
