@@ -21,7 +21,7 @@ This document is the contract for implementation. It does not contain code.
 | Limiter | Per-policy, header-driven trackers. One `HttpClient`, one tracker per policy. |
 | Storage | JSON-only, no SQLite. 24h default, Settings pill to extend to 7 days. |
 | UA contact | A valid email must be saved in Settings before any Economy HTTP requests; otherwise remain offline and show a warning. |
-| Value display | Divine top / chaos bottom. |
+| Value display | Divine top / chaos bottom; Market defaults to Value, high-to-low. |
 | History | 24h now, 7d via Settings. |
 
 ## 1. Architecture (fits MVVM + partials)
@@ -140,9 +140,12 @@ Economy HTTP requests.
    (primary hub) to all reachable. Prefer direct `X|chaos`, fallback `X|divine` cross.
 4. Hourly chaos equivalent = BFS price. 24h series = median of hourly averages.
    `change24hPct` = (latest − 24h-ago) / 24h-ago.
-5. Volume c/h = chaos volume that hour (converted via hub if vs divine/exalted).
+5. Market rows cover every item with traded volume in the retained league digests,
+   including items outside the Chaos-connected graph. Those rows remain visible with `—`
+   for price/chaos volume and explain that no conversion path is available.
+6. Volume c/h = chaos volume that hour (converted via hub if vs divine/exalted).
    Spread = `(highest − lowest) / avg` (detail view).
-6. Icons: hot-link `https://web.poecdn.com/image/...`, fallback placeholder offline.
+7. Icons: hot-link `https://web.poecdn.com/image/...`, fallback placeholder offline.
 
 ## 5. Flip detection (local, 0 extra requests)
 

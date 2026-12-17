@@ -15,7 +15,7 @@ public partial class MainViewModel
     private bool _syncingEconomySettings;
     private CancellationTokenSource? _marketSearchDebounce;
     private EconomySnapshot _economySnapshot = new();
-    private string _marketSort = "volume";
+    private string _marketSort = "value";
     private bool _sortDescending = true;
 
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
@@ -55,7 +55,7 @@ public partial class MainViewModel
     private string _marketSearchText = string.Empty;
 
     [ObservableProperty]
-    private string _marketSortText = "Volume · high to low";
+    private string _marketSortText = "Value · high to low";
 
     [ObservableProperty]
     private string _economyTrendHeader = "24H TREND";

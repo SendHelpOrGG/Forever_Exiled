@@ -41,7 +41,7 @@ public sealed record CurrencyExchangeMarket(
     public double TotalVolume => Math.Max(0, VolumeA) + Math.Max(0, VolumeB);
 }
 
-/// <summary>A priced item at one hourly observation.</summary>
+/// <summary>A digest item with a Chaos price when a conversion path exists in retained history.</summary>
 public sealed record EconomyPricePoint(
     string Metadata,
     string Name,
@@ -53,7 +53,11 @@ public sealed record EconomyPricePoint(
     IReadOnlyList<double> Sparkline,
     double ChangePercent,
     bool NeedsTradeSearch = false,
-    bool IsTradedInLatestHour = true);
+    bool IsTradedInLatestHour = true)
+{
+    /// <summary>False when the digest has volume but no Chaos conversion path in the retained history.</summary>
+    public bool HasPriceHistory { get; init; } = true;
+}
 
 /// <summary>A Faustus-only divination-card flip row; reward-side pricing is deliberately absent.</summary>
 public sealed record EconomyDivinationCardFlip(

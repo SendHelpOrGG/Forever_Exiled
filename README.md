@@ -40,7 +40,7 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
 
 **Economy**
 - **Market**: full-volume Faustus stackable prices, Divine above Chaos, 24-hour trends by
-  default (7-day history optional), and search/sort across all items without special currency pins.
+  default (7-day history optional), Value high-to-low sorting by default, and search/sort across all items.
 - **Flips**: divination-card set costs, conservative cross-pair cycles and in-pair spreads.
   Reward-side values needing trade search carry `!`; a missing Faustus trade in the latest
   closed hour is shown as `—`.

@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 1;
+    private const int CurrentCatalogSchemaVersion = 2;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -163,8 +163,9 @@ public sealed class CurrencyCatalog
             return byLeaf with { Metadata = metadata, Category = NormalizeCategory(byLeaf.Category, byLeaf.Name, metadata) };
         }
 
-        var fallbackCategory = GuessCategory(metadata);
-        return new EconomyCatalogItem(metadata, string.Empty, HumanizeMetadata(metadata), string.Empty,
+        var fallbackName = HumanizeMetadata(metadata);
+        var fallbackCategory = NormalizeCategory(GuessCategory(metadata), fallbackName, metadata);
+        return new EconomyCatalogItem(metadata, string.Empty, fallbackName, string.Empty,
             fallbackCategory, fallbackCategory == "Divination Cards" ? 0 : 1);
     }
 
@@ -499,8 +500,14 @@ public sealed class CurrencyCatalog
 
     private static string NormalizeCategory(string category, string name = "", string metadata = "")
     {
-        // The trade catalog groups oils, fossils and resonators under the broad "Currency" label.
-        // Use the entry name and metadata as well, or those subcategories silently show zero rows.
+        // Some resonator metadata is nested below DelveCrafting. Classify the more specific
+        // socketable-currency path before the generic DelveCrafting fossil rule.
+        if (category.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("SocketableCurrency", StringComparison.OrdinalIgnoreCase))
+            return "Resonators";
         if (category.Contains("divination", StringComparison.OrdinalIgnoreCase) ||
             category.Contains("card", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase))
@@ -520,11 +527,6 @@ public sealed class CurrencyCatalog
             metadata.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DelveCrafting", StringComparison.OrdinalIgnoreCase))
             return "Fossils";
-        if (category.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase))
-            return "Resonators";
         if (category.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("essence", StringComparison.OrdinalIgnoreCase))
@@ -543,10 +545,11 @@ public sealed class CurrencyCatalog
     private static string GuessCategory(string metadata)
     {
         if (metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase)) return "Divination Cards";
+        if (metadata.Contains("Resonator", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("SocketableCurrency", StringComparison.OrdinalIgnoreCase)) return "Resonators";
         if (metadata.Contains("Fossil", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DelveCrafting", StringComparison.OrdinalIgnoreCase)) return "Fossils";
-        if (metadata.Contains("Resonator", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase)) return "Resonators";
         if (metadata.Contains("Essence", StringComparison.OrdinalIgnoreCase)) return "Essences";
         if (metadata.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Scarabs";
         if (metadata.Contains("Oil", StringComparison.OrdinalIgnoreCase)) return "Oils";

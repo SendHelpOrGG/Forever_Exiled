@@ -45,7 +45,16 @@ public static class EconomyAnalyzer
 
         var hourly = selected.Select(digest => BuildHourly(digest, catalog, league)).ToArray();
         var latest = hourly[^1];
-        var allMetadata = hourly.SelectMany(item => item.ChaosPrices.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        // Build the Market universe from the digest's traded pairs, not only from nodes reachable
+        // from Chaos. A stackable item can have real Faustus volume without a conversion path; keep
+        // the row visible and mark its price unavailable rather than silently dropping it.
+        var allMetadata = selected
+            .SelectMany(digest => digest.Markets
+                .Where(market => LeagueEquals(market.League, league) && (market.VolumeA > 0 || market.VolumeB > 0))
+                .SelectMany(market => new[] { market.ItemA, market.ItemB }))
+            .Where(metadata => !string.IsNullOrWhiteSpace(metadata))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var records = new List<EconomyPricePoint>(allMetadata.Length);
 
         foreach (var metadata in allMetadata)
@@ -54,17 +63,13 @@ public static class EconomyAnalyzer
                 .Where(item => item.ChaosPrices.TryGetValue(metadata, out var value) && value > 0 && double.IsFinite(value))
                 .Select(item => (item.Digest.Hour, Price: item.ChaosPrices[metadata]))
                 .ToArray();
-            if (validValues.Length == 0)
-            {
-                continue;
-            }
-
-            var current = latest.ChaosPrices.TryGetValue(metadata, out _) &&
+            var hasPriceHistory = validValues.Length > 0;
+            var current = hasPriceHistory && latest.ChaosPrices.TryGetValue(metadata, out _) &&
                           latest.ItemVolumes.TryGetValue(metadata, out var latestVolume) && latestVolume > 0;
-            var lastKnown = validValues[^1].Price;
+            var lastKnown = hasPriceHistory ? validValues[^1].Price : 0;
             var item = catalog.Resolve(metadata);
             var price = Median(validValues.Select(value => value.Price));
-            var startPrice = validValues[0].Price;
+            var startPrice = hasPriceHistory ? validValues[0].Price : 0;
             var change = startPrice > 0 ? (lastKnown - startPrice) / startPrice * 100 : 0;
             var sparkline = new List<double>(hourly.Length);
             var previous = 0d;
@@ -92,7 +97,10 @@ public static class EconomyAnalyzer
                 sparkline,
                 change,
                 NeedsTradeSearch: false,
-                IsTradedInLatestHour: current));
+                IsTradedInLatestHour: current)
+            {
+                HasPriceHistory = hasPriceHistory,
+            });
         }
 
         var divCards = BuildCardFlips(latest, catalog);

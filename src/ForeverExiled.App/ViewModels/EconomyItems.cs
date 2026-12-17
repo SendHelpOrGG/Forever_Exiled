@@ -88,9 +88,11 @@ public sealed class EconomyMarketRow
         IsNegative = point.ChangePercent < 0;
         Sparkline = point.Sparkline;
         IsTradedInLatestHour = point.IsTradedInLatestHour;
-        DetailText = point.IsTradedInLatestHour
-            ? $"{point.Name} · {point.Category} · latest closed hour"
-            : $"{point.Name} · no Faustus trade in the latest closed hour; current price and volume are unavailable.";
+        DetailText = !point.HasPriceHistory
+            ? $"{point.Name} · traded in retained Faustus history, but no Chaos conversion path is available; price and chaos volume are unavailable."
+            : point.IsTradedInLatestHour
+                ? $"{point.Name} · {point.Category} · latest closed hour"
+                : $"{point.Name} · no Faustus trade in the latest closed hour; current price and volume are unavailable.";
     }
 
     public EconomyPricePoint Point { get; }
