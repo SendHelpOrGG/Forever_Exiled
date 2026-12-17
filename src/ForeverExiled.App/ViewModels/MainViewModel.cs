@@ -11,6 +11,19 @@ using ForeverExiled.App.Services;
 
 namespace ForeverExiled.App.ViewModels;
 
+public sealed class AppVersionChange
+{
+    public AppVersionChange(string version, string summary)
+    {
+        Version = version;
+        Summary = summary;
+    }
+
+    public string Version { get; }
+
+    public string Summary { get; }
+}
+
 /// <summary>
 /// Single screen view model for the desktop shell. Every screen behind the sidebar binds
 /// against this instance, which keeps selection, busy state and the persisted snapshot in one
@@ -40,8 +53,31 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>The tooltip repeats the same version so it's easy to verify the running build.</summary>
-    public string AppVersionTooltip => "FOREVER EXILED · " + AppVersionLabel;
+    /// <summary>The tooltip tells users that the version label opens these release notes.</summary>
+    public string AppVersionTooltip => "Click to view version history · " + AppVersionLabel;
+
+    /// <summary>Short release notes for every published app version, newest first.</summary>
+    public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
+    {
+        new AppVersionChange("v1.008", "Made the app version clickable and added this release-history popup."),
+        new AppVersionChange("v1.007", "Refreshes the Economy item catalog and rebuilds saved rows after catalog updates."),
+        new AppVersionChange("v1.006", "Accepts PoE generated CDN icons and improves Essence metadata matching."),
+        new AppVersionChange("v1.005", "Opens the Economy snapshot with Notepad++ when available; otherwise opens its data folder."),
+        new AppVersionChange("v1.004", "Restyled the Economy snapshot OPEN action to match the Settings controls."),
+        new AppVersionChange("v1.003", "Increased Market row height for easier scanning."),
+        new AppVersionChange("v1.002", "Added a direct OPEN action for the Economy prices snapshot."),
+        new AppVersionChange("v1.001", "Added a stable, zero-padded version label to the top bar."),
+        new AppVersionChange("v1.000", "Initial stable baseline with the build-analysis tools and Faustus Economy market/flip view."),
+    };
+
+    [ObservableProperty]
+    private bool _isVersionHistoryVisible;
+
+    [RelayCommand]
+    private void ShowVersionHistory() => IsVersionHistoryVisible = true;
+
+    [RelayCommand]
+    private void CloseVersionHistory() => IsVersionHistoryVisible = false;
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so

@@ -125,11 +125,24 @@
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>
 
-            <!-- Stable app version, sourced from ApplicationDisplayVersion rather than Git metadata. -->
-            <Label Grid.Column="2" Text="{Binding AppVersionLabel}" Style="{StaticResource ATabLabel}"
-                   FontFamily="InterSemiBold" FontSize="10.5" CharacterSpacing="0.08"
-                   TextColor="{DynamicResource Gold}" VerticalOptions="Center"
-                   ToolTipProperties.Text="{Binding AppVersionTooltip}" />
+            <!-- Stable app version; click it for the complete release history. -->
+            <Border Grid.Column="2" Padding="8,5" StrokeThickness="0" BackgroundColor="Transparent"
+                    VerticalOptions="Center" ToolTipProperties.Text="{Binding AppVersionTooltip}"
+                    SemanticProperties.Hint="Open version history">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShowVersionHistoryCommand}" />
+                </Border.GestureRecognizers>
+                <Border.Behaviors>
+                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
+                </Border.Behaviors>
+                <Label Text="{Binding AppVersionLabel}" Style="{StaticResource ATabLabel}"
+                       FontFamily="InterSemiBold" FontSize="10.5" CharacterSpacing="0.08"
+                       TextColor="{DynamicResource Gold}" VerticalOptions="Center">
+                    <Label.Behaviors>
+                        <behaviors:HoverBehavior TextKey="TextPrimary" RestingTextKey="Gold" />
+                    </Label.Behaviors>
+                </Label>
+            </Border>
 
             <BoxView HeightRequest="1" Color="{DynamicResource Border}" VerticalOptions="End" Grid.ColumnSpan="3" />
         </Grid>
@@ -188,6 +201,55 @@
                 IsVisible="{Binding IsItemCardVisible}">
             <controls:ClusterJewelCard x:Name="JewelCardView" Card="{Binding ItemCard}" />
         </Border>
+
+        <!-- =========================== version history =========================== -->
+        <Grid Grid.Row="0" Grid.RowSpan="3" ZIndex="1000"
+              IsVisible="{Binding IsVersionHistoryVisible}">
+            <BoxView BackgroundColor="{DynamicResource Scrim}" />
+            <Border Style="{StaticResource ASetCard}" Padding="20" WidthRequest="660" HeightRequest="610"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="11">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                            <Label Text="RELEASE NOTES" Style="{StaticResource AEmptyTag}" />
+                            <Label Text="{Binding AppVersionLabel}" Style="{StaticResource ASetTitle}"
+                                   FontSize="21" TextColor="{DynamicResource TextPrimary}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="×" Command="{Binding CloseVersionHistoryCommand}"
+                                Style="{StaticResource ABtn}" WidthRequest="34" HeightRequest="34"
+                                MinimumWidthRequest="34" MinimumHeightRequest="34" Padding="0"
+                                FontSize="20" VerticalOptions="Start"
+                                SemanticProperties.Hint="Close version history" />
+                    </Grid>
+
+                    <Label Grid.Row="1" Text="A short summary of every published version."
+                           Style="{StaticResource ASetSub}" />
+
+                    <CollectionView Grid.Row="2" ItemsSource="{Binding VersionHistory}"
+                                    SelectionMode="None" VerticalScrollBarVisibility="Default">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="{DynamicResource SurfaceGlass}"
+                                        Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                        Padding="12,10" Margin="0,0,0,7">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                    <Grid ColumnDefinitions="64,*" ColumnSpacing="12">
+                                        <Label Text="{Binding Version}" FontFamily="InterSemiBold" FontSize="11.5"
+                                               TextColor="{DynamicResource Gold}" VerticalOptions="Start" />
+                                        <Label Grid.Column="1" Text="{Binding Summary}" FontFamily="Inter"
+                                               FontSize="11.5" TextColor="{DynamicResource TextSecondary}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Grid.Row="3" Text="DONE" Command="{Binding CloseVersionHistoryCommand}"
+                            Style="{StaticResource ABtnPrimary}" HorizontalOptions="End" />
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 
 </ContentPage>
