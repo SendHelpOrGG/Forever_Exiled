@@ -140,6 +140,7 @@ public sealed class EconomyService
         var scheduleBackfill = false;
         var scheduleLocalMaintenance = false;
         var leagueChanged = false;
+        var privateLeagueVisibilityChanged = false;
         var showPrivateLeagues = false;
         var settingsPendingSave = false;
         var shouldScheduleBackfill = false;
@@ -161,6 +162,7 @@ public sealed class EconomyService
             _contactEmail = settings.ContactEmail?.Trim() ?? string.Empty;
             UpdateUserAgent(_contactEmail);
             _autoRefresh = settings.AutoRefreshEconomy;
+            privateLeagueVisibilityChanged = _showPrivateLeagues != settings.ShowPrivateLeagues;
             _showPrivateLeagues = settings.ShowPrivateLeagues;
             _settingsPendingSave = !backfill;
 
@@ -204,23 +206,40 @@ public sealed class EconomyService
 
         scheduleBackfill = shouldScheduleBackfill && _userAgent.HasValidContactEmail;
         scheduleLocalMaintenance = economyStarted && !scheduleBackfill && needsLocalMaintenance;
-        LeaguesChanged?.Invoke(_catalog.VisibleLeagues(showPrivateLeagues));
-        PublishSnapshot(!_userAgent.HasValidContactEmail
+        if (privateLeagueVisibilityChanged)
+        {
+            LeaguesChanged?.Invoke(_catalog.VisibleLeagues(showPrivateLeagues));
+        }
+
+        var status = !_userAgent.HasValidContactEmail
             ? ContactEmailRequiredMessage
             : leagueChanged
                 ? "League changed; loading the selected league's local history."
                 : settingsPendingSave
                     ? "Economy changes are applied locally; save settings to refresh or prune history."
-                    : "League and history filters applied locally.");
+                    : "League and history filters applied locally.";
         WakeBackgroundLoop();
 
+        var snapshotWillBePublishedByWork = false;
         if (scheduleBackfill && _stop is { IsCancellationRequested: false } stop)
         {
-            _ = EnsureHistoryInBackgroundAsync(stop.Token);
+            // Configure can be called from a Picker/property-change callback on the UI thread.
+            // Task.Run is intentional: the async method can otherwise run synchronously through
+            // cache parsing and snapshot derivation until its first incomplete await.
+            _ = Task.Run(() => EnsureHistoryInBackgroundAsync(stop.Token), stop.Token);
+            snapshotWillBePublishedByWork = true;
         }
         else if (scheduleLocalMaintenance && _stop is { IsCancellationRequested: false } maintenanceStop)
         {
-            _ = ReloadCacheOnlyAsync(maintenanceStop.Token);
+            _ = Task.Run(() => ReloadCacheOnlyAsync(maintenanceStop.Token), maintenanceStop.Token);
+            snapshotWillBePublishedByWork = true;
+        }
+
+        if (!snapshotWillBePublishedByWork)
+        {
+            // Snapshot derivation may revisit up to 168 cached digests; keep it off the caller's
+            // thread even when the setting change does not schedule a reload or network sync.
+            _ = Task.Run(() => PublishSnapshot(status));
         }
     }
 

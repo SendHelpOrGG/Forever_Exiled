@@ -155,6 +155,7 @@ public partial class MainViewModel
         _settings.EconomyLeague = value.Id;
         if (_initialized)
         {
+            EconomyStatusText = "Loading selected league's local history…";
             _economy.Configure(_settings, backfill: false);
         }
     }
@@ -175,7 +176,10 @@ public partial class MainViewModel
         {
             _economy.Configure(_settings, backfill: false);
         }
-        PopulateEconomyLeagues();
+        else
+        {
+            PopulateEconomyLeagues();
+        }
     }
 
     private void InitializeEconomyBindings()
