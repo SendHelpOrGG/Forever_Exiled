@@ -393,6 +393,10 @@ public sealed class EconomyService
                             PublishSnapshot("Current softcore league resolved from GGG's public league list.");
                         }
                     }
+                    if (!leagueChanged)
+                    {
+                        RefreshSnapshotAfterCatalogLoad();
+                    }
                 }
 
                 var hasContactEmail = _userAgent.HasValidContactEmail;
@@ -798,6 +802,32 @@ public sealed class EconomyService
             {
                 _digests.Remove(hour);
             }
+        }
+    }
+
+    private void RefreshSnapshotAfterCatalogLoad()
+    {
+        bool hasDigests;
+        lock (_sync) hasDigests = _digests.Count > 0;
+        if (hasDigests)
+        {
+            PublishSnapshot(CurrentSnapshot.Status);
+            return;
+        }
+
+        lock (_publishSync)
+        {
+            var snapshot = EconomyAnalyzer.RefreshImageUris(CurrentSnapshot, _catalog);
+            lock (_sync) _snapshot = snapshot;
+            try
+            {
+                _store.SaveEconomySnapshot(snapshot);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The refreshed in-memory snapshot is still usable if the cache folder is read-only.
+            }
+            SnapshotChanged?.Invoke(snapshot);
         }
     }
 
