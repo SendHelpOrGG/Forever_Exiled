@@ -70,8 +70,8 @@ public sealed partial class EconomySortPillItem : ObservableObject
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
 public sealed class EconomyMarketRow
 {
-    private const string ChaosOrbIcon = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png";
-    private const string DivineOrbIcon = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyDivineOrb.png";
+    public const string ChaosOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png?scale=1&h=1&w=1";
+    public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyDivineOrb.png?scale=1&h=1&w=1";
 
     public EconomyMarketRow(EconomyPricePoint point, double maxVolume)
     {
@@ -83,8 +83,8 @@ public sealed class EconomyMarketRow
         ChaosText = !point.IsTradedInLatestHour ? "—" : point.Chaos > 0 ? FormatCurrency(point.Chaos) : "n/a";
         DivineText = !point.IsTradedInLatestHour ? "—" :
             point.Divine > 0 ? FormatCurrency(point.Divine) : "n/a";
-        ChaosIcon = ChaosOrbIcon;
-        DivineIcon = DivineOrbIcon;
+        ChaosIcon = ChaosOrbIconUri;
+        DivineIcon = DivineOrbIconUri;
         HasChaosPrice = point.IsTradedInLatestHour && point.Chaos > 0;
         HasDivinePrice = point.IsTradedInLatestHour && point.Divine > 0;
         VolumeText = point.IsTradedInLatestHour ? FormatVolume(point.VolumeChaosPerHour) : "—";
@@ -150,8 +150,10 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
         Reward = flip.Reward;
         RewardCategory = flip.RewardCategory;
         CostText = flip.HasMarketData && flip.StackSize > 0
-            ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos) + " c"
+            ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos)
             : "—";
+        CostIcon = EconomyMarketRow.ChaosOrbIconUri;
+        HasCostIcon = flip.HasMarketData && flip.StackSize > 0 && flip.SetCostChaos > 0;
         VolumeText = flip.HasMarketData ? EconomyMarketRow.FormatVolume(flip.VolumeChaosPerHour) : "—";
         DetailText = !flip.HasMarketData
             ? $"No Faustus trade for {flip.Name} in the latest closed hour."
@@ -169,6 +171,8 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     public string Reward { get; }
     public string RewardCategory { get; }
     public string CostText { get; }
+    public string CostIcon { get; }
+    public bool HasCostIcon { get; }
     public string RevenueText => string.Empty;
     public string ProfitText => string.Empty;
     public string MarginText => string.Empty;

@@ -161,14 +161,14 @@
                         <HorizontalStackLayout Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
                             <Label Text="{Binding DivineText}" Style="{StaticResource ANotPct}" FontSize="11.5"
                                    VerticalOptions="Center" />
-                            <Image Source="{Binding DivineIcon}" WidthRequest="14" HeightRequest="14"
+                            <Image Source="{Binding DivineIcon}" WidthRequest="18" HeightRequest="18"
                                    Aspect="AspectFit" IsVisible="{Binding HasDivinePrice}" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
                             <Label Text="{Binding ChaosText}" Style="{StaticResource AChar}"
                                    TextColor="{DynamicResource TextSecondary}" Opacity="1"
                                    VerticalOptions="Center" />
-                            <Image Source="{Binding ChaosIcon}" WidthRequest="14" HeightRequest="14"
+                            <Image Source="{Binding ChaosIcon}" WidthRequest="18" HeightRequest="18"
                                    Aspect="AspectFit" IsVisible="{Binding HasChaosPrice}" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
@@ -201,12 +201,12 @@
                         <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" LiftY="-1" />
                     </Border.Behaviors>
                     <Grid ColumnDefinitions="2.1*,90,100,100,90,90,28" ColumnSpacing="8">
-                        <Grid ColumnDefinitions="30,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
-                            <Border WidthRequest="26" HeightRequest="26" Padding="2"
+                        <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                            <Border WidthRequest="32" HeightRequest="32" Padding="1"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.5"
-                                    Stroke="{DynamicResource BorderBrush}">
+                                    Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="6" /></Border.StrokeShape>
-                                <Image Source="{Binding Image}" IsVisible="{Binding HasImage}" Aspect="AspectFit" />
+                                <Image Source="{Binding Image}" Aspect="AspectFit" />
                             </Border>
                             <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
                                 <Label Text="{Binding Name}" Style="{StaticResource AText}" FontFamily="InterSemiBold"
@@ -220,44 +220,41 @@
                                    VerticalOptions="Center" />
                         </Grid>
 
-                        <Label Grid.Column="1" Text="{Binding CostText}" Style="{StaticResource ANotPct}"
-                               FontSize="11.5" VerticalOptions="Center" HorizontalTextAlignment="End" />
+                        <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center" HorizontalOptions="End"
+                                               ToolTipProperties.Text="Set cost in Chaos Orbs">
+                            <Label Text="{Binding CostText}" Style="{StaticResource ANotPct}"
+                                   FontSize="11.5" VerticalOptions="Center" />
+                            <Image Source="{Binding CostIcon}" WidthRequest="18" HeightRequest="18"
+                                   Aspect="AspectFit" IsVisible="{Binding HasCostIcon}" />
+                        </HorizontalStackLayout>
 
                         <HorizontalStackLayout Grid.Column="2" Spacing="5" VerticalOptions="Center" HorizontalOptions="End"
                                                ToolTipProperties.Text="{Binding TradeSearchTooltip}">
                             <Label Text="{Binding RevenueText}" Style="{StaticResource ANotPct}" FontSize="11.5"
                                    VerticalOptions="Center" />
-                            <Border BackgroundColor="{DynamicResource AccentSoft}" Padding="4,0" StrokeThickness="0">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="4" /></Border.StrokeShape>
-                                <Label Text="!" FontFamily="InterBold" FontSize="10" TextColor="{DynamicResource AccentInk}" />
-                            </Border>
+                            <Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
                         <HorizontalStackLayout Grid.Column="3" Spacing="5" VerticalOptions="Center" HorizontalOptions="End"
                                                ToolTipProperties.Text="{Binding TradeSearchTooltip}">
                             <Label Text="{Binding ProfitText}" Style="{StaticResource ANotPct}" FontSize="11.5" VerticalOptions="Center" />
-                            <Border BackgroundColor="{DynamicResource AccentSoft}" Padding="4,0" StrokeThickness="0">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="4" /></Border.StrokeShape>
-                                <Label Text="!" FontFamily="InterBold" FontSize="10" TextColor="{DynamicResource AccentInk}" />
-                            </Border>
+                            <Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
                         <HorizontalStackLayout Grid.Column="4" Spacing="5" VerticalOptions="Center" HorizontalOptions="End"
                                                ToolTipProperties.Text="{Binding TradeSearchTooltip}">
                             <Label Text="{Binding MarginText}" Style="{StaticResource ANotPct}" FontSize="11.5" VerticalOptions="Center" />
-                            <Border BackgroundColor="{DynamicResource AccentSoft}" Padding="4,0" StrokeThickness="0">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="4" /></Border.StrokeShape>
-                                <Label Text="!" FontFamily="InterBold" FontSize="10" TextColor="{DynamicResource AccentInk}" />
-                            </Border>
+                            <Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
                         <HorizontalStackLayout Grid.Column="5" Spacing="5" VerticalOptions="Center" HorizontalOptions="End"
                                                ToolTipProperties.Text="{Binding TradeSearchTooltip}">
                             <Label Text="{Binding ConfidenceText}" Style="{StaticResource ANotPct}" FontSize="11.5" VerticalOptions="Center" />
-                            <Border BackgroundColor="{DynamicResource AccentSoft}" Padding="4,0" StrokeThickness="0">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="4" /></Border.StrokeShape>
-                                <Label Text="!" FontFamily="InterBold" FontSize="10" TextColor="{DynamicResource AccentInk}" />
-                            </Border>
+                            <Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
                         <Label Grid.Column="6" Text="{Binding ExpandGlyph}" Style="{StaticResource ASubtab}"
@@ -543,13 +540,13 @@
 
                 <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                     <Border Style="{StaticResource ASeg}" Opacity="0.7" ToolTipProperties.Text="Needs trade search — not requested yet">
-                        <HorizontalStackLayout Spacing="5"><Label Text="6-Link" Style="{StaticResource ASegLabel}" /><Label Text="!" Style="{StaticResource AKicker}" /></HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="5"><Label Text="6-Link" Style="{StaticResource ASegLabel}" /><Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}" VerticalOptions="Center" /></HorizontalStackLayout>
                     </Border>
                     <Border Style="{StaticResource ASeg}" Opacity="0.7" ToolTipProperties.Text="Needs trade search — not requested yet">
-                        <HorizontalStackLayout Spacing="5"><Label Text="Vendor" Style="{StaticResource ASegLabel}" /><Label Text="!" Style="{StaticResource AKicker}" /></HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="5"><Label Text="Vendor" Style="{StaticResource ASegLabel}" /><Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}" VerticalOptions="Center" /></HorizontalStackLayout>
                     </Border>
                     <Border Style="{StaticResource ASeg}" Opacity="0.7" ToolTipProperties.Text="Needs trade search — not requested yet">
-                        <HorizontalStackLayout Spacing="5"><Label Text="Harvest" Style="{StaticResource ASegLabel}" /><Label Text="!" Style="{StaticResource AKicker}" /></HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="5"><Label Text="Harvest" Style="{StaticResource ASegLabel}" /><Label Text="!" FontFamily="InterBold" FontSize="15" TextColor="{DynamicResource Gold}" VerticalOptions="Center" /></HorizontalStackLayout>
                     </Border>
                 </HorizontalStackLayout>
             </Grid>
