@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 3;
+    private const int CurrentCatalogSchemaVersion = 4;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -294,7 +294,7 @@ public sealed class CurrencyCatalog
             ? FirstNonEmpty(ReadString(element, "label"), ReadString(element, "id"), inheritedCategory)
             : inheritedCategory;
         var name = FirstNonEmpty(ReadString(element, "text"), ReadString(element, "name"), hasEntries ? string.Empty : ReadString(element, "label"));
-        var image = ReadString(element, "image");
+        var image = ReadImage(element);
         var id = ReadString(element, "id");
         var metadata = FirstNonEmpty(ReadString(element, "metadata"), ReadString(element, "type"));
         var normalizedCategory = NormalizeCategory(category, name, metadata);
@@ -624,6 +624,57 @@ public sealed class CurrencyCatalog
     }
 
     private static string FirstNonEmpty(params string[] values) => values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? string.Empty;
+
+    private static string ReadImage(JsonElement element)
+    {
+        foreach (var key in new[] { "image", "icon", "imageUrl", "image_url", "iconUrl", "icon_url" })
+        {
+            var image = ReadImageValue(GetProperty(element, key), 0);
+            if (image.Length > 0)
+            {
+                return image;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string ReadImageValue(JsonElement value, int depth)
+    {
+        if (depth > 4)
+        {
+            return string.Empty;
+        }
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            return value.GetString() ?? string.Empty;
+        }
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var child in value.EnumerateArray())
+            {
+                var image = ReadImageValue(child, depth + 1);
+                if (image.Length > 0)
+                {
+                    return image;
+                }
+            }
+            return string.Empty;
+        }
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var key in new[] { "url", "src", "path", "href", "image", "icon", "cdn" })
+            {
+                var image = ReadImageValue(GetProperty(value, key), depth + 1);
+                if (image.Length > 0)
+                {
+                    return image;
+                }
+            }
+        }
+
+        return string.Empty;
+    }
 
     private static string ReadString(JsonElement element, string name)
     {

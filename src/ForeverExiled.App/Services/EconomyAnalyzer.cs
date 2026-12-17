@@ -557,6 +557,10 @@ public static class EconomyAnalyzer
                 {
                     return imageBaseUri + path["/image/".Length..];
                 }
+                if (path.StartsWith("/Art/", StringComparison.OrdinalIgnoreCase))
+                {
+                    return imageBaseUri + path[1..];
+                }
             }
         }
 
