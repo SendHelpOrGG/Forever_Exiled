@@ -246,7 +246,7 @@
                             <Border.Behaviors>
                                 <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
                             </Border.Behaviors>
-                            <Label Text="OPEN JSON" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                            <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
                         </Border>
                     </Grid>
 
