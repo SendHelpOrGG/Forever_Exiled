@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ForeverExiled.App.Theming;
 using ForeverExiled.App.Views;
 using ForeverExiled.App.Models;
+using ForeverExiled.App.Services;
 
 namespace ForeverExiled.App;
 
@@ -31,7 +32,7 @@ public partial class App : Application
 
         var window = new Window(page)
         {
-            Title = "Forever Exiled — PoE 1 Cluster Meta",
+            Title = "Forever Exiled — PoE 1 Economy & Build Meta",
             Width = 1500,
             Height = 920,
             // the lab is 470 + a centre column + a rail: 1180 left the centre with ~170px, so a
@@ -43,7 +44,10 @@ public partial class App : Application
         // the log is one run's, not the installation's: closing the window ends it, and the run that
         // ended is kept as previous.log rather than thrown away
         window.Destroying += (_, _) =>
+        {
+            _services.GetRequiredService<EconomyService>().Stop();
             _services.GetRequiredService<AppStore>().RollLogs();
+        };
         return window;
     }
 }

@@ -1,12 +1,12 @@
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ForeverExiled.App.Models;
 
 /// <summary>
-/// The one folder the app owns on this device: the settings file, the run log and the diagnostics
-/// drop. It used to cache a scraped league as well; there is no fetched data to cache any more, so a
-/// snapshot on disk is gone with the crawler that wrote it. What is left is the app's own paperwork.
+/// The app-owned local data folder: settings, run logs, diagnostics and the JSON-only Faustus
+/// economy cache. Build-analysis sample data remains embedded in the assembly.
 /// </summary>
 public sealed class AppStore
 {
@@ -22,6 +22,170 @@ public sealed class AppStore
     public static JsonSerializerOptions JsonOptions { get; } = CreateJsonOptions();
 
     public string Root => _root;
+
+    public string EconomyRoot => Path.Combine(_root, "economy");
+
+    public string EconomyRawRoot => Path.Combine(EconomyRoot, "raw");
+
+    public string EconomyPricesPath => Path.Combine(EconomyRoot, "prices.json");
+
+    public string EconomyCatalogPath => Path.Combine(EconomyRoot, "catalog.json");
+
+    public string EconomyStatePath => Path.Combine(EconomyRoot, "state.json");
+
+    public EconomySnapshot? LoadEconomySnapshot()
+    {
+        try
+        {
+            return File.Exists(EconomyPricesPath)
+                ? JsonSerializer.Deserialize<EconomySnapshot>(File.ReadAllText(EconomyPricesPath), JsonOptions)
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    public void SaveEconomySnapshot(EconomySnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        WriteAtomic(EconomyPricesPath, JsonSerializer.Serialize(snapshot, JsonOptions));
+    }
+
+    public EconomyCatalogDocument? LoadEconomyCatalog()
+    {
+        try
+        {
+            return File.Exists(EconomyCatalogPath)
+                ? JsonSerializer.Deserialize<EconomyCatalogDocument>(File.ReadAllText(EconomyCatalogPath), JsonOptions)
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    public void SaveEconomyCatalog(EconomyCatalogDocument catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        WriteAtomic(EconomyCatalogPath, JsonSerializer.Serialize(catalog, JsonOptions));
+    }
+
+    public EconomyState LoadEconomyState()
+    {
+        try
+        {
+            return File.Exists(EconomyStatePath)
+                ? JsonSerializer.Deserialize<EconomyState>(File.ReadAllText(EconomyStatePath), JsonOptions) ?? new EconomyState()
+                : new EconomyState();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new EconomyState();
+        }
+    }
+
+    public void SaveEconomyState(EconomyState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        WriteAtomic(EconomyStatePath, JsonSerializer.Serialize(state, JsonOptions));
+    }
+
+    public DateTimeOffset? RawEconomyDigestFetchedAt(long hour)
+    {
+        var path = RawEconomyDigestPath(hour);
+        if (!File.Exists(path)) return null;
+        try
+        {
+            return new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
+    public byte[]? LoadRawEconomyDigest(long hour)
+    {
+        var path = RawEconomyDigestPath(hour);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var source = File.OpenRead(path);
+            using var gzip = new GZipStream(source, CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            gzip.CopyTo(output);
+            return output.ToArray();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    public void SaveRawEconomyDigest(long hour, ReadOnlySpan<byte> json)
+    {
+        var path = RawEconomyDigestPath(hour);
+        var directory = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(directory);
+        var temporary = path + ".tmp";
+        try
+        {
+            using (var output = File.Create(temporary))
+            using (var gzip = new GZipStream(output, CompressionLevel.Optimal))
+            {
+                gzip.Write(json);
+            }
+
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+            {
+                File.Delete(temporary);
+            }
+        }
+    }
+
+    public IReadOnlyList<long> ListRawEconomyHours()
+    {
+        if (!Directory.Exists(EconomyRawRoot))
+        {
+            return Array.Empty<long>();
+        }
+
+        return Directory.EnumerateFiles(EconomyRawRoot, "*.json.gz", SearchOption.TopDirectoryOnly)
+            .Select(path => Path.GetFileName(path).Split('.', 2)[0])
+            .Select(text => long.TryParse(text, out var hour) ? hour : 0)
+            .Where(hour => hour > 0)
+            .OrderBy(hour => hour)
+            .ToArray();
+    }
+
+    public void PruneEconomyHours(long latestHour, int historyHours)
+    {
+        var oldestHour = latestHour - (Math.Max(1, historyHours) - 1) * 3600L;
+        if (Directory.Exists(EconomyRawRoot))
+        {
+            foreach (var path in Directory.EnumerateFiles(EconomyRawRoot, "*.json.gz", SearchOption.TopDirectoryOnly))
+            {
+                var name = Path.GetFileName(path).Split('.', 2)[0];
+                if (long.TryParse(name, out var hour) && hour < oldestHour)
+                {
+                    TryDelete(path);
+                }
+            }
+        }
+    }
+
+    private string RawEconomyDigestPath(long hour) => Path.Combine(EconomyRawRoot, hour + ".json.gz");
 
     public AppSettings LoadSettings()
     {
@@ -177,23 +341,36 @@ public sealed class AppStore
     /// </summary>
     public void ClearCache()
     {
-        foreach (var folder in new[] { _root, Path.Combine(_root, "diagnostics"), Path.Combine(_root, "logs") })
+        // Preferences are not cache: clearing downloaded data must not silently reset the user's
+        // league, contact or theme. Remove the app's cached economy payloads and diagnostics/logs.
+        foreach (var folder in new[] { Path.Combine(_root, "diagnostics"), Path.Combine(_root, "logs"), EconomyRoot })
         {
             if (!Directory.Exists(folder))
             {
                 continue;
             }
 
-            foreach (var file in Directory.EnumerateFiles(folder))
+            foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
             {
-                try
-                {
-                    File.Delete(file);
-                }
-                catch (IOException)
-                {
-                }
+                TryDelete(file);
             }
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
         }
     }
 
@@ -205,9 +382,16 @@ public sealed class AppStore
             Directory.CreateDirectory(directory);
         }
 
-        var temporary = path + ".tmp";
-        File.WriteAllText(temporary, content);
-        File.Move(temporary, path, overwrite: true);
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, content);
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            TryDelete(temporary);
+        }
     }
 
     private static string Sanitize(string value)

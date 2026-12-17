@@ -147,6 +147,7 @@
 
         <!-- the second destination with a screen behind it, on the same plate-and-columns frame -->
         <views:WatchersEyeView Grid.Row="1" IsVisible="{Binding IsWatchersEyesActive}" />
+        <views:EconomyView Grid.Row="1" IsVisible="{Binding IsEconomyActive}" />
 
         <views:SettingsView Grid.Row="1" IsVisible="{Binding IsSettingsActive}" />
 

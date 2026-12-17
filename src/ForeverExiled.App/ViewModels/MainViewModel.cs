@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ForeverExiled.App.Theming;
 using ForeverExiled.App.Models;
+using ForeverExiled.App.Services;
 
 namespace ForeverExiled.App.ViewModels;
 
@@ -18,6 +19,7 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly MetaAnalyzer _analyzer;
     private readonly AppStore _store;
+    private readonly EconomyService _economy;
     private readonly AppSettings _settings;
     private List<SkillCardItem> _allSkillCards = new();
 
@@ -50,10 +52,11 @@ public partial class MainViewModel : ObservableObject
     private MetaAnalysis _analysis = new();
     private bool _initialized;
 
-    public MainViewModel(MetaAnalyzer analyzer, AppStore store)
+    public MainViewModel(MetaAnalyzer analyzer, AppStore store, EconomyService economy)
     {
         _analyzer = analyzer;
         _store = store;
+        _economy = economy;
         _settings = _store.LoadSettings();
         ShowUniqueJewels = _settings.ShowUniqueJewels;
 
@@ -63,6 +66,7 @@ public partial class MainViewModel : ObservableObject
         {
             new(string.Empty, "cluster_medium.png", "Cluster Jewels", AppTab.ClusterJewels, SelectTab),
             new(string.Empty, "nav_eye.png", "Watcher's Eyes", AppTab.WatchersEyes, SelectTab),
+            new(string.Empty, "nav_coin.png", "Economy", AppTab.Economy, SelectTab),
         };
 
         // the screens that do not exist yet still open, onto a page that says what will live there
@@ -70,7 +74,6 @@ public partial class MainViewModel : ObservableObject
         {
             new(string.Empty, "nav_ring.png", "Rare Items", AppTab.RareItems, SelectTab, "SOON"),
             new(string.Empty, "nav_flask.png", "Flasks", AppTab.Flasks, SelectTab, "SOON"),
-            new(string.Empty, "nav_coin.png", "Economy", AppTab.Economy, SelectTab, "SOON"),
         };
 
         SettingsNavItems = new ObservableCollection<NavItem>
@@ -108,6 +111,7 @@ public partial class MainViewModel : ObservableObject
 
         BuildPillCollections();
         BuildThemeOptions();
+        InitializeEconomyBindings();
         SelectTab(AppTab.ClusterJewels);
     }
 
@@ -402,8 +406,10 @@ public partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsClusterJewelsActive));
         OnPropertyChanged(nameof(IsWatchersEyesActive));
+        OnPropertyChanged(nameof(IsEconomyActive));
         OnPropertyChanged(nameof(IsSettingsActive));
         OnPropertyChanged(nameof(IsPlannedTabActive));
+        OnPropertyChanged(nameof(FooterCountsText));
         OnPropertyChanged(nameof(ActivePlate));
         ApplyShellCopy();
     }
@@ -419,6 +425,7 @@ public partial class MainViewModel : ObservableObject
         if (tab == AppTab.Settings)
         {
             RefreshSettingsSurface();
+            RefreshEconomySettingsSurface();
             BeginSettingsDraft();
         }
 
@@ -448,14 +455,15 @@ public partial class MainViewModel : ObservableObject
         Trace($"build: {BuildStampDetail} from {AppContext.BaseDirectory}; " +
               $"stamped {CommitStamp.Head} at commit {CommitStamp.Build}");
 
-        // The app's one source is the bundled sample document. There is no crawl behind it and no
-        // network call on this path: the screens are laid out against a fixed document so the shape of
-        // every table is decided before the data source that will fill it exists.
+        // Build analysis still starts from the bundled sample and does not block on the network.
+        // The economy service independently reads its JSON cache immediately, then refreshes GGG's
+        // public Faustus digest in the background.
         _snapshot = SampleData.LoadCopy();
         Trace($"snapshot: bundled sample, {_snapshot.Skills.Count} skills, " +
               $"{_snapshot.Characters.Count} characters");
         Publish();
-        StatusMessage = "Demo data. Every table is drawn from the bundled sample document; nothing is fetched.";
+        StatusMessage = "Build sample loaded. Economy prices use Faustus hourly data.";
+        _economy.Initialize(_settings);
 
         return Task.CompletedTask;
     }

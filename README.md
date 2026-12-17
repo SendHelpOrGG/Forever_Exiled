@@ -11,9 +11,9 @@ across the whole sample.
 Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 builds   73.8M avg DPS
 ```
 
-> Those figures come from the **bundled sample document**, which is synthetic. The app has no
-> network layer at all: see [Demo data is not league data](#demo-data-is-not-league-data) and
-> [How the data works](#how-the-data-works).
+> Those build figures come from the **bundled sample document**, which is synthetic. Build analysis
+> remains offline; Economy is a separate, Faustus-only public-data path. See
+> [Demo data is not league data](#demo-data-is-not-league-data) and [How the data works](#how-the-data-works).
 
 ---
 
@@ -37,6 +37,15 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
 - Combination cards: the notable set as chips, how many sampled builds run it, its share
   of the sample, the most common enchant type line, passive count, small-passive effect
   roll, weighted average DPS and the highest-DPS build using it.
+
+**Economy**
+- **Market**: full-volume Faustus stackable prices, Divine above Chaos, 24-hour trends by
+  default (7-day history optional), search/sort, and the nine crafting currencies pinned
+  to the top of Currency.
+- **Flips**: divination-card set costs, conservative cross-pair cycles and in-pair spreads.
+  Reward-side values needing trade search carry `!`; a missing Faustus trade in the latest
+  closed hour is shown as `—`.
+- Uses only hourly public Faustus data in v1. No OAuth, trade-site searches or listing fetches.
 
 **Settings**
 - A page of its own in the study's shape: General and Themes as underline tabs, then two cards side
@@ -66,13 +75,11 @@ One project, one assembly. There is nothing to run afterwards: the checks under 
 things that fail loudly (`python3 tools/check_csharp.py`, `check_xaml.py`, `check_shares.py`,
 `check_offline.py`, …), and the app's own log is where a bug is found at runtime.
 
-The app reads a **bundled sample document** and nothing else. Every table, count and share on
-screen is drawn from it: the footer prints the version the document is stamped with and calls it a
-sample dataset, and a screen that can come up empty says so in the sample's own words. The bar
-carries the commit and nothing else. There is no network call anywhere in the app — the data
-layer that will replace the sample is described in
-[`docs/official-poe-api-research.md`](docs/official-poe-api-research.md), and it plugs in at one
-seam (see [How the data works](#how-the-data-works)).
+The build-analysis screens read a **bundled sample document** and remain offline. The Economy
+screen is separate: it reads public, closed-hour Faustus currency-exchange digests from GGG's CDN,
+keeps the raw and derived history as local JSON, and never calls OAuth, trade search or poe.ninja.
+The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
+live order book. The bar carries the commit and nothing else.
 
 The bar shows which build is running, as the commit and nothing else — `45b39be`. Hovering it gives
 the commit count and the assembly's timestamp, which is how two builds of the same commit are told
@@ -96,18 +103,19 @@ CSV export be exercised offline and in CI. **Do not quote its numbers as league 
 ### Look at it without Windows
 
 The MAUI build is Windows-only, so the repository also carries a **browser preview of the
-same UI** — identical layout, palette and copy, driven by the bundled snapshot and the same
-aggregation rules:
+build-analysis UI** — identical layout, palette and copy for the sample-backed cluster and eye
+screens, driven by the bundled snapshot and the same aggregation rules:
 
 ```bash
 python3 preview/serve.py        # → http://localhost:8080
 ```
 
 It is a design aid, not the app: the aggregation, search, sorting, size switch, meta
-filters and the popularity floor are live, and it draws the same document the app ships —
-there is no network in either of them. Even the typeface is local: `preview/fonts.css` declares the
-same three Inter weights the app bundles, from `preview/assets/fonts/`, so the page and the one-file
-build ask no font CDN for anything. The preview opens on the same
+filters and the popularity floor are live, and it draws the same document the app ships. The preview
+does not include the Economy destination and makes no network requests; only the app's separate
+Economy screen reads the public Faustus feed. Even the typeface is local: `preview/fonts.css` declares
+the same three Inter weights the app bundles, from `preview/assets/fonts/`, so the page and the
+one-file build ask no font CDN for anything. The preview opens on the same
 synthetic demo snapshot and carries an unmissable banner saying so; drop a captured document in as
 `preview/data/live-snapshot.json` and the banner disappears. See
 [`preview/README.md`](preview/README.md) for the real-vs-simulated breakdown.
@@ -170,8 +178,9 @@ rows themselves wear is built once and worn again rather than rasterised on ever
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
 hairline, the gear and the build stamp — five destinations, not six: the study has no ladder
 screen, and the ladder is a column of numbers behind the cluster-jewel analysis rather than a page
-of its own. **Clusters** and **Watcher's Eyes** are working screens; **Rare Items**, **Flasks** and
-**Economy** open onto a line that says what will live there, over their own plate.
+of its own. **Clusters** and **Watcher's Eyes** are working screens; **Economy** opens on its
+Market and Flips views, using the separate public Faustus data path; **Rare Items** and **Flasks**
+remain planned.
 
 The bar has no background of its own. The plate stack runs the full height of the window — the
 graded painting, the palette's accent washed into it, the notable and modifier hues giving it a
@@ -180,12 +189,13 @@ vertical scrim — so the chrome above the cards is the same material as the roo
 plates are graded offline by `tools/make_plate_grading.py` with the study's own filter chain
 (grayscale .86, saturate .9, contrast 1.04, brightness .95), because MAUI has no filter on an Image.
 
-The one filled pill the study draws for SYNC is gone with the crawler it drove: the data arrives
-with the app now, so the bar's right-hand run carries the build stamp and nothing else. The stamp is
-one short hash — the commit this build was made from — and hovering it gives the commit count and
-the assembly's timestamp, which is what tells two builds of the same commit apart. Everything the
-bar used to say about the document besides the commit — the league, its version, that the document
-is a sample — lives in the footer's right run now, where the paperwork belongs.
+The one filled pill the study draws for SYNC belonged to the removed build-data crawler: the build
+sample ships with the app, while Economy refreshes its separate public Faustus feed on a cautious
+hourly schedule. The bar's right-hand run carries the build stamp and nothing else. The stamp is one
+short hash — the commit this build was made from — and hovering it gives the commit count and the
+assembly's timestamp, which is what tells two builds of the same commit apart. Everything the bar
+used to say about the build document besides the commit — its version and that it is a sample — lives
+in the footer's right run now, where the paperwork belongs.
 
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
@@ -819,11 +829,13 @@ magic jewel - the magic stage lands one, and the regal has to land the other, or
 back and starts again. What a cycle costs is therefore a burst of alts, a 45% share of augments,
 one regal, one scouring and one transmutation, and the card reports **cycles** for that route
 while `1 in N tries` is kept for the routes that reroll a whole item. Costs are counts times the
-price of one attempt; prices live in `preview/assets/currency_costs.json` for the preview and
-`Theming/CurrencyPrices.cs` for the app. **They are hand-maintained placeholders, not live
-prices** - edit them for your league. The defaults follow the league craftofexile.com priced its
-methods in (alteration 0.18 c, augmentation, regal, transmutation and scouring 1 c each), because
-augment-heavy routes only look expensive next to realistic prices.
+price of one attempt. In the MAUI app, a positive Faustus-derived price from the latest closed hour
+is used when available; otherwise the calculation falls back to `Theming/CurrencyPrices.cs`. The
+browser preview always uses `preview/assets/currency_costs.json`. Those fallback tables are
+hand-maintained placeholders, not live prices — edit them for your league. Their defaults follow
+the league craftofexile.com priced its methods in (alteration 0.18 c, augmentation, regal,
+transmutation and scouring 1 c each), because augment-heavy routes only look expensive next to
+realistic prices.
 
 Because the level sets the pool, the card gives two figures: the **minimum iLvl** base (cheapest
 legal base, smallest pool) and the same craft on an **iLvl 86** base, which is the base most
@@ -879,28 +891,29 @@ non-commercial fan tool. Replace or drop it if that is a problem for your use.
 
 ## How the data works
 
-**One document, read once, analysed in memory.** `Models/SampleData.cs` loads
-`Models/Resources/demo-snapshot.json` (an embedded resource), repairs the two fields older data can carry
-wrong (`ClassShares.Repair`, `NotableNames.Repair`), and hands it to `MetaAnalyzer` on startup.
-Everything on screen - the rail, the combinations, the two rankings, the eye census, the CSV export -
-is a projection of that document. There is no client, no cache of a fetched league, and no code path
-that can open a socket: the old crawler, its page reader and the hidden WebView2 it drove were
-deleted rather than disabled, and `tools/check_offline.py` fails if a networking
-API, an external URL or the site's name comes back into anything the app or the preview ships.
+**Build analysis and economy are separate data paths.** `Models/SampleData.cs` loads
+`Models/Resources/demo-snapshot.json` (an embedded resource), repairs older fields, and hands it to
+`MetaAnalyzer`. The cluster and Watcher's Eye screens continue to be projections of that sample.
+The Economy screen uses a single `EconomyService`: steady-state refresh requests at most one
+completed Faustus digest per hour; missing historical hours are backfilled locally at a paced
+one-request-per-second rate. It joins digest metadata to cached trade-static labels, then derives
+Market and Flips views locally. Raw hourly responses, the catalog and `prices.json` are stored as
+JSON under the app data folder; no database, backend, OAuth token, cookie, trade search or poe.ninja
+request is used in v1. `tools/check_offline.py` enforces this narrow network boundary and rejects new
+request code outside the approved source files or hosts.
 
-That deletion is deliberate, and it is why the app has no **Sync** button: the next data source is an
-automated one, fed by GGG's own platform, and it arrives as the same document shape rather than as a
-second analysis path.
+The Faustus endpoint contains completed hourly digests, not the current order book. Refresh waits for
+the hour boundary plus a five-minute grace period; an explicit next-refresh header takes precedence
+if the service ever provides one. The league picker resolves the current softcore league from GGG's
+public metadata. History is 24 hours by default, with an optional seven-day window; changing league
+re-filters the saved all-league digests locally. The User-Agent identifies the app and uses the
+optional Settings contact email or the public repository URL. The full approved architecture and
+schemas are in [`docs/faustus-economy-design.md`](docs/faustus-economy-design.md).
 
-**What replaces the old source.** Nothing yet - and the reason is written down rather than guessed at.
-[`docs/official-poe-api-research.md`](docs/official-poe-api-research.md) records, endpoint by
-endpoint: the OAuth 2.1 API and its scopes (`account:characters` returns a character's `equipment`,
-`jewels` and `passives.jewel_data` as structured JSON, for the authorising account); the ladder
-endpoint and its 15,000-entry cap, which carries no skills, items or DPS; the trade site's public
-`data/*` and search endpoints; the PoE 1 website's legacy `character-window` endpoints, alive and
-token-free for a public profile, and the ToS clause that reserves them; and the registration wall
-("We are currently unable to process new applications") that decides which of those we can use
-today.
+The broader official-API investigation remains in
+[`docs/official-poe-api-research.md`](docs/official-poe-api-research.md): the OAuth 2.1 API and its
+scopes, public ladder endpoints, trade search, legacy PoE 1 character-window endpoints and their
+policy risks. Those surfaces are not part of the Faustus-only v1.
 
 **What the document carries**, and therefore what the analyzer can be held to:
 
@@ -1000,8 +1013,8 @@ python3 tools/check_shares.py     # that every percentage is of the builds that 
                                   # that both surfaces print the bench they divide by
 python3 tools/check_reuse.py      # that a shared piece (a pill, a card, an empty state) is used
                                   # from one place instead of being re-inlined per screen
-python3 tools/check_offline.py    # that the app and the preview make no requests: no networking
-                                  # API, no external URL, no font CDN, no poe.ninja in either
+python3 tools/check_offline.py    # only the approved public GGG/CDN sources are reachable;
+                                  # no OAuth, trade search, poe.ninja or preview requests
 node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
 node tools/designs_check.js       # the design study on 8081 is still the study the app follows
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot

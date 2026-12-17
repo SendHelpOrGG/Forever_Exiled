@@ -12,9 +12,8 @@ using ForeverExiled.App.Models;
 namespace ForeverExiled.App.ViewModels;
 
 /// <summary>
-/// Settings: how much of a document is shown, what the tables are filtered on, the palette and the
-/// paperwork (cache, folder, log, export). There is no crawl to configure any more, so the pacing,
-/// grading and league rows that used to live here are gone with it.
+/// Settings: sample analysis, palette and local paperwork, plus the public Faustus economy's league,
+/// history, refresh and User-Agent contact options. There is no account crawl or trade-search flow.
 /// </summary>
 public partial class MainViewModel
 {
@@ -52,6 +51,8 @@ public partial class MainViewModel
     private void SaveSettings()
     {
         _store.SaveSettings(_settings);
+        _economy.Configure(_settings);
+        RefreshEconomySettingsSurface();
         _settingsDraft = null;
         StatusMessage = "Settings saved.";
         SelectTab(AppTab.ClusterJewels);
@@ -77,12 +78,19 @@ public partial class MainViewModel
         _settings.ShowUniqueJewels = draft.ShowUniqueJewels;
         _settings.SampleDepth = draft.SampleDepth;
         _settings.Theme = draft.Theme;
+        _settings.EconomyLeague = draft.EconomyLeague;
+        _settings.EconomyHistoryHours = draft.EconomyHistoryHours;
+        _settings.ContactEmail = draft.ContactEmail;
+        _settings.AutoRefreshEconomy = draft.AutoRefreshEconomy;
+        _settings.ShowPrivateLeagues = draft.ShowPrivateLeagues;
 
         _store.SaveSettings(_settings);
+        _economy.Configure(_settings);
 
         ShowUniqueJewels = _settings.ShowUniqueJewels;
         ThemeManager.Apply(_settings.Theme);
         RefreshSettingsSurface();
+        RefreshEconomySettingsSurface();
         Publish();
     }
 
@@ -186,10 +194,9 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ClearCacheAsync()
     {
-        _store.ClearCache();
+        await _economy.ClearCacheAsync().ConfigureAwait(true);
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
-        StatusMessage = "Diagnostics and logs deleted.";
-        await Task.CompletedTask.ConfigureAwait(true);
+        StatusMessage = "Economy history, diagnostics and logs deleted.";
     }
 
     [RelayCommand]

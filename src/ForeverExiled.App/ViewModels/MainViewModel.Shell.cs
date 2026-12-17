@@ -7,10 +7,9 @@ namespace ForeverExiled.App.ViewModels;
 /// The shell around the screens: which sidebar destination is open and which pane of the
 /// Cluster Jewels tab is showing.
 ///
-/// The three screens that do not exist yet still open — onto a page that says, in one line, what
+/// The two screens that do not exist yet still open — onto a page that says, in one line, what
 /// will live there. A sidebar row that does nothing when clicked reads as a bug; one marked SOON
-/// that explains itself reads as a plan. (Watcher's Eyes used to be one of them; it is a screen now,
-/// and its row has no badge.)
+/// that explains itself reads as a plan. Economy and Watcher's Eyes are implemented destinations.
 /// </summary>
 public partial class MainViewModel
 {
@@ -25,10 +24,6 @@ public partial class MainViewModel
             "Flasks",
             "Life, mana and utility flask lineups the sampled builds settle on, with suffixes and enchants.",
             "nav_flask.png"),
-        [AppTab.Economy] = (
-            "Economy",
-            "Currency behind every recommended craft, tracked over time so a price move is visible before it bites.",
-            "nav_coin.png"),
     };
 
     [ObservableProperty]
@@ -56,6 +51,9 @@ public partial class MainViewModel
     /// <summary>True on the Watcher's Eyes destination, which is a screen of its own now.</summary>
     public bool IsWatchersEyesActive => ActiveTab == AppTab.WatchersEyes;
 
+    /// <summary>The Faustus Market and Flips destination.</summary>
+    public bool IsEconomyActive => ActiveTab == AppTab.Economy;
+
     public bool IsSettingsActive => ActiveTab == AppTab.Settings;
 
     /// <summary>
@@ -66,6 +64,11 @@ public partial class MainViewModel
     {
         get
         {
+            if (IsEconomyActive && EconomyFooterText.Length > 0)
+            {
+                return EconomyFooterText;
+            }
+
             var global = _analysis.Global;
             return string.Join(" · ",
                 DpsFormatter.Count(global.TotalBuildsInLeague) + " builds",
@@ -155,6 +158,7 @@ public partial class MainViewModel
     {
         AppTab.ClusterJewels => $"Cluster Jewels / {ActivePane}",
         AppTab.WatchersEyes => "Watcher's Eyes",
+        AppTab.Economy => "Economy",
         AppTab.Settings => "Settings",
         _ => PlannedCopy.TryGetValue(ActiveTab, out var planned) ? planned.Title : "Cluster Jewels",
     };

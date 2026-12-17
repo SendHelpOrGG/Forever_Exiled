@@ -1,0 +1,238 @@
+# Faustus Currency Exchange — Economy design (approved)
+
+**Status:** approved 2026-12-16. Faustus-only v1. No trade-site calls in v1.
+**Scope:** full Faustus volume (all stackables), 2 subtabs (Market + Flips), 24h history
+default (7d via Settings), league from Settings (default current softcore), JSON-only
+storage, per-policy header-driven limiter, `!` badge for trade-dependent data.
+
+This document is the contract for implementation. It does not contain code.
+
+---
+
+## 0. Locked decisions
+
+| # | Decision |
+|---|---|
+| Scope | Full Faustus volume (all stackables), not just 9 crafting currencies. Crafting 9 pinned at top of Currency. |
+| Subtabs | Economy → Market + Flips (2). Flips → Divination Cards + Cross-Pair + Spread (3). 6-Link/Vendor/Harvest greyed with `!` until trade search arrives. |
+| `!` | Badge next to value. `!` = needs trade search, not requested yet. `—` = no Faustus trade this hour. |
+| League | Settings picker, default = current softcore (resolved from `category.current`, never hardcoded). |
+| Refresh | Hour boundary + 5–10 min grace, but use header time if GGG ever sends one (parse headers first, fallback to grace). |
+| Limiter | Per-policy, header-driven trackers. One `HttpClient`, one tracker per policy. |
+| Storage | JSON-only, no SQLite. 24h default, Settings pill to extend to 7 days. |
+| UA contact | Settings field for email, default = repo URL. |
+| Value display | Divine top / chaos bottom. |
+| History | 24h now, 7d via Settings. |
+
+## 1. Architecture (fits MVVM + partials)
+
+```
+MauiProgram.cs (DI)
+├── HttpClient (singleton, SocketsHttpHandler, gzip, pooled)
+├── CurrencyCatalog (singleton — static data mapping)
+├── RateLimitTracker (singleton — per-policy, header-driven)
+├── EconomyService (singleton — background refresh, cache, derivation)
+└── MainViewModel (singleton, existing)
+    └── MainViewModel.Economy.cs (new partial — Market/Flips state + commands)
+```
+
+- `EconomyService` owns all network + cache + derivation. `MainViewModel.Economy.cs`
+  only binds to it (same pattern as `.Clusters.cs`, `.Eyes.cs`, `.Meta.cs`).
+- `IEconomySource` interface behind `EconomyService`: v1 = `CurrencyExchangeSource`
+  (CDN). Later = `TradeSearchSource`. ViewModel binds to the interface.
+- `AppStore` extended with `economy/` folder. Reuses `WriteAtomic`, `AppendLog`,
+  `SaveDiagnosticText`, `GetCacheSizeBytes`, `ClearCache`.
+- `AppSettings` extended (see §7). `SampleData` stays as offline/demo fallback.
+- `CraftingMath` looks up live chaos equivalents from `EconomyService`, falls back
+  to `CurrencyPrices` constants when offline/sample. Odds math untouched.
+
+## 2. File layout (JSON-only, under `AppStore` root)
+
+```
+%LOCALAPPDATA%/forever-exiled/
+  economy/
+    raw/{hour}.json.gz      # immutable raw digests, gzipped on disk (1/hour)
+    catalog.json            # static mapping + leagues list
+    prices.json             # derived chaos equivalents + volumes + sparklines
+    state.json              # last fetched hour, next_change_id, league, realm, historyHours
+```
+
+- Startup reads `prices.json` instantly (offline-first). Background refresh fills gaps.
+- Atomic writes (`.tmp` then move) so a crash never corrupts `prices.json`.
+- Single writer (`EconomyService`), `CancellationToken` on window close.
+- Pruning: raw + derived older than `EconomyHistoryHours` deleted.
+  24h ≈ 1.5 MB gzipped; 7d ≈ 11 MB. `ClearCache` deletes `economy/` too.
+
+### `catalog.json` (small, refreshed rarely)
+
+```json
+{
+  "updatedAt": "2026-12-16T10:00:00Z",
+  "leagues": [{ "id": "Covens", "name": "Covens", "current": true }],
+  "currencies": [
+    { "metadata": "Metadata/Items/Currency/CurrencyChaosOrb",
+      "tradeId": "chaos", "name": "Chaos Orb",
+      "image": "/image/Art/2DItems/Currency/CurrencyChaosOrb.png?v=...",
+      "category": "Currency" }
+  ],
+  "divCards": [
+    { "metadata": "Metadata/Items/DivinationCards/DivinationCardSuccorOfTheSinless",
+      "tradeId": "succor-of-the-sinless", "name": "Succor of the Sinless",
+      "stackSize": 6, "reward": "Bottled Faith", "rewardTradeId": "bottled-faith",
+      "rewardCategory": "UniqueFlask" }
+  ]
+}
+```
+
+Source: `trade/data/static` (unlimited) + `trade/data/items` for div-card rewards +
+verified override table for top ~20 cards.
+
+### `prices.json` (derived, UI reads this)
+
+```json
+{
+  "league": "Covens",
+  "hour": 1765872000,
+  "hourStartUtc": "2026-12-16T10:00:00Z",
+  "fetchedAt": "2026-12-16T10:06:00Z",
+  "divineInChaos": 240.9,
+  "currencies": [
+    { "metadata": ".../CurrencyChaosOrb", "name": "Chaos Orb",
+      "chaos": 1.0, "divine": 0.00415, "volumeChaosPerHour": 5200000,
+      "sparkline": [1.0, 1.0, 1.0], "change24hPct": 0.0,
+      "needsTradeSearch": false }
+  ],
+  "flips": { "crossPair": [], "spread": [], "divCards": [] }
+}
+```
+
+`sparkline` = 24 hourly chaos equivalents (168 in 7d mode). `flips` precomputed hourly.
+
+### `state.json`
+
+```json
+{ "lastHour": 1765872000, "nextChangeId": 1765875600,
+  "league": "Covens", "realm": "pc", "historyHours": 24 }
+```
+
+## 3. Data flow
+
+| Moment | Action |
+|---|---|
+| Startup | Read `prices.json` → publish instantly. Read `state.json` → compute missing closed hours. |
+| Hourly tick | HH:05–HH:10 UTC, fetch hour that just closed (1 call). If headers give exact next-refresh, use it. Never fetch current hour. |
+| Backfill | Missing closed hours paced 1/sec with progress + cancel. 24h = 24 calls. 24h→7d = 144 extra once. |
+| League change | Re-filter locally + re-run flips. No refetch. |
+| History change | 24h→7d: backfill. 7d→24h: prune. |
+| Offline/error | Keep showing last `prices.json` with hour + age. Never spin. |
+| 429/404 | 429: stop, wait `Retry-After` + state, show busy. 404: hour not closed — back off to next boundary+grace. |
+
+## 4. Price derivation (local)
+
+1. Filter digest markets to `league == Settings.EconomyLeague` (case-insensitive,
+   private leagues hidden unless toggled).
+2. Per-market average: `avg = volume_traded[B] / volume_traded[A]`. Ignore zero-volume.
+3. Hub graph: nodes = currencies, edges = markets with `avg`. BFS from chaos
+   (primary hub) to all reachable. Prefer direct `X|chaos`, fallback `X|divine` cross.
+4. Hourly chaos equivalent = BFS price. 24h series = median of hourly averages.
+   `change24hPct` = (latest − 24h-ago) / 24h-ago.
+5. Volume c/h = chaos volume that hour (converted via hub if vs divine/exalted).
+   Spread = `(highest − lowest) / avg` (detail view).
+6. Icons: hot-link `https://web.poecdn.com/image/...`, fallback placeholder offline.
+
+## 5. Flip detection (local, 0 extra requests)
+
+- **Cross-Pair:** Bellman-Ford negative-cycle over hub graph (edges `-log(rate)`,
+  conservative worse-end rate). Volume-percentile filter (90th percentile, abs floor 20),
+  2-hour persistence, 2% threshold, gold-fee deduction, `high/low > 3` exclusion.
+- **Spread:** in-pair `lowest_ratio` vs `highest_ratio` per market, same filters.
+- **Divination Cards:** `setCost = stackSize × cardChaos` (Faustus, local).
+  `revenue = !`, `profit/margin/confidence = !`. Missing card market → `—`.
+- **Odd trades:** zero/near-zero stock both sides + huge transfer → "Instant", never ranked.
+- Precomputed into `prices.json` hourly. UI only renders.
+
+## 6. UI (screenshots, Faustus + 24h)
+
+**EconomyView.xaml** (new, following `WatchersEyeView`/`SettingsView`), `MainPage.xaml`
+`IsVisible` binding, remove SOON badge, `PlannedCopy` entry removed.
+
+- **Market:** header (`Market` + `1 Divine Orb = X chaos · Prices updated Y min ago
+  (hour HH:00 UTC)` + subtitle *"Faustus hourly history (not live)…"* + warning banner),
+  left rail (`Filter categories` + Faustus categories with counts, Equipment greyed with `!`),
+  main table (`Item | 24h sparkline+% | Value (divine top/chaos bottom) | Volume c/h + bars`,
+  `Filter Currency` search). Crafting 9 pinned at top of Currency. `CollectionView`
+  virtualization, debounced search, sort by Value/Volume/Change.
+- **Flips:** header + warning banner, sub-subtabs (Divination Cards / Cross-Pair / Spread),
+  filters (`All/Uniques/Currency/Other` for div cards), table
+  (`Item+count | Cost | Revenue | Profit | Margin | Confidence` + expand chevron).
+  Div-card Revenue/Profit/Margin/Confidence show **`!` badge**.
+- **Sparklines:** custom `SparklineView : View` using `Microsoft.Maui.Graphics`
+  (built-in, no new dependency) — line + fill, green/red by change. Volume bars:
+  simple `BoxView` stack.
+- **Footer:** `FooterCountsText` extended with data hour + age. `StatusMessage` for busy/offline.
+
+## 7. Settings additions (General pane, new "Economy" card)
+
+| Row | Control | Default |
+|---|---|---|
+| League | Picker (dropdown from leagues endpoint, cached) | Current softcore |
+| History | Pills `24h / 7d` | 24h |
+| Contact email | Entry | Empty → fallback to repo URL |
+| Auto-refresh | Toggle | On |
+| Show private leagues | Toggle | Off |
+
+`AppSettings.ContactEmail` stored in `settings.json`, used to build the header:
+
+```
+User-Agent: OAuth ForeverExiled/1.0.0 (contact: {ContactEmail or repo URL})
+```
+
+Set once on `HttpClient.DefaultRequestHeaders`, updated on Settings Save. Never sent
+anywhere except the HTTPS header to GGG. Default (empty) =
+`https://github.com/SendHelpOrGG/Forever_Exiled`.
+
+## 8. Request budget + anti-ban checklist
+
+| Source | Calls | Notes |
+|---|---|---|
+| Currency-exchange digest | 1/hour steady, 24 once for backfill | CDN, no headers today, self-throttle |
+| `trade/data/static` + `items` | 1–2 per patch | No limits, download and keep |
+| Leagues endpoint | 1 per session | Cached in `catalog.json` |
+| Trade search/fetch/exchange | 0 in v1 | Phase 3, header-driven limiter ready |
+
+Checklist: single `HttpClient` · per-policy trackers · parse headers every response ·
+pre-emptive wait (stay 1 under) · 429 = stop + busy UI · never poll current hour ·
+validate before send (later) · dedupe + 5-min cache (later) · UA + attribution ·
+signed-out (no `POESESSID`).
+
+## 9. Testing
+
+- Mock `HttpMessageHandler` for digest parsing, hub BFS, flip detection, `!`/`—` logic.
+- Header-parsing tests (odd/missing headers, 429 + `Retry-After`, state restrictions).
+- Cache tests: atomic writes, pruning, league switch without refetch, offline startup.
+- Live check: 1 hour fetched, 24h backfill paced, no 429/404 storm.
+
+## 10. Implementation phases
+
+1. **Market** (services + cache + Market subtab + Settings Economy card).
+2. **Flips** (Cross-Pair + Spread + Divination Cards with `!`).
+3. **Crafting pin** (live `CraftRouteItem` costs from `EconomyService`).
+
+## Appendix — sources
+
+- GGG Currency Exchange reference (Public API, hourly digests, `next_change_id`,
+  historical only): `https://www.pathofexile.com/developer/docs/reference`
+- GGG rate-limit headers + invalid-request threshold + UA format:
+  `https://www.pathofexile.com/developer/docs`
+- `service:cxapi` public note: `https://www.pathofexile.com/developer/docs/authorization`
+- Digest field semantics + size + 404 behavior (verified live):
+  `https://github.com/STEPAN-BANDERA/economy-bubble/blob/main/docs/exchange-api.md`
+- Flip algorithm (Bellman-Ford, volume percentile, persistence):
+  `https://github.com/Faizak9x/poe2-faustus-arb`
+- PoeStash div-card flips (set cost vs reward, 60-min refresh):
+  `https://www.poestash.com/poe1/earn/flips/div-cards`
+- Bottled Faith = 6× Succor of the Sinless:
+  `https://www.poewiki.net/wiki/Succor_of_the_Sinless`
+- Div cards tradeable via Faustus (gold 15–1,850):
+  `https://www.poewiki.net/wiki/Currency_exchange_market`
+- Current league `Covens` (`category.current`): `https://api.pathofexile.com/leagues?type=main`

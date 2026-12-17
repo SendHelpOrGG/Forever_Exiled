@@ -1,0 +1,159 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ForeverExiled.App.Models;
+
+namespace ForeverExiled.App.ViewModels;
+
+/// <summary>A clickable category in the Market rail.</summary>
+public sealed partial class EconomyCategoryItem : ObservableObject
+{
+    public EconomyCategoryItem(string key, string label, Action<EconomyCategoryItem> onSelected, bool needsTradeSearch = false)
+    {
+        Key = key;
+        Label = label;
+        NeedsTradeSearch = needsTradeSearch;
+        Command = new RelayCommand(() => onSelected(this));
+    }
+
+    public string Key { get; }
+    public string Label { get; }
+    public bool NeedsTradeSearch { get; }
+    public string Tooltip => NeedsTradeSearch ? "Needs trade search — not requested yet" : Label;
+    public RelayCommand Command { get; }
+
+    [ObservableProperty]
+    private int _count;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
+/// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
+public sealed class EconomyMarketRow
+{
+    public EconomyMarketRow(EconomyPricePoint point, double maxVolume)
+    {
+        Point = point;
+        Name = point.Name;
+        Category = point.Category;
+        IsCraftingCurrency = point.Name is "Orb of Alteration" or "Orb of Augmentation" or "Regal Orb" or
+            "Chaos Orb" or "Orb of Scouring" or "Orb of Transmutation" or "Orb of Alchemy" or
+            "Exalted Orb" or "Divine Orb";
+        Image = point.Image;
+        HasImage = !string.IsNullOrWhiteSpace(point.Image);
+        ChaosText = point.IsTradedInLatestHour ? FormatCurrency(point.Chaos) + " c" : "—";
+        DivineText = !point.IsTradedInLatestHour ? "—" :
+            point.Divine > 0 ? FormatCurrency(point.Divine) + " div" : "n/a";
+        VolumeText = point.IsTradedInLatestHour ? FormatVolume(point.VolumeChaosPerHour) : "—";
+        VolumeBarPercent = maxVolume > 0 ? Math.Clamp(point.VolumeChaosPerHour * 100 / maxVolume, 0, 100) : 0;
+        ChangePercent = point.ChangePercent;
+        ChangeText = (point.ChangePercent > 0 ? "+" : string.Empty) + point.ChangePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        IsPositive = point.ChangePercent > 0;
+        IsNegative = point.ChangePercent < 0;
+        Sparkline = point.Sparkline;
+        IsTradedInLatestHour = point.IsTradedInLatestHour;
+        DetailText = point.IsTradedInLatestHour
+            ? $"{point.Name} · {point.Category} · latest closed hour"
+            : $"{point.Name} · no Faustus trade in the latest closed hour; current price and volume are unavailable.";
+    }
+
+    public EconomyPricePoint Point { get; }
+    public string Name { get; }
+    public string Category { get; }
+    public bool IsCraftingCurrency { get; }
+    public string Image { get; }
+    public bool HasImage { get; }
+    public string ChaosText { get; }
+    public string DivineText { get; }
+    public string VolumeText { get; }
+    public double VolumeBarPercent { get; }
+    public double ChangePercent { get; }
+    public string ChangeText { get; }
+    public bool IsPositive { get; }
+    public bool IsNegative { get; }
+    public IReadOnlyList<double> Sparkline { get; }
+    public bool IsTradedInLatestHour { get; }
+    public string DetailText { get; }
+
+    public static string FormatCurrency(double value) => value.ToString(value >= 100 ? "N0" : "0.##", CultureInfo.InvariantCulture);
+
+    public static string FormatVolume(double value) => value switch
+    {
+        >= 1_000_000_000 => (value / 1_000_000_000).ToString("0.##", CultureInfo.InvariantCulture) + "B",
+        >= 1_000_000 => (value / 1_000_000).ToString("0.#", CultureInfo.InvariantCulture) + "M",
+        >= 1_000 => (value / 1_000).ToString("0.#", CultureInfo.InvariantCulture) + "K",
+        > 0 => value.ToString("N0", CultureInfo.InvariantCulture),
+        _ => "0",
+    };
+}
+
+/// <summary>Divination-card row: Faustus can price the set, while the reward needs trade search.</summary>
+public sealed partial class EconomyCardFlipRow : ObservableObject
+{
+    public EconomyCardFlipRow(EconomyDivinationCardFlip flip)
+    {
+        Flip = flip;
+        Name = flip.Name;
+        Image = flip.Image;
+        HasImage = !string.IsNullOrWhiteSpace(flip.Image);
+        StackText = "× " + flip.StackSize.ToString(CultureInfo.InvariantCulture);
+        Reward = flip.Reward;
+        RewardCategory = flip.RewardCategory;
+        CostText = flip.HasMarketData ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos) + " c" : "—";
+        VolumeText = flip.HasMarketData ? EconomyMarketRow.FormatVolume(flip.VolumeChaosPerHour) : "—";
+        DetailText = flip.HasMarketData
+            ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price is not requested in Faustus-only v1."
+            : $"No Faustus trade for {flip.Name} in the latest closed hour.";
+        HasMarketData = flip.HasMarketData;
+    }
+
+    public EconomyDivinationCardFlip Flip { get; }
+    public string Name { get; }
+    public string Image { get; }
+    public bool HasImage { get; }
+    public string StackText { get; }
+    public string Reward { get; }
+    public string RewardCategory { get; }
+    public string CostText { get; }
+    public string RevenueText => string.Empty;
+    public string ProfitText => string.Empty;
+    public string MarginText => string.Empty;
+    public string ConfidenceText => string.Empty;
+    public string VolumeText { get; }
+    public string DetailText { get; }
+    public bool HasMarketData { get; }
+    public string TradeSearchTooltip => "Needs trade search — not requested yet";
+    public string ExpandGlyph => IsExpanded ? "⌄" : "›";
+
+    [ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(ExpandGlyph))]
+    private bool _isExpanded;
+
+    [RelayCommand]
+    private void ToggleDetails() => IsExpanded = !IsExpanded;
+}
+
+/// <summary>Cross-pair or in-pair spread row, derived entirely from Faustus hourly data.</summary>
+public sealed class EconomyOpportunityRow
+{
+    public EconomyOpportunityRow(EconomyFlipOpportunity opportunity)
+    {
+        Opportunity = opportunity;
+        Title = opportunity.Title;
+        Route = opportunity.Route;
+        MarginText = opportunity.MarginPercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        HoursSeenText = opportunity.HoursSeen + " h";
+        VolumeText = EconomyMarketRow.FormatVolume(opportunity.VolumeChaosPerHour) + " c/h";
+        DetailText = opportunity.Detail;
+    }
+
+    public EconomyFlipOpportunity Opportunity { get; }
+    public string Title { get; }
+    public string Route { get; }
+    public string MarginText { get; }
+    public int MarginPercent => (int)Math.Round(Opportunity.MarginPercent);
+    public string HoursSeenText { get; }
+    public string VolumeText { get; }
+    public string DetailText { get; }
+}

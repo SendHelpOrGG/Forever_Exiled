@@ -23,5 +23,20 @@ public sealed class AppSettings
     /// </summary>
     public string Theme { get; set; } = "atrium";
 
+    /// <summary>PoE league id used to filter the local Faustus digest; empty means current softcore.</summary>
+    public string EconomyLeague { get; set; } = string.Empty;
+
+    /// <summary>Retained hourly Faustus history: 24 hours or 168 hours (seven days).</summary>
+    public int EconomyHistoryHours { get; set; } = 24;
+
+    /// <summary>Optional contact in the identifying GGG User-Agent; empty uses the public repository URL.</summary>
+    public string ContactEmail { get; set; } = string.Empty;
+
+    /// <summary>Fetch the just-closed Faustus digest on the hourly schedule.</summary>
+    public bool AutoRefreshEconomy { get; set; } = true;
+
+    /// <summary>Include private leagues in the league picker when the API exposes them.</summary>
+    public bool ShowPrivateLeagues { get; set; }
+
     public AppSettings Clone() => (AppSettings)MemberwiseClone();
 }

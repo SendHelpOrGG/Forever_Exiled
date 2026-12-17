@@ -1,0 +1,550 @@
+using System.Globalization;
+using ForeverExiled.App.Models;
+
+namespace ForeverExiled.App.Services;
+
+/// <summary>Pure local pricing and flip analysis; contains no HTTP or filesystem code.</summary>
+public static class EconomyAnalyzer
+{
+    private sealed record DirectedRate(string From, string To, double Rate, double Volume, string MarketKey);
+
+    private sealed record FlipObservation(double Margin, double Volume, string Route = "");
+
+    private sealed record HourlyValue(
+        CurrencyExchangeDigest Digest,
+        Dictionary<string, double> ChaosPrices,
+        Dictionary<string, double> ItemVolumes,
+        double DivineInChaos);
+
+    public static EconomySnapshot BuildSnapshot(
+        IReadOnlyCollection<CurrencyExchangeDigest> history,
+        CurrencyCatalog catalog,
+        string league,
+        int historyHours,
+        DateTimeOffset? nextRefreshAt,
+        string status)
+    {
+        var take = Math.Clamp(historyHours, 24, 168);
+        var selected = history
+            .Where(digest => digest.Hour > 0 && digest.Markets.Any(market => LeagueEquals(market.League, league)))
+            .OrderBy(digest => digest.Hour)
+            .TakeLast(take)
+            .ToArray();
+
+        if (selected.Length == 0)
+        {
+            return new EconomySnapshot
+            {
+                League = league,
+                LeagueName = catalog.Leagues.FirstOrDefault(item => LeagueEquals(item.Id, league))?.Name ?? league,
+                HistoryHours = take,
+                NextRefreshAt = nextRefreshAt,
+                Status = status,
+            };
+        }
+
+        var hourly = selected.Select(digest => BuildHourly(digest, catalog, league)).ToArray();
+        var latest = hourly[^1];
+        var allMetadata = hourly.SelectMany(item => item.ChaosPrices.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var records = new List<EconomyPricePoint>(allMetadata.Length);
+
+        foreach (var metadata in allMetadata)
+        {
+            var validValues = hourly
+                .Where(item => item.ChaosPrices.TryGetValue(metadata, out var value) && value > 0 && double.IsFinite(value))
+                .Select(item => (item.Digest.Hour, Price: item.ChaosPrices[metadata]))
+                .ToArray();
+            if (validValues.Length == 0)
+            {
+                continue;
+            }
+
+            var current = latest.ChaosPrices.TryGetValue(metadata, out _) &&
+                          latest.ItemVolumes.TryGetValue(metadata, out var latestVolume) && latestVolume > 0;
+            var lastKnown = validValues[^1].Price;
+            var item = catalog.Resolve(metadata);
+            var price = Median(validValues.Select(value => value.Price));
+            var startPrice = validValues[0].Price;
+            var change = startPrice > 0 ? (lastKnown - startPrice) / startPrice * 100 : 0;
+            var sparkline = new List<double>(hourly.Length);
+            var previous = 0d;
+            foreach (var point in hourly)
+            {
+                if (point.ChaosPrices.TryGetValue(metadata, out var value) && value > 0 && double.IsFinite(value))
+                {
+                    previous = value;
+                }
+
+                sparkline.Add(previous);
+            }
+
+            latest.ItemVolumes.TryGetValue(metadata, out var volume);
+            var chaosPerDivine = latest.DivineInChaos;
+            var divine = chaosPerDivine > 0 ? price / chaosPerDivine : 0;
+            records.Add(new EconomyPricePoint(
+                metadata,
+                item.Name,
+                MakeImageUri(item.Image),
+                item.Category,
+                price,
+                divine,
+                current ? volume : 0,
+                sparkline,
+                change,
+                NeedsTradeSearch: false,
+                IsTradedInLatestHour: current));
+        }
+
+        var divCards = BuildCardFlips(latest, catalog);
+        var crossPair = BuildCrossPairFlips(selected, hourly, catalog, league);
+        var spread = BuildSpreadFlips(selected, hourly, catalog, league);
+        var latestFetchedAt = selected[^1].FetchedAt;
+        var leagueName = catalog.Leagues.FirstOrDefault(item => LeagueEquals(item.Id, league))?.Name ?? league;
+
+        return new EconomySnapshot
+        {
+            League = league,
+            LeagueName = leagueName,
+            HistoryHours = take,
+            LatestHour = selected[^1].Hour,
+            FetchedAt = latestFetchedAt,
+            NextRefreshAt = nextRefreshAt,
+            DivineInChaos = latest.DivineInChaos,
+            Markets = records.OrderBy(item => item.Category, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray(),
+            DivinationCardFlips = divCards,
+            CrossPairFlips = crossPair,
+            SpreadFlips = spread,
+            Status = status,
+        };
+    }
+
+    private static double Median(IEnumerable<double> source)
+    {
+        var values = source.Where(value => value > 0 && double.IsFinite(value)).OrderBy(value => value).ToArray();
+        if (values.Length == 0) return 0;
+        var middle = values.Length / 2;
+        return values.Length % 2 == 0 ? (values[middle - 1] + values[middle]) / 2 : values[middle];
+    }
+
+    private static HourlyValue BuildHourly(CurrencyExchangeDigest digest, CurrencyCatalog catalog, string league)
+    {
+        var markets = digest.Markets.Where(market => LeagueEquals(market.League, league)).ToArray();
+        var rates = new List<DirectedRate>(markets.Length * 2);
+        foreach (var market in markets)
+        {
+            // Prices come only from observed closed-hour volume. The low/high order-book range is
+            // useful for flip detection, but it is not evidence that this item traded this hour.
+            if (market.VolumeA <= 0 || market.VolumeB <= 0)
+            {
+                continue;
+            }
+
+            var rate = market.VolumeB / market.VolumeA;
+            if (!double.IsFinite(rate) || rate <= 0)
+            {
+                continue;
+            }
+
+            var key = market.ItemA + "|" + market.ItemB;
+            var volume = Math.Min(market.VolumeA, market.VolumeB);
+            rates.Add(new DirectedRate(market.ItemA, market.ItemB, rate, volume, key));
+            rates.Add(new DirectedRate(market.ItemB, market.ItemA, 1 / rate, volume, key));
+        }
+
+        var adjacency = rates.GroupBy(edge => edge.From, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key,
+                group => group.OrderByDescending(edge => edge.Volume).ThenBy(edge => edge.To, StringComparer.OrdinalIgnoreCase).ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var chaosNode = FindChaosNode(markets, catalog);
+        var unitsPerChaos = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        if (chaosNode.Length > 0)
+        {
+            unitsPerChaos[chaosNode] = 1;
+            var queue = new Queue<string>();
+            queue.Enqueue(chaosNode);
+            while (queue.Count > 0)
+            {
+                var from = queue.Dequeue();
+                if (!adjacency.TryGetValue(from, out var edges))
+                {
+                    continue;
+                }
+
+                foreach (var edge in edges)
+                {
+                    if (unitsPerChaos.ContainsKey(edge.To))
+                    {
+                        continue;
+                    }
+
+                    var converted = unitsPerChaos[from] * edge.Rate;
+                    if (!double.IsFinite(converted) || converted <= 0)
+                    {
+                        continue;
+                    }
+
+                    unitsPerChaos[edge.To] = converted;
+                    queue.Enqueue(edge.To);
+                }
+            }
+        }
+
+        var chaosPrices = unitsPerChaos
+            .Where(pair => pair.Value > 0 && double.IsFinite(pair.Value))
+            .ToDictionary(pair => pair.Key, pair => 1 / pair.Value, StringComparer.OrdinalIgnoreCase);
+        if (chaosNode.Length > 0)
+        {
+            chaosPrices[chaosNode] = 1;
+        }
+
+        var volumes = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var market in markets)
+        {
+            if (chaosPrices.TryGetValue(market.ItemA, out var priceA) && market.VolumeA > 0)
+            {
+                AddVolume(volumes, market.ItemA, market.VolumeA * priceA);
+            }
+            if (chaosPrices.TryGetValue(market.ItemB, out var priceB) && market.VolumeB > 0)
+            {
+                AddVolume(volumes, market.ItemB, market.VolumeB * priceB);
+            }
+        }
+
+        // The hub item belongs in the Market list even if the current digest has no direct trade for it.
+        if (chaosNode.Length > 0)
+        {
+            chaosPrices.TryAdd(chaosNode, 1);
+        }
+
+        var divineNode = FindNodeByName(chaosPrices.Keys, catalog, "Divine Orb");
+        var divineInChaos = divineNode.Length > 0 && chaosPrices.TryGetValue(divineNode, out var divinePrice)
+            ? divinePrice
+            : 0;
+        return new HourlyValue(digest, chaosPrices, volumes, divineInChaos);
+    }
+
+    private static string FindChaosNode(IEnumerable<CurrencyExchangeMarket> markets, CurrencyCatalog catalog)
+    {
+        foreach (var id in markets.SelectMany(market => new[] { market.ItemA, market.ItemB }).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var item = catalog.Resolve(id);
+            if (item.Name.Equals("Chaos Orb", StringComparison.OrdinalIgnoreCase) ||
+                id.EndsWith("CurrencyRerollRare", StringComparison.OrdinalIgnoreCase))
+            {
+                return id;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string FindNodeByName(IEnumerable<string> nodes, CurrencyCatalog catalog, string name) =>
+        nodes.FirstOrDefault(id => catalog.Resolve(id).Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+
+    private static IReadOnlyList<EconomyDivinationCardFlip> BuildCardFlips(HourlyValue latest, CurrencyCatalog catalog)
+    {
+        var cards = catalog.Items.Where(item => item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(item => item.Metadata, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToArray();
+        var results = new List<EconomyDivinationCardFlip>();
+        foreach (var card in cards)
+        {
+            var resolvedCard = card;
+            var reward = resolvedCard.Reward.Length > 0 ? resolvedCard.Reward : "Reward not mapped";
+            var rewardCategory = resolvedCard.RewardCategory.Length > 0 ? resolvedCard.RewardCategory : "Other";
+            if (!latest.ChaosPrices.TryGetValue(resolvedCard.Metadata, out var cardChaos) || cardChaos <= 0)
+            {
+                // Metadata aliases can differ in their prefix; resolve once by the catalog label.
+                var match = latest.ChaosPrices.FirstOrDefault(pair =>
+                    catalog.Resolve(pair.Key).Name.Equals(resolvedCard.Name, StringComparison.OrdinalIgnoreCase));
+                if (string.IsNullOrEmpty(match.Key))
+                {
+                    results.Add(new EconomyDivinationCardFlip(resolvedCard.Metadata, resolvedCard.Name, MakeImageUri(resolvedCard.Image),
+                        Math.Max(1, resolvedCard.StackSize), reward, rewardCategory, 0, 0, 0, false));
+                    continue;
+                }
+                cardChaos = match.Value;
+                resolvedCard = resolvedCard with { Metadata = match.Key };
+            }
+
+            latest.ItemVolumes.TryGetValue(resolvedCard.Metadata, out var volume);
+            results.Add(new EconomyDivinationCardFlip(
+                resolvedCard.Metadata,
+                resolvedCard.Name,
+                MakeImageUri(resolvedCard.Image),
+                Math.Max(1, resolvedCard.StackSize),
+                reward,
+                rewardCategory,
+                cardChaos,
+                cardChaos * Math.Max(1, resolvedCard.StackSize),
+                volume,
+                true));
+        }
+
+        return results.OrderByDescending(item => item.HasMarketData)
+            .ThenByDescending(item => item.SetCostChaos)
+            .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    private static IReadOnlyList<EconomyFlipOpportunity> BuildSpreadFlips(
+        IReadOnlyList<CurrencyExchangeDigest> digests,
+        IReadOnlyList<HourlyValue> hourly,
+        CurrencyCatalog catalog,
+        string league)
+    {
+        var observations = new Dictionary<string, List<(double Margin, double Volume)>>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < digests.Count; index++)
+        {
+            var markets = EligibleMarkets(digests[index], league);
+            var floor = VolumeFloor(markets);
+            foreach (var market in markets)
+            {
+                var minimum = Math.Min(market.LowRateAToB, market.HighRateAToB);
+                var maximum = Math.Max(market.LowRateAToB, market.HighRateAToB);
+                if (minimum <= 0 || maximum / minimum > 3 || Math.Min(market.VolumeA, market.VolumeB) < floor)
+                {
+                    continue;
+                }
+
+                var midpoint = minimum / 2 + maximum / 2;
+                var margin = midpoint > 0 ? (maximum - minimum) / midpoint * 100 : 0;
+                if (!double.IsFinite(margin) || margin < 2)
+                {
+                    continue;
+                }
+
+                var key = market.ItemA + "|" + market.ItemB;
+                if (!observations.TryGetValue(key, out var values))
+                {
+                    observations[key] = values = new List<(double, double)>();
+                }
+                values.Add((margin, ToChaosVolume(market, hourly[index].ChaosPrices)));
+            }
+        }
+
+        var result = new List<EconomyFlipOpportunity>();
+        foreach (var (key, values) in observations.Where(pair => pair.Value.Count >= 2))
+        {
+            var ids = key.Split('|', 2);
+            if (ids.Length != 2) continue;
+            var nameA = catalog.Resolve(ids[0]).Name;
+            var nameB = catalog.Resolve(ids[1]).Name;
+            result.Add(new EconomyFlipOpportunity(
+                "Spread", key, nameA + " ↔ " + nameB, "Buy at the lower observed ratio · sell at the higher",
+                values.Average(item => item.Margin), values.Count, values.Min(item => item.Volume),
+                "Gross observed range before gold fees, from closed-hour digests. Verify the executable order book and gold fee in-game."));
+        }
+
+        return result.OrderByDescending(item => item.MarginPercent).Take(100).ToArray();
+    }
+
+    private static IReadOnlyList<EconomyFlipOpportunity> BuildCrossPairFlips(
+        IReadOnlyList<CurrencyExchangeDigest> digests,
+        IReadOnlyList<HourlyValue> hourly,
+        CurrencyCatalog catalog,
+        string league)
+    {
+        var observations = new Dictionary<string, List<FlipObservation>>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < digests.Count; index++)
+        {
+            var markets = EligibleMarkets(digests[index], league);
+            var floor = VolumeFloor(markets);
+            var edges = new List<DirectedRate>();
+            foreach (var market in markets)
+            {
+                var low = Math.Min(market.LowRateAToB, market.HighRateAToB);
+                var high = Math.Max(market.LowRateAToB, market.HighRateAToB);
+                var minVolume = Math.Min(market.VolumeA, market.VolumeB);
+                if (low <= 0 || high / low > 3 || minVolume < floor)
+                {
+                    continue;
+                }
+
+                var key = market.ItemA + "|" + market.ItemB;
+                // Worst-case conversion rates: receive the low end selling A, and pay the high end
+                // when converting back from B. This intentionally suppresses attractive-looking
+                // cycles that depend on the best print at both ends.
+                edges.Add(new DirectedRate(market.ItemA, market.ItemB, low, minVolume, key));
+                edges.Add(new DirectedRate(market.ItemB, market.ItemA, 1 / high, minVolume, key));
+            }
+
+            foreach (var cycle in FindNegativeCycles(edges, 8))
+            {
+                var product = cycle.Aggregate(1d, (value, edge) => value * edge.Rate);
+                var margin = (product - 1) * 100;
+                if (!double.IsFinite(margin) || margin < 2)
+                {
+                    continue;
+                }
+
+                var path = NormalizeCycle(cycle.Select(edge => edge.From).Append(cycle[0].From).ToArray());
+                var key = string.Join(">", path);
+                var route = string.Join(" → ", path.Select(id => catalog.Resolve(id).Name));
+                var volume = cycle.Min(edge => EstimateEdgeVolume(edge, hourly[index].ChaosPrices));
+                if (!observations.TryGetValue(key, out var values))
+                {
+                    observations[key] = values = new List<FlipObservation>();
+                }
+                values.Add(new FlipObservation(margin, volume, route));
+            }
+        }
+
+        return observations.Where(pair => pair.Value.Count >= 2)
+            .Select(pair => new EconomyFlipOpportunity(
+                "Cross-Pair", pair.Key, pair.Value[0].Route, pair.Value[0].Route,
+                pair.Value.Average(item => item.Margin), pair.Value.Count,
+                pair.Value.Min(item => item.Volume),
+                "Gross cycle margin before gold fees; uses the worse end of each hourly rate range. Confirm executable ratios and fees in-game."))
+            .OrderByDescending(item => item.MarginPercent)
+            .Take(100)
+            .ToArray();
+    }
+
+    private static List<CurrencyExchangeMarket> EligibleMarkets(CurrencyExchangeDigest digest, string league) =>
+        digest.Markets.Where(market => LeagueEquals(market.League, league) &&
+                                      market.VolumeA >= 0 && market.VolumeB >= 0 &&
+                                      market.LowRateAToB > 0 && market.HighRateAToB > 0)
+            .ToList();
+
+    private static double VolumeFloor(IReadOnlyList<CurrencyExchangeMarket> markets)
+    {
+        var values = markets.Select(market => Math.Min(market.VolumeA, market.VolumeB))
+            .Where(value => value > 0 && double.IsFinite(value))
+            .OrderBy(value => value).ToArray();
+        if (values.Length == 0)
+        {
+            return 20;
+        }
+
+        var index = Math.Clamp((int)Math.Ceiling(values.Length * 0.9) - 1, 0, values.Length - 1);
+        return Math.Max(20, values[index]);
+    }
+
+    private static IReadOnlyList<IReadOnlyList<DirectedRate>> FindNegativeCycles(List<DirectedRate> source, int maxCycles)
+    {
+        var remaining = source.ToList();
+        var found = new List<IReadOnlyList<DirectedRate>>();
+        for (var attempt = 0; attempt < maxCycles && remaining.Count > 0; attempt++)
+        {
+            var nodes = remaining.SelectMany(edge => new[] { edge.From, edge.To }).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var distance = nodes.ToDictionary(node => node, _ => 0d, StringComparer.OrdinalIgnoreCase);
+            var predecessor = new Dictionary<string, DirectedRate>(StringComparer.OrdinalIgnoreCase);
+            string? updated = null;
+
+            for (var pass = 0; pass < nodes.Length; pass++)
+            {
+                updated = null;
+                foreach (var edge in remaining)
+                {
+                    var weight = -Math.Log(edge.Rate);
+                    if (distance[edge.From] + weight < distance[edge.To] - 1e-12)
+                    {
+                        distance[edge.To] = distance[edge.From] + weight;
+                        predecessor[edge.To] = edge;
+                        updated = edge.To;
+                    }
+                }
+
+                if (updated is null)
+                {
+                    break;
+                }
+            }
+
+            if (updated is null || !predecessor.ContainsKey(updated))
+            {
+                break;
+            }
+
+            var cursor = updated;
+            for (var step = 0; step < nodes.Length; step++)
+            {
+                if (!predecessor.TryGetValue(cursor, out var previous))
+                {
+                    cursor = string.Empty;
+                    break;
+                }
+                cursor = previous.From;
+            }
+
+            if (cursor.Length == 0 || !predecessor.ContainsKey(cursor))
+            {
+                break;
+            }
+
+            var cycle = new List<DirectedRate>();
+            var current = cursor;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (seen.Add(current) && predecessor.TryGetValue(current, out var edge))
+            {
+                cycle.Add(edge);
+                current = edge.From;
+                if (string.Equals(current, cursor, StringComparison.OrdinalIgnoreCase))
+                {
+                    break;
+                }
+            }
+
+            if (cycle.Count < 2 || !string.Equals(current, cursor, StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            cycle.Reverse();
+            found.Add(cycle);
+            var used = cycle.Select(edge => edge.From + ">" + edge.To).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            remaining.RemoveAll(edge => used.Contains(edge.From + ">" + edge.To));
+        }
+
+        return found;
+    }
+
+    private static string[] NormalizeCycle(string[] path)
+    {
+        if (path.Length < 2) return path;
+        var open = path.Take(path.Length - 1).ToArray();
+        var start = Array.FindIndex(open, item => string.Equals(item, open.OrderBy(value => value, StringComparer.OrdinalIgnoreCase).First(), StringComparison.OrdinalIgnoreCase));
+        var rotated = open.Skip(start).Concat(open.Take(start)).ToArray();
+        return rotated.Append(rotated[0]).ToArray();
+    }
+
+    private static double EstimateEdgeVolume(DirectedRate edge, IReadOnlyDictionary<string, double> prices) =>
+        prices.TryGetValue(edge.From, out var price) ? edge.Volume * price : edge.Volume;
+
+    private static double ToChaosVolume(CurrencyExchangeMarket market, IReadOnlyDictionary<string, double> prices)
+    {
+        var sideA = prices.TryGetValue(market.ItemA, out var priceA) ? market.VolumeA * priceA : 0;
+        var sideB = prices.TryGetValue(market.ItemB, out var priceB) ? market.VolumeB * priceB : 0;
+        return Math.Max(sideA, sideB);
+    }
+
+    private static void AddVolume(IDictionary<string, double> volumes, string id, double amount)
+    {
+        if (amount <= 0 || !double.IsFinite(amount)) return;
+        volumes[id] = volumes.TryGetValue(id, out var current) ? current + amount : amount;
+    }
+
+    private static string MakeImageUri(string image)
+    {
+        const string imageBaseUri = "https://web.poecdn.com/image/";
+        if (string.IsNullOrWhiteSpace(image)) return string.Empty;
+        if (Uri.TryCreate(image, UriKind.Absolute, out var absolute))
+        {
+            return absolute.Scheme == Uri.UriSchemeHttps &&
+                   absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
+                   absolute.AbsolutePath.StartsWith("/image/", StringComparison.OrdinalIgnoreCase)
+                ? absolute.ToString()
+                : string.Empty;
+        }
+
+        var path = image.StartsWith('/') ? image : "/" + image;
+        return path.StartsWith("/image/", StringComparison.OrdinalIgnoreCase)
+            ? imageBaseUri + path["/image/".Length..]
+            : string.Empty;
+    }
+
+    private static bool LeagueEquals(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+}

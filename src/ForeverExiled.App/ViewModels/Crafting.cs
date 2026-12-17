@@ -83,7 +83,7 @@ public static class CraftingMath
     /// Force a base level; the default (0) prices the cheapest iLvl that still rolls every
     /// notable, which is the base a crafter would buy for this one combination.
     /// </param>
-    public static IReadOnlyList<CraftRouteItem> Routes(ClusterCombo combo, int itemLevel = 0)
+    public static IReadOnlyList<CraftRouteItem> Routes(ClusterCombo combo, int itemLevel = 0, Func<string, double?>? livePrice = null)
     {
         var size = combo.Size.ToString();
         var tag = NotableWeights.PoolFor(size, combo.GrantType);
@@ -223,7 +223,7 @@ public static class CraftingMath
         }
 
         var ranked = routes
-            .Select(route => (route.Name, route.Unit, route.Note, route.Tries, route.Lines, Chaos: Cost(route.Lines)))
+            .Select(route => (route.Name, route.Unit, route.Note, route.Tries, route.Lines, Chaos: Cost(route.Lines, livePrice)))
             .OrderBy(route => route.Chaos)
             .Take(3)
             .ToList();
@@ -235,30 +235,39 @@ public static class CraftingMath
             .ToList();
     }
 
-    private static double Cost(IEnumerable<CraftCurrency> lines)
+    private static double Cost(IEnumerable<CraftCurrency> lines, Func<string, double?>? livePrice)
     {
         var total = 0.0;
         foreach (var line in lines)
         {
-            total += line.Quantity * PriceOf(line.Label);
+            total += line.Quantity * PriceOf(line.Label, livePrice);
         }
 
         return total;
     }
 
-    private static double PriceOf(string label) => label switch
+    private static double PriceOf(string label, Func<string, double?>? livePrice)
     {
-        "Chaos" => CurrencyPrices.Chaos,
-        "Alt" => CurrencyPrices.Alteration,
-        "Aug" => CurrencyPrices.Augmentation,
-        "Regal" => CurrencyPrices.Regal,
-        "Scour" => CurrencyPrices.Scouring,
-        "Transmute" => CurrencyPrices.Transmutation,
-        "Reforge" => CurrencyPrices.HarvestReforge,
-        "Resonator" => CurrencyPrices.Resonator,
-        "Fossil" => CurrencyPrices.Fossil,
-        _ => 0,
-    };
+        var current = livePrice?.Invoke(label);
+        if (current is > 0 && double.IsFinite(current.Value))
+        {
+            return current.Value;
+        }
+
+        return label switch
+        {
+            "Chaos" => CurrencyPrices.Chaos,
+            "Alt" => CurrencyPrices.Alteration,
+            "Aug" => CurrencyPrices.Augmentation,
+            "Regal" => CurrencyPrices.Regal,
+            "Scour" => CurrencyPrices.Scouring,
+            "Transmute" => CurrencyPrices.Transmutation,
+            "Reforge" => CurrencyPrices.HarvestReforge,
+            "Resonator" => CurrencyPrices.Resonator,
+            "Fossil" => CurrencyPrices.Fossil,
+            _ => 0,
+        };
+    }
 
     private static int TriesFor(double chance) => (int)Math.Max(1, Math.Ceiling(1 / chance));
 

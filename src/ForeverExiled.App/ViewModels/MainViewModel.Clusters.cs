@@ -359,7 +359,9 @@ public partial class MainViewModel
             return known;
         }
 
-        var routes = level == 0 ? CraftingMath.Routes(combo) : CraftingMath.Routes(combo, level);
+        var routes = level == 0
+            ? CraftingMath.Routes(combo, livePrice: _economy.GetChaosPrice)
+            : CraftingMath.Routes(combo, level, _economy.GetChaosPrice);
         _routeCache[(combo, level)] = routes;
         return routes;
     }

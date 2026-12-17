@@ -1,5 +1,7 @@
+using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using ForeverExiled.App.Theming;
+using ForeverExiled.App.Services;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views;
 using ForeverExiled.App.Models;
@@ -43,12 +45,26 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        // ---- the model
-        // The one source is the bundled sample document (Models/SampleData). There is no client,
-        // no crawler and no cache: the data layer that will replace the sample plugs in here, and until
-        // then nothing in this app can reach the network.
+        // ---- data sources
         builder.Services.AddSingleton(_ => new AppStore(
             Path.Combine(FileSystem.Current.AppDataDirectory, "forever-exiled")));
+        builder.Services.AddSingleton(_ =>
+        {
+            var handler = new SocketsHttpHandler
+            {
+                AutomaticDecompression = DecompressionMethods.All,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(15),
+                MaxConnectionsPerServer = 4,
+                UseCookies = false,
+            };
+            return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+        });
+        builder.Services.AddSingleton<PoeUserAgent>();
+        builder.Services.AddSingleton<RateLimitTracker>();
+        builder.Services.AddSingleton<CurrencyCatalog>();
+        builder.Services.AddSingleton<CurrencyExchangeSource>();
+        builder.Services.AddSingleton<IEconomySource>(services => services.GetRequiredService<CurrencyExchangeSource>());
+        builder.Services.AddSingleton<EconomyService>();
         builder.Services.AddSingleton<MetaAnalyzer>();
 
         // ---- mvvm

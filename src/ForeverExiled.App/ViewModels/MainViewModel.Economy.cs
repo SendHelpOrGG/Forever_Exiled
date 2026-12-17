@@ -1,0 +1,597 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Microsoft.Maui.ApplicationModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ForeverExiled.App.Models;
+using ForeverExiled.App.Services;
+
+namespace ForeverExiled.App.ViewModels;
+
+/// <summary>Market and Flips state for the Economy destination.</summary>
+public partial class MainViewModel
+{
+    private bool _syncingEconomyLeaguePicker;
+    private bool _syncingEconomySettings;
+    private CancellationTokenSource? _marketSearchDebounce;
+    private EconomySnapshot _economySnapshot = new();
+    private string _marketSort = "volume";
+    private bool _sortDescending = true;
+
+    public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
+    public ObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
+    public ObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
+    public ObservableCollection<EconomyOpportunityRow> EconomyCrossPairFlips { get; } = new();
+    public ObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
+    public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
+    public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
+    public ObservableCollection<PillItem> EconomyRewardFilterPills { get; } = new();
+
+    [ObservableProperty]
+    private bool _flipsPaneActive;
+
+    public bool IsMarketPaneActive => !FlipsPaneActive;
+    public bool HasEconomyData => _economySnapshot.LatestHour > 0;
+    public bool HasMarketRows => EconomyMarketRows.Count > 0;
+    public bool HasCardFlips => EconomyCardFlips.Count > 0;
+    public bool HasCrossPairFlips => EconomyCrossPairFlips.Count > 0;
+    public bool HasSpreadFlips => EconomySpreadFlips.Count > 0;
+
+    [ObservableProperty]
+    private string _activeFlipPane = "Divination Cards";
+
+    public bool IsDivinationCardsPaneActive => ActiveFlipPane == "Divination Cards";
+    public bool IsCrossPairPaneActive => ActiveFlipPane == "Cross-Pair";
+    public bool IsSpreadPaneActive => ActiveFlipPane == "Spread";
+
+    [ObservableProperty]
+    private string _selectedEconomyCategory = "All";
+
+    [ObservableProperty]
+    private string _marketSearchText = string.Empty;
+
+    [ObservableProperty]
+    private string _marketSortText = "Volume · high to low";
+
+    [ObservableProperty]
+    private string _economyTrendHeader = "24H TREND";
+
+    [ObservableProperty]
+    private string _economyChangeSortLabel = "24h";
+
+    [ObservableProperty]
+    private string _economyRewardFilter = "All";
+
+    [ObservableProperty]
+    private string _economyStatusText = "Waiting for the first closed-hour digest.";
+
+    [ObservableProperty]
+    private string _marketDivineText = "Divine/Chaos rate unavailable";
+
+    [ObservableProperty]
+    private string _marketUpdatedText = "No hourly digest cached";
+
+    [ObservableProperty]
+    private string _economyFooterText = string.Empty;
+
+    [ObservableProperty]
+    private EconomyLeague? _selectedEconomyLeague;
+
+    [ObservableProperty]
+    private string _settingsContactEmail = string.Empty;
+
+    [ObservableProperty]
+    private bool _settingsAutoRefreshEconomy = true;
+
+    [ObservableProperty]
+    private bool _settingsShowPrivateLeagues;
+
+    public bool IsHistory24Hours => _settings.EconomyHistoryHours < 168;
+    public bool IsHistory7Days => _settings.EconomyHistoryHours >= 168;
+
+    partial void OnFlipsPaneActiveChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsMarketPaneActive));
+        OnPropertyChanged(nameof(FooterCountsText));
+    }
+
+    partial void OnActiveFlipPaneChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsDivinationCardsPaneActive));
+        OnPropertyChanged(nameof(IsCrossPairPaneActive));
+        OnPropertyChanged(nameof(IsSpreadPaneActive));
+    }
+
+    partial void OnMarketSearchTextChanged(string value)
+    {
+        var next = new CancellationTokenSource();
+        var previous = Interlocked.Exchange(ref _marketSearchDebounce, next);
+        try
+        {
+            previous?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        _ = DebounceMarketSearchAsync(next);
+    }
+
+    private async Task DebounceMarketSearchAsync(CancellationTokenSource debounce)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(140), debounce.Token).ConfigureAwait(false);
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                if (!debounce.IsCancellationRequested && ReferenceEquals(Volatile.Read(ref _marketSearchDebounce), debounce))
+                {
+                    ApplyMarketFilter();
+                }
+            });
+        }
+        catch (OperationCanceledException) when (debounce.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _marketSearchDebounce, null, debounce);
+            debounce.Dispose();
+        }
+    }
+
+    partial void OnSelectedEconomyLeagueChanged(EconomyLeague? value)
+    {
+        if (value is null || _syncingEconomyLeaguePicker)
+        {
+            return;
+        }
+
+        _settings.EconomyLeague = value.Id;
+        if (_initialized)
+        {
+            _economy.Configure(_settings, backfill: false);
+        }
+    }
+
+    partial void OnSettingsContactEmailChanged(string value) => _settings.ContactEmail = value.Trim();
+
+    partial void OnSettingsAutoRefreshEconomyChanged(bool value)
+    {
+        _settings.AutoRefreshEconomy = value;
+        if (_initialized && !_syncingEconomySettings)
+        {
+            _economy.Configure(_settings, backfill: false);
+        }
+    }
+
+    partial void OnSettingsShowPrivateLeaguesChanged(bool value)
+    {
+        _settings.ShowPrivateLeagues = value;
+        if (_initialized && !_syncingEconomySettings)
+        {
+            _economy.Configure(_settings, backfill: false);
+        }
+        PopulateEconomyLeagues();
+    }
+
+    private void InitializeEconomyBindings()
+    {
+        foreach (var (key, label, needsTradeSearch) in new[]
+        {
+            ("All", "All markets", false),
+            ("Currency", "Currency", false),
+            ("Fragments", "Fragments", false),
+            ("Divination Cards", "Divination Cards", false),
+            ("Fossils", "Fossils", false),
+            ("Resonators", "Resonators", false),
+            ("Essences", "Essences", false),
+            ("Scarabs", "Scarabs", false),
+            ("Oils", "Oils", false),
+            ("Omens", "Omens", false),
+            ("Other", "Other stackables", false),
+            ("Equipment", "Equipment & Gems", true),
+        })
+        {
+            EconomyCategories.Add(new EconomyCategoryItem(key, label, SelectEconomyCategory, needsTradeSearch));
+        }
+        EconomyCategories[0].IsSelected = true;
+
+        foreach (var hours in new[] { 24, 168 })
+        {
+            var label = hours == 24 ? "24h" : "7d";
+            EconomyHistoryPills.Add(new PillItem(hours.ToString(CultureInfo.InvariantCulture), label, string.Empty, SelectEconomyHistory));
+        }
+
+        foreach (var filter in new[] { "All", "Uniques", "Currency", "Other" })
+        {
+            EconomyRewardFilterPills.Add(new PillItem(filter, filter.ToUpperInvariant(), string.Empty, SelectRewardFilter));
+        }
+        EconomyRewardFilterPills[0].IsSelected = true;
+
+        _economy.SnapshotChanged += OnEconomySnapshotChanged;
+        _economy.LeaguesChanged += OnEconomyLeaguesChanged;
+        _economy.DefaultLeagueResolved += OnDefaultEconomyLeagueResolved;
+        PopulateEconomyLeagues();
+        RefreshEconomySettingsSurface();
+        ApplyEconomySnapshot(_economy.CurrentSnapshot);
+    }
+
+    [RelayCommand]
+    private void ShowMarketPane() => FlipsPaneActive = false;
+
+    [RelayCommand]
+    private void ShowFlipsPane() => FlipsPaneActive = true;
+
+    [RelayCommand]
+    private void ShowDivinationCardsPane() => ActiveFlipPane = "Divination Cards";
+
+    [RelayCommand]
+    private void ShowCrossPairPane() => ActiveFlipPane = "Cross-Pair";
+
+    [RelayCommand]
+    private void ShowSpreadPane() => ActiveFlipPane = "Spread";
+
+    [RelayCommand]
+    private void SortMarketByValue() => SetSort("value");
+
+    [RelayCommand]
+    private void SortMarketByVolume() => SetSort("volume");
+
+    [RelayCommand]
+    private void SortMarketByChange() => SetSort("change");
+
+    [RelayCommand]
+    private async Task RefreshEconomyAsync()
+    {
+        EconomyStatusText = "Checking for the latest closed Faustus digest…";
+        try
+        {
+            await _economy.RefreshNowAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            EconomyStatusText = "Refresh cancelled.";
+        }
+        catch (Exception ex)
+        {
+            EconomyStatusText = "Refresh failed; saved prices are still available. " + ex.Message;
+        }
+    }
+
+    private void SelectEconomyCategory(EconomyCategoryItem item)
+    {
+        if (item.NeedsTradeSearch)
+        {
+            EconomyStatusText = item.Tooltip;
+            return;
+        }
+
+        SelectedEconomyCategory = item.Key;
+        foreach (var category in EconomyCategories)
+        {
+            category.IsSelected = category.Key == item.Key;
+        }
+        ApplyMarketFilter();
+    }
+
+    private void SelectEconomyHistory(PillItem pill)
+    {
+        if (!int.TryParse(pill.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var hours))
+        {
+            return;
+        }
+
+        _settings.EconomyHistoryHours = hours >= 168 ? 168 : 24;
+        RefreshEconomySettingsSurface();
+        OnPropertyChanged(nameof(IsHistory24Hours));
+        OnPropertyChanged(nameof(IsHistory7Days));
+        _economy.Configure(_settings, backfill: false);
+        StatusMessage = hours >= 168 ? "Economy history set to 7 days; Save to backfill missing hours at a safe pace." : "Economy history set to 24 hours.";
+    }
+
+    private void SelectRewardFilter(PillItem pill)
+    {
+        EconomyRewardFilter = pill.Key;
+        foreach (var filter in EconomyRewardFilterPills)
+        {
+            filter.IsSelected = filter.Key == pill.Key;
+        }
+        ApplyCardFilter();
+    }
+
+    private void SetSort(string sort)
+    {
+        if (_marketSort == sort)
+        {
+            _sortDescending = !_sortDescending;
+        }
+        else
+        {
+            _marketSort = sort;
+            _sortDescending = sort != "change";
+        }
+
+        var window = _settings.EconomyHistoryHours >= 168 ? "7d" : "24h";
+        MarketSortText = sort switch
+        {
+            "value" => "Value · " + (_sortDescending ? "high to low" : "low to high"),
+            "change" => window + " change · " + (_sortDescending ? "high to low" : "low to high"),
+            _ => "Volume · " + (_sortDescending ? "high to low" : "low to high"),
+        };
+        ApplyMarketFilter();
+    }
+
+    private void OnEconomySnapshotChanged(EconomySnapshot snapshot) =>
+        MainThread.BeginInvokeOnMainThread(() => ApplyEconomySnapshot(snapshot));
+
+    private void OnEconomyLeaguesChanged(IReadOnlyList<EconomyLeague> leagues) =>
+        MainThread.BeginInvokeOnMainThread(PopulateEconomyLeagues);
+
+    private void OnDefaultEconomyLeagueResolved(string league)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            // Leave EconomyLeague empty when the user has not chosen one explicitly. The service
+            // resolves the current softcore id again on every launch, so a new league never inherits
+            // last season's default.
+            if (string.IsNullOrWhiteSpace(_settings.EconomyLeague))
+            {
+                PopulateEconomyLeagues();
+            }
+        });
+    }
+
+    private void ApplyEconomySnapshot(EconomySnapshot snapshot)
+    {
+        var previous = _economySnapshot;
+        var marketChanged = !ReferenceEquals(previous.Markets, snapshot.Markets);
+        var cardsChanged = !ReferenceEquals(previous.DivinationCardFlips, snapshot.DivinationCardFlips);
+        var crossPairsChanged = !ReferenceEquals(previous.CrossPairFlips, snapshot.CrossPairFlips);
+        var spreadsChanged = !ReferenceEquals(previous.SpreadFlips, snapshot.SpreadFlips);
+        var priceDataChanged = marketChanged || previous.LatestHour != snapshot.LatestHour ||
+                               !string.Equals(previous.League, snapshot.League, StringComparison.OrdinalIgnoreCase);
+        _economySnapshot = snapshot;
+        EconomyStatusText = snapshot.Status;
+        MarketDivineText = snapshot.DivineInChaos > 0
+            ? "1 Divine Orb = " + EconomyMarketRow.FormatCurrency(snapshot.DivineInChaos) + " chaos"
+            : "Divine/Chaos rate unavailable";
+        MarketUpdatedText = snapshot.LatestHour > 0
+            ? "Prices updated " + AgeText(snapshot.FetchedAt) + " · hour " + FormatHour(snapshot.LatestHour) + " UTC"
+            : "No hourly digest cached";
+        EconomyFooterText = snapshot.LatestHour > 0
+            ? snapshot.LeagueName + " · hour " + FormatHour(snapshot.LatestHour) + " UTC · " + AgeText(snapshot.FetchedAt)
+            : (snapshot.LeagueName.Length > 0 ? snapshot.LeagueName + " · waiting for a closed-hour digest" : "Faustus · waiting for a closed-hour digest");
+
+        if (marketChanged)
+        {
+            var maxVolume = snapshot.Markets.Count > 0 ? snapshot.Markets.Max(item => item.VolumeChaosPerHour) : 0;
+            foreach (var category in EconomyCategories)
+            {
+                category.Count = category.Key switch
+                {
+                    "All" => snapshot.Markets.Count,
+                    "Equipment" => 0,
+                    _ => snapshot.Markets.Count(item => CategoryMatches(category.Key, item.Category)),
+                };
+            }
+
+            _allMarketRows = snapshot.Markets.Select(item => new EconomyMarketRow(item, maxVolume)).ToList();
+            ApplyMarketFilter();
+        }
+        if (cardsChanged)
+        {
+            _allCardFlipRows = snapshot.DivinationCardFlips.Select(flip => new EconomyCardFlipRow(flip)).ToList();
+            ApplyCardFilter();
+        }
+        if (crossPairsChanged)
+        {
+            EconomyCrossPairFlips.Clear();
+            foreach (var flip in snapshot.CrossPairFlips)
+            {
+                EconomyCrossPairFlips.Add(new EconomyOpportunityRow(flip));
+            }
+        }
+        if (spreadsChanged)
+        {
+            EconomySpreadFlips.Clear();
+            foreach (var flip in snapshot.SpreadFlips)
+            {
+                EconomySpreadFlips.Add(new EconomyOpportunityRow(flip));
+            }
+        }
+
+        if (priceDataChanged)
+        {
+            _routeCache.Clear();
+            if (PickedCombo is not null)
+            {
+                SelectCraftCombo(PickedCombo);
+            }
+        }
+
+        OnPropertyChanged(nameof(HasEconomyData));
+        if (cardsChanged) OnPropertyChanged(nameof(HasCardFlips));
+        if (crossPairsChanged) OnPropertyChanged(nameof(HasCrossPairFlips));
+        if (spreadsChanged) OnPropertyChanged(nameof(HasSpreadFlips));
+        OnPropertyChanged(nameof(FooterCountsText));
+        UpdateFooters();
+    }
+
+    private List<EconomyMarketRow> _allMarketRows = new();
+    private List<EconomyCardFlipRow> _allCardFlipRows = new();
+
+    private void ApplyMarketFilter()
+    {
+        IEnumerable<EconomyMarketRow> rows = _allMarketRows;
+        if (!SelectedEconomyCategory.Equals("All", StringComparison.OrdinalIgnoreCase))
+        {
+            rows = rows.Where(item => CategoryMatches(SelectedEconomyCategory, item.Category));
+        }
+
+        var search = MarketSearchText.Trim();
+        if (search.Length > 0)
+        {
+            rows = rows.Where(item => item.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                      item.Category.Contains(search, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (SelectedEconomyCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase))
+        {
+            rows = _marketSort switch
+            {
+                "value" => _sortDescending
+                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.Point.Chaos)
+                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.Point.Chaos),
+                "change" => _sortDescending
+                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.ChangePercent)
+                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.ChangePercent),
+                _ => _sortDescending
+                    ? rows.OrderByDescending(item => item.IsCraftingCurrency).ThenByDescending(item => item.Point.VolumeChaosPerHour)
+                    : rows.OrderByDescending(item => item.IsCraftingCurrency).ThenBy(item => item.Point.VolumeChaosPerHour),
+            };
+        }
+        else
+        {
+            rows = _marketSort switch
+            {
+                "value" => _sortDescending ? rows.OrderByDescending(item => item.Point.Chaos) : rows.OrderBy(item => item.Point.Chaos),
+                "change" => _sortDescending ? rows.OrderByDescending(item => item.ChangePercent) : rows.OrderBy(item => item.ChangePercent),
+                _ => _sortDescending ? rows.OrderByDescending(item => item.Point.VolumeChaosPerHour) : rows.OrderBy(item => item.Point.VolumeChaosPerHour),
+            };
+        }
+
+        EconomyMarketRows.Clear();
+        foreach (var item in rows)
+        {
+            EconomyMarketRows.Add(item);
+        }
+        OnPropertyChanged(nameof(HasMarketRows));
+    }
+
+    private void ApplyCardFilter()
+    {
+        IEnumerable<EconomyCardFlipRow> rows = _allCardFlipRows;
+        if (EconomyRewardFilter == "Uniques")
+        {
+            rows = rows.Where(row => row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase));
+        }
+        else if (EconomyRewardFilter == "Currency")
+        {
+            rows = rows.Where(row => row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
+        }
+        else if (EconomyRewardFilter == "Other")
+        {
+            rows = rows.Where(row => !row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase) &&
+                                     !row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
+        }
+
+        EconomyCardFlips.Clear();
+        foreach (var row in rows)
+        {
+            EconomyCardFlips.Add(row);
+        }
+        OnPropertyChanged(nameof(HasCardFlips));
+    }
+
+    private void PopulateEconomyLeagues()
+    {
+        var selectedId = _settings.EconomyLeague;
+        var leagues = _economy.Leagues;
+        _syncingEconomyLeaguePicker = true;
+        try
+        {
+            EconomyLeagueOptions.Clear();
+            EconomyLeagueOptions.Add(new EconomyLeague(string.Empty, "Current softcore (auto)", "Default", false));
+            foreach (var league in leagues)
+            {
+                EconomyLeagueOptions.Add(league);
+            }
+
+            SelectedEconomyLeague = EconomyLeagueOptions.FirstOrDefault(item => item.Id.Equals(selectedId, StringComparison.OrdinalIgnoreCase))
+                ?? EconomyLeagueOptions.FirstOrDefault(item => item.IsCurrent &&
+                    !item.Id.Contains("Hardcore", StringComparison.OrdinalIgnoreCase) &&
+                    !item.Id.Contains("SSF", StringComparison.OrdinalIgnoreCase) &&
+                    !item.Id.Contains("Ruthless", StringComparison.OrdinalIgnoreCase))
+                ?? EconomyLeagueOptions.FirstOrDefault();
+        }
+        finally
+        {
+            _syncingEconomyLeaguePicker = false;
+        }
+    }
+
+    private void RefreshEconomySettingsSurface()
+    {
+        _syncingEconomySettings = true;
+        try
+        {
+            SettingsContactEmail = _settings.ContactEmail;
+            SettingsAutoRefreshEconomy = _settings.AutoRefreshEconomy;
+            SettingsShowPrivateLeagues = _settings.ShowPrivateLeagues;
+            _syncingEconomyLeaguePicker = true;
+            try
+            {
+                SelectedEconomyLeague = EconomyLeagueOptions.FirstOrDefault(item => item.Id.Equals(_settings.EconomyLeague, StringComparison.OrdinalIgnoreCase))
+                    ?? EconomyLeagueOptions.FirstOrDefault(item => item.IsCurrent &&
+                        !item.Id.Contains("Hardcore", StringComparison.OrdinalIgnoreCase) &&
+                        !item.Id.Contains("SSF", StringComparison.OrdinalIgnoreCase) &&
+                        !item.Id.Contains("Ruthless", StringComparison.OrdinalIgnoreCase));
+            }
+            finally
+            {
+                _syncingEconomyLeaguePicker = false;
+            }
+
+            var historyLabel = _settings.EconomyHistoryHours >= 168 ? "7d" : "24h";
+            EconomyTrendHeader = historyLabel.ToUpperInvariant() + " TREND";
+            EconomyChangeSortLabel = historyLabel;
+            if (_marketSort == "change")
+            {
+                MarketSortText = historyLabel + " change · " + (_sortDescending ? "high to low" : "low to high");
+            }
+            foreach (var pill in EconomyHistoryPills)
+            {
+                pill.IsSelected = int.TryParse(pill.Key, out var hours) && hours == _settings.EconomyHistoryHours;
+            }
+            OnPropertyChanged(nameof(IsHistory24Hours));
+            OnPropertyChanged(nameof(IsHistory7Days));
+        }
+        finally
+        {
+            _syncingEconomySettings = false;
+        }
+    }
+
+    private static bool CategoryMatches(string selected, string actual)
+    {
+        if (selected.Equals("Other", StringComparison.OrdinalIgnoreCase))
+        {
+            return !new[] { "Currency", "Fragments", "Divination Cards", "Fossils", "Resonators", "Essences", "Scarabs", "Oils", "Omens" }
+                .Contains(actual, StringComparer.OrdinalIgnoreCase);
+        }
+
+        return selected.Equals(actual, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string AgeText(DateTimeOffset fetchedAt)
+    {
+        if (fetchedAt == default) return "unknown age";
+        var age = DateTimeOffset.UtcNow - fetchedAt;
+        if (age < TimeSpan.FromMinutes(1)) return "just now";
+        if (age < TimeSpan.FromHours(1)) return Math.Max(1, (int)age.TotalMinutes) + " min ago";
+        if (age < TimeSpan.FromDays(1)) return Math.Max(1, (int)age.TotalHours) + " hr ago";
+        return Math.Max(1, (int)age.TotalDays) + " d ago";
+    }
+
+    private static string FormatHour(long hour)
+    {
+        try
+        {
+            return DateTimeOffset.FromUnixTimeSeconds(hour).UtcDateTime.ToString("HH:00", CultureInfo.InvariantCulture);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return "--:--";
+        }
+    }
+}

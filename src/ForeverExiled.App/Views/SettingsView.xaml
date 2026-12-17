@@ -6,10 +6,9 @@
     each a column of rows, label left, control right, separated by a hairline — and a foot that
     says where the values live and offers the study's two buttons.
 
-    Everything on it is a real setting: the popularity floor and the depth the eye census is read
-    at, the unique-jewel toggle. Save/Cancel write or revert the whole page (each change applies
-    immediately, so Cancel is how the page is left untouched). There is no source to point at any
-    more, so the league, pacing and grading rows the crawler needed are gone.
+    The sample-analysis options, economy league/history/refresh/contact and device controls live
+    here. Save/Cancel write or revert the draft; the Faustus service receives its staged options when
+    they are saved.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -54,7 +53,7 @@
 
             <!-- ============================== the header ============================== -->
             <Label Text="Settings" Style="{StaticResource ASetHead}" />
-            <Label Text="Stored on this device. Applies to every snapshot and every ladder page."
+            <Label Text="Stored on this device. Controls build analysis, economy history and presentation."
                    Style="{StaticResource ASetSub}" Margin="0,7,0,0" />
 
             <!-- ============================== the subtabs ============================= -->
@@ -224,6 +223,74 @@
                     </VerticalStackLayout>
                 </Border>
             </Grid>
+
+            <!-- ============================== Economy ================================ -->
+            <Border Style="{StaticResource ASetCard}" Margin="0,12,0,0"
+                    IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="Economy" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
+                    <Label Text="Faustus is a public hourly feed. The contact below identifies this app; it is not OAuth and does not grant account access."
+                           Style="{StaticResource ANote}" FontSize="11" LineBreakMode="WordWrap" Margin="0,0,0,7" />
+
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                        <Label Text="Default league" Style="{StaticResource ARowLabel}" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding EconomyLeagueOptions}"
+                                ItemDisplayBinding="{Binding DisplayName}"
+                                SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
+                                TitleColor="{DynamicResource TextFaint}"
+                                BackgroundColor="{DynamicResource SurfaceSunken}"
+                                HorizontalOptions="Start" WidthRequest="280" />
+                        <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+                    <Grid ColumnDefinitions="170,Auto,*" ColumnSpacing="14" Padding="0,8">
+                        <Label Text="History window" Style="{StaticResource ARowLabel}" />
+                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyHistoryPills}"
+                                                   BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                        </Border>
+                        <Label Grid.Column="2" Text="7 days backfills missing closed hours at one request per second."
+                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
+                               VerticalOptions="Center" LineBreakMode="WordWrap" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                        <Label Text="User-Agent contact" Style="{StaticResource ARowLabel}" />
+                        <Entry Grid.Column="1" Text="{Binding SettingsContactEmail, Mode=TwoWay}"
+                               Placeholder="name@example.com"
+                               TextColor="{DynamicResource TextPrimary}"
+                               PlaceholderColor="{DynamicResource TextFaint}"
+                               BackgroundColor="{DynamicResource SurfaceSunken}"
+                               Keyboard="Email" MaxLength="200" />
+                        <Label Grid.Column="2" Text="HTTPS request header only" Style="{StaticResource ARowValue}"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                        <Label Text="Refresh hourly" Style="{StaticResource ARowLabel}" />
+                        <Label Grid.Column="1" Text="Fetch the just-closed digest after the five-minute grace period."
+                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
+                               VerticalOptions="Center" />
+                        <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsAutoRefreshEconomy, Mode=TwoWay}"
+                                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                        <Label Text="Show private leagues" Style="{StaticResource ARowLabel}" />
+                        <Label Grid.Column="1" Text="Only leagues exposed by GGG's public league list can appear."
+                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
+                               VerticalOptions="Center" />
+                        <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsShowPrivateLeagues, Mode=TwoWay}"
+                                               VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- ================================ Themes ================================ -->
             <VerticalStackLayout Spacing="0" Margin="0,18,0,0" IsVisible="{Binding ThemesPaneActive}">
