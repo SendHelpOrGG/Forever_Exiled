@@ -574,6 +574,18 @@ public static class EconomyAnalyzer
     {
         const string imageBaseUri = "https://web.poecdn.com/image/";
         const string generatedImageBaseUri = "https://web.poecdn.com/gen/image/";
+        const string divinationCardImageUri = "https://web.poecdn.com/image/Art/2DItems/Divination/InventoryIcon.png";
+        var metadataPath = metadata.Replace('\\', '/').Trim('/');
+        var leaf = metadataPath.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
+        var isDivinationCard = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
+                               metadataPath.Contains("/DivinationCards/", StringComparison.OrdinalIgnoreCase) ||
+                               leaf.StartsWith("DivinationCard", StringComparison.OrdinalIgnoreCase);
+        if (isDivinationCard)
+        {
+            // PoE uses one shared InventoryIcon for divination cards; don't synthesize per-card art names.
+            return divinationCardImageUri;
+        }
+
         if (!string.IsNullOrWhiteSpace(image))
         {
             var normalizedImage = image.StartsWith("//", StringComparison.Ordinal) ? "https:" + image : image;
@@ -608,64 +620,13 @@ public static class EconomyAnalyzer
         }
 
         // Some catalog rows have no image URL. Preserve nested metadata folders for currency art
-        // (for example Delve-crafting currencies) and normalize the DivinationCard type prefix.
-        var metadataPath = metadata.Replace('\\', '/').Trim('/');
-        var leaf = metadataPath.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
+        // (for example Delve-crafting currencies); divination cards return their shared icon above.
         const string itemMetadataRoot = "Metadata/Items/";
         const string currencyMetadataRoot = "Metadata/Items/Currency/";
         if (metadataPath.StartsWith(currencyMetadataRoot, StringComparison.OrdinalIgnoreCase))
         {
             var relativePath = metadataPath[itemMetadataRoot.Length..];
             return imageBaseUri + "Art/2DItems/" + EncodeImagePath(relativePath) + ".png?scale=1&h=1&w=1";
-        }
-
-        const string cardMetadataRoot = "Metadata/Items/DivinationCards/";
-        if (metadataPath.StartsWith(cardMetadataRoot, StringComparison.OrdinalIgnoreCase))
-        {
-            var cardPath = metadataPath[cardMetadataRoot.Length..];
-            var cardSegments = cardPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-            if (cardSegments.Length > 0)
-            {
-                var cardLeaf = cardSegments[^1];
-                const string cardPrefix = "DivinationCard";
-                if (cardLeaf.StartsWith(cardPrefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    cardLeaf = cardLeaf[cardPrefix.Length..];
-                }
-                if (cardLeaf.Length == 0)
-                {
-                    cardLeaf = ToPascalCaseAssetName(name);
-                }
-                if (cardLeaf.Length > 0)
-                {
-                    cardSegments[^1] = cardLeaf;
-                    return imageBaseUri + "Art/2DItems/DivinationCards/" +
-                           EncodeImagePath(string.Join("/", cardSegments)) + ".png?scale=1&h=1&w=1";
-                }
-            }
-        }
-
-        var isCard = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
-                     metadataPath.Contains("/DivinationCards/", StringComparison.OrdinalIgnoreCase) ||
-                     leaf.StartsWith("DivinationCard", StringComparison.OrdinalIgnoreCase);
-        if (isCard)
-        {
-            const string cardPrefix = "DivinationCard";
-            var cardName = leaf.StartsWith(cardPrefix, StringComparison.Ordinal)
-                ? leaf[cardPrefix.Length..]
-                : ToPascalCaseAssetName(name);
-            if (cardName.Length == 0)
-            {
-                cardName = ToPascalCaseAssetName(name);
-            }
-            if (cardName.Length == 0)
-            {
-                cardName = ToPascalCaseAssetName(leaf);
-            }
-            if (cardName.Length > 0)
-            {
-                return imageBaseUri + "Art/2DItems/DivinationCards/" + Uri.EscapeDataString(cardName) + ".png?scale=1&h=1&w=1";
-            }
         }
 
         var isCurrency = category.Equals("Currency", StringComparison.OrdinalIgnoreCase) ||

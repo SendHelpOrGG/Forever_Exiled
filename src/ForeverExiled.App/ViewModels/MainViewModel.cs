@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.009", "Uses PoE's shared InventoryIcon for every divination card."),
         new AppVersionChange("v1.008", "Made the app version clickable and added this release-history popup."),
         new AppVersionChange("v1.007", "Refreshes the Economy item catalog and rebuilds saved rows after catalog updates."),
         new AppVersionChange("v1.006", "Accepts PoE generated CDN icons and improves Essence metadata matching."),
