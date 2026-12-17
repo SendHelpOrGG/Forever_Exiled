@@ -335,11 +335,18 @@
 
                 <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="7">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <Border Style="{StaticResource ASegGroup}" Padding="8,0" HeightRequest="38">
-                            <SearchBar Placeholder="Filter Currency" Text="{Binding MarketSearchText, Mode=TwoWay}"
+                        <Border Style="{StaticResource ASegGroup}" Padding="10,0" HeightRequest="42">
+                            <Grid ColumnDefinitions="18,*" ColumnSpacing="7" VerticalOptions="Center">
+                                <Label Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                                <Entry Grid.Column="1" AutomationId="EconomyMarketSearch"
+                                       Placeholder="Filter Currency"
+                                       Text="{Binding MarketSearchText, Mode=TwoWay}"
                                        TextColor="{DynamicResource TextPrimary}"
                                        PlaceholderColor="{DynamicResource TextFaint}"
-                                       BackgroundColor="Transparent" HeightRequest="36" />
+                                       BackgroundColor="Transparent" ClearButtonVisibility="WhileEditing"
+                                       VerticalOptions="Center" HeightRequest="40" />
+                            </Grid>
                         </Border>
                         <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                             <Label Text="SORT" Style="{StaticResource ACap}" VerticalOptions="Center" />

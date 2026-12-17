@@ -34,6 +34,7 @@ public static class MauiProgram
         // registering is not the same as resolving: an unpackaged Windows app cannot reach a font
         // through the ms-appx URI MAUI builds, so the platform family is set by hand
         Platforms.Windows.UnpackagedFonts.Register();
+        Platforms.Windows.EconomyInputStyling.Register();
 
         // and MAUI's Windows tracking conversion assumes a 16px em, so a stylesheet's em value has
         // to be set on the platform control rather than passed through: the 46px title was 2.9x

@@ -235,14 +235,15 @@
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
                         <Label Text="Default league" Style="{StaticResource ARowLabel}" />
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="9,0"
-                                HeightRequest="38" WidthRequest="280" HorizontalOptions="Start">
-                            <Picker ItemsSource="{Binding EconomyLeagueOptions}"
+                                HeightRequest="42" WidthRequest="280" HorizontalOptions="Start">
+                            <Picker AutomationId="EconomyLeaguePicker"
+                                    ItemsSource="{Binding EconomyLeagueOptions}"
                                     ItemDisplayBinding="{Binding DisplayName}"
                                     SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
                                     Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
                                     TitleColor="{DynamicResource TextFaint}"
                                     BackgroundColor="Transparent" HorizontalOptions="Fill"
-                                    HeightRequest="36" />
+                                    VerticalOptions="Center" HeightRequest="40" />
                         </Border>
                         <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" />
@@ -264,13 +265,14 @@
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
                         <Label Text="User-Agent contact" Style="{StaticResource ARowLabel}" />
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
-                                HeightRequest="38" VerticalOptions="Center">
-                            <Entry Text="{Binding SettingsContactEmail, Mode=TwoWay}"
+                                HeightRequest="42" VerticalOptions="Center">
+                            <Entry AutomationId="EconomyContactEmail"
+                                   Text="{Binding SettingsContactEmail, Mode=TwoWay}"
                                    Placeholder="name@example.com"
                                    TextColor="{DynamicResource TextPrimary}"
                                    PlaceholderColor="{DynamicResource TextFaint}"
                                    BackgroundColor="Transparent" Keyboard="Email"
-                                   HeightRequest="36" MaxLength="200" />
+                                   VerticalOptions="Center" HeightRequest="40" MaxLength="200" />
                         </Border>
                         <Label Grid.Column="2" Text="Valid email required" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" />
