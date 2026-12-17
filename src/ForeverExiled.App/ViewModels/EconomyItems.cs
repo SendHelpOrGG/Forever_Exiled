@@ -70,6 +70,9 @@ public sealed partial class EconomySortPillItem : ObservableObject
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
 public sealed class EconomyMarketRow
 {
+    private const string ChaosOrbIcon = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png";
+    private const string DivineOrbIcon = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyDivineOrb.png";
+
     public EconomyMarketRow(EconomyPricePoint point, double maxVolume)
     {
         Point = point;
@@ -77,9 +80,13 @@ public sealed class EconomyMarketRow
         Category = point.Category;
         Image = point.Image;
         HasImage = !string.IsNullOrWhiteSpace(point.Image);
-        ChaosText = point.IsTradedInLatestHour ? FormatCurrency(point.Chaos) + " c" : "—";
+        ChaosText = !point.IsTradedInLatestHour ? "—" : point.Chaos > 0 ? FormatCurrency(point.Chaos) : "n/a";
         DivineText = !point.IsTradedInLatestHour ? "—" :
-            point.Divine > 0 ? FormatCurrency(point.Divine) + " div" : "n/a";
+            point.Divine > 0 ? FormatCurrency(point.Divine) : "n/a";
+        ChaosIcon = ChaosOrbIcon;
+        DivineIcon = DivineOrbIcon;
+        HasChaosPrice = point.IsTradedInLatestHour && point.Chaos > 0;
+        HasDivinePrice = point.IsTradedInLatestHour && point.Divine > 0;
         VolumeText = point.IsTradedInLatestHour ? FormatVolume(point.VolumeChaosPerHour) : "—";
         VolumeBarPercent = maxVolume > 0 ? Math.Clamp(point.VolumeChaosPerHour * 100 / maxVolume, 0, 100) : 0;
         ChangePercent = point.ChangePercent;
@@ -102,6 +109,10 @@ public sealed class EconomyMarketRow
     public bool HasImage { get; }
     public string ChaosText { get; }
     public string DivineText { get; }
+    public string ChaosIcon { get; }
+    public string DivineIcon { get; }
+    public bool HasChaosPrice { get; }
+    public bool HasDivinePrice { get; }
     public string VolumeText { get; }
     public double VolumeBarPercent { get; }
     public double ChangePercent { get; }

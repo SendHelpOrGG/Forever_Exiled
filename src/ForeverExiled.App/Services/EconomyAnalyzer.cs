@@ -89,7 +89,7 @@ public static class EconomyAnalyzer
             records.Add(new EconomyPricePoint(
                 metadata,
                 item.Name,
-                MakeImageUri(item.Image),
+                MakeImageUri(item.Image, metadata),
                 item.Category,
                 price,
                 divine,
@@ -270,7 +270,7 @@ public static class EconomyAnalyzer
                     catalog.Resolve(pair.Key).Name.Equals(resolvedCard.Name, StringComparison.OrdinalIgnoreCase));
                 if (string.IsNullOrEmpty(match.Key))
                 {
-                    results.Add(new EconomyDivinationCardFlip(resolvedCard.Metadata, resolvedCard.Name, MakeImageUri(resolvedCard.Image),
+                    results.Add(new EconomyDivinationCardFlip(resolvedCard.Metadata, resolvedCard.Name, MakeImageUri(resolvedCard.Image, resolvedCard.Metadata),
                         Math.Max(0, resolvedCard.StackSize), reward, rewardCategory, 0, 0, 0, false));
                     continue;
                 }
@@ -282,7 +282,7 @@ public static class EconomyAnalyzer
             results.Add(new EconomyDivinationCardFlip(
                 resolvedCard.Metadata,
                 resolvedCard.Name,
-                MakeImageUri(resolvedCard.Image),
+                MakeImageUri(resolvedCard.Image, resolvedCard.Metadata),
                 Math.Max(0, resolvedCard.StackSize),
                 reward,
                 rewardCategory,
@@ -535,23 +535,48 @@ public static class EconomyAnalyzer
         volumes[id] = volumes.TryGetValue(id, out var current) ? current + amount : amount;
     }
 
-    private static string MakeImageUri(string image)
+    private static string MakeImageUri(string image, string metadata)
     {
         const string imageBaseUri = "https://web.poecdn.com/image/";
-        if (string.IsNullOrWhiteSpace(image)) return string.Empty;
-        if (Uri.TryCreate(image, UriKind.Absolute, out var absolute))
+        if (!string.IsNullOrWhiteSpace(image))
         {
-            return absolute.Scheme == Uri.UriSchemeHttps &&
-                   absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
-                   absolute.AbsolutePath.StartsWith("/image/", StringComparison.OrdinalIgnoreCase)
-                ? absolute.ToString()
-                : string.Empty;
+            if (Uri.TryCreate(image, UriKind.Absolute, out var absolute))
+            {
+                if (absolute.Scheme == Uri.UriSchemeHttps &&
+                    absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
+                    absolute.AbsolutePath.StartsWith("/image/", StringComparison.OrdinalIgnoreCase))
+                {
+                    return absolute.ToString();
+                }
+            }
+            else
+            {
+                var path = image.StartsWith('/') ? image : "/" + image;
+                if (path.StartsWith("/image/", StringComparison.OrdinalIgnoreCase))
+                {
+                    return imageBaseUri + path["/image/".Length..];
+                }
+            }
         }
 
-        var path = image.StartsWith('/') ? image : "/" + image;
-        return path.StartsWith("/image/", StringComparison.OrdinalIgnoreCase)
-            ? imageBaseUri + path["/image/".Length..]
-            : string.Empty;
+        // The trade catalog can be missing an image (for example, when only the local seeded
+        // catalog is available). Most exchange currencies and divination cards map directly to
+        // their game-art filename, so use that as a fallback instead of rendering an empty tile.
+        var metadataPath = metadata.Replace('\\', '/').Trim('/');
+        var leaf = metadataPath.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
+        if (leaf.StartsWith("Currency", StringComparison.OrdinalIgnoreCase))
+        {
+            return imageBaseUri + "Art/2DItems/Currency/" + Uri.EscapeDataString(leaf) + ".png";
+        }
+
+        const string cardPrefix = "DivinationCard";
+        if (leaf.StartsWith(cardPrefix, StringComparison.OrdinalIgnoreCase) && leaf.Length > cardPrefix.Length)
+        {
+            return imageBaseUri + "Art/2DItems/DivinationCards/" +
+                   Uri.EscapeDataString(leaf[cardPrefix.Length..]) + ".png";
+        }
+
+        return string.Empty;
     }
 
     private static bool LeagueEquals(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

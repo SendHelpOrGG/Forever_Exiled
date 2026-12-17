@@ -101,12 +101,9 @@
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
-                    <Border Grid.Column="1" BackgroundColor="{DynamicResource AccentSoft}" Padding="4,0"
-                            StrokeThickness="0" IsVisible="{Binding NeedsTradeSearch}">
-                        <Border.StrokeShape><RoundRectangle CornerRadius="4" /></Border.StrokeShape>
-                        <Label Text="!" FontFamily="InterBold" FontSize="10"
-                               TextColor="{DynamicResource AccentInk}" VerticalOptions="Center" />
-                    </Border>
+                    <Label Grid.Column="1" Text="!" FontFamily="InterBold" FontSize="15"
+                           TextColor="{DynamicResource Gold}" VerticalOptions="Center"
+                           HorizontalOptions="Center" IsVisible="{Binding NeedsTradeSearch}" />
                     <Label Grid.Column="2" Text="{Binding Count}" Style="{StaticResource AChar}"
                            FontFamily="InterSemiBold" FontSize="10.5"
                            TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center" />
@@ -124,12 +121,13 @@
                                              GlowOpacity="0.18" LiftX="1" LiftY="-1" />
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="2.1*,150,150,150" ColumnSpacing="10">
-                    <Grid ColumnDefinitions="30,*" ColumnSpacing="9" VerticalOptions="Center">
-                        <Border WidthRequest="26" HeightRequest="26" Padding="2"
+                    <Grid ColumnDefinitions="36,*" ColumnSpacing="9" VerticalOptions="Center">
+                        <Border WidthRequest="32" HeightRequest="32" Padding="1"
                                 BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.5"
-                                Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center">
+                                Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center"
+                                IsVisible="{Binding HasImage}">
                             <Border.StrokeShape><RoundRectangle CornerRadius="6" /></Border.StrokeShape>
-                            <Image Source="{Binding Image}" IsVisible="{Binding HasImage}" Aspect="AspectFit" />
+                            <Image Source="{Binding Image}" Aspect="AspectFit" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
                             <Label Text="{Binding Name}" Style="{StaticResource AText}" FontFamily="InterSemiBold"
@@ -160,11 +158,19 @@
                     </Grid>
 
                     <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center" HorizontalOptions="End">
-                        <Label Text="{Binding DivineText}" Style="{StaticResource ANotPct}" FontSize="11.5"
-                               HorizontalTextAlignment="End" />
-                        <Label Text="{Binding ChaosText}" Style="{StaticResource AChar}"
-                               TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                               HorizontalTextAlignment="End" />
+                        <HorizontalStackLayout Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
+                            <Label Text="{Binding DivineText}" Style="{StaticResource ANotPct}" FontSize="11.5"
+                                   VerticalOptions="Center" />
+                            <Image Source="{Binding DivineIcon}" WidthRequest="14" HeightRequest="14"
+                                   Aspect="AspectFit" IsVisible="{Binding HasDivinePrice}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
+                            <Label Text="{Binding ChaosText}" Style="{StaticResource AChar}"
+                                   TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                   VerticalOptions="Center" />
+                            <Image Source="{Binding ChaosIcon}" WidthRequest="14" HeightRequest="14"
+                                   Aspect="AspectFit" IsVisible="{Binding HasChaosPrice}" />
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
 
                     <Grid Grid.Column="3" ColumnDefinitions="*,48" ColumnSpacing="8" VerticalOptions="Center">
