@@ -540,7 +540,8 @@ public static class EconomyAnalyzer
         const string imageBaseUri = "https://web.poecdn.com/image/";
         if (!string.IsNullOrWhiteSpace(image))
         {
-            if (Uri.TryCreate(image, UriKind.Absolute, out var absolute))
+            var normalizedImage = image.StartsWith("//", StringComparison.Ordinal) ? "https:" + image : image;
+            if (Uri.TryCreate(normalizedImage, UriKind.Absolute, out var absolute))
             {
                 if (absolute.Scheme == Uri.UriSchemeHttps &&
                     absolute.Host.Equals("web.poecdn.com", StringComparison.OrdinalIgnoreCase) &&
@@ -559,10 +560,44 @@ public static class EconomyAnalyzer
             }
         }
 
-        // Some catalog rows have no image URL, or expose the card's image basename instead of
-        // its metadata id. Use category and display name as fallbacks so new cards still get art.
+        // Some catalog rows have no image URL. Preserve nested metadata folders for currency art
+        // (for example Delve-crafting currencies) and normalize the DivinationCard type prefix.
         var metadataPath = metadata.Replace('\\', '/').Trim('/');
         var leaf = metadataPath.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
+        const string itemMetadataRoot = "Metadata/Items/";
+        const string currencyMetadataRoot = "Metadata/Items/Currency/";
+        if (metadataPath.StartsWith(currencyMetadataRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            var relativePath = metadataPath[itemMetadataRoot.Length..];
+            return imageBaseUri + "Art/2DItems/" + EncodeImagePath(relativePath) + ".png?scale=1&h=1&w=1";
+        }
+
+        const string cardMetadataRoot = "Metadata/Items/DivinationCards/";
+        if (metadataPath.StartsWith(cardMetadataRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            var cardPath = metadataPath[cardMetadataRoot.Length..];
+            var cardSegments = cardPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (cardSegments.Length > 0)
+            {
+                var cardLeaf = cardSegments[^1];
+                const string cardPrefix = "DivinationCard";
+                if (cardLeaf.StartsWith(cardPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    cardLeaf = cardLeaf[cardPrefix.Length..];
+                }
+                if (cardLeaf.Length == 0)
+                {
+                    cardLeaf = ToPascalCaseAssetName(name);
+                }
+                if (cardLeaf.Length > 0)
+                {
+                    cardSegments[^1] = cardLeaf;
+                    return imageBaseUri + "Art/2DItems/DivinationCards/" +
+                           EncodeImagePath(string.Join("/", cardSegments)) + ".png?scale=1&h=1&w=1";
+                }
+            }
+        }
+
         var isCard = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
                      metadataPath.Contains("/DivinationCards/", StringComparison.OrdinalIgnoreCase) ||
                      leaf.StartsWith("DivinationCard", StringComparison.OrdinalIgnoreCase);
@@ -601,6 +636,9 @@ public static class EconomyAnalyzer
 
         return string.Empty;
     }
+
+    private static string EncodeImagePath(string path) =>
+        string.Join("/", path.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.EscapeDataString));
 
     private static string ToPascalCaseAssetName(string value)
     {
