@@ -125,14 +125,11 @@
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>
 
-            <!-- which build is running, and nothing beside it: the commit, alone. A rebuild that did
-                 not take looks exactly like a bug in the new code, and the hover carries the rest of the
-                 stamp - the commit count and the assembly's timestamp - for the times when "which
-                 commit" is not enough to tell two builds apart. -->
-            <Label Grid.Column="2" Text="{Binding BuildStampText}" Style="{StaticResource ATabLabel}"
-                   FontSize="9" CharacterSpacing="0.08"
-                   TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center"
-                   ToolTipProperties.Text="{Binding BuildStampDetail}" />
+            <!-- Stable app version, sourced from ApplicationDisplayVersion rather than Git metadata. -->
+            <Label Grid.Column="2" Text="{Binding AppVersionLabel}" Style="{StaticResource ATabLabel}"
+                   FontFamily="InterSemiBold" FontSize="10.5" CharacterSpacing="0.08"
+                   TextColor="{DynamicResource Gold}" VerticalOptions="Center"
+                   ToolTipProperties.Text="{Binding AppVersionTooltip}" />
 
             <BoxView HeightRequest="1" Color="{DynamicResource Border}" VerticalOptions="End" Grid.ColumnSpan="3" />
         </Grid>

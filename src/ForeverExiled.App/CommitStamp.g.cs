@@ -4,8 +4,7 @@
 
 namespace ForeverExiled.App;
 
-/// <summary>The commit this source tree is at: what the bar prints, and what the startup log
-/// line repeats next to the build count.</summary>
+/// <summary>The commit this source tree was stamped from for optional developer diagnostics.</summary>
 public static class CommitStamp
 {
     public const string Head = "00d8899";

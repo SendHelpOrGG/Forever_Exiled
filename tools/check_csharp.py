@@ -1307,9 +1307,7 @@ def object_initializer_problems(root, members: dict[str, set[str]]) -> list[tupl
 
 
 def check_build_stamp(text: str) -> str | None:
-    """The stamp has to be a commit at all. It cannot equal HEAD: writing the file changes the hash it
-    would have to name, so it is always the commit before the one that carries it - which is exactly what
-    the bar needs to say, since a build from this tree is one commit ahead at most."""
+    """The optional diagnostic stamp must contain a valid-looking commit hash or the dev marker."""
     found = re.search(r'Head\s*=\s*"([^"]*)"', text)
     if found is None:
         return "CommitStamp.g.cs has no Head constant — run python3 tools/stamp_build.py"

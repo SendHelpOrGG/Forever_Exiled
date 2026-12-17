@@ -3,24 +3,15 @@ using System.Reflection;
 namespace ForeverExiled.App;
 
 /// <summary>
-/// What this binary actually is, in one line. Rebuilding is the only way a change reaches the
-/// running app, and "nothing changed" is impossible to distinguish from "the build did not
-/// happen" without something on screen saying which build you are looking at.
+/// Optional Git/build details for developer diagnostics. The user-facing version label is sourced
+/// from ApplicationDisplayVersion instead, so it remains stable when Git stamping is unavailable.
 /// </summary>
 public static class BuildInfo
 {
-    /// <summary>
-    /// The short commit this assembly was built from: the build target bakes it in when git is
-    /// reachable from MSBuild, and the checked-in CommitStamp is what answers when it is not - MSBuild
-    /// hosted by the IDE does not always inherit a PATH that has git on it.
-    /// </summary>
+    /// <summary>The short Git commit, when available, for developer diagnostics.</summary>
     public static string Commit { get; } = ReadCommit();
 
-    /// <summary>
-    /// The repository's commit count when the source was stamped. Unlike the commit hash it is written
-    /// by the tool from HEAD itself, so "is this build older than the tree" is a number to compare and
-    /// not a judgement - the hash names the previous commit by construction.
-    /// </summary>
+    /// <summary>The repository's commit count when the diagnostic stamp was written.</summary>
     public static int Build => CommitStamp.Build;
 
     /// <summary>When the assembly was written, as a short stamp. Empty when that cannot be read.</summary>

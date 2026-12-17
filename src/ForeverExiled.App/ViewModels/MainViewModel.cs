@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.ApplicationModel;
 using ForeverExiled.App.Theming;
 using ForeverExiled.App.Models;
 using ForeverExiled.App.Services;
@@ -25,21 +27,21 @@ public partial class MainViewModel : ObservableObject
 
     private SnapshotDocument _snapshot = new();
 
-    /// <summary>
-    /// Which build is running, in the bar beside the league: the commit, and nothing else. The rest of
-    /// the stamp - the commit count and when the assembly was written - is one hover away, because it
-    /// answers a different question (is this build older than the tree?) than the bar is asked.
-    /// </summary>
-    public string BuildStampText => BuildInfo.Commit;
+    /// <summary>The stable user-facing version, independent of Git availability or commit stamping.</summary>
+    public string AppVersionLabel
+    {
+        get
+        {
+            // AppInfo exposes a System.Version on Windows, which drops leading zeros (1.001 -> 1.1).
+            // Pad the minor component so the label preserves the project's v1.000, v1.001 sequence.
+            var version = AppInfo.Current.Version;
+            var minor = version.Minor.ToString("D3", CultureInfo.InvariantCulture);
+            return $"v{version.Major}.{minor}";
+        }
+    }
 
-    /// <summary>
-    /// The full stamp: commit count, commit, and the assembly's own timestamp. Logged at startup and
-    /// shown on the bar's tooltip - a rebuild that did not take looks exactly like a bug in new code,
-    /// and this is where that question gets answered.
-    /// </summary>
-    public string BuildStampDetail => BuildInfo.Built.Length > 0
-        ? $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit} · {BuildInfo.Built}"
-        : $"BUILD b{BuildInfo.Build} · {BuildInfo.Commit}";
+    /// <summary>The tooltip repeats the same version so it's easy to verify the running build.</summary>
+    public string AppVersionTooltip => "FOREVER EXILED · " + AppVersionLabel;
 
     /// <summary>
     /// One line to the debugger's output. Every message the app emits is prefixed with the same tag so
@@ -206,13 +208,13 @@ public partial class MainViewModel : ObservableObject
 
     // ------------------------------------------------------------------ header
 
-    /// <summary>The document's own version, which the footer prints: the bar carries the commit only.</summary>
+    /// <summary>The document's own version, printed in the footer; the app bar carries the app version.</summary>
     [ObservableProperty]
     private string _snapshotText = string.Empty;
 
     /// <summary>
-    /// Whether the document is a sample. Nothing in the bar says so any more - it holds the commit and
-    /// nothing else - so this is what the screens themselves read when they have to admit it.
+    /// Whether the document is a sample. The app bar shows the stable app version; screens and the
+    /// footer identify sample data where relevant.
     /// </summary>
     [ObservableProperty]
     private bool _isSampleData = true;
@@ -450,11 +452,10 @@ public partial class MainViewModel : ObservableObject
 
         _initialized = true;
 
-        // one assembly, one stamp: the hash the bar prints and the build the tree was stamped at, so
-        // "which build is this" is answered from the log as well as from the corner of the bar
-        _store.AppendLog("build", $"build: {BuildStampDetail} from {AppContext.BaseDirectory}");
-        Trace($"build: {BuildStampDetail} from {AppContext.BaseDirectory}; " +
-              $"stamped {CommitStamp.Head} at commit {CommitStamp.Build}");
+        // The same explicit display version shown in the app bar is logged at startup; it does not
+        // depend on whether this build environment can read Git metadata.
+        _store.AppendLog("build", $"{AppVersionTooltip} from {AppContext.BaseDirectory}");
+        Trace($"{AppVersionTooltip} from {AppContext.BaseDirectory}");
 
         // Build analysis still starts from the bundled sample and does not block on the network.
         // The economy service independently reads its JSON cache immediately, then refreshes GGG's

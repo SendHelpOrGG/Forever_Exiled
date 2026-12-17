@@ -29,8 +29,9 @@
 
     <ApplicationTitle>Forever Exiled</ApplicationTitle>
     <ApplicationId>com.foreverexiled.app</ApplicationId>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- User-facing version shown in the app bar. Increment both values once for every commit. -->
+    <ApplicationDisplayVersion>1.001</ApplicationDisplayVersion>
+    <ApplicationVersion>1001</ApplicationVersion>
 
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
@@ -38,16 +39,11 @@
   </PropertyGroup>
 
   <!--
-    The short commit, baked in as assembly metadata so the bar can say which build is running. Exec is
-    tolerant: a source drop without git still builds, and the stamp reads "unknown" instead.
+    The short Git commit is embedded only for optional diagnostics; the user-facing bar reads
+    ApplicationDisplayVersion and does not depend on Git being available during the build.
   -->
   <Target Name="AppendGitHead" BeforeTargets="GenerateAssemblyInfo">
-    <!--
-      The short commit as assembly metadata, which is what a CI build has and what a machine with git on
-      the IDE's path gets. It is a convenience rather than the source of truth: the checked-in stamp in
-      BuildInfo.g.cs (tools/stamp_build.py) is what the bar reads when this comes back empty, because
-      MSBuild hosted by the IDE does not always inherit a PATH that has git on it.
-    -->
+    <!-- Best-effort commit metadata for developer diagnostics; never use this as the visible version. -->
     <PropertyGroup>
       <GitHeadFile>$(IntermediateOutputPath)git-head.txt</GitHeadFile>
     </PropertyGroup>

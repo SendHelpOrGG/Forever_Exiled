@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Write the short commit into a checked-in source file.
+"""Write the short commit into a checked-in source file for optional diagnostics.
 
-The build tries to bake the commit in itself (AppendGitHead in the app project), but the MSBuild the
-IDE hosts does not always have git on its path and the target has read "unknown" on machines where
-everything else was fine. A stamped source file always ships the right answer, costs nothing at build
-time, and check_csharp.py keeps it honest by refusing a stamp that does not match HEAD.
+This Git stamp is not the app's visible version. The top-right label comes from
+ApplicationDisplayVersion, which stays stable across IDE/CI builds and is incremented once per commit.
 
-    python3 tools/stamp_build.py            # stamp HEAD
-    python3 tools/stamp_build.py --check    # exit 1 when the stamp has drifted
+    python3 tools/stamp_build.py            # stamp HEAD for diagnostics
+    python3 tools/stamp_build.py --check    # check the diagnostic stamp against HEAD
 """
 from __future__ import annotations
 
@@ -50,8 +48,7 @@ def write(sha: str) -> None:
         "\n"
         f"namespace {NAMESPACE};\n"
         "\n"
-        "/// <summary>The commit this source tree is at: what the bar prints, and what the startup log\n"
-        "/// line repeats next to the build count.</summary>\n"
+        "/// <summary>The commit this source tree was stamped from for optional developer diagnostics.</summary>\n"
         "public static class CommitStamp\n"
         "{\n"
         f'    public const string Head = "{sha}";\n'

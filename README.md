@@ -78,11 +78,11 @@ The build-analysis screens read a **bundled sample document** and remain offline
 screen is separate: it reads public, closed-hour Faustus currency-exchange digests from GGG's CDN,
 keeps the raw and derived history as local JSON, and never calls OAuth, trade search or poe.ninja.
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
-live order book. The bar carries the commit and nothing else.
+live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The bar shows which build is running, as the commit and nothing else — `45b39be`. Hovering it gives
-the commit count and the assembly's timestamp, which is how two builds of the same commit are told
-apart.
+The top-right label is the app version (`v1.001` for this source revision), sourced from
+`ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
+`ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit.
 
 ### Demo data is not league data
 
@@ -175,7 +175,7 @@ rows themselves wear is built once and worn again rather than rasterised on ever
 ### Shell and tabs
 
 One window, one bar. The top strip carries the wordmark, the five destinations as pill tabs, a
-hairline, the gear and the build stamp — five destinations, not six: the study has no ladder
+hairline, the gear and the app version — five destinations, not six: the study has no ladder
 screen, and the ladder is a column of numbers behind the cluster-jewel analysis rather than a page
 of its own. **Clusters** and **Watcher's Eyes** are working screens; **Economy** opens on its
 Market and Flips views, using the separate public Faustus data path; **Rare Items** and **Flasks**
@@ -190,11 +190,8 @@ plates are graded offline by `tools/make_plate_grading.py` with the study's own 
 
 The one filled pill the study draws for SYNC belonged to the removed build-data crawler: the build
 sample ships with the app, while Economy refreshes its separate public Faustus feed on a cautious
-hourly schedule. The bar's right-hand run carries the build stamp and nothing else. The stamp is one
-short hash — the commit this build was made from — and hovering it gives the commit count and the
-assembly's timestamp, which is what tells two builds of the same commit apart. Everything the bar
-used to say about the build document besides the commit — its version and that it is a sample — lives
-in the footer's right run now, where the paperwork belongs.
+hourly schedule. The bar's right-hand run carries the stable app version. Git commit and build-time
+details remain optional diagnostics; the app version and sample status are kept distinct.
 
 Everything answers the pointer, as it does on 8081: a combination takes the accent edge, the
 brighter glass, the accent's glow and two pixels to the right while its jewel card hangs out over
@@ -1018,8 +1015,8 @@ python3 tools/check_offline.py    # only the approved public GGG/CDN sources are
 node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filters, the picker
 node tools/designs_check.js       # the design study on 8081 is still the study the app follows
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
-python3 tools/stamp_build.py --check      # the build stamp in the bar is the one in the source
 python3 tools/build_standalone.py --check # the single-file preview matches its sources
+# For every commit, increment ApplicationDisplayVersion by .001 and ApplicationVersion by 1.
 ```
 
 `check_xaml.py` catches a binding that names a property the view model no longer has, which is what
@@ -1043,7 +1040,7 @@ makes deleting a screen safe here: the XAML is checked against the C#, not again
 - Windows only, by design (MAUI/WinUI 3 desktop).
 - The bundled sample data is synthetic-but-realistic and always labelled a sample: the footer says
   `sample dataset` beside the snapshot's version, and a screen that can come up empty says so in the
-  sample's terms. The bar itself holds the commit alone.
+  sample's terms. The bar itself holds the app version.
 
 ## Roadmap
 
