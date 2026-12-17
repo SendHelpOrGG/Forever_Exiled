@@ -335,7 +335,7 @@
 
                 <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="7">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <Border Style="{StaticResource ASegGroup}" Padding="10,0" HeightRequest="42">
+                        <Border Style="{StaticResource ASegGroup}" Padding="10,0" HeightRequest="30">
                             <Grid ColumnDefinitions="18,*" ColumnSpacing="7" VerticalOptions="Center">
                                 <Label Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14"
                                        TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
@@ -345,7 +345,9 @@
                                        TextColor="{DynamicResource TextPrimary}"
                                        PlaceholderColor="{DynamicResource TextFaint}"
                                        BackgroundColor="Transparent" ClearButtonVisibility="WhileEditing"
-                                       VerticalOptions="Center" HeightRequest="40" />
+                                       HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
+                                       VerticalOptions="Center"
+                                       HeightRequest="28" MinimumHeightRequest="28" />
                             </Grid>
                         </Border>
                         <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">

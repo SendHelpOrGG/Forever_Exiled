@@ -232,68 +232,79 @@
                     <Label Text="Save a valid contact email to allow Economy requests. Without one, the app makes no Economy network requests and shows only cached data. This identifies the app; it is not OAuth and grants no account access."
                            Style="{StaticResource ANote}" FontSize="11" LineBreakMode="WordWrap" Margin="0,0,0,7" />
 
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Default league" Style="{StaticResource ARowLabel}" />
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="9,0"
-                                HeightRequest="42" WidthRequest="280" HorizontalOptions="Start">
-                            <Picker AutomationId="EconomyLeaguePicker"
-                                    ItemsSource="{Binding EconomyLeagueOptions}"
-                                    ItemDisplayBinding="{Binding DisplayName}"
-                                    SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                    Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
-                                    TitleColor="{DynamicResource TextFaint}"
-                                    BackgroundColor="Transparent" HorizontalOptions="Fill"
-                                    VerticalOptions="Center" HeightRequest="40" />
+                                HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
+                                VerticalOptions="Center">
+                            <Grid ColumnDefinitions="*,16" ColumnSpacing="6">
+                                <Label Text="{Binding EconomyLeagueDisplayText}"
+                                       Style="{StaticResource ARowLabel}" LineBreakMode="TailTruncation"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
+                                       FontSize="10" TextColor="{DynamicResource TextFaint}"
+                                       HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                <Picker Grid.ColumnSpan="2" AutomationId="EconomyLeaguePicker"
+                                        ItemsSource="{Binding EconomyLeagueOptions}"
+                                        ItemDisplayBinding="{Binding DisplayName}"
+                                        SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                        Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
+                                        TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
+                                        Opacity="0" HorizontalOptions="Fill" VerticalOptions="Fill"
+                                        HeightRequest="28" MinimumHeightRequest="28" />
+                            </Grid>
                         </Border>
                         <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,Auto,*" ColumnSpacing="14" Padding="0,8">
+                    <Grid ColumnDefinitions="170,Auto,*" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="History window" Style="{StaticResource ARowLabel}" />
-                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
+                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" VerticalOptions="Center">
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyHistoryPills}"
                                                    BindableLayout.ItemTemplate="{StaticResource SegPill}" />
                         </Border>
                         <Label Grid.Column="2" Text="7 days backfills missing closed hours at one request per second."
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="WordWrap" />
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="User-Agent contact" Style="{StaticResource ARowLabel}" />
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
-                                HeightRequest="42" VerticalOptions="Center">
+                                HeightRequest="30" VerticalOptions="Center">
                             <Entry AutomationId="EconomyContactEmail"
                                    Text="{Binding SettingsContactEmail, Mode=TwoWay}"
                                    Placeholder="name@example.com"
                                    TextColor="{DynamicResource TextPrimary}"
                                    PlaceholderColor="{DynamicResource TextFaint}"
                                    BackgroundColor="Transparent" Keyboard="Email"
-                                   VerticalOptions="Center" HeightRequest="40" MaxLength="200" />
+                                   HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
+                                   VerticalOptions="Center"
+                                   HeightRequest="28" MinimumHeightRequest="28" MaxLength="200" />
                         </Border>
                         <Label Grid.Column="2" Text="Valid email required" Style="{StaticResource ARowValue}"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Refresh hourly" Style="{StaticResource ARowLabel}" />
                         <Label Grid.Column="1" Text="Fetch the just-closed digest after the five-minute grace period."
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
                         <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsAutoRefreshEconomy, Mode=TwoWay}"
                                                VerticalOptions="Center" />
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" Padding="0,8">
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Show private leagues" Style="{StaticResource ARowLabel}" />
                         <Label Grid.Column="1" Text="Only leagues exposed by GGG's public league list can appear."
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
                         <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsShowPrivateLeagues, Mode=TwoWay}"
                                                VerticalOptions="Center" />
                     </Grid>
