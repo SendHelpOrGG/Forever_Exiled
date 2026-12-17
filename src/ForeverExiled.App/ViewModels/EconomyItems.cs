@@ -27,6 +27,15 @@ public sealed partial class EconomyCategoryItem : ObservableObject
 
     [ObservableProperty]
     private bool _isSelected;
+
+    [ObservableProperty]
+    private bool _isHovered;
+
+    [RelayCommand]
+    private void Hover() => IsHovered = true;
+
+    [RelayCommand]
+    private void Leave() => IsHovered = false;
 }
 
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
