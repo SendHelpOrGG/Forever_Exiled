@@ -17,6 +17,9 @@ namespace ForeverExiled.App.ViewModels;
 /// </summary>
 public partial class MainViewModel
 {
+    /// <summary>The selected-league Economy snapshot shown by the Settings open-file action.</summary>
+    public string EconomySnapshotPath => _store.EconomyPricesPath;
+
     private void BuildPillCollections()
     {
         foreach (var depth in new[] { 6, 10, 12, 20, 30 })
@@ -223,6 +226,63 @@ public partial class MainViewModel
             {
                 StatusMessage = "Could not open the data folder: " + ex.Message;
             }
+        }
+    }
+
+    /// <summary>Opens the selected-league prices.json snapshot for manual inspection.</summary>
+    [RelayCommand]
+    private async Task OpenEconomySnapshotAsync()
+    {
+        var path = _store.EconomyPricesPath;
+        if (!File.Exists(path))
+        {
+            try
+            {
+                Directory.CreateDirectory(_store.EconomyRoot);
+                await Launcher.Default.OpenAsync(new Uri(_store.EconomyRoot)).ConfigureAwait(true);
+                StatusMessage = $"No cached Economy snapshot yet. Refresh Economy first; the file will be saved to {path}.";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"No Economy snapshot exists yet; refresh Economy to create {path}. {ex.Message}";
+            }
+
+            return;
+        }
+
+        var arguments = (char)34 + path + (char)34;
+        var notepadPlusPlus = FindNotepadPlusPlus();
+        if (notepadPlusPlus is not null && StartEditor(notepadPlusPlus, arguments))
+        {
+            StatusMessage = "Economy snapshot opened in Notepad++.";
+            return;
+        }
+
+        try
+        {
+            await Launcher.Default.OpenAsync(new OpenFileRequest("prices.json", new ReadOnlyFile(path)))
+                .ConfigureAwait(true);
+            StatusMessage = "Economy snapshot opened.";
+            return;
+        }
+        catch (Exception)
+        {
+            // If no application is associated with JSON, try the built-in editor before showing the file.
+        }
+
+        if (StartEditor("notepad.exe", arguments))
+        {
+            StatusMessage = "Economy snapshot opened in Notepad.";
+            return;
+        }
+
+        if (StartEditor("explorer.exe", "/select," + arguments))
+        {
+            StatusMessage = "Could not open the JSON editor; selected prices.json in its folder.";
+        }
+        else
+        {
+            StatusMessage = "Could not open Economy snapshot: " + path;
         }
     }
 
