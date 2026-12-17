@@ -335,9 +335,12 @@
 
                 <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="7">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <SearchBar Placeholder="Filter Currency" Text="{Binding MarketSearchText, Mode=TwoWay}"
-                                   TextColor="{DynamicResource TextPrimary}" PlaceholderColor="{DynamicResource TextFaint}"
-                                   BackgroundColor="{DynamicResource SurfaceSunken}" HeightRequest="38" />
+                        <Border Style="{StaticResource ASegGroup}" Padding="8,0" HeightRequest="38">
+                            <SearchBar Placeholder="Filter Currency" Text="{Binding MarketSearchText, Mode=TwoWay}"
+                                       TextColor="{DynamicResource TextPrimary}"
+                                       PlaceholderColor="{DynamicResource TextFaint}"
+                                       BackgroundColor="Transparent" HeightRequest="36" />
+                        </Border>
                         <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                             <Label Text="SORT" Style="{StaticResource ACap}" VerticalOptions="Center" />
                             <Button Text="Value" Style="{StaticResource ABtn}" Padding="9,4" FontSize="10"
