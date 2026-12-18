@@ -218,7 +218,6 @@ public partial class MainViewModel
             ("Resonators", "Resonators", false),
             ("Essences", "Essences", false),
             ("Scarabs", "Scarabs", false),
-            ("Other", "Other stackables", false),
             ("Equipment", "Equipment & Gems", true),
         })
         {

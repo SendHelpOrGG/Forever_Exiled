@@ -21,8 +21,8 @@ public sealed class EconomyService
         string FallbackImage = "",
         string LocalAsset = "");
 
-    // Each category uses a representative PoE item icon. CDN fallbacks are catalog-sourced so the
-    // rail still has art before the first online catalog refresh (or when no catalog is cached).
+    // Each category uses a representative PoE item icon. Prefer catalog artwork; trusted CDN and
+    // metadata-derived fallbacks keep the rail populated before or without a catalog refresh.
     private static readonly IReadOnlyDictionary<string, CategoryIconDefinition> CategoryIcons =
         new Dictionary<string, CategoryIconDefinition>(StringComparer.OrdinalIgnoreCase)
         {
@@ -75,14 +75,10 @@ public sealed class EconomyService
                 "Anger2",
                 "Essences",
                 "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjIiLCJzY2FsZSI6MX1d/3963f7ecaf/Anger2.png"),
+            // Use an actual Scarab item, not the Delirium Orb of Scarabs now grouped above.
             ["Scarabs"] = new(
-                "AbyssScarab",
-                "Scarabs",
-                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJTY2FyYWJzIiwic2NhbGUiOjF9XQ/ca1dcdc38b/DeliriumOrbScarabs.png"),
-            ["Other"] = new(
-                "Metadata/Items/Currency/CurrencyStackedDeck",
-                "Other stackables",
-                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwic2NhbGUiOjF9XQ/8e83aea79a/Deck.png"),
+                "Metadata/Items/Currency/CurrencyStackedScarab",
+                "Scarabs"),
             ["Equipment"] = new("", "Equipment", LocalAsset: "gem_absolution.png"),
         };
 

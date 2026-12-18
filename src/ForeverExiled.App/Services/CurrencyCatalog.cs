@@ -49,8 +49,16 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/CurrencyRerollRareVeiledChaos -> Veiled Chaos Orb / VeiledChaosOrb.png
             ["rerollrareveiledchaos"] = new("VeiledChaosOrb", "Veiled Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkQ2hhb3NPcmIiLCJzY2FsZSI6MX1d/fd913b89d0/VeiledChaosOrb.png"),
 
-            // These 349 snapshot aliases include 300 exact catalog images; 49 tattoos lack exact
-            // trade rows. Shared tattoo icons below reuse catalog URLs rather than guessed paths.
+            // Exchange IDs can differ from the trade catalog's item IDs. Explicit crosswalks below
+            // use catalog names and image paths; Tattoos without trade rows keep metadata-derived art
+            // or reuse the exact shared catalog icon for their item family.
+            // MapFragments metadata IDs do not always match the trade catalog's item IDs or names.
+            ["abysspinnaclekeyghastly"] = new("BossEntranceKeyGhastly", "Zorath's Eye of the Endless", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlHaGFzdGx5Iiwic2NhbGUiOjF9XQ/11a33ce8d4/BossEntranceKeyGhastly.png"),
+            ["abysspinnaclekeyhypnotic"] = new("BossEntranceKeyRiveted", "Zorath's Eye of the Inevitable", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlSaXZldGVkIiwic2NhbGUiOjF9XQ/4e4bf74ba9/BossEntranceKeyRiveted.png"),
+            ["abysspinnaclekeymurderous"] = new("BossEntranceKeyMurderous", "Zorath's Eye of Malevolence", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlNdXJkZXJvdXMiLCJzY2FsZSI6MX1d/8c71224880/BossEntranceKeyMurderous.png"),
+            ["abysspinnaclekeysearching"] = new("BossEntranceKeySearching", "Zorath's Eye of Authority", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlTZWFyY2hpbmciLCJzY2FsZSI6MX1d/73718f7538/BossEntranceKeySearching.png"),
+            ["augurybosskey"] = new("AuguryBossFragment", "Cursed Poppet", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdWd1cnlCb3NzRnJhZ21lbnQiLCJzY2FsZSI6MX1d/e712f203bf/AuguryBossFragment.png"),
+            ["ritualbossfragment"] = new("VoodooKingEffigy", "An Audience With The King", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb0tpbmdFZmZpZ3kiLCJzY2FsZSI6MX1d/55e8fd8f34/VoodooKingEffigy.png"),
             // CurrencyAddModToRare and CurrencyRemoveMod are deliberately excluded: the generated
             // name map and the supplied catalog disagree on those two base IDs.
             // Additional exact catalog crosswalks cover fragment, resonator, and thread metadata IDs.
@@ -109,7 +117,8 @@ public sealed class CurrencyCatalog
             ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Tattoos", ""),
             ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
             ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
-            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            // The Tukohama Shaman uses the common Strength tattoo icon, not the Intelligence variant.
+            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
             ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Tattoos", ""),
             ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Tattoos", ""),
             ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Tattoos", ""),
@@ -134,7 +143,7 @@ public sealed class CurrencyCatalog
             ["breachupgradeuniquegeneral"] = new("CoreBreachCurrency", "Flesh of Xesht", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Db3JlQnJlYWNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/32fda5c220/CoreBreachCurrency.png"),
             ["conflictorb"] = new("ConflictOrbRank1", "Orb of Conflict", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29uZmxpY3RPcmJSYW5rMSIsInNjYWxlIjoxfV0/7e02c990fc/ConflictOrbRank1.png"),
             ["corrupt"] = new("CurrencyVaal", "Vaal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwic2NhbGUiOjF9XQ/593fe2e22e/CurrencyVaal.png"),
-            ["deepwaterabysscurrency"] = new("Merrick's Ducat", "Merrick's Ducat", "Currency", ""),
+            ["deepwaterabysscurrency"] = new("Merrick's Ducat", "Merrick's Ducat", "Ducats", ""),
             ["eldritchaddmodtorare"] = new("EldritchExaltedOrb", "Eldritch Exalted Orb", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/2da131e652/EldritchExaltedOrb.png"),
             ["eldritchember1"] = new("CleansingFireOrbRank1", "Lesser Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsxIiwic2NhbGUiOjF9XQ/c7df0e0316/CleansingFireOrbRank1.png"),
             ["eldritchember2"] = new("CleansingFireOrbRank2", "Greater Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsyIiwic2NhbGUiOjF9XQ/698817b93d/CleansingFireOrbRank2.png"),
@@ -382,7 +391,7 @@ public sealed class CurrencyCatalog
             ["addmodtorarewarlord"] = new("ConquerorOrb", "Warlord's Exalted Orb", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSW5mbHVlbmNlIEV4YWx0cy9Db25xdWVyb3JPcmIiLCJzY2FsZSI6MX1d/57f0d85951/ConquerorOrb.png"),
             ["applyinfluence"] = new("TransferOrb", "Awakener's Orb", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVHJhbnNmZXJPcmIiLCJzY2FsZSI6MX1d/f3b1c1566f/TransferOrb.png"),
             ["heistcoin"] = new("HeistCoinCurrency", "Rogue's Marker", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvSGVpc3RDb2luQ3VycmVuY3kiLCJzY2FsZSI6MX1d/335e66630d/HeistCoinCurrency.png"),
-            ["afflictionorbscarabs"] = new("DeliriumOrbScarabs", "Threaded Delirium Orb", "Scarabs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJTY2FyYWJzIiwic2NhbGUiOjF9XQ/ca1dcdc38b/DeliriumOrbScarabs.png"),
+            ["afflictionorbscarabs"] = new("DeliriumOrbScarabs", "Threaded Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJTY2FyYWJzIiwic2NhbGUiOjF9XQ/ca1dcdc38b/DeliriumOrbScarabs.png"),
             ["mapqualityscarabs"] = new("MavenChisel3", "Maven's Chisel of Threads", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwzIiwic2NhbGUiOjF9XQ/a7a9ac8f01/MavenChisel3.png"),
 
             ["brequelbosskey"] = new("BossKeyBrequel", "Hivebrain Gland", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Cb3NzS2V5QnJlcXVlbCIsInNjYWxlIjoxfV0/69f4dc2d20/BossKeyBrequel.png"),
@@ -997,6 +1006,11 @@ public sealed class CurrencyCatalog
             category.Contains("card", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase))
             return "Divination Cards";
+        // A Delirium Orb of Scarabs is still a Delirium Orb; classify it before the broad Scarabs rule.
+        if (category.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DeliriumOrb", StringComparison.OrdinalIgnoreCase))
+            return "Delirium Orbs";
         if (category.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("scarab", StringComparison.OrdinalIgnoreCase))
@@ -1016,10 +1030,6 @@ public sealed class CurrencyCatalog
             name.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("essence", StringComparison.OrdinalIgnoreCase))
             return "Essences";
-        if (category.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("DeliriumOrb", StringComparison.OrdinalIgnoreCase))
-            return "Delirium Orbs";
         if (category.Contains("lifeforce", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("lifeforce", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("lifeforce", StringComparison.OrdinalIgnoreCase))
