@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 7;
+    private const int CurrentCatalogSchemaVersion = 8;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -59,6 +59,33 @@ public sealed class CurrencyCatalog
             ["abysspinnaclekeysearching"] = new("BossEntranceKeySearching", "Zorath's Eye of Authority", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlTZWFyY2hpbmciLCJzY2FsZSI6MX1d/73718f7538/BossEntranceKeySearching.png"),
             ["augurybosskey"] = new("AuguryBossFragment", "Cursed Poppet", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdWd1cnlCb3NzRnJhZ21lbnQiLCJzY2FsZSI6MX1d/e712f203bf/AuguryBossFragment.png"),
             ["ritualbossfragment"] = new("VoodooKingEffigy", "An Audience With The King", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb0tpbmdFZmZpZ3kiLCJzY2FsZSI6MX1d/55e8fd8f34/VoodooKingEffigy.png"),
+            // Complete the remaining exchange Fragment IDs using exact name/image pairs from data/items.
+            ["elderfragment1"] = new("AtlasMapGuardianFire", "Fragment of Enslavement", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuRmlyZSIsInNjYWxlIjoxfV0/7497ffd64d/AtlasMapGuardianFire.png"),
+            ["elderfragment2"] = new("AtlasMapGuardianLightning", "Fragment of Eradication", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuTGlnaHRuaW5nIiwic2NhbGUiOjF9XQ/e6e792e80e/AtlasMapGuardianLightning.png"),
+            ["elderfragment3"] = new("AtlasMapGuardianHoly", "Fragment of Constriction", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuSG9seSIsInNjYWxlIjoxfV0/b9ef66f983/AtlasMapGuardianHoly.png"),
+            ["elderfragment4"] = new("AtlasMapGuardianChaos", "Fragment of Purification", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuQ2hhb3MiLCJzY2FsZSI6MX1d/7938e7a7ee/AtlasMapGuardianChaos.png"),
+            ["fearkey"] = new("AngerBossMemoryKey", "Echo of Trauma", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BbmdlckJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/dd51600b23/AngerBossMemoryKey.png"),
+            ["harvestbosskey"] = new("OshabiMap", "Sacred Blossom", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Pc2hhYmlNYXAiLCJzY2FsZSI6MX1d/ae20ec4d5f/OshabiMap.png"),
+            ["ignorancekey"] = new("IgnoranceBossMemoryKey", "Echo of Loneliness", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9JZ25vcmFuY2VCb3NzTWVtb3J5S2V5Iiwic2NhbGUiOjF9XQ/f297c3c619/IgnoranceBossMemoryKey.png"),
+            ["legionfragmenteternal"] = new("EternalEmpireFragment", "Timeless Eternal Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlRnJhZ21lbnQiLCJzY2FsZSI6MX1d/974fcca603/EternalEmpireFragment.png"),
+            ["legionfragmentkarui"] = new("KaruiFragment", "Timeless Karui Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aUZyYWdtZW50Iiwic2NhbGUiOjF9XQ/c616b0ee65/KaruiFragment.png"),
+            ["legionfragmentmaraketh"] = new("MarakethFragment", "Timeless Maraketh Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aEZyYWdtZW50Iiwic2NhbGUiOjF9XQ/a81c4968ab/MarakethFragment.png"),
+            ["legionfragmenttemplar"] = new("TemplarFragment", "Timeless Templar Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyRnJhZ21lbnQiLCJzY2FsZSI6MX1d/e7ede9f816/TemplarFragment.png"),
+            ["legionfragmentvaal"] = new("VaalFragment", "Timeless Vaal Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsRnJhZ21lbnQiLCJzY2FsZSI6MX1d/1f8bc8f5ad/VaalFragment.png"),
+            ["mastermindslair"] = new("CatarinaToken", "Syndicate Medallion", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9DYXRhcmluYVRva2VuIiwic2NhbGUiOjF9XQ/e8d8cc5155/CatarinaToken.png"),
+            ["offeringtothegoddesstribute"] = new("LabyrinthHarvest", "Tribute to the Goddess", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9MYWJ5cmludGhIYXJ2ZXN0Iiwic2NhbGUiOjF9XQ/81054ff374/LabyrinthHarvest.png"),
+            ["shaperfragment1"] = new("FragmentPhoenix", "Fragment of the Phoenix", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRQaG9lbml4Iiwic2NhbGUiOjF9XQ/3091d971ad/FragmentPhoenix.png"),
+            ["shaperfragment2"] = new("FragmentMinotaur", "Fragment of the Minotaur", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRNaW5vdGF1ciIsInNjYWxlIjoxfV0/e976236f7a/FragmentMinotaur.png"),
+            ["shaperfragment3"] = new("FragmentChimera", "Fragment of the Chimera", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRDaGltZXJhIiwic2NhbGUiOjF9XQ/191b838e55/FragmentChimera.png"),
+            ["shaperfragment4"] = new("FragmentHydra", "Fragment of the Hydra", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRIeWRyYSIsInNjYWxlIjoxfV0/975dcd6b1c/FragmentHydra.png"),
+            ["sirusfragment1"] = new("HunterFragment", "Al-Hezmin's Crest", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9IdW50ZXJGcmFnbWVudCIsInNjYWxlIjoxfV0/3ad268c533/HunterFragment.png"),
+            ["sirusfragment2"] = new("CrusaderFragment", "Baran's Crest", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9DcnVzYWRlckZyYWdtZW50Iiwic2NhbGUiOjF9XQ/3e2fecf3bc/CrusaderFragment.png"),
+            ["sirusfragment3"] = new("WarlordFragment", "Drox's Crest", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9XYXJsb3JkRnJhZ21lbnQiLCJzY2FsZSI6MX1d/3d735a8303/WarlordFragment.png"),
+            ["sirusfragment4"] = new("RedeemerFragment", "Veritania's Crest", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9SZWRlZW1lckZyYWdtZW50Iiwic2NhbGUiOjF9XQ/86d22a34cc/RedeemerFragment.png"),
+            ["uberbosskeyuberelder"] = new("UberBossKeyElder", "Decaying Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleUVsZGVyIiwic2NhbGUiOjF9XQ/42d1e96e4e/UberBossKeyElder.png"),
+            ["uberelderfragment1"] = new("UberElder01", "Fragment of Terror", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMSIsInNjYWxlIjoxfV0/322988dd38/UberElder01.png"),
+            ["uberelderfragment2"] = new("UberElder02", "Fragment of Emptiness", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMiIsInNjYWxlIjoxfV0/085f7abd0b/UberElder02.png"),
+            ["uberelderfragment4"] = new("UberElder04", "Fragment of Knowledge", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwNCIsInNjYWxlIjoxfV0/096ec774b0/UberElder04.png"),
             // CurrencyAddModToRare and CurrencyRemoveMod are deliberately excluded: the generated
             // name map and the supplied catalog disagree on those two base IDs.
             // Additional exact catalog crosswalks cover fragment, resonator, and thread metadata IDs.
@@ -402,11 +429,11 @@ public sealed class CurrencyCatalog
             ["mapqualityscarabs"] = new("MavenChisel3", "Maven's Chisel of Threads", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwzIiwic2NhbGUiOjF9XQ/a7a9ac8f01/MavenChisel3.png"),
 
             ["brequelbosskey"] = new("BossKeyBrequel", "Hivebrain Gland", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Cb3NzS2V5QnJlcXVlbCIsInNjYWxlIjoxfV0/69f4dc2d20/BossKeyBrequel.png"),
-            ["uberbosskeyanger"] = new("AngerBossMemoryKey", "Echo of Trauma", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BbmdlckJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/dd51600b23/AngerBossMemoryKey.png"),
-            ["uberbosskeybenevolence"] = new("BenevolenceBossMemoryKey", "Echo of Reverence", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9CZW5ldm9sZW5jZUJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/ca22192d81/BenevolenceBossMemoryKey.png"),
+            ["uberbosskeyanger"] = new("UberBossKeyIncarnationOfFear", "Traumatic Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleUluY2FybmF0aW9uT2ZGZWFyIiwic2NhbGUiOjF9XQ/cae043624e/UberBossKeyIncarnationOfFear.png"),
+            ["uberbosskeybenevolence"] = new("UberBossKeyIncarnationOfDread", "Reverent Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleUluY2FybmF0aW9uT2ZEcmVhZCIsInNjYWxlIjoxfV0/76b7ac3faa/UberBossKeyIncarnationOfDread.png"),
             ["uberbosskeyeater"] = new("UberBossKeyEaterOfWorlds", "Devouring Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleUVhdGVyT2ZXb3JsZHMiLCJzY2FsZSI6MX1d/6022aa0897/UberBossKeyEaterOfWorlds.png"),
             ["uberbosskeyexarch"] = new("UberBossKeySearingExarch", "Blazing Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleVNlYXJpbmdFeGFyY2giLCJzY2FsZSI6MX1d/cc2f3bce1b/UberBossKeySearingExarch.png"),
-            ["uberbosskeyignorance"] = new("IgnoranceBossMemoryKey", "Echo of Loneliness", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9JZ25vcmFuY2VCb3NzTWVtb3J5S2V5Iiwic2NhbGUiOjF9XQ/f297c3c619/IgnoranceBossMemoryKey.png"),
+            ["uberbosskeyignorance"] = new("UberBossKeyIncarnationOfNeglect", "Lonely Fragment", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleUluY2FybmF0aW9uT2ZOZWdsZWN0Iiwic2NhbGUiOjF9XQ/ae7eaccae3/UberBossKeyIncarnationOfNeglect.png"),
             ["delvestackablesocketablecurrencyreroll1"] = new("Reroll1x1A", "Primitive Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMXgxQSIsInNjYWxlIjoxfV0/9c7dcd6158/Reroll1x1A.png"),
             ["delvestackablesocketablecurrencyreroll2"] = new("Reroll2x1A", "Potent Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngxQSIsInNjYWxlIjoxfV0/bee1bcfe36/Reroll2x1A.png"),
             ["delvestackablesocketablecurrencyreroll3"] = new("Reroll2x2A", "Powerful Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngyQSIsInNjYWxlIjoxfV0/80b90b6b94/Reroll2x2A.png"),
