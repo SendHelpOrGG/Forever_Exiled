@@ -197,7 +197,7 @@
 
         <DataTemplate x:Key="EconomyTitleEntityTokenTemplate">
             <HorizontalStackLayout Spacing="3" Margin="0,0,3,0" VerticalOptions="Center"
-                                   FlexLayout.Shrink="1">
+                                   FlexLayout.Shrink="0">
                 <Image Source="{Binding Image}" WidthRequest="16" HeightRequest="16" Aspect="AspectFit"
                        IsVisible="{Binding HasImage}" InputTransparent="True" />
                 <Label Text="{Binding Text}" Style="{StaticResource AText}" FontFamily="InterSemiBold"
@@ -301,7 +301,8 @@
                     <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" LiftY="-1" />
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="1.3*,2*,100,90,140" ColumnSpacing="12">
-                    <FlexLayout Direction="Row" Wrap="NoWrap" AlignItems="Center"
+                    <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
+                                HorizontalOptions="Fill"
                                 BindableLayout.ItemsSource="{Binding TitleEntities}"
                                 BindableLayout.ItemTemplate="{StaticResource EconomyTitleEntityTokenTemplate}" />
                     <Label Grid.Column="1" Text="{Binding Route}" Style="{StaticResource AGear}"
