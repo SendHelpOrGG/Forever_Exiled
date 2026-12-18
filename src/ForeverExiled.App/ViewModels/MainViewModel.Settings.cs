@@ -229,7 +229,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Opens the selected-league prices.json snapshot in Notepad++ for manual inspection.</summary>
+    /// <summary>Opens the selected-league prices.json snapshot in Notepad++ when installed, otherwise the default JSON app.</summary>
     [RelayCommand]
     private async Task OpenEconomySnapshotAsync()
     {
@@ -258,14 +258,30 @@ public partial class MainViewModel
             return;
         }
 
-        // Also try the registered executable name for portable installs or installs outside the usual folders.
-        if (StartEditor("notepad++.exe", arguments))
+        // Do not try a bare `notepad++.exe`: if it is not installed, Process.Start raises a
+        // Win32Exception (and debuggers report it even though StartEditor catches it). MAUI asks
+        // Windows to open the file with its registered default application instead.
+        try
         {
-            StatusMessage = "Economy snapshot opened in Notepad++.";
+            await Launcher.Default.OpenAsync(new OpenFileRequest("prices.json", new ReadOnlyFile(path)))
+                .ConfigureAwait(true);
+            StatusMessage = "Economy snapshot opened in the default JSON app.";
             return;
         }
+        catch (Exception)
+        {
+            // No file association is available; open the containing folder so the snapshot is still reachable.
+        }
 
-        StatusMessage = "Could not launch Notepad++. Check that it is installed; the Economy JSON is at " + path;
+        try
+        {
+            await Launcher.Default.OpenAsync(new Uri(_store.EconomyRoot)).ConfigureAwait(true);
+            StatusMessage = "Could not open prices.json automatically; opened the Economy folder. Snapshot: " + path;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Could not open the Economy snapshot. It is at " + path + ". " + ex.Message;
+        }
     }
 
     /// <summary>
@@ -291,7 +307,8 @@ public partial class MainViewModel
 
         var arguments = (char)34 + path + (char)34;
 
-        if (StartEditor(FindNotepadPlusPlus() ?? "notepad++.exe", arguments))
+        var notepadPlusPlus = FindNotepadPlusPlus();
+        if (notepadPlusPlus is not null && StartEditor(notepadPlusPlus, arguments))
         {
             StatusMessage = "Log file opened in Notepad++.";
             return;
