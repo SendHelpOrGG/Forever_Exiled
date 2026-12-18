@@ -37,7 +37,7 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/CurrencyFractureRare -> Fracturing Orb / FracturingOrbCombined.png
             ["fracturerare"] = new("FracturingOrbCombined", "Fracturing Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYkNvbWJpbmVkIiwic2NhbGUiOjF9XQ/3fb18e8a5b/FracturingOrbCombined.png"),
             // Metadata/Items/Currency/CurrencyHellscapeUpgradeModTier -> Tainted Divine Teardrop.
-            ["hellscapeupgrademodtier"] = new("HellscapeTeardropOrb", "Tainted Divine Teardrop", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZVRlYXJkcm9wT3JiIiwic2NhbGUiOjF9XQ/0d251b9d52/HellscapeTeardropOrb.png"),
+            ["hellscapeupgrademodtier"] = new("HellscapeTeardropOrb", "Tainted Divine Teardrop", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZVRlYXJkcm9wT3JiIiwic2NhbGUiOjF9XQ/0d251b9d52/HellscapeTeardropOrb.png"),
             // Metadata/Items/Currency/CurrencyHellscapeModValues -> Volatile Vaal Orb / VolatileVaalOrb.png
             ["hellscapemodvalues"] = new("VolatileVaalOrb", "Volatile Vaal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVm9sYXRpbGVWYWFsT3JiIiwic2NhbGUiOjF9XQ/9bcdda2c63/VolatileVaalOrb.png"),
             // Metadata/Items/Currency/MushruneUber -> Prismatic Oil / PrismaticOil.png
@@ -58,14 +58,14 @@ public sealed class CurrencyCatalog
             ["addmodtorareoriginator"] = new("OriginatorsExaltedOrb", "Originator's Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvT3JpZ2luYXRvcnNFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/49732248b0/OriginatorsExaltedOrb.png"),
             ["addmodtorareshaper"] = new("ShaperExaltedOrb", "Shaper's Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvU2hhcGVyRXhhbHRlZE9yYiIsInNjYWxlIjoxfV0/a8cac8676e/ShaperExaltedOrb.png"),
             ["addzanainfluence"] = new("ZanaPinnacleOrb1", "Orb of Remembrance", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvWmFuYVBpbm5hY2xlT3JiMSIsInNjYWxlIjoxfV0/c91033d1be/ZanaPinnacleOrb1.png"),
-            ["afflictionorbarmour"] = new("DeliriumOrbArmour", "Armoursmith's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJBcm1vdXIiLCJzY2FsZSI6MX1d/c00fa9e1a3/DeliriumOrbArmour.png"),
-            ["afflictionorbblight"] = new("DeliriumOrbBlight", "Blighted Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJCbGlnaHQiLCJzY2FsZSI6MX1d/e65965e8bd/DeliriumOrbBlight.png"),
-            ["afflictionorbcurrency"] = new("DeliriumOrbCurrency", "Fine Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJDdXJyZW5jeSIsInNjYWxlIjoxfV0/a0ccb93233/DeliriumOrbCurrency.png"),
-            ["afflictionorbgems"] = new("DeliriumOrbGems", "Thaumaturge's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJHZW1zIiwic2NhbGUiOjF9XQ/027802e844/DeliriumOrbGems.png"),
-            ["afflictionorbmaps"] = new("DeliriumOrbMaps", "Cartographer's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJNYXBzIiwic2NhbGUiOjF9XQ/0e2be34e49/DeliriumOrbMaps.png"),
-            ["afflictionorbtrinkets"] = new("DeliriumOrbTrinkets", "Jeweller's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJUcmlua2V0cyIsInNjYWxlIjoxfV0/165e84bd2a/DeliriumOrbTrinkets.png"),
-            ["afflictionorbuniques"] = new("DeliriumOrbUniques", "Singular Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJVbmlxdWVzIiwic2NhbGUiOjF9XQ/f8eb9f0b63/DeliriumOrbUniques.png"),
-            ["afflictionorbweapons"] = new("DeliriumOrbWeapons", "Blacksmith's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJXZWFwb25zIiwic2NhbGUiOjF9XQ/eaa6f85f6c/DeliriumOrbWeapons.png"),
+            ["afflictionorbarmour"] = new("DeliriumOrbArmour", "Armoursmith's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJBcm1vdXIiLCJzY2FsZSI6MX1d/c00fa9e1a3/DeliriumOrbArmour.png"),
+            ["afflictionorbblight"] = new("DeliriumOrbBlight", "Blighted Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJCbGlnaHQiLCJzY2FsZSI6MX1d/e65965e8bd/DeliriumOrbBlight.png"),
+            ["afflictionorbcurrency"] = new("DeliriumOrbCurrency", "Fine Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJDdXJyZW5jeSIsInNjYWxlIjoxfV0/a0ccb93233/DeliriumOrbCurrency.png"),
+            ["afflictionorbgems"] = new("DeliriumOrbGems", "Thaumaturge's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJHZW1zIiwic2NhbGUiOjF9XQ/027802e844/DeliriumOrbGems.png"),
+            ["afflictionorbmaps"] = new("DeliriumOrbMaps", "Cartographer's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJNYXBzIiwic2NhbGUiOjF9XQ/0e2be34e49/DeliriumOrbMaps.png"),
+            ["afflictionorbtrinkets"] = new("DeliriumOrbTrinkets", "Jeweller's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJUcmlua2V0cyIsInNjYWxlIjoxfV0/165e84bd2a/DeliriumOrbTrinkets.png"),
+            ["afflictionorbuniques"] = new("DeliriumOrbUniques", "Singular Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJVbmlxdWVzIiwic2NhbGUiOjF9XQ/f8eb9f0b63/DeliriumOrbUniques.png"),
+            ["afflictionorbweapons"] = new("DeliriumOrbWeapons", "Blacksmith's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJXZWFwb25zIiwic2NhbGUiOjF9XQ/eaa6f85f6c/DeliriumOrbWeapons.png"),
             ["afflictionshard"] = new("DeliriumSplinter", "Simulacrum Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bVNwbGludGVyIiwic2NhbGUiOjF9XQ/b36d2fcff6/DeliriumSplinter.png"),
             ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", ""),
             ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", ""),
@@ -119,64 +119,64 @@ public sealed class CurrencyCatalog
             ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Tattoos", ""),
             ["ancestraltattoovalako4"] = new("CommonStrTatttooEquipment", "Tattoo of the Valako Shieldbearer", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
             ["ancestraltattoovalako5"] = new("CommonIntTatttooEquipment", "Tattoo of the Valako Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
-            ["astrolabeabyss"] = new("AtlasMissionAbyss", "Lightless Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQWJ5c3MiLCJzY2FsZSI6MX1d/884b53d9f6/AtlasMissionAbyss.png"),
-            ["astrolabebestiary"] = new("AtlasMissionBestiary", "Feral Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmVzdGlhcnkiLCJzY2FsZSI6MX1d/060e272614/AtlasMissionBestiary.png"),
-            ["astrolabebetrayal"] = new("AtlasMissionBetrayal", "Immortal Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmV0cmF5YWwiLCJzY2FsZSI6MX1d/448fbf5692/AtlasMissionBetrayal.png"),
-            ["astrolabeblight"] = new("AtlasMissionBlight", "Fungal Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmxpZ2h0Iiwic2NhbGUiOjF9XQ/62a79d83f1/AtlasMissionBlight.png"),
-            ["astrolabebreach"] = new("AtlasMissionBreach", "Grasping Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQnJlYWNoIiwic2NhbGUiOjF9XQ/226b66c8ee/AtlasMissionBreach.png"),
-            ["astrolabeexpedition"] = new("AtlasMissionExpedition", "Runic Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uRXhwZWRpdGlvbiIsInNjYWxlIjoxfV0/15d1064e1b/AtlasMissionExpedition.png"),
-            ["astrolabeincursion"] = new("AtlasMissionIncursion", "Royal Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uSW5jdXJzaW9uIiwic2NhbGUiOjF9XQ/d689de7ec1/AtlasMissionIncursion.png"),
-            ["astrolabelegion"] = new("AtlasMissionLegion", "Timeless Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uTGVnaW9uIiwic2NhbGUiOjF9XQ/0d281bcde3/AtlasMissionLegion.png"),
-            ["astrolaberitual"] = new("AtlasMissionRitual", "Nameless Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uUml0dWFsIiwic2NhbGUiOjF9XQ/74c5d7f8b7/AtlasMissionRitual.png"),
-            ["astrolabeultimatum"] = new("AtlasMissionUltimatum", "Chaotic Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uVWx0aW1hdHVtIiwic2NhbGUiOjF9XQ/33f28719ae/AtlasMissionUltimatum.png"),
+            ["astrolabeabyss"] = new("AtlasMissionAbyss", "Lightless Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQWJ5c3MiLCJzY2FsZSI6MX1d/884b53d9f6/AtlasMissionAbyss.png"),
+            ["astrolabebestiary"] = new("AtlasMissionBestiary", "Feral Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmVzdGlhcnkiLCJzY2FsZSI6MX1d/060e272614/AtlasMissionBestiary.png"),
+            ["astrolabebetrayal"] = new("AtlasMissionBetrayal", "Immortal Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmV0cmF5YWwiLCJzY2FsZSI6MX1d/448fbf5692/AtlasMissionBetrayal.png"),
+            ["astrolabeblight"] = new("AtlasMissionBlight", "Fungal Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmxpZ2h0Iiwic2NhbGUiOjF9XQ/62a79d83f1/AtlasMissionBlight.png"),
+            ["astrolabebreach"] = new("AtlasMissionBreach", "Grasping Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQnJlYWNoIiwic2NhbGUiOjF9XQ/226b66c8ee/AtlasMissionBreach.png"),
+            ["astrolabeexpedition"] = new("AtlasMissionExpedition", "Runic Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uRXhwZWRpdGlvbiIsInNjYWxlIjoxfV0/15d1064e1b/AtlasMissionExpedition.png"),
+            ["astrolabeincursion"] = new("AtlasMissionIncursion", "Royal Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uSW5jdXJzaW9uIiwic2NhbGUiOjF9XQ/d689de7ec1/AtlasMissionIncursion.png"),
+            ["astrolabelegion"] = new("AtlasMissionLegion", "Timeless Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uTGVnaW9uIiwic2NhbGUiOjF9XQ/0d281bcde3/AtlasMissionLegion.png"),
+            ["astrolaberitual"] = new("AtlasMissionRitual", "Nameless Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uUml0dWFsIiwic2NhbGUiOjF9XQ/74c5d7f8b7/AtlasMissionRitual.png"),
+            ["astrolabeultimatum"] = new("AtlasMissionUltimatum", "Chaotic Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uVWx0aW1hdHVtIiwic2NhbGUiOjF9XQ/33f28719ae/AtlasMissionUltimatum.png"),
             ["atlaspassiverefund"] = new("RegretOrb", "Orb of Unmaking", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUmVncmV0T3JiIiwic2NhbGUiOjF9XQ/beae1b00c7/RegretOrb.png"),
             ["benevolencememorythread"] = new("MemoryIncarnationofDread", "Memory of Reverence", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvTWVtb3J5SW5jYXJuYXRpb25vZkRyZWFkIiwic2NhbGUiOjF9XQ/66dedce814/MemoryIncarnationofDread.png"),
             ["breachupgradeuniquegeneral"] = new("CoreBreachCurrency", "Flesh of Xesht", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Db3JlQnJlYWNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/32fda5c220/CoreBreachCurrency.png"),
             ["conflictorb"] = new("ConflictOrbRank1", "Orb of Conflict", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29uZmxpY3RPcmJSYW5rMSIsInNjYWxlIjoxfV0/7e02c990fc/ConflictOrbRank1.png"),
             ["corrupt"] = new("CurrencyVaal", "Vaal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwic2NhbGUiOjF9XQ/593fe2e22e/CurrencyVaal.png"),
             ["deepwaterabysscurrency"] = new("Merrick's Ducat", "Merrick's Ducat", "Currency", ""),
-            ["eldritchaddmodtorare"] = new("EldritchExaltedOrb", "Eldritch Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/2da131e652/EldritchExaltedOrb.png"),
-            ["eldritchember1"] = new("CleansingFireOrbRank1", "Lesser Eldritch Ember", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsxIiwic2NhbGUiOjF9XQ/c7df0e0316/CleansingFireOrbRank1.png"),
-            ["eldritchember2"] = new("CleansingFireOrbRank2", "Greater Eldritch Ember", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsyIiwic2NhbGUiOjF9XQ/698817b93d/CleansingFireOrbRank2.png"),
-            ["eldritchember3"] = new("CleansingFireOrbRank3", "Grand Eldritch Ember", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmszIiwic2NhbGUiOjF9XQ/0486f1ac82/CleansingFireOrbRank3.png"),
-            ["eldritchember4"] = new("CleansingFireOrbRank4", "Exceptional Eldritch Ember", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbms0Iiwic2NhbGUiOjF9XQ/c2c828fa16/CleansingFireOrbRank4.png"),
-            ["eldritchichor1"] = new("TangleOrbRank1", "Lesser Eldritch Ichor", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazEiLCJzY2FsZSI6MX1d/70e5e53590/TangleOrbRank1.png"),
-            ["eldritchichor2"] = new("TangleOrbRank2", "Greater Eldritch Ichor", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazIiLCJzY2FsZSI6MX1d/689d1897c7/TangleOrbRank2.png"),
-            ["eldritchichor3"] = new("TangleOrbRank3", "Grand Eldritch Ichor", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazMiLCJzY2FsZSI6MX1d/199f3b36f3/TangleOrbRank3.png"),
-            ["eldritchichor4"] = new("TangleOrbRank4", "Exceptional Eldritch Ichor", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazQiLCJzY2FsZSI6MX1d/dcf73ecd8e/TangleOrbRank4.png"),
-            ["eldritchremovemod"] = new("EldritchAnnulmentOrb", "Eldritch Orb of Annulment", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hBbm51bG1lbnRPcmIiLCJzY2FsZSI6MX1d/b58add03eb/EldritchAnnulmentOrb.png"),
-            ["eldritchrerollrare"] = new("EldritchChaosOrb", "Eldritch Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hDaGFvc09yYiIsInNjYWxlIjoxfV0/98091fc653/EldritchChaosOrb.png"),
+            ["eldritchaddmodtorare"] = new("EldritchExaltedOrb", "Eldritch Exalted Orb", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/2da131e652/EldritchExaltedOrb.png"),
+            ["eldritchember1"] = new("CleansingFireOrbRank1", "Lesser Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsxIiwic2NhbGUiOjF9XQ/c7df0e0316/CleansingFireOrbRank1.png"),
+            ["eldritchember2"] = new("CleansingFireOrbRank2", "Greater Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsyIiwic2NhbGUiOjF9XQ/698817b93d/CleansingFireOrbRank2.png"),
+            ["eldritchember3"] = new("CleansingFireOrbRank3", "Grand Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmszIiwic2NhbGUiOjF9XQ/0486f1ac82/CleansingFireOrbRank3.png"),
+            ["eldritchember4"] = new("CleansingFireOrbRank4", "Exceptional Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbms0Iiwic2NhbGUiOjF9XQ/c2c828fa16/CleansingFireOrbRank4.png"),
+            ["eldritchichor1"] = new("TangleOrbRank1", "Lesser Eldritch Ichor", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazEiLCJzY2FsZSI6MX1d/70e5e53590/TangleOrbRank1.png"),
+            ["eldritchichor2"] = new("TangleOrbRank2", "Greater Eldritch Ichor", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazIiLCJzY2FsZSI6MX1d/689d1897c7/TangleOrbRank2.png"),
+            ["eldritchichor3"] = new("TangleOrbRank3", "Grand Eldritch Ichor", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazMiLCJzY2FsZSI6MX1d/199f3b36f3/TangleOrbRank3.png"),
+            ["eldritchichor4"] = new("TangleOrbRank4", "Exceptional Eldritch Ichor", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGFuZ2xlT3JiUmFuazQiLCJzY2FsZSI6MX1d/dcf73ecd8e/TangleOrbRank4.png"),
+            ["eldritchremovemod"] = new("EldritchAnnulmentOrb", "Eldritch Orb of Annulment", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hBbm51bG1lbnRPcmIiLCJzY2FsZSI6MX1d/b58add03eb/EldritchAnnulmentOrb.png"),
+            ["eldritchrerollrare"] = new("EldritchChaosOrb", "Eldritch Chaos Orb", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hDaGFvc09yYiIsInNjYWxlIjoxfV0/98091fc653/EldritchChaosOrb.png"),
             ["fearmemorythread"] = new("MemoryIncarnationofFear", "Memory of Trauma", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvTWVtb3J5SW5jYXJuYXRpb25vZkZlYXIiLCJzY2FsZSI6MX1d/2d4b1e2bbc/MemoryIncarnationofFear.png"),
             ["fracturerareshard"] = new("FracturingOrbShard", "Fracturing Shard", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYlNoYXJkIiwic2NhbGUiOjF9XQ/34fdc6a813/FracturingOrbShard.png"),
-            ["harvestseedblue"] = new("PrimalLifeforce", "Primal Crystallised Lifeforce", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9QcmltYWxMaWZlZm9yY2UiLCJzY2FsZSI6MX1d/c498cdfd7f/PrimalLifeforce.png"),
-            ["harvestseedboss"] = new("SacredLifeforce", "Sacred Crystallised Lifeforce", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9TYWNyZWRMaWZlZm9yY2UiLCJzY2FsZSI6MX1d/edfba3c893/SacredLifeforce.png"),
-            ["harvestseedfaridun"] = new("FaridunLifeforce", "Crystallised Rancour", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9GYXJpZHVuTGlmZWZvcmNlIiwic2NhbGUiOjF9XQ/8852b4c459/FaridunLifeforce.png"),
-            ["harvestseedgreen"] = new("VividLifeforce", "Vivid Crystallised Lifeforce", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9WaXZpZExpZmVmb3JjZSIsInNjYWxlIjoxfV0/a355b8a5a2/VividLifeforce.png"),
-            ["harvestseedred"] = new("WildLifeforce", "Wild Crystallised Lifeforce", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9XaWxkTGlmZWZvcmNlIiwic2NhbGUiOjF9XQ/e3d0b372b0/WildLifeforce.png"),
+            ["harvestseedblue"] = new("PrimalLifeforce", "Primal Crystallised Lifeforce", "Lifeforce", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9QcmltYWxMaWZlZm9yY2UiLCJzY2FsZSI6MX1d/c498cdfd7f/PrimalLifeforce.png"),
+            ["harvestseedboss"] = new("SacredLifeforce", "Sacred Crystallised Lifeforce", "Lifeforce", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9TYWNyZWRMaWZlZm9yY2UiLCJzY2FsZSI6MX1d/edfba3c893/SacredLifeforce.png"),
+            ["harvestseedfaridun"] = new("FaridunLifeforce", "Crystallised Rancour", "Lifeforce", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9GYXJpZHVuTGlmZWZvcmNlIiwic2NhbGUiOjF9XQ/8852b4c459/FaridunLifeforce.png"),
+            ["harvestseedgreen"] = new("VividLifeforce", "Vivid Crystallised Lifeforce", "Lifeforce", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9WaXZpZExpZmVmb3JjZSIsInNjYWxlIjoxfV0/a355b8a5a2/VividLifeforce.png"),
+            ["harvestseedred"] = new("WildLifeforce", "Wild Crystallised Lifeforce", "Lifeforce", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGFydmVzdC9XaWxkTGlmZWZvcmNlIiwic2NhbGUiOjF9XQ/e3d0b372b0/WildLifeforce.png"),
             ["heistarmourenchant"] = new("DivineEnchantWeaponCurrency", "Tailoring Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGl2aW5lRW5jaGFudFdlYXBvbkN1cnJlbmN5Iiwic2NhbGUiOjF9XQ/d417654a23/DivineEnchantWeaponCurrency.png"),
             ["heistweaponenchant"] = new("DivineEnchantBodyArmourCurrency", "Tempering Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGl2aW5lRW5jaGFudEJvZHlBcm1vdXJDdXJyZW5jeSIsInNjYWxlIjoxfV0/37681eda1c/DivineEnchantBodyArmourCurrency.png"),
-            ["hellscapeaddmodtorare"] = new("HellscapeExaltedOrb", "Tainted Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUV4YWx0ZWRPcmIiLCJzY2FsZSI6MX1d/68a0ea3020/HellscapeExaltedOrb.png"),
-            ["hellscapearmourquality"] = new("HellscapeArmourersScrap", "Tainted Armourer's Scrap", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUFybW91cmVyc1NjcmFwIiwic2NhbGUiOjF9XQ/9ee0a10625/HellscapeArmourersScrap.png"),
-            ["hellscapererollrare"] = new("HellscapeChaosOrb", "Tainted Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUNoYW9zT3JiIiwic2NhbGUiOjF9XQ/64d1f4db99/HellscapeChaosOrb.png"),
-            ["hellscapererollsocketcolours"] = new("HellscapeChromaticOrb", "Tainted Chromatic Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUNocm9tYXRpY09yYiIsInNjYWxlIjoxfV0/702d29c7ab/HellscapeChromaticOrb.png"),
-            ["hellscapererollsocketlinks"] = new("HellscapeOrbOfFusing", "Tainted Orb of Fusing", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZU9yYk9mRnVzaW5nIiwic2NhbGUiOjF9XQ/845f3c20ed/HellscapeOrbOfFusing.png"),
-            ["hellscapererollsocketnumbers"] = new("HellscapeJewellersOrb", "Tainted Jeweller's Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUpld2VsbGVyc09yYiIsInNjYWxlIjoxfV0/f146c29db2/HellscapeJewellersOrb.png"),
-            ["hellscapeupgradetounique"] = new("HellscapeMythicOrb", "Tainted Mythic Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZU15dGhpY09yYiIsInNjYWxlIjoxfV0/72ba97d1a8/HellscapeMythicOrb.png"),
-            ["hellscapeweaponquality"] = new("HellscapeBlacksmithWhetstone", "Tainted Blacksmith's Whetstone", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUJsYWNrc21pdGhXaGV0c3RvbmUiLCJzY2FsZSI6MX1d/0309648ccb/HellscapeBlacksmithWhetstone.png"),
+            ["hellscapeaddmodtorare"] = new("HellscapeExaltedOrb", "Tainted Exalted Orb", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUV4YWx0ZWRPcmIiLCJzY2FsZSI6MX1d/68a0ea3020/HellscapeExaltedOrb.png"),
+            ["hellscapearmourquality"] = new("HellscapeArmourersScrap", "Tainted Armourer's Scrap", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUFybW91cmVyc1NjcmFwIiwic2NhbGUiOjF9XQ/9ee0a10625/HellscapeArmourersScrap.png"),
+            ["hellscapererollrare"] = new("HellscapeChaosOrb", "Tainted Chaos Orb", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUNoYW9zT3JiIiwic2NhbGUiOjF9XQ/64d1f4db99/HellscapeChaosOrb.png"),
+            ["hellscapererollsocketcolours"] = new("HellscapeChromaticOrb", "Tainted Chromatic Orb", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUNocm9tYXRpY09yYiIsInNjYWxlIjoxfV0/702d29c7ab/HellscapeChromaticOrb.png"),
+            ["hellscapererollsocketlinks"] = new("HellscapeOrbOfFusing", "Tainted Orb of Fusing", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZU9yYk9mRnVzaW5nIiwic2NhbGUiOjF9XQ/845f3c20ed/HellscapeOrbOfFusing.png"),
+            ["hellscapererollsocketnumbers"] = new("HellscapeJewellersOrb", "Tainted Jeweller's Orb", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUpld2VsbGVyc09yYiIsInNjYWxlIjoxfV0/f146c29db2/HellscapeJewellersOrb.png"),
+            ["hellscapeupgradetounique"] = new("HellscapeMythicOrb", "Tainted Mythic Orb", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZU15dGhpY09yYiIsInNjYWxlIjoxfV0/72ba97d1a8/HellscapeMythicOrb.png"),
+            ["hellscapeweaponquality"] = new("HellscapeBlacksmithWhetstone", "Tainted Blacksmith's Whetstone", "Tainted Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZUJsYWNrc21pdGhXaGV0c3RvbmUiLCJzY2FsZSI6MX1d/0309648ccb/HellscapeBlacksmithWhetstone.png"),
             ["ignorancememorythread"] = new("MemoryIncarnationofNeglect", "Memory of Loneliness", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvTWVtb3J5SW5jYXJuYXRpb25vZk5lZ2xlY3QiLCJzY2FsZSI6MX1d/788219c481/MemoryIncarnationofNeglect.png"),
-            ["jewelleryqualityattack"] = new("AbrasiveCatalyst", "Abrasive Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0FicmFzaXZlQ2F0YWx5c3QiLCJzY2FsZSI6MX1d/aca49c3cc0/AbrasiveCatalyst.png"),
-            ["jewelleryqualityattribute"] = new("IntrinsicCatalyst", "Intrinsic Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ludHJpbnNpY0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/cea67fbce2/IntrinsicCatalyst.png"),
-            ["jewelleryqualitycaster"] = new("ImbuedCatalyst", "Imbued Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ltYnVlZENhdGFseXN0Iiwic2NhbGUiOjF9XQ/cce071aa45/ImbuedCatalyst.png"),
-            ["jewelleryqualitycritical"] = new("CriticalModifierCatalyst", "Unstable Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0NyaXRpY2FsTW9kaWZpZXJDYXRhbHlzdCIsInNjYWxlIjoxfV0/eebe548a38/CriticalModifierCatalyst.png"),
-            ["jewelleryqualitydefense"] = new("TemperingCatalyst", "Tempering Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1RlbXBlcmluZ0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/6bf69c356e/TemperingCatalyst.png"),
-            ["jewelleryqualityelemental"] = new("TurbulentCatalyst", "Turbulent Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1R1cmJ1bGVudENhdGFseXN0Iiwic2NhbGUiOjF9XQ/1f49d03e58/TurbulentCatalyst.png"),
-            ["jewelleryqualityphysicalchaos"] = new("ChaosPhysicalCatalyst", "Noxious Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0NoYW9zUGh5c2ljYWxDYXRhbHlzdCIsInNjYWxlIjoxfV0/2b886f8343/ChaosPhysicalCatalyst.png"),
-            ["jewelleryqualityprefix"] = new("QualityPrefixCatalyst", "Sinistral Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlQcmVmaXhDYXRhbHlzdCIsInNjYWxlIjoxfV0/0a6b5dfbf8/QualityPrefixCatalyst.png"),
-            ["jewelleryqualityresistance"] = new("PrismaticCatalyst", "Prismatic Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1ByaXNtYXRpY0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/1e725fd26d/PrismaticCatalyst.png"),
-            ["jewelleryqualityresource"] = new("FertileCatalyst", "Fertile Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ZlcnRpbGVDYXRhbHlzdCIsInNjYWxlIjoxfV0/74603722ac/FertileCatalyst.png"),
-            ["jewelleryqualityspeed"] = new("SpeedModifierCatalyst", "Accelerating Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1NwZWVkTW9kaWZpZXJDYXRhbHlzdCIsInNjYWxlIjoxfV0/6493f34e78/SpeedModifierCatalyst.png"),
-            ["jewelleryqualitysuffix"] = new("QualitySuffixCatalyst", "Dextral Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlTdWZmaXhDYXRhbHlzdCIsInNjYWxlIjoxfV0/e38f82e21d/QualitySuffixCatalyst.png"),
-            ["jewelleryqualityvaal"] = new("TaintedCatalyst", "Tainted Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1RhaW50ZWRDYXRhbHlzdCIsInNjYWxlIjoxfV0/5ce364bd70/TaintedCatalyst.png"),
+            ["jewelleryqualityattack"] = new("AbrasiveCatalyst", "Abrasive Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0FicmFzaXZlQ2F0YWx5c3QiLCJzY2FsZSI6MX1d/aca49c3cc0/AbrasiveCatalyst.png"),
+            ["jewelleryqualityattribute"] = new("IntrinsicCatalyst", "Intrinsic Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ludHJpbnNpY0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/cea67fbce2/IntrinsicCatalyst.png"),
+            ["jewelleryqualitycaster"] = new("ImbuedCatalyst", "Imbued Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ltYnVlZENhdGFseXN0Iiwic2NhbGUiOjF9XQ/cce071aa45/ImbuedCatalyst.png"),
+            ["jewelleryqualitycritical"] = new("CriticalModifierCatalyst", "Unstable Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0NyaXRpY2FsTW9kaWZpZXJDYXRhbHlzdCIsInNjYWxlIjoxfV0/eebe548a38/CriticalModifierCatalyst.png"),
+            ["jewelleryqualitydefense"] = new("TemperingCatalyst", "Tempering Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1RlbXBlcmluZ0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/6bf69c356e/TemperingCatalyst.png"),
+            ["jewelleryqualityelemental"] = new("TurbulentCatalyst", "Turbulent Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1R1cmJ1bGVudENhdGFseXN0Iiwic2NhbGUiOjF9XQ/1f49d03e58/TurbulentCatalyst.png"),
+            ["jewelleryqualityphysicalchaos"] = new("ChaosPhysicalCatalyst", "Noxious Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0NoYW9zUGh5c2ljYWxDYXRhbHlzdCIsInNjYWxlIjoxfV0/2b886f8343/ChaosPhysicalCatalyst.png"),
+            ["jewelleryqualityprefix"] = new("QualityPrefixCatalyst", "Sinistral Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlQcmVmaXhDYXRhbHlzdCIsInNjYWxlIjoxfV0/0a6b5dfbf8/QualityPrefixCatalyst.png"),
+            ["jewelleryqualityresistance"] = new("PrismaticCatalyst", "Prismatic Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1ByaXNtYXRpY0NhdGFseXN0Iiwic2NhbGUiOjF9XQ/1e725fd26d/PrismaticCatalyst.png"),
+            ["jewelleryqualityresource"] = new("FertileCatalyst", "Fertile Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0ZlcnRpbGVDYXRhbHlzdCIsInNjYWxlIjoxfV0/74603722ac/FertileCatalyst.png"),
+            ["jewelleryqualityspeed"] = new("SpeedModifierCatalyst", "Accelerating Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1NwZWVkTW9kaWZpZXJDYXRhbHlzdCIsInNjYWxlIjoxfV0/6493f34e78/SpeedModifierCatalyst.png"),
+            ["jewelleryqualitysuffix"] = new("QualitySuffixCatalyst", "Dextral Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlTdWZmaXhDYXRhbHlzdCIsInNjYWxlIjoxfV0/e38f82e21d/QualitySuffixCatalyst.png"),
+            ["jewelleryqualityvaal"] = new("TaintedCatalyst", "Tainted Catalyst", "Catalysts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1RhaW50ZWRDYXRhbHlzdCIsInNjYWxlIjoxfV0/5ce364bd70/TaintedCatalyst.png"),
             ["legioncocoonbodyarmour"] = new("MarakethEnshroudingCrystal", "Maraketh Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL01hcmFrZXRoRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/99a72ff6c4/MarakethEnshroudingCrystal.png"),
             ["legioncocoonboots"] = new("ImperialEnshroudingCrystal", "Imperial Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0ltcGVyaWFsRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/4cff71674a/ImperialEnshroudingCrystal.png"),
             ["legioncocoongloves"] = new("KaruiEnshroudingCrystal", "Karui Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0thcnVpRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/38f2c4415b/KaruiEnshroudingCrystal.png"),
@@ -188,9 +188,10 @@ public sealed class CurrencyCatalog
             ["legionmarakethshard"] = new("MarakethShard", "Timeless Maraketh Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aFNoYXJkIiwic2NhbGUiOjF9XQ/04ec0d80fe/MarakethShard.png"),
             ["legiontemplarshard"] = new("TemplarShard", "Timeless Templar Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyU2hhcmQiLCJzY2FsZSI6MX1d/fd3d766dd5/TemplarShard.png"),
             ["legionvaalshard"] = new("VaalShard", "Timeless Vaal Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsU2hhcmQiLCJzY2FsZSI6MX1d/6b356215ac/VaalShard.png"),
-            ["mapqualitycurrency"] = new("MavenChisel4", "Maven's Chisel of Avarice", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw0Iiwic2NhbGUiOjF9XQ/d878502dc7/MavenChisel4.png"),
-            ["mapqualitypacksize"] = new("MavenChisel2", "Maven's Chisel of Proliferation", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwyIiwic2NhbGUiOjF9XQ/bb82bb4150/MavenChisel2.png"),
-            ["mapqualityrarity"] = new("MavenChisel1", "Maven's Chisel of Procurement", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwxIiwic2NhbGUiOjF9XQ/a21d7d73da/MavenChisel1.png"),
+            ["mapquality"] = new("CurrencyMapQuality", "Cartographer's Chisel", "Chisels", ""),
+            ["mapqualitycurrency"] = new("MavenChisel4", "Maven's Chisel of Avarice", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw0Iiwic2NhbGUiOjF9XQ/d878502dc7/MavenChisel4.png"),
+            ["mapqualitypacksize"] = new("MavenChisel2", "Maven's Chisel of Proliferation", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwyIiwic2NhbGUiOjF9XQ/bb82bb4150/MavenChisel2.png"),
+            ["mapqualityrarity"] = new("MavenChisel1", "Maven's Chisel of Procurement", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwxIiwic2NhbGUiOjF9XQ/a21d7d73da/MavenChisel1.png"),
             ["morezanainfluenceditems"] = new("ZanaPinnacleOrb3", "Orb of Intention", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvWmFuYVBpbm5hY2xlT3JiMyIsInNjYWxlIjoxfV0/50ef504807/ZanaPinnacleOrb3.png"),
             // Faustus labels these oil metadata rows as Currency; catalog-backed names place them in Oils.
             ["mushrune1"] = new("ClearOil", "Clear Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9DbGVhck9pbCIsInNjYWxlIjoxfV0/0a7f30cc3b/ClearOil.png"),
@@ -260,7 +261,7 @@ public sealed class CurrencyCatalog
             ["wishsupportgemred"] = new("SoulCoreGenericStrength", "Soul Core of Might", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU291bGNvcmVzL1NvdWxDb3JlR2VuZXJpY1N0cmVuZ3RoIiwic2NhbGUiOjF9XQ/ec0c904c58/SoulCoreGenericStrength.png"),
             ["afflictionorbdivinationcards"] = new("DeliriumOrbDivinationCards", "Diviner's Delirium Orb", "Divination Cards", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJEaXZpbmF0aW9uQ2FyZHMiLCJzY2FsZSI6MX1d/9ab37abc47/DeliriumOrbDivinationCards.png"),
             ["ddeck"] = new("Deck", "Stacked Deck", "Divination Cards", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwic2NhbGUiOjF9XQ/8e83aea79a/Deck.png"),
-            ["mapqualitydivinationcards"] = new("MavenChisel5", "Maven's Chisel of Divination", "Divination Cards", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw1Iiwic2NhbGUiOjF9XQ/ff3e7f02eb/MavenChisel5.png"),
+            ["mapqualitydivinationcards"] = new("MavenChisel5", "Maven's Chisel of Divination", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw1Iiwic2NhbGUiOjF9XQ/ff3e7f02eb/MavenChisel5.png"),
             ["afflictionorbessences"] = new("DeliriumOrbEssence", "Whispering Delirium Orb", "Essences", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJFc3NlbmNlIiwic2NhbGUiOjF9XQ/e9f784c467/DeliriumOrbEssence.png"),
             ["anger1"] = new("Anger2", "Muttering Essence of Anger", "Essences", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjIiLCJzY2FsZSI6MX1d/3963f7ecaf/Anger2.png"),
             ["anger2"] = new("Anger3", "Weeping Essence of Anger", "Essences", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjMiLCJzY2FsZSI6MX1d/d873f23914/Anger3.png"),
@@ -382,7 +383,7 @@ public sealed class CurrencyCatalog
             ["applyinfluence"] = new("TransferOrb", "Awakener's Orb", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVHJhbnNmZXJPcmIiLCJzY2FsZSI6MX1d/f3b1c1566f/TransferOrb.png"),
             ["heistcoin"] = new("HeistCoinCurrency", "Rogue's Marker", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvSGVpc3RDb2luQ3VycmVuY3kiLCJzY2FsZSI6MX1d/335e66630d/HeistCoinCurrency.png"),
             ["afflictionorbscarabs"] = new("DeliriumOrbScarabs", "Threaded Delirium Orb", "Scarabs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJTY2FyYWJzIiwic2NhbGUiOjF9XQ/ca1dcdc38b/DeliriumOrbScarabs.png"),
-            ["mapqualityscarabs"] = new("MavenChisel3", "Maven's Chisel of Threads", "Scarabs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwzIiwic2NhbGUiOjF9XQ/a7a9ac8f01/MavenChisel3.png"),
+            ["mapqualityscarabs"] = new("MavenChisel3", "Maven's Chisel of Threads", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwzIiwic2NhbGUiOjF9XQ/a7a9ac8f01/MavenChisel3.png"),
 
             ["brequelbosskey"] = new("BossKeyBrequel", "Hivebrain Gland", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Cb3NzS2V5QnJlcXVlbCIsInNjYWxlIjoxfV0/69f4dc2d20/BossKeyBrequel.png"),
             ["uberbosskeyanger"] = new("AngerBossMemoryKey", "Echo of Trauma", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BbmdlckJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/dd51600b23/AngerBossMemoryKey.png"),
@@ -939,6 +940,26 @@ public sealed class CurrencyCatalog
             (!isMemoryThread && name.EndsWith("Thread", StringComparison.OrdinalIgnoreCase)) ||
             metadata.Contains("/Items/Threads/", StringComparison.OrdinalIgnoreCase))
             return "Threads";
+
+        // Astrolabes have appeared in both the Currency and Fragments trade catalogs. Exclude
+        // equipment with Astrolabe in its base-item name by limiting the name-based rule to these
+        // stackable categories.
+        var isCurrencyOrFragment = category.Equals("Currency", StringComparison.OrdinalIgnoreCase) ||
+                                   category.Equals("Fragments", StringComparison.OrdinalIgnoreCase);
+        if (category.Contains("astrolabe", StringComparison.OrdinalIgnoreCase) ||
+            (isCurrencyOrFragment &&
+             (name.Contains("astrolabe", StringComparison.OrdinalIgnoreCase) ||
+              metadata.Contains("astrolabe", StringComparison.OrdinalIgnoreCase))))
+            return "Astrolabes";
+        if (category.Contains("catalyst", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("catalyst", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("catalyst", StringComparison.OrdinalIgnoreCase))
+            return "Catalysts";
+        if (category.Contains("chisel", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("chisel", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("chisel", StringComparison.OrdinalIgnoreCase))
+            return "Chisels";
+
         if (category.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("runegraft", StringComparison.OrdinalIgnoreCase))
@@ -995,6 +1016,14 @@ public sealed class CurrencyCatalog
             name.Contains("essence", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("essence", StringComparison.OrdinalIgnoreCase))
             return "Essences";
+        if (category.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DeliriumOrb", StringComparison.OrdinalIgnoreCase))
+            return "Delirium Orbs";
+        if (category.Contains("lifeforce", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("lifeforce", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("lifeforce", StringComparison.OrdinalIgnoreCase))
+            return "Lifeforce";
         if (category.Contains("omen", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("omen", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("omen", StringComparison.OrdinalIgnoreCase))
@@ -1002,6 +1031,18 @@ public sealed class CurrencyCatalog
         if (category.Contains("oil", StringComparison.OrdinalIgnoreCase) || HasWord(name, "oil") ||
             HasWord(name, "oils") || metadata.Contains("oil", StringComparison.OrdinalIgnoreCase))
             return "Oils";
+        if (category.Contains("tainted currency", StringComparison.OrdinalIgnoreCase) ||
+            (category.Equals("Currency", StringComparison.OrdinalIgnoreCase) &&
+             (name.Contains("tainted", StringComparison.OrdinalIgnoreCase) ||
+              metadata.Contains("Tainted", StringComparison.OrdinalIgnoreCase) ||
+              (metadata.Contains("Hellscape", StringComparison.OrdinalIgnoreCase) &&
+               !metadata.Contains("HellscapeModValues", StringComparison.OrdinalIgnoreCase)))))
+            return "Tainted Currency";
+        if (category.Contains("eldritch currency", StringComparison.OrdinalIgnoreCase) ||
+            (category.Equals("Currency", StringComparison.OrdinalIgnoreCase) &&
+             (name.Contains("eldritch", StringComparison.OrdinalIgnoreCase) ||
+              metadata.Contains("eldritch", StringComparison.OrdinalIgnoreCase))))
+            return "Eldritch Currency";
         if (category.Contains("currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return category.Length == 0 ? "Other" : category;
     }
