@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.013", "Opens the Economy snapshot explicitly in Windows Notepad, not the default .json app."),
         new AppVersionChange("v1.012", "Opens the Economy snapshot with the default JSON app when Notepad++ is not installed, and falls back to its folder."),
         new AppVersionChange("v1.011", "Maps Faustus currency and tattoo IDs to verified catalog names and icons, including the distinct Veiled Orb metadata."),
         new AppVersionChange("v1.010", "Maps Faustus IDs for Mirror Shard, Refracting Fog, and Runegraft of the Warp to their catalog names and icons."),

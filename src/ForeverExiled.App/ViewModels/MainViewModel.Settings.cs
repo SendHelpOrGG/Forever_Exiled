@@ -229,7 +229,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Opens the selected-league prices.json snapshot in Notepad++ when installed, otherwise the default JSON app.</summary>
+    /// <summary>Opens the selected-league prices.json snapshot in Windows Notepad.</summary>
     [RelayCommand]
     private async Task OpenEconomySnapshotAsync()
     {
@@ -251,36 +251,24 @@ public partial class MainViewModel
         }
 
         var arguments = (char)34 + path + (char)34;
-        var notepadPlusPlus = FindNotepadPlusPlus();
-        if (notepadPlusPlus is not null && StartEditor(notepadPlusPlus, arguments))
+        var notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+        if (File.Exists(notepad) && StartEditor(notepad, arguments))
         {
-            StatusMessage = "Economy snapshot opened in Notepad++.";
+            StatusMessage = "Economy snapshot opened in Notepad.";
             return;
         }
 
-        // Do not try a bare `notepad++.exe`: if it is not installed, Process.Start raises a
-        // Win32Exception (and debuggers report it even though StartEditor catches it). MAUI asks
-        // Windows to open the file with its registered default application instead.
-        try
-        {
-            await Launcher.Default.OpenAsync(new OpenFileRequest("prices.json", new ReadOnlyFile(path)))
-                .ConfigureAwait(true);
-            StatusMessage = "Economy snapshot opened in the default JSON app.";
-            return;
-        }
-        catch (Exception)
-        {
-            // No file association is available; open the containing folder so the snapshot is still reachable.
-        }
-
+        // Do not use the .json file association here: it may be Visual Studio or another editor.
+        // If Windows Notepad cannot be started, show the containing folder rather than opening
+        // the snapshot in an unexpected application.
         try
         {
             await Launcher.Default.OpenAsync(new Uri(_store.EconomyRoot)).ConfigureAwait(true);
-            StatusMessage = "Could not open prices.json automatically; opened the Economy folder. Snapshot: " + path;
+            StatusMessage = "Could not launch Notepad; opened the Economy folder. Snapshot: " + path;
         }
         catch (Exception ex)
         {
-            StatusMessage = "Could not open the Economy snapshot. It is at " + path + ". " + ex.Message;
+            StatusMessage = "Could not open the Economy folder. The snapshot is at " + path + ". " + ex.Message;
         }
     }
 
