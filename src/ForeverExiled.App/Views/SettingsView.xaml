@@ -239,7 +239,8 @@
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
                                VerticalOptions="Center" LineBreakMode="TailTruncation"
                                ToolTipProperties.Text="{Binding EconomySnapshotPath}" />
-                        <Border Grid.Column="2" Style="{StaticResource ASeg}" Padding="9,3">
+                        <Border Grid.Column="2" Style="{StaticResource ASeg}" Padding="9,3"
+                                VerticalOptions="Center">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenEconomySnapshotCommand}" />
                             </Border.GestureRecognizers>
