@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 8;
+    private const int CurrentCatalogSchemaVersion = 9;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -21,6 +21,12 @@ public sealed class CurrencyCatalog
         string DisplayName,
         string Category,
         string FallbackImage);
+
+    // Exact generated catalog art shared by the exchange feed's Tattoo icon families.
+    private const string CommonDexTattooFallbackImage = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png";
+    private const string CommonStrTattooFallbackImage = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png";
+    private const string CommonIntTattooFallbackImage = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png";
+    private const string JourneyTattooFallbackImage = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL1VuaXF1ZTNUYXR0dG9vRXF1aXBtZW50Iiwic2NhbGUiOjF9XQ/f83d9c508a/Unique3TatttooEquipment.png";
 
     // Faustus metadata IDs do not always resemble the trade catalog's item alias or art filename.
     // Canonical labels come from the supplied Faustus name map or exact trade-catalog matches;
@@ -43,15 +49,15 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/MushruneUber -> Prismatic Oil / PrismaticOil.png
             ["mushruneuber"] = new("PrismaticOil", "Prismatic Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9QcmlzbWF0aWNPaWwiLCJzY2FsZSI6MX1d/271183afbe/PrismaticOil.png"),
             // Metadata/Items/Currency/AncestralTattooArohongui5 shares the CommonInt tattoo icon.
-            ["ancestraltattooarohongui5"] = new("CommonIntTatttooEquipment", "Tattoo of the Arohongui Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattooarohongui5"] = new("CommonIntTatttooEquipment", "Tattoo of the Arohongui Shaman", "Tattoos", CommonIntTattooFallbackImage),
             // The old ID now means Veiled Exalted Orb; the reintroduced Veiled Chaos Orb has a new ID.
             ["rerollrareveiled"] = new("VeiledExaltedOrb", "Veiled Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkRXhhbHRlZE9yYiIsInNjYWxlIjoxfV0/976e8acb0b/VeiledExaltedOrb.png"),
             // Metadata/Items/Currency/CurrencyRerollRareVeiledChaos -> Veiled Chaos Orb / VeiledChaosOrb.png
             ["rerollrareveiledchaos"] = new("VeiledChaosOrb", "Veiled Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkQ2hhb3NPcmIiLCJzY2FsZSI6MX1d/fd913b89d0/VeiledChaosOrb.png"),
 
             // Exchange IDs can differ from the trade catalog's item IDs. Explicit crosswalks below
-            // use catalog names and image paths; Tattoos without trade rows keep metadata-derived art
-            // or reuse the exact shared catalog icon for their item family.
+            // use catalog names and image paths; Tattoos without per-item trade art use their exact
+            // shared catalog icon for the base-attribute or Journey family.
             // MapFragments metadata IDs do not always match the trade catalog's item IDs or names.
             ["abysspinnaclekeyghastly"] = new("BossEntranceKeyGhastly", "Zorath's Eye of the Endless", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlHaGFzdGx5Iiwic2NhbGUiOjF9XQ/11a33ce8d4/BossEntranceKeyGhastly.png"),
             ["abysspinnaclekeyhypnotic"] = new("BossEntranceKeyRiveted", "Zorath's Eye of the Inevitable", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9Cb3NzRW50cmFuY2VLZXlSaXZldGVkIiwic2NhbGUiOjF9XQ/4e4bf74ba9/BossEntranceKeyRiveted.png"),
@@ -109,59 +115,59 @@ public sealed class CurrencyCatalog
             ["offeringtothegoddessdedication"] = new("LabyrinthHarvestInfused2", "Dedication to the Goddess", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9MYWJ5cmludGhIYXJ2ZXN0SW5mdXNlZDIiLCJzY2FsZSI6MX1d/31d582aac1/LabyrinthHarvestInfused2.png"),
             ["uberelderfragment3"] = new("UberElder03", "Fragment of Shape", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMyIsInNjYWxlIjoxfV0/4a8c196777/UberElder03.png"),
             // These rows had no usable per-item artwork; use the shared art validated in the trade catalog.
-            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattooarohongui3"] = new("Tattoo of the Arohongui Warrior", "Tattoo of the Arohongui Warrior", "Tattoos", ""),
-            ["ancestraltattooarohongui4"] = new("Tattoo of the Arohongui Warmonger", "Tattoo of the Arohongui Warmonger", "Tattoos", ""),
-            ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Tattoos", ""),
-            ["ancestraltattoohinekora2"] = new("Tattoo of the Hinekora Deathwarden", "Tattoo of the Hinekora Deathwarden", "Tattoos", ""),
-            ["ancestraltattoohinekora3"] = new("Tattoo of the Hinekora Shaman", "Tattoo of the Hinekora Shaman", "Tattoos", ""),
-            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0hpbmVrb3JhQ29tbW9uVGF0dHRvb0VxdWlwbWVudCIsInNjYWxlIjoxfV0/50b889262a/HinekoraCommonTatttooEquipment.png"),
-            ["ancestraltattoohinekora5"] = new("Tattoo of the Hinekora Warmonger", "Tattoo of the Hinekora Warmonger", "Tattoos", ""),
-            ["ancestraltattookitava1"] = new("Tattoo of the Kitava Blood Drinker", "Tattoo of the Kitava Blood Drinker", "Tattoos", ""),
-            ["ancestraltattookitava2"] = new("Tattoo of the Kitava Rebel", "Tattoo of the Kitava Rebel", "Tattoos", ""),
-            ["ancestraltattookitava3"] = new("Tattoo of the Kitava Warrior", "Tattoo of the Kitava Warrior", "Tattoos", ""),
-            ["ancestraltattookitava4"] = new("Tattoo of the Kitava Heart Eater", "Tattoo of the Kitava Heart Eater", "Tattoos", ""),
-            ["ancestraltattookitava5"] = new("Tattoo of the Kitava Shaman", "Tattoo of the Kitava Shaman", "Tattoos", ""),
-            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattoongamahu2"] = new("Tattoo of the Ngamahu Shaman", "Tattoo of the Ngamahu Shaman", "Tattoos", ""),
-            ["ancestraltattoongamahu3"] = new("Tattoo of the Ngamahu Warrior", "Tattoo of the Ngamahu Warrior", "Tattoos", ""),
-            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattoongamahu5"] = new("Tattoo of the Ngamahu Woodcarver", "Tattoo of the Ngamahu Woodcarver", "Tattoos", ""),
-            ["ancestraltattooramako1"] = new("Tattoo of the Ramako Scout", "Tattoo of the Ramako Scout", "Tattoos", ""),
-            ["ancestraltattooramako2"] = new("Tattoo of the Ramako Archer", "Tattoo of the Ramako Archer", "Tattoos", ""),
-            ["ancestraltattooramako3"] = new("Tattoo of the Ramako Sniper", "Tattoo of the Ramako Sniper", "Tattoos", ""),
-            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattoorongokurai1"] = new("Tattoo of the Rongokurai Warrior", "Tattoo of the Rongokurai Warrior", "Tattoos", ""),
-            ["ancestraltattoorongokurai2"] = new("Tattoo of the Rongokurai Brute", "Tattoo of the Rongokurai Brute", "Tattoos", ""),
-            ["ancestraltattoorongokurai3"] = new("Tattoo of the Rongokurai Goliath", "Tattoo of the Rongokurai Goliath", "Tattoos", ""),
-            ["ancestraltattoorongokurai4"] = new("Tattoo of the Rongokurai Turtle", "Tattoo of the Rongokurai Turtle", "Tattoos", ""),
-            ["ancestraltattoorongokurai5"] = new("Tattoo of the Rongokurai Guard", "Tattoo of the Rongokurai Guard", "Tattoos", ""),
-            ["ancestraltattoospecialunique3"] = new("Journey Tattoo of the Body", "Journey Tattoo of the Body", "Tattoos", ""),
-            ["ancestraltattoospecialunique4"] = new("Journey Tattoo of the Mind", "Journey Tattoo of the Mind", "Tattoos", ""),
-            ["ancestraltattoospecialunique5"] = new("Unique3TatttooEquipment", "Journey Tattoo of the Soul", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL1VuaXF1ZTNUYXR0dG9vRXF1aXBtZW50Iiwic2NhbGUiOjF9XQ/f83d9c508a/Unique3TatttooEquipment.png"),
-            ["ancestraltattootasalio1"] = new("Tattoo of the Tasalio Bladedancer", "Tattoo of the Tasalio Bladedancer", "Tattoos", ""),
-            ["ancestraltattootasalio2"] = new("Tattoo of the Tasalio Tideshifter", "Tattoo of the Tasalio Tideshifter", "Tattoos", ""),
-            ["ancestraltattootasalio3"] = new("Tattoo of the Tasalio Shaman", "Tattoo of the Tasalio Shaman", "Tattoos", ""),
-            ["ancestraltattootasalio4"] = new("Tattoo of the Tasalio Warrior", "Tattoo of the Tasalio Warrior", "Tattoos", ""),
-            ["ancestraltattootasalio5"] = new("Tattoo of the Tasalio Scout", "Tattoo of the Tasalio Scout", "Tattoos", ""),
-            ["ancestraltattootawhoa1"] = new("Tattoo of the Tawhoa Naturalist", "Tattoo of the Tawhoa Naturalist", "Tattoos", ""),
-            ["ancestraltattootawhoa2"] = new("Tattoo of the Tawhoa Scout", "Tattoo of the Tawhoa Scout", "Tattoos", ""),
-            ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Tattoos", ""),
-            ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooarohongui3"] = new("Tattoo of the Arohongui Warrior", "Tattoo of the Arohongui Warrior", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooarohongui4"] = new("Tattoo of the Arohongui Warmonger", "Tattoo of the Arohongui Warmonger", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoohinekora2"] = new("Tattoo of the Hinekora Deathwarden", "Tattoo of the Hinekora Deathwarden", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoohinekora3"] = new("Tattoo of the Hinekora Shaman", "Tattoo of the Hinekora Shaman", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoohinekora5"] = new("Tattoo of the Hinekora Warmonger", "Tattoo of the Hinekora Warmonger", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattookitava1"] = new("Tattoo of the Kitava Blood Drinker", "Tattoo of the Kitava Blood Drinker", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattookitava2"] = new("Tattoo of the Kitava Rebel", "Tattoo of the Kitava Rebel", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattookitava3"] = new("Tattoo of the Kitava Warrior", "Tattoo of the Kitava Warrior", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattookitava4"] = new("Tattoo of the Kitava Heart Eater", "Tattoo of the Kitava Heart Eater", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattookitava5"] = new("Tattoo of the Kitava Shaman", "Tattoo of the Kitava Shaman", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoongamahu2"] = new("Tattoo of the Ngamahu Shaman", "Tattoo of the Ngamahu Shaman", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoongamahu3"] = new("Tattoo of the Ngamahu Warrior", "Tattoo of the Ngamahu Warrior", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoongamahu5"] = new("Tattoo of the Ngamahu Woodcarver", "Tattoo of the Ngamahu Woodcarver", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattooramako1"] = new("Tattoo of the Ramako Scout", "Tattoo of the Ramako Scout", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooramako2"] = new("Tattoo of the Ramako Archer", "Tattoo of the Ramako Archer", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooramako3"] = new("Tattoo of the Ramako Sniper", "Tattoo of the Ramako Sniper", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattoorongokurai1"] = new("Tattoo of the Rongokurai Warrior", "Tattoo of the Rongokurai Warrior", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoorongokurai2"] = new("Tattoo of the Rongokurai Brute", "Tattoo of the Rongokurai Brute", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoorongokurai3"] = new("Tattoo of the Rongokurai Goliath", "Tattoo of the Rongokurai Goliath", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoorongokurai4"] = new("Tattoo of the Rongokurai Turtle", "Tattoo of the Rongokurai Turtle", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoorongokurai5"] = new("Tattoo of the Rongokurai Guard", "Tattoo of the Rongokurai Guard", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoospecialunique3"] = new("Journey Tattoo of the Body", "Journey Tattoo of the Body", "Tattoos", JourneyTattooFallbackImage),
+            ["ancestraltattoospecialunique4"] = new("Journey Tattoo of the Mind", "Journey Tattoo of the Mind", "Tattoos", JourneyTattooFallbackImage),
+            ["ancestraltattoospecialunique5"] = new("Unique3TatttooEquipment", "Journey Tattoo of the Soul", "Tattoos", JourneyTattooFallbackImage),
+            ["ancestraltattootasalio1"] = new("Tattoo of the Tasalio Bladedancer", "Tattoo of the Tasalio Bladedancer", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattootasalio2"] = new("Tattoo of the Tasalio Tideshifter", "Tattoo of the Tasalio Tideshifter", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootasalio3"] = new("Tattoo of the Tasalio Shaman", "Tattoo of the Tasalio Shaman", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattootasalio4"] = new("Tattoo of the Tasalio Warrior", "Tattoo of the Tasalio Warrior", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootasalio5"] = new("Tattoo of the Tasalio Scout", "Tattoo of the Tasalio Scout", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootawhoa1"] = new("Tattoo of the Tawhoa Naturalist", "Tattoo of the Tawhoa Naturalist", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootawhoa2"] = new("Tattoo of the Tawhoa Scout", "Tattoo of the Tawhoa Scout", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Tattoos", CommonDexTattooFallbackImage),
+            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Tattoos", CommonIntTattooFallbackImage),
             // The Tukohama Shaman uses the common Strength tattoo icon, not the Intelligence variant.
-            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Tattoos", ""),
-            ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Tattoos", ""),
-            ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Tattoos", ""),
-            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattoovalako1"] = new("Tattoo of the Valako Stormrider", "Tattoo of the Valako Stormrider", "Tattoos", ""),
-            ["ancestraltattoovalako2"] = new("Tattoo of the Valako Scout", "Tattoo of the Valako Scout", "Tattoos", ""),
-            ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Tattoos", ""),
-            ["ancestraltattoovalako4"] = new("CommonStrTatttooEquipment", "Tattoo of the Valako Shieldbearer", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattoovalako5"] = new("CommonIntTatttooEquipment", "Tattoo of the Valako Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoovalako1"] = new("Tattoo of the Valako Stormrider", "Tattoo of the Valako Stormrider", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoovalako2"] = new("Tattoo of the Valako Scout", "Tattoo of the Valako Scout", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Tattoos", CommonIntTattooFallbackImage),
+            ["ancestraltattoovalako4"] = new("CommonStrTatttooEquipment", "Tattoo of the Valako Shieldbearer", "Tattoos", CommonStrTattooFallbackImage),
+            ["ancestraltattoovalako5"] = new("CommonIntTatttooEquipment", "Tattoo of the Valako Shaman", "Tattoos", CommonIntTattooFallbackImage),
             ["astrolabeabyss"] = new("AtlasMissionAbyss", "Lightless Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQWJ5c3MiLCJzY2FsZSI6MX1d/884b53d9f6/AtlasMissionAbyss.png"),
             ["astrolabebestiary"] = new("AtlasMissionBestiary", "Feral Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmVzdGlhcnkiLCJzY2FsZSI6MX1d/060e272614/AtlasMissionBestiary.png"),
             ["astrolabebetrayal"] = new("AtlasMissionBetrayal", "Immortal Astrolabe", "Astrolabes", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmV0cmF5YWwiLCJzY2FsZSI6MX1d/448fbf5692/AtlasMissionBetrayal.png"),
