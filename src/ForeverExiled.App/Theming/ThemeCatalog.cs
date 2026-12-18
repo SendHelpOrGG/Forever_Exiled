@@ -328,27 +328,27 @@ public static partial class ThemeCatalog
             (panel, 0f),
             (Sink(panel, 0.14f), 1f)));
 
+        // Keep the palette's tint on the artwork, but light enough that the image remains legible.
         Put(dict, "PlateWash", new RadialGradientBrush
         {
             Center = new Point(0.52, 0.40),
             Radius = 0.62,
             GradientStops =
             {
-                new GradientStop(accent.WithAlpha(0.30f), 0f),
-                new GradientStop(accent.WithAlpha(0.10f), 0.55f),
+                new GradientStop(accent.WithAlpha(0.18f), 0f),
+                new GradientStop(accent.WithAlpha(0.06f), 0.55f),
                 new GradientStop(accent.WithAlpha(0f), 1f),
             },
         });
 
-        // notables upper right, cluster modifiers left — the two hues every palette already holds in
-        // opposition, so the plate reads as lit by the palette rather than merely tinted by it
+        // The palette's note/mod hues remain soft accents rather than competing color fields.
         Put(dict, "PlateNote", new RadialGradientBrush
         {
             Center = new Point(0.80, 0.30),
             Radius = 0.55,
             GradientStops =
             {
-                new GradientStop(Hex(theme.Note).WithAlpha(0.20f), 0f),
+                new GradientStop(Hex(theme.Note).WithAlpha(0.12f), 0f),
                 new GradientStop(Hex(theme.Note).WithAlpha(0f), 1f),
             },
         });
@@ -359,19 +359,19 @@ public static partial class ThemeCatalog
             Radius = 0.58,
             GradientStops =
             {
-                new GradientStop(Hex(theme.Mod).WithAlpha(0.20f), 0f),
+                new GradientStop(Hex(theme.Mod).WithAlpha(0.12f), 0f),
                 new GradientStop(Hex(theme.Mod).WithAlpha(0f), 1f),
             },
         });
 
-        // .a-shade's linear-gradient(100deg): the field is solid behind the words, then thins to the
-        // right so the plate is visible where nothing is written
+        // A translucent version of the themed side field keeps text grounded without painting over
+        // the image; the open side thins further so each tab's artwork still reads clearly.
         Put(dict, "PlateSide", Gradient(
             new Point(0, 0), new Point(0.86, 0.52),
-            (bg, 0f),
-            (bg, 0.26f),
-            (bg.WithAlpha(0.55f), 0.60f),
-            (bg.WithAlpha(0.86f), 1f)));
+            (bg.WithAlpha(0.52f), 0f),
+            (bg.WithAlpha(0.52f), 0.26f),
+            (bg.WithAlpha(0.30f), 0.60f),
+            (bg.WithAlpha(0.45f), 1f)));
 
         // the halo the shade throws into the top right, under the bar
         Put(dict, "PlateHalo", new RadialGradientBrush
@@ -380,16 +380,17 @@ public static partial class ThemeCatalog
             Radius = 0.62,
             GradientStops =
             {
-                new GradientStop(accent.WithAlpha(0.18f), 0f),
+                new GradientStop(accent.WithAlpha(0.10f), 0f),
                 new GradientStop(accent.WithAlpha(0f), 1f),
             },
         });
 
+        // Keep a moderate themed veil at the foot, not an almost-opaque replacement for the plate.
         Put(dict, "PlateScrim", Gradient(
             new Point(0.5, 0), new Point(0.5, 1),
-            (Colors.Black.WithAlpha(0.08f), 0f),
-            (Colors.Black.WithAlpha(0.14f), 0.55f),
-            (bg.WithAlpha(0.98f), 1f)));
+            (Colors.Black.WithAlpha(0.04f), 0f),
+            (Colors.Black.WithAlpha(0.09f), 0.55f),
+            (bg.WithAlpha(0.48f), 1f)));
 
         Put(dict, "AccentGradient", Gradient(
             new Point(0, 0), new Point(1, 1),

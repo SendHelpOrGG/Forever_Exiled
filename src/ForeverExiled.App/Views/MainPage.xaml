@@ -27,9 +27,9 @@
             <!-- One painting per destination, all six loaded once and never re-pointed, exactly as
                  the study's plate stack does it (.a-photo img[data-plate], opacity 1 for the chosen
                  tab, 0 for the rest, .45s between). Re-pointing a single Image blinks: the decoder
-                 has nothing to draw for a frame. The translucency sits on the container so two plates
-                 crossing never double the room's light. -->
-            <Grid x:Name="PlateLayers" Opacity="0.70">
+                 has nothing to draw for a frame. Keep the art near full strength; translucent palette
+                 washes above it provide theme character without obscuring the painting. -->
+            <Grid x:Name="PlateLayers" Opacity="0.90">
                 <Image x:Name="PlateClusters" Source="plate_clusters.jpg" Aspect="AspectFill" />
                 <Image x:Name="PlateWatchers" Source="plate_watchers.jpg" Aspect="AspectFill" Opacity="0" />
                 <Image x:Name="PlateRare" Source="plate_rare.jpg" Aspect="AspectFill" Opacity="0" />
