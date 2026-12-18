@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 9;
+    private const int CurrentCatalogSchemaVersion = 10;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -73,11 +73,11 @@ public sealed class CurrencyCatalog
             ["fearkey"] = new("AngerBossMemoryKey", "Echo of Trauma", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BbmdlckJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/dd51600b23/AngerBossMemoryKey.png"),
             ["harvestbosskey"] = new("OshabiMap", "Sacred Blossom", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Pc2hhYmlNYXAiLCJzY2FsZSI6MX1d/ae20ec4d5f/OshabiMap.png"),
             ["ignorancekey"] = new("IgnoranceBossMemoryKey", "Echo of Loneliness", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9JZ25vcmFuY2VCb3NzTWVtb3J5S2V5Iiwic2NhbGUiOjF9XQ/f297c3c619/IgnoranceBossMemoryKey.png"),
-            ["legionfragmenteternal"] = new("EternalEmpireFragment", "Timeless Eternal Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlRnJhZ21lbnQiLCJzY2FsZSI6MX1d/974fcca603/EternalEmpireFragment.png"),
-            ["legionfragmentkarui"] = new("KaruiFragment", "Timeless Karui Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aUZyYWdtZW50Iiwic2NhbGUiOjF9XQ/c616b0ee65/KaruiFragment.png"),
-            ["legionfragmentmaraketh"] = new("MarakethFragment", "Timeless Maraketh Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aEZyYWdtZW50Iiwic2NhbGUiOjF9XQ/a81c4968ab/MarakethFragment.png"),
-            ["legionfragmenttemplar"] = new("TemplarFragment", "Timeless Templar Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyRnJhZ21lbnQiLCJzY2FsZSI6MX1d/e7ede9f816/TemplarFragment.png"),
-            ["legionfragmentvaal"] = new("VaalFragment", "Timeless Vaal Emblem", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsRnJhZ21lbnQiLCJzY2FsZSI6MX1d/1f8bc8f5ad/VaalFragment.png"),
+            ["legionfragmenteternal"] = new("EternalEmpireFragment", "Timeless Eternal Emblem", "Timeless Emblems", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlRnJhZ21lbnQiLCJzY2FsZSI6MX1d/974fcca603/EternalEmpireFragment.png"),
+            ["legionfragmentkarui"] = new("KaruiFragment", "Timeless Karui Emblem", "Timeless Emblems", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aUZyYWdtZW50Iiwic2NhbGUiOjF9XQ/c616b0ee65/KaruiFragment.png"),
+            ["legionfragmentmaraketh"] = new("MarakethFragment", "Timeless Maraketh Emblem", "Timeless Emblems", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aEZyYWdtZW50Iiwic2NhbGUiOjF9XQ/a81c4968ab/MarakethFragment.png"),
+            ["legionfragmenttemplar"] = new("TemplarFragment", "Timeless Templar Emblem", "Timeless Emblems", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyRnJhZ21lbnQiLCJzY2FsZSI6MX1d/e7ede9f816/TemplarFragment.png"),
+            ["legionfragmentvaal"] = new("VaalFragment", "Timeless Vaal Emblem", "Timeless Emblems", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsRnJhZ21lbnQiLCJzY2FsZSI6MX1d/1f8bc8f5ad/VaalFragment.png"),
             ["mastermindslair"] = new("CatarinaToken", "Syndicate Medallion", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9DYXRhcmluYVRva2VuIiwic2NhbGUiOjF9XQ/e8d8cc5155/CatarinaToken.png"),
             ["offeringtothegoddesstribute"] = new("LabyrinthHarvest", "Tribute to the Goddess", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9MYWJ5cmludGhIYXJ2ZXN0Iiwic2NhbGUiOjF9XQ/81054ff374/LabyrinthHarvest.png"),
             ["shaperfragment1"] = new("FragmentPhoenix", "Fragment of the Phoenix", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRQaG9lbml4Iiwic2NhbGUiOjF9XQ/3091d971ad/FragmentPhoenix.png"),
@@ -1046,7 +1046,16 @@ public sealed class CurrencyCatalog
             category.Contains("card", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase))
             return "Divination Cards";
-        // A Delirium Orb of Scarabs is still a Delirium Orb; classify it before the broad Scarabs rule.
+        // Timeless Emblems have their own market category instead of appearing under Fragments.
+        if (category.Contains("timeless emblem", StringComparison.OrdinalIgnoreCase) ||
+            (name.Contains("timeless", StringComparison.OrdinalIgnoreCase) &&
+             name.Contains("emblem", StringComparison.OrdinalIgnoreCase)) ||
+            (metadata.Contains("timeless", StringComparison.OrdinalIgnoreCase) &&
+             metadata.Contains("emblem", StringComparison.OrdinalIgnoreCase)))
+            return "Timeless Emblems";
+
+        // Delirium Orbs and Chisels remain grouped by their actual item type; all other Scarabs
+        // stay under Currency so the UI does not expose a separate Scarabs category.
         if (category.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("delirium orb", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DeliriumOrb", StringComparison.OrdinalIgnoreCase))
@@ -1054,7 +1063,7 @@ public sealed class CurrencyCatalog
         if (category.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("scarab", StringComparison.OrdinalIgnoreCase))
-            return "Scarabs";
+            return "Currency";
         if (category.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("splinter", StringComparison.OrdinalIgnoreCase) ||
@@ -1106,7 +1115,7 @@ public sealed class CurrencyCatalog
         if (metadata.Contains("Fossil", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DelveCrafting", StringComparison.OrdinalIgnoreCase)) return "Fossils";
         if (metadata.Contains("Essence", StringComparison.OrdinalIgnoreCase)) return "Essences";
-        if (metadata.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Scarabs";
+        if (metadata.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Currency";
         if (metadata.Contains("Oil", StringComparison.OrdinalIgnoreCase)) return "Oils";
         if (metadata.Contains("Omen", StringComparison.OrdinalIgnoreCase)) return "Omens";
         if (metadata.Contains("Fragment", StringComparison.OrdinalIgnoreCase) ||

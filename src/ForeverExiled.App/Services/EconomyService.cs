@@ -35,6 +35,7 @@ public sealed class EconomyService
                 "Currency",
                 "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png"),
             ["Fragments"] = new("uberbosskeyeater", "Fragments"),
+            ["Timeless Emblems"] = new("legionfragmenteternal", "Timeless Emblems"),
             ["Delirium Orbs"] = new("afflictionorbcurrency", "Delirium Orbs"),
             ["Astrolabes"] = new("astrolabebestiary", "Astrolabes"),
             ["Catalysts"] = new(
@@ -75,10 +76,6 @@ public sealed class EconomyService
                 "Anger2",
                 "Essences",
                 "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjIiLCJzY2FsZSI6MX1d/3963f7ecaf/Anger2.png"),
-            // Use an actual Scarab item, not the Delirium Orb of Scarabs now grouped above.
-            ["Scarabs"] = new(
-                "Metadata/Items/Currency/CurrencyStackedScarab",
-                "Scarabs"),
             ["Equipment"] = new("", "Equipment", LocalAsset: "gem_absolution.png"),
         };
 
