@@ -17,8 +17,18 @@ public partial class EconomyView : ContentView
             return;
         }
 
-        var layoutWidth = Width / UiScale;
-        var layoutHeight = Height / UiScale;
+        var viewportWidth = Width;
+        var viewportHeight = Height;
+        var layoutWidth = viewportWidth / UiScale;
+        var layoutHeight = viewportHeight / UiScale;
+        if (Math.Abs(EconomyViewport.WidthRequest - viewportWidth) > 0.5)
+        {
+            EconomyViewport.WidthRequest = viewportWidth;
+        }
+        if (Math.Abs(EconomyViewport.HeightRequest - viewportHeight) > 0.5)
+        {
+            EconomyViewport.HeightRequest = viewportHeight;
+        }
         if (Math.Abs(EconomyLayout.WidthRequest - layoutWidth) > 0.5)
         {
             EconomyLayout.WidthRequest = layoutWidth;

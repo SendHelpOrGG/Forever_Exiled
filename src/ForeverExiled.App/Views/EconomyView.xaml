@@ -320,7 +320,7 @@
         </DataTemplate>
     </ContentView.Resources>
 
-    <Grid>
+    <Grid x:Name="EconomyViewport" HorizontalOptions="Fill" VerticalOptions="Fill">
         <Grid x:Name="EconomyLayout" RowDefinitions="Auto,Auto,Auto,*" Padding="32,18,32,16" RowSpacing="0"
               Scale="1.15" HorizontalOptions="Center" VerticalOptions="Center">
             <!-- Header and one identifying line for the public hourly feed. -->

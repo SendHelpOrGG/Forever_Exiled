@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.032", "Pins the enlarged Economy viewport to the full tab area."),
         new AppVersionChange("v1.031", "Fits the enlarged Economy tab to its viewport without clipping."),
         new AppVersionChange("v1.030", "Removes Market row outlines and enlarges the Economy interface by 15%."),
         new AppVersionChange("v1.029", "Wraps Flips entity labels to prevent overlap across columns."),
