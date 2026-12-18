@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 6;
+    private const int CurrentCatalogSchemaVersion = 7;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -75,8 +75,15 @@ public sealed class CurrencyCatalog
             ["afflictionorbuniques"] = new("DeliriumOrbUniques", "Singular Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJVbmlxdWVzIiwic2NhbGUiOjF9XQ/f8eb9f0b63/DeliriumOrbUniques.png"),
             ["afflictionorbweapons"] = new("DeliriumOrbWeapons", "Blacksmith's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJXZWFwb25zIiwic2NhbGUiOjF9XQ/eaa6f85f6c/DeliriumOrbWeapons.png"),
             ["afflictionshard"] = new("DeliriumSplinter", "Simulacrum Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bVNwbGludGVyIiwic2NhbGUiOjF9XQ/b36d2fcff6/DeliriumSplinter.png"),
-            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", ""),
-            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", ""),
+            // Exchange fragment IDs use legacy metadata/art names; pin them to exact trade-catalog crosswalks.
+            ["afflictionfragment"] = new("DeliriumFragment", "Simulacrum", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bUZyYWdtZW50Iiwic2NhbGUiOjF9XQ/7f29157183/DeliriumFragment.png"),
+            ["benevolencekey"] = new("BenevolenceBossMemoryKey", "Echo of Reverence", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9CZW5ldm9sZW5jZUJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/ca22192d81/BenevolenceBossMemoryKey.png"),
+            ["offeringtothegoddessgift"] = new("LabyrinthHarvestInfused1", "Gift to the Goddess", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9MYWJ5cmludGhIYXJ2ZXN0SW5mdXNlZDEiLCJzY2FsZSI6MX1d/a5254d7933/LabyrinthHarvestInfused1.png"),
+            ["offeringtothegoddessdedication"] = new("LabyrinthHarvestInfused2", "Dedication to the Goddess", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9MYWJ5cmludGhIYXJ2ZXN0SW5mdXNlZDIiLCJzY2FsZSI6MX1d/31d582aac1/LabyrinthHarvestInfused2.png"),
+            ["uberelderfragment3"] = new("UberElder03", "Fragment of Shape", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMyIsInNjYWxlIjoxfV0/4a8c196777/UberElder03.png"),
+            // These rows had no usable per-item artwork; use the shared art validated in the trade catalog.
+            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
+            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
             ["ancestraltattooarohongui3"] = new("Tattoo of the Arohongui Warrior", "Tattoo of the Arohongui Warrior", "Tattoos", ""),
             ["ancestraltattooarohongui4"] = new("Tattoo of the Arohongui Warmonger", "Tattoo of the Arohongui Warmonger", "Tattoos", ""),
             ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Tattoos", ""),
@@ -89,16 +96,16 @@ public sealed class CurrencyCatalog
             ["ancestraltattookitava3"] = new("Tattoo of the Kitava Warrior", "Tattoo of the Kitava Warrior", "Tattoos", ""),
             ["ancestraltattookitava4"] = new("Tattoo of the Kitava Heart Eater", "Tattoo of the Kitava Heart Eater", "Tattoos", ""),
             ["ancestraltattookitava5"] = new("Tattoo of the Kitava Shaman", "Tattoo of the Kitava Shaman", "Tattoos", ""),
-            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Tattoos", ""),
+            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
             ["ancestraltattoongamahu2"] = new("Tattoo of the Ngamahu Shaman", "Tattoo of the Ngamahu Shaman", "Tattoos", ""),
             ["ancestraltattoongamahu3"] = new("Tattoo of the Ngamahu Warrior", "Tattoo of the Ngamahu Warrior", "Tattoos", ""),
-            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Tattoos", ""),
+            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
             ["ancestraltattoongamahu5"] = new("Tattoo of the Ngamahu Woodcarver", "Tattoo of the Ngamahu Woodcarver", "Tattoos", ""),
             ["ancestraltattooramako1"] = new("Tattoo of the Ramako Scout", "Tattoo of the Ramako Scout", "Tattoos", ""),
             ["ancestraltattooramako2"] = new("Tattoo of the Ramako Archer", "Tattoo of the Ramako Archer", "Tattoos", ""),
             ["ancestraltattooramako3"] = new("Tattoo of the Ramako Sniper", "Tattoo of the Ramako Sniper", "Tattoos", ""),
-            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Tattoos", ""),
-            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Tattoos", ""),
+            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
+            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
             ["ancestraltattoorongokurai1"] = new("Tattoo of the Rongokurai Warrior", "Tattoo of the Rongokurai Warrior", "Tattoos", ""),
             ["ancestraltattoorongokurai2"] = new("Tattoo of the Rongokurai Brute", "Tattoo of the Rongokurai Brute", "Tattoos", ""),
             ["ancestraltattoorongokurai3"] = new("Tattoo of the Rongokurai Goliath", "Tattoo of the Rongokurai Goliath", "Tattoos", ""),
@@ -122,7 +129,7 @@ public sealed class CurrencyCatalog
             ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Tattoos", ""),
             ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Tattoos", ""),
             ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Tattoos", ""),
-            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Tattoos", ""),
+            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
             ["ancestraltattoovalako1"] = new("Tattoo of the Valako Stormrider", "Tattoo of the Valako Stormrider", "Tattoos", ""),
             ["ancestraltattoovalako2"] = new("Tattoo of the Valako Scout", "Tattoo of the Valako Scout", "Tattoos", ""),
             ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Tattoos", ""),
