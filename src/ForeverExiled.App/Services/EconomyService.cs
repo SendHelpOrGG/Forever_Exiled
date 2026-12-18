@@ -667,7 +667,14 @@ public sealed class EconomyService
             }
             if (madeRequest && lastError.Length == 0)
             {
-                lock (_sync) _nextRefreshAt ??= NextHourlyRefresh(DateTimeOffset.UtcNow);
+                var refreshCompletedAt = DateTimeOffset.UtcNow;
+                lock (_sync)
+                {
+                    if (_nextRefreshAt is not { } scheduledAt || scheduledAt <= refreshCompletedAt)
+                    {
+                        _nextRefreshAt = NextHourlyRefresh(refreshCompletedAt);
+                    }
+                }
             }
 
             PublishSnapshot(lastError.Length > 0 ? lastError :
