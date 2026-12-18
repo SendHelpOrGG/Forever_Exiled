@@ -345,10 +345,6 @@
             <VerticalStackLayout Spacing="2">
                 <Label Text="Market" Style="{StaticResource AEmptyTitle}" FontSize="29"
                        IsVisible="{Binding IsMarketPaneActive}" />
-                <Label Text="Flips" Style="{StaticResource AEmptyTitle}" FontSize="29"
-                       IsVisible="{Binding FlipsPaneActive}" />
-                <Label Text="Local opportunities from hourly exchange history. Trade-dependent reward prices are marked with !."
-                       Style="{StaticResource ASub}" LineBreakMode="WordWrap" IsVisible="{Binding FlipsPaneActive}" />
             </VerticalStackLayout>
             <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="End"
                                  VerticalOptions="Center" MaximumWidthRequest="440">
@@ -356,10 +352,6 @@
                        Style="{StaticResource AChar}" FontFamily="InterSemiBold"
                        TextColor="{DynamicResource Note}" IsVisible="{Binding ShowEconomyContactWarning}"
                        HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
-                <Label Text="{Binding EconomyStatusText}" Style="{StaticResource AChar}"
-                       TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                       IsVisible="{Binding HasEconomyContactEmail}"
-                       HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
             </VerticalStackLayout>
         </Grid>
 
@@ -484,15 +476,9 @@
         </Grid>
 
         <!-- Flips subtab. -->
-        <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*" RowSpacing="10" Padding="0,12,0,0"
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="10" Padding="0,12,0,0"
               IsVisible="{Binding FlipsPaneActive}">
-            <Border Style="{StaticResource APanel}" Padding="8,6">
-                <Label Text="Always verify in-game before committing currency. These are historical opportunities, not guaranteed fills."
-                       Style="{StaticResource AGear}" FontSize="11.5" TextColor="{DynamicResource TextSecondary}"
-                       Opacity="1" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
-            </Border>
-
-            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
                 <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
                     <Border Style="{StaticResource ASeg}" Padding="8,0">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ShowDivinationCardsPaneCommand}" /></Border.GestureRecognizers>
@@ -555,7 +541,7 @@
             </Grid>
 
             <!-- Divination cards: only set cost is Faustus-priced; the reward side carries the ! badge. -->
-            <Border Grid.Row="2" Style="{StaticResource APanel}" Padding="12"
+            <Border Grid.Row="1" Style="{StaticResource APanel}" Padding="12"
                     IsVisible="{Binding IsDivinationCardsPaneActive}">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
@@ -603,7 +589,7 @@
             </Border>
 
             <!-- Cross-pair -->
-            <Border Grid.Row="2" Style="{StaticResource APanel}" Padding="12"
+            <Border Grid.Row="1" Style="{StaticResource APanel}" Padding="12"
                     IsVisible="{Binding IsCrossPairPaneActive}">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <Label Text="Conservative currency cycles · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
@@ -637,7 +623,7 @@
             </Border>
 
             <!-- In-pair spread -->
-            <Border Grid.Row="2" Style="{StaticResource APanel}" Padding="12"
+            <Border Grid.Row="1" Style="{StaticResource APanel}" Padding="12"
                     IsVisible="{Binding IsSpreadPaneActive}">
                 <Grid RowDefinitions="Auto,*" RowSpacing="8">
                     <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
