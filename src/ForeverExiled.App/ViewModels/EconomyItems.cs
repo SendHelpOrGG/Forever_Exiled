@@ -147,12 +147,14 @@ public sealed class EconomyMarketRow
 /// <summary>Divination-card row: Faustus can price the set, while the reward needs trade search.</summary>
 public sealed partial class EconomyCardFlipRow : ObservableObject
 {
-    public EconomyCardFlipRow(EconomyDivinationCardFlip flip)
+    public EconomyCardFlipRow(EconomyDivinationCardFlip flip, string rewardImage)
     {
         Flip = flip;
         Name = flip.Name;
         Image = flip.Image;
         HasImage = !string.IsNullOrWhiteSpace(flip.Image);
+        RewardImage = rewardImage;
+        HasRewardImage = !string.IsNullOrWhiteSpace(rewardImage);
         StackText = flip.StackSize > 0
             ? "× " + flip.StackSize.ToString(CultureInfo.InvariantCulture)
             : "× ?";
@@ -178,6 +180,8 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     public bool HasImage { get; }
     public string StackText { get; }
     public string Reward { get; }
+    public string RewardImage { get; }
+    public bool HasRewardImage { get; }
     public string RewardCategory { get; }
     public string CostText { get; }
     public string CostIcon { get; }
@@ -200,14 +204,43 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     private void ToggleDetails() => IsExpanded = !IsExpanded;
 }
 
+/// <summary>One text/image segment in a flip route.</summary>
+public sealed class EconomyEntityToken
+{
+    public EconomyEntityToken(string text, string image = "")
+    {
+        Text = text;
+        Image = image;
+    }
+
+    public string Text { get; }
+    public string Image { get; }
+    public bool HasImage => !string.IsNullOrWhiteSpace(Image);
+}
+
 /// <summary>Cross-pair or in-pair spread row, derived entirely from Faustus hourly data.</summary>
 public sealed class EconomyOpportunityRow
 {
-    public EconomyOpportunityRow(EconomyFlipOpportunity opportunity)
+    public EconomyOpportunityRow(
+        EconomyFlipOpportunity opportunity,
+        Func<string, EconomyCatalogItem> resolveDisplayItem)
     {
+        ArgumentNullException.ThrowIfNull(opportunity);
+        ArgumentNullException.ThrowIfNull(resolveDisplayItem);
+
         Opportunity = opportunity;
         Title = opportunity.Title;
         Route = opportunity.Route;
+        var isCrossPair = opportunity.Kind.Equals("Cross-Pair", StringComparison.OrdinalIgnoreCase);
+        var itemIds = opportunity.Key.Split(
+            isCrossPair ? '>' : '|',
+            StringSplitOptions.RemoveEmptyEntries);
+        var items = itemIds.Select(resolveDisplayItem).ToArray();
+        var titleSourceSeparator = isCrossPair ? " → " : " ↔ ";
+        var titleTokenSeparator = isCrossPair ? "→" : "↔";
+        TitleEntities = items.Length > 0
+            ? BuildEntityTokens(items, opportunity.Title, titleSourceSeparator, titleTokenSeparator)
+            : new[] { new EconomyEntityToken(opportunity.Title) };
         MarginText = opportunity.MarginPercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
         HoursSeenText = opportunity.HoursSeen + " h";
         VolumeText = EconomyMarketRow.FormatVolume(opportunity.VolumeChaosPerHour) + " c/h";
@@ -216,10 +249,36 @@ public sealed class EconomyOpportunityRow
 
     public EconomyFlipOpportunity Opportunity { get; }
     public string Title { get; }
+    public IReadOnlyList<EconomyEntityToken> TitleEntities { get; }
     public string Route { get; }
     public string MarginText { get; }
     public int MarginPercent => (int)Math.Round(Opportunity.MarginPercent);
     public string HoursSeenText { get; }
     public string VolumeText { get; }
     public string DetailText { get; }
+
+    private static IReadOnlyList<EconomyEntityToken> BuildEntityTokens(
+        IReadOnlyList<EconomyCatalogItem> items,
+        string displayText,
+        string sourceSeparator,
+        string tokenSeparator)
+    {
+        var names = displayText.Split(sourceSeparator, StringSplitOptions.None);
+        if (names.Length != items.Count || string.IsNullOrWhiteSpace(displayText))
+        {
+            names = items.Select(item => item.Name).ToArray();
+        }
+
+        var tokens = new List<EconomyEntityToken>(items.Count * 2 - 1);
+        for (var index = 0; index < items.Count; index++)
+        {
+            tokens.Add(new EconomyEntityToken(names[index].Trim(), items[index].Image));
+            if (index < items.Count - 1)
+            {
+                tokens.Add(new EconomyEntityToken(tokenSeparator));
+            }
+        }
+
+        return tokens;
+    }
 }

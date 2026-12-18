@@ -447,7 +447,9 @@ public partial class MainViewModel
         }
         if (cardsChanged)
         {
-            _allCardFlipRows = snapshot.DivinationCardFlips.Select(flip => new EconomyCardFlipRow(flip)).ToList();
+            _allCardFlipRows = snapshot.DivinationCardFlips
+                .Select(flip => new EconomyCardFlipRow(flip, _economy.ResolveDisplayItem(flip.Reward).Image))
+                .ToList();
             ApplyCardFilter();
         }
         if (crossPairsChanged)
@@ -455,7 +457,7 @@ public partial class MainViewModel
             EconomyCrossPairFlips.Clear();
             foreach (var flip in snapshot.CrossPairFlips)
             {
-                EconomyCrossPairFlips.Add(new EconomyOpportunityRow(flip));
+                EconomyCrossPairFlips.Add(new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem));
             }
         }
         if (spreadsChanged)
@@ -463,7 +465,7 @@ public partial class MainViewModel
             EconomySpreadFlips.Clear();
             foreach (var flip in snapshot.SpreadFlips)
             {
-                EconomySpreadFlips.Add(new EconomyOpportunityRow(flip));
+                EconomySpreadFlips.Add(new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem));
             }
         }
 

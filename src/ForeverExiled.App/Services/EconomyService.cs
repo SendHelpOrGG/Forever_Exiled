@@ -183,6 +183,14 @@ public sealed class EconomyService
         return EconomyAnalyzer.MakeImageUri(image ?? string.Empty, metadata, name, definition.ImageCategory);
     }
 
+    /// <summary>Resolves a catalog entity with a CDN-ready icon for the Economy flip rows.</summary>
+    public EconomyCatalogItem ResolveDisplayItem(string metadataOrAlias)
+    {
+        var item = _catalog.Resolve(metadataOrAlias);
+        var image = EconomyAnalyzer.MakeImageUri(item.Image, item.Metadata, item.Name, item.Category);
+        return item with { Image = image };
+    }
+
     public void Initialize(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
