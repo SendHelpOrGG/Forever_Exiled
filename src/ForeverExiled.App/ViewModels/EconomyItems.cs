@@ -71,7 +71,8 @@ public sealed partial class EconomySortPillItem : ObservableObject
 public sealed class EconomyMarketRow
 {
     public const string ChaosOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png?scale=1&h=1&w=1";
-    public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyDivineOrb.png?scale=1&h=1&w=1";
+    // The market catalog's Divine Orb artwork is CurrencyModValues.png, not CurrencyDivineOrb.png.
+    public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png?scale=1&h=1&w=1";
 
     public EconomyMarketRow(EconomyPricePoint point, double maxVolume)
     {
