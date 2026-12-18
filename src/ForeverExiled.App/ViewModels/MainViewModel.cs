@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.011", "Maps Faustus currency and tattoo IDs to verified catalog names and icons, including the distinct Veiled Orb metadata."),
         new AppVersionChange("v1.010", "Maps Faustus IDs for Mirror Shard, Refracting Fog, and Runegraft of the Warp to their catalog names and icons."),
         new AppVersionChange("v1.009", "Uses PoE's shared InventoryIcon for every divination card."),
         new AppVersionChange("v1.008", "Made the app version clickable and added this release-history popup."),

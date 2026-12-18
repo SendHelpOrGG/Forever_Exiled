@@ -10,26 +10,44 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 5;
+    private const int CurrentCatalogSchemaVersion = 6;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
     private static readonly TimeSpan RefreshAge = TimeSpan.FromDays(7);
 
-    private sealed record ExchangeMetadataAlias(string CatalogAlias, string FallbackImage);
+    private sealed record ExchangeMetadataAlias(
+        string CatalogAlias,
+        string DisplayName,
+        string Category,
+        string FallbackImage);
 
     // Faustus metadata IDs do not always resemble the trade catalog's item alias or art filename.
-    // CatalogAlias values and fallback image URLs below come from the supplied live catalog; keep
-    // this explicit instead of guessing an asset path from an item display name.
+    // Names, categories, and fallback image URLs below are verified against the supplied catalog
+    // and PoE item metadata; do not infer CDN asset paths from display names.
     private static readonly IReadOnlyDictionary<string, ExchangeMetadataAlias> ExchangeMetadataAliases =
         new Dictionary<string, ExchangeMetadataAlias>(StringComparer.OrdinalIgnoreCase)
         {
             // Metadata/Items/Currency/CurrencyDuplicateShard -> Mirror Shard / MirrorShard.png
-            ["duplicateshard"] = new("MirrorShard", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWlycm9yU2hhcmQiLCJzY2FsZSI6MX1d/698183ea2b/MirrorShard.png"),
+            ["duplicateshard"] = new("MirrorShard", "Mirror Shard", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWlycm9yU2hhcmQiLCJzY2FsZSI6MX1d/698183ea2b/MirrorShard.png"),
             // Metadata/Items/Currency/CurrencyAfflictionRerollClusterEnchant -> Refracting Fog / Delirium.png
-            ["afflictionrerollclusterenchant"] = new("Delirium", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0iLCJzY2FsZSI6MX1d/e343b7ca20/Delirium.png"),
+            ["afflictionrerollclusterenchant"] = new("Delirium", "Refracting Fog", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0iLCJzY2FsZSI6MX1d/e343b7ca20/Delirium.png"),
             // Metadata/Items/Currency/RunegraftBuffScaling -> Runegraft of the Warp / VillageRune11.png
-            ["runegraftbuffscaling"] = new("VillageRune11", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMSIsInNjYWxlIjoxfV0/3a56530c4f/VillageRune11.png"),
+            ["runegraftbuffscaling"] = new("VillageRune11", "Runegraft of the Warp", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMSIsInNjYWxlIjoxfV0/3a56530c4f/VillageRune11.png"),
+            // Metadata/Items/Currency/CurrencyFractureRare -> Fracturing Orb / FracturingOrbCombined.png
+            ["fracturerare"] = new("FracturingOrbCombined", "Fracturing Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYkNvbWJpbmVkIiwic2NhbGUiOjF9XQ/3fb18e8a5b/FracturingOrbCombined.png"),
+            // Metadata/Items/Currency/CurrencyHellscapeUpgradeModTier -> Tainted Divine Teardrop.
+            ["hellscapeupgrademodtier"] = new("HellscapeTeardropOrb", "Tainted Divine Teardrop", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVsbHNjYXBlL0hlbGxzY2FwZVRlYXJkcm9wT3JiIiwic2NhbGUiOjF9XQ/0d251b9d52/HellscapeTeardropOrb.png"),
+            // Metadata/Items/Currency/CurrencyHellscapeModValues -> Volatile Vaal Orb / VolatileVaalOrb.png
+            ["hellscapemodvalues"] = new("VolatileVaalOrb", "Volatile Vaal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVm9sYXRpbGVWYWFsT3JiIiwic2NhbGUiOjF9XQ/9bcdda2c63/VolatileVaalOrb.png"),
+            // Metadata/Items/Currency/MushruneUber -> Prismatic Oil / PrismaticOil.png
+            ["mushruneuber"] = new("PrismaticOil", "Prismatic Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9QcmlzbWF0aWNPaWwiLCJzY2FsZSI6MX1d/271183afbe/PrismaticOil.png"),
+            // Metadata/Items/Currency/AncestralTattooArohongui5 shares the CommonInt tattoo icon.
+            ["ancestraltattooarohongui5"] = new("CommonIntTatttooEquipment", "Tattoo of the Arohongui Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            // The old ID now means Veiled Exalted Orb; the reintroduced Veiled Chaos Orb has a new ID.
+            ["rerollrareveiled"] = new("VeiledExaltedOrb", "Veiled Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkRXhhbHRlZE9yYiIsInNjYWxlIjoxfV0/976e8acb0b/VeiledExaltedOrb.png"),
+            // Metadata/Items/Currency/CurrencyRerollRareVeiledChaos -> Veiled Chaos Orb / VeiledChaosOrb.png
+            ["rerollrareveiledchaos"] = new("VeiledChaosOrb", "Veiled Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkQ2hhb3NPcmIiLCJzY2FsZSI6MX1d/fd913b89d0/VeiledChaosOrb.png"),
         };
 
     private readonly HttpClient _http;
@@ -165,30 +183,30 @@ public sealed class CurrencyCatalog
     {
         var key = NormalizeMetadata(metadata);
         var map = EnsureMap();
+        if (ExchangeMetadataAliases.TryGetValue(key, out var knownAlias))
+        {
+            map.TryGetValue(NormalizeMetadata(knownAlias.CatalogAlias), out var knownItem);
+            var catalogImage = knownItem?.Image ?? string.Empty;
+            var image = string.IsNullOrWhiteSpace(catalogImage) ? knownAlias.FallbackImage : catalogImage;
+            var stackSize = knownItem?.StackSize ?? 1;
+            return new EconomyCatalogItem(
+                metadata,
+                knownItem?.TradeId ?? string.Empty,
+                knownAlias.DisplayName,
+                image,
+                NormalizeCategory(knownAlias.Category, knownAlias.DisplayName, metadata),
+                stackSize,
+                knownItem?.Reward ?? string.Empty,
+                knownItem?.RewardTradeId ?? string.Empty,
+                knownItem?.RewardCategory ?? string.Empty);
+        }
+
         if (map.TryGetValue(key, out var direct))
         {
-            var directImage = direct.Image;
-            if (string.IsNullOrWhiteSpace(directImage) && ExchangeMetadataAliases.TryGetValue(key, out var directAlias))
-            {
-                directImage = directAlias.FallbackImage;
-            }
-
             return direct with
             {
                 Metadata = metadata,
-                Image = directImage,
                 Category = NormalizeCategory(direct.Category, direct.Name, metadata),
-            };
-        }
-
-        if (ExchangeMetadataAliases.TryGetValue(key, out var knownAlias) &&
-            map.TryGetValue(NormalizeMetadata(knownAlias.CatalogAlias), out var knownItem))
-        {
-            return knownItem with
-            {
-                Metadata = metadata,
-                Image = string.IsNullOrWhiteSpace(knownItem.Image) ? knownAlias.FallbackImage : knownItem.Image,
-                Category = NormalizeCategory(knownItem.Category, knownItem.Name, metadata),
             };
         }
 
@@ -468,7 +486,7 @@ public sealed class CurrencyCatalog
             Currency("CurrencyFossil", "Fossil", "fossil", "Fossils"),
             Currency("CurrencyResonator", "Resonator", "resonator", "Resonators"),
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareEssence", "essence", "Essence", string.Empty, "Essences"),
-            new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareVeiled", "veiled-chaos", "Veiled Chaos Orb", string.Empty, "Currency"),
+            new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareVeiled", "veiled-exalted-orb", "Veiled Exalted Orb", string.Empty, "Currency"),
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyDeliriumOrb", "delirium-orb", "Delirium Orb", string.Empty, "Delirium Orbs"),
             Card("SuccorOfTheSinless", "Succor of the Sinless", 6, "Bottled Faith", "Unique Flask"),
             Card("ThePatient", "The Patient", 8, "The Nurse", "Divination Card"),
