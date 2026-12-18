@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.030", "Removes Market row outlines and enlarges the Economy interface by 15%."),
         new AppVersionChange("v1.029", "Wraps Flips entity labels to prevent overlap across columns."),
         new AppVersionChange("v1.028", "Adds catalog-backed icons to item entities across all three Economy Flips subtabs."),
         new AppVersionChange("v1.021", "Adds Fragment art, fixes a Tattoo icon and market categories, and removes Other stackables."),

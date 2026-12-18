@@ -115,11 +115,10 @@
         </DataTemplate>
 
         <DataTemplate x:Key="EconomyMarketRowTemplate">
-            <Border Style="{StaticResource ACard}" Padding="9,12" Margin="0,0,0,4"
+            <Border Style="{StaticResource ACard}" StrokeThickness="0" Padding="9,12" Margin="0,0,0,4"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi"
-                                             StrokeKey="AccentBrush" RestingStrokeKey="BorderStrongBrush"
                                              GlowKey="Glow" GlowRadius="18" GlowOffsetY="6"
                                              GlowOpacity="0.18" LiftX="1" LiftY="-1" />
                 </Border.Behaviors>
@@ -321,7 +320,8 @@
         </DataTemplate>
     </ContentView.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="32,18,32,16" RowSpacing="0">
+    <Grid x:Name="EconomyLayout" RowDefinitions="Auto,Auto,Auto,*" Padding="32,18,32,16" RowSpacing="0"
+          Scale="1.15" HorizontalOptions="Center" VerticalOptions="Center">
         <!-- Header and one identifying line for the public hourly feed. -->
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
             <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
