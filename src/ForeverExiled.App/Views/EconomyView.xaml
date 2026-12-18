@@ -341,18 +341,11 @@
             </HorizontalStackLayout>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,10,0,0">
-            <VerticalStackLayout Spacing="2">
-                <Label Text="Market" Style="{StaticResource AEmptyTitle}" FontSize="29"
-                       IsVisible="{Binding IsMarketPaneActive}" />
-            </VerticalStackLayout>
-            <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="End"
-                                 VerticalOptions="Center" MaximumWidthRequest="440">
-                <Label Text="Enter your email in setting to get Economy data updates"
-                       Style="{StaticResource AChar}" FontFamily="InterSemiBold"
-                       TextColor="{DynamicResource Note}" IsVisible="{Binding ShowEconomyContactWarning}"
-                       HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
-            </VerticalStackLayout>
+        <Grid Grid.Row="1" Margin="0,10,0,0" IsVisible="{Binding ShowEconomyContactWarning}">
+            <Label Text="Enter your email in setting to get Economy data updates"
+                   Style="{StaticResource AChar}" FontFamily="InterSemiBold"
+                   TextColor="{DynamicResource Note}" HorizontalOptions="End" VerticalOptions="Center"
+                   HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
         </Grid>
 
         <!-- The two Economy subtabs. -->
