@@ -49,8 +49,8 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/CurrencyRerollRareVeiledChaos -> Veiled Chaos Orb / VeiledChaosOrb.png
             ["rerollrareveiledchaos"] = new("VeiledChaosOrb", "Veiled Chaos Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkQ2hhb3NPcmIiLCJzY2FsZSI6MX1d/fd913b89d0/VeiledChaosOrb.png"),
 
-            // These 349 snapshot aliases include 300 exact catalog images; 49 tattoos are name-only
-            // because the supplied catalog has no exact item rows. No icon URLs are guessed.
+            // These 349 snapshot aliases include 300 exact catalog images; 49 tattoos lack exact
+            // trade rows. Shared tattoo icons below reuse catalog URLs rather than guessed paths.
             // CurrencyAddModToRare and CurrencyRemoveMod are deliberately excluded: the generated
             // name map and the supplied catalog disagree on those two base IDs.
             // Additional exact catalog crosswalks cover fragment, resonator, and thread metadata IDs.
@@ -74,7 +74,7 @@ public sealed class CurrencyCatalog
             ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Currency", ""),
             ["ancestraltattoohinekora2"] = new("Tattoo of the Hinekora Deathwarden", "Tattoo of the Hinekora Deathwarden", "Currency", ""),
             ["ancestraltattoohinekora3"] = new("Tattoo of the Hinekora Shaman", "Tattoo of the Hinekora Shaman", "Currency", ""),
-            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Currency", ""),
+            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0hpbmVrb3JhQ29tbW9uVGF0dHRvb0VxdWlwbWVudCIsInNjYWxlIjoxfV0/50b889262a/HinekoraCommonTatttooEquipment.png"),
             ["ancestraltattoohinekora5"] = new("Tattoo of the Hinekora Warmonger", "Tattoo of the Hinekora Warmonger", "Currency", ""),
             ["ancestraltattookitava1"] = new("Tattoo of the Kitava Blood Drinker", "Tattoo of the Kitava Blood Drinker", "Currency", ""),
             ["ancestraltattookitava2"] = new("Tattoo of the Kitava Rebel", "Tattoo of the Kitava Rebel", "Currency", ""),
@@ -108,8 +108,8 @@ public sealed class CurrencyCatalog
             ["ancestraltattootawhoa2"] = new("Tattoo of the Tawhoa Scout", "Tattoo of the Tawhoa Scout", "Currency", ""),
             ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Currency", ""),
             ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Currency", ""),
-            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Currency", ""),
+            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
             ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Currency", ""),
             ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Currency", ""),
             ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Currency", ""),
@@ -192,21 +192,22 @@ public sealed class CurrencyCatalog
             ["mapqualitypacksize"] = new("MavenChisel2", "Maven's Chisel of Proliferation", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwyIiwic2NhbGUiOjF9XQ/bb82bb4150/MavenChisel2.png"),
             ["mapqualityrarity"] = new("MavenChisel1", "Maven's Chisel of Procurement", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwxIiwic2NhbGUiOjF9XQ/a21d7d73da/MavenChisel1.png"),
             ["morezanainfluenceditems"] = new("ZanaPinnacleOrb3", "Orb of Intention", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvWmFuYVBpbm5hY2xlT3JiMyIsInNjYWxlIjoxfV0/50ef504807/ZanaPinnacleOrb3.png"),
-            ["mushrune1"] = new("ClearOil", "Clear Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9DbGVhck9pbCIsInNjYWxlIjoxfV0/0a7f30cc3b/ClearOil.png"),
-            ["mushrune10"] = new("OpalescentOil", "Opalescent Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9PcGFsZXNjZW50T2lsIiwic2NhbGUiOjF9XQ/abd419a154/OpalescentOil.png"),
-            ["mushrune11"] = new("SilverOil", "Silver Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9TaWx2ZXJPaWwiLCJzY2FsZSI6MX1d/d6ad829c2f/SilverOil.png"),
-            ["mushrune12"] = new("GoldenOil", "Golden Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9Hb2xkZW5PaWwiLCJzY2FsZSI6MX1d/263a5d73da/GoldenOil.png"),
-            ["mushrune2"] = new("SepiaOil", "Sepia Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9TZXBpYU9pbCIsInNjYWxlIjoxfV0/9114927bcc/SepiaOil.png"),
-            ["mushrune3"] = new("AmberOil", "Amber Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9BbWJlck9pbCIsInNjYWxlIjoxfV0/bd5ce1adfa/AmberOil.png"),
-            ["mushrune4"] = new("VerdantOil", "Verdant Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WZXJkYW50T2lsIiwic2NhbGUiOjF9XQ/efeac217c1/VerdantOil.png"),
-            ["mushrune5"] = new("TealOil", "Teal Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9UZWFsT2lsIiwic2NhbGUiOjF9XQ/d90d65a90b/TealOil.png"),
-            ["mushrune6"] = new("AzureOil", "Azure Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9BenVyZU9pbCIsInNjYWxlIjoxfV0/a68235e8e8/AzureOil.png"),
-            ["mushrune6b"] = new("IndigoOil", "Indigo Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9JbmRpZ29PaWwiLCJzY2FsZSI6MX1d/d11c298ca8/IndigoOil.png"),
-            ["mushrune7"] = new("VioletOil", "Violet Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WaW9sZXRPaWwiLCJzY2FsZSI6MX1d/76c3dc06f8/VioletOil.png"),
-            ["mushrune8"] = new("CrimsonOil", "Crimson Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9Dcmltc29uT2lsIiwic2NhbGUiOjF9XQ/5e5f62ac0e/CrimsonOil.png"),
-            ["mushrune9"] = new("BlackOil", "Black Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9CbGFja09pbCIsInNjYWxlIjoxfV0/ce6830b309/BlackOil.png"),
-            ["mushrunecorrupt"] = new("VaalOil", "Tainted Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WYWFsT2lsIiwic2NhbGUiOjF9XQ/ac4ceb0430/VaalOil.png"),
-            ["mushrunemirror"] = new("MirrorOil", "Reflective Oil", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9NaXJyb3JPaWwiLCJzY2FsZSI6MX1d/eca4a49588/MirrorOil.png"),
+            // Faustus labels these oil metadata rows as Currency; catalog-backed names place them in Oils.
+            ["mushrune1"] = new("ClearOil", "Clear Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9DbGVhck9pbCIsInNjYWxlIjoxfV0/0a7f30cc3b/ClearOil.png"),
+            ["mushrune10"] = new("OpalescentOil", "Opalescent Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9PcGFsZXNjZW50T2lsIiwic2NhbGUiOjF9XQ/abd419a154/OpalescentOil.png"),
+            ["mushrune11"] = new("SilverOil", "Silver Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9TaWx2ZXJPaWwiLCJzY2FsZSI6MX1d/d6ad829c2f/SilverOil.png"),
+            ["mushrune12"] = new("GoldenOil", "Golden Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9Hb2xkZW5PaWwiLCJzY2FsZSI6MX1d/263a5d73da/GoldenOil.png"),
+            ["mushrune2"] = new("SepiaOil", "Sepia Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9TZXBpYU9pbCIsInNjYWxlIjoxfV0/9114927bcc/SepiaOil.png"),
+            ["mushrune3"] = new("AmberOil", "Amber Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9BbWJlck9pbCIsInNjYWxlIjoxfV0/bd5ce1adfa/AmberOil.png"),
+            ["mushrune4"] = new("VerdantOil", "Verdant Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WZXJkYW50T2lsIiwic2NhbGUiOjF9XQ/efeac217c1/VerdantOil.png"),
+            ["mushrune5"] = new("TealOil", "Teal Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9UZWFsT2lsIiwic2NhbGUiOjF9XQ/d90d65a90b/TealOil.png"),
+            ["mushrune6"] = new("AzureOil", "Azure Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9BenVyZU9pbCIsInNjYWxlIjoxfV0/a68235e8e8/AzureOil.png"),
+            ["mushrune6b"] = new("IndigoOil", "Indigo Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9JbmRpZ29PaWwiLCJzY2FsZSI6MX1d/d11c298ca8/IndigoOil.png"),
+            ["mushrune7"] = new("VioletOil", "Violet Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WaW9sZXRPaWwiLCJzY2FsZSI6MX1d/76c3dc06f8/VioletOil.png"),
+            ["mushrune8"] = new("CrimsonOil", "Crimson Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9Dcmltc29uT2lsIiwic2NhbGUiOjF9XQ/5e5f62ac0e/CrimsonOil.png"),
+            ["mushrune9"] = new("BlackOil", "Black Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9CbGFja09pbCIsInNjYWxlIjoxfV0/ce6830b309/BlackOil.png"),
+            ["mushrunecorrupt"] = new("VaalOil", "Tainted Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9WYWFsT2lsIiwic2NhbGUiOjF9XQ/ac4ceb0430/VaalOil.png"),
+            ["mushrunemirror"] = new("MirrorOil", "Reflective Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9NaXJyb3JPaWwiLCJzY2FsZSI6MX1d/eca4a49588/MirrorOil.png"),
             ["mutatedaddmodtomagic"] = new("FoulbornAugmentation", "Foulborn Orb of Augmentation", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Gb3VsYm9ybkF1Z21lbnRhdGlvbiIsInNjYWxlIjoxfV0/44a866f879/FoulbornAugmentation.png"),
             ["mutatedaddmodtorare"] = new("FoulbornExalted", "Foulborn Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Gb3VsYm9ybkV4YWx0ZWQiLCJzY2FsZSI6MX1d/e2146eb9af/FoulbornExalted.png"),
             ["mutatedupgrademagictorare"] = new("FoulbornRegal", "Foulborn Regal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Gb3VsYm9yblJlZ2FsIiwic2NhbGUiOjF9XQ/9226ef718f/FoulbornRegal.png"),
@@ -406,6 +407,14 @@ public sealed class CurrencyCatalog
             ["voidbornvaultkey"] = new("CosmicCoreSupporterVaultKey", "Voidborn Reliquary Key", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Db3NtaWNDb3JlU3VwcG9ydGVyVmF1bHRLZXkiLCJzY2FsZSI6MX1d/1f2d34a36d/CosmicCoreSupporterVaultKey.png"),
         };
 
+    // CurrencyRemoveMod has an intentionally unresolved name alias, but the trade catalog has no
+    // image for its Orb of Scouring entry. Reuse the exact catalog art for that same trade item.
+    private static readonly IReadOnlyDictionary<string, string> MetadataImageFallbacks =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["removemod"] = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lDb252ZXJ0VG9Ob3JtYWwiLCJzY2FsZSI6MX1d/a0981d67fe/CurrencyConvertToNormal.png",
+        };
+
     private readonly HttpClient _http;
     private readonly AppStore _store;
     private readonly RateLimitTracker _rateLimiter;
@@ -559,9 +568,16 @@ public sealed class CurrencyCatalog
 
         if (map.TryGetValue(key, out var direct))
         {
+            var image = direct.Image;
+            if (string.IsNullOrWhiteSpace(image) && MetadataImageFallbacks.TryGetValue(key, out var fallbackImage))
+            {
+                image = fallbackImage;
+            }
+
             return direct with
             {
                 Metadata = metadata,
+                Image = image,
                 Category = NormalizeCategory(direct.Category, direct.Name, metadata),
             };
         }
