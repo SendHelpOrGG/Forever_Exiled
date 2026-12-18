@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.035", "Refreshes the Settings, Flasks, and Economy background artwork."),
         new AppVersionChange("v1.034", "Centers the Economy snapshot action to match the Settings segment controls."),
         new AppVersionChange("v1.033", "Scales Economy controls and typography without enlarging the tab viewport."),
         new AppVersionChange("v1.032", "Pins the enlarged Economy viewport to the full tab area."),
