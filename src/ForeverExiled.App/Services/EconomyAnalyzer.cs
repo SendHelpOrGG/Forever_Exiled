@@ -24,8 +24,16 @@ public static class EconomyAnalyzer
         var markets = snapshot.Markets.Select(point =>
         {
             var item = catalog.Resolve(point.Metadata);
+            var hasCatalogEntry = !string.IsNullOrWhiteSpace(item.TradeId) || !string.IsNullOrWhiteSpace(item.Image);
             var marketImage = string.IsNullOrWhiteSpace(item.Image) ? point.Image : item.Image;
-            return point with { Image = MakeImageUri(marketImage, point.Metadata, point.Name, point.Category) };
+            var name = hasCatalogEntry ? item.Name : point.Name;
+            var category = hasCatalogEntry ? item.Category : point.Category;
+            return point with
+            {
+                Name = name,
+                Category = category,
+                Image = MakeImageUri(marketImage, point.Metadata, name, category),
+            };
         }).ToArray();
         var cardFlips = snapshot.DivinationCardFlips.Select(flip =>
         {

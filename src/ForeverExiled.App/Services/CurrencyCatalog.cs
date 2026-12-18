@@ -16,6 +16,22 @@ public sealed class CurrencyCatalog
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
     private static readonly TimeSpan RefreshAge = TimeSpan.FromDays(7);
 
+    private sealed record ExchangeMetadataAlias(string CatalogAlias, string FallbackImage);
+
+    // Faustus metadata IDs do not always resemble the trade catalog's item alias or art filename.
+    // CatalogAlias values and fallback image URLs below come from the supplied live catalog; keep
+    // this explicit instead of guessing an asset path from an item display name.
+    private static readonly IReadOnlyDictionary<string, ExchangeMetadataAlias> ExchangeMetadataAliases =
+        new Dictionary<string, ExchangeMetadataAlias>(StringComparer.OrdinalIgnoreCase)
+        {
+            // Metadata/Items/Currency/CurrencyDuplicateShard -> Mirror Shard / MirrorShard.png
+            ["duplicateshard"] = new("MirrorShard", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWlycm9yU2hhcmQiLCJzY2FsZSI6MX1d/698183ea2b/MirrorShard.png"),
+            // Metadata/Items/Currency/CurrencyAfflictionRerollClusterEnchant -> Refracting Fog / Delirium.png
+            ["afflictionrerollclusterenchant"] = new("Delirium", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0iLCJzY2FsZSI6MX1d/e343b7ca20/Delirium.png"),
+            // Metadata/Items/Currency/RunegraftBuffScaling -> Runegraft of the Warp / VillageRune11.png
+            ["runegraftbuffscaling"] = new("VillageRune11", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMSIsInNjYWxlIjoxfV0/3a56530c4f/VillageRune11.png"),
+        };
+
     private readonly HttpClient _http;
     private readonly AppStore _store;
     private readonly RateLimitTracker _rateLimiter;
@@ -151,7 +167,29 @@ public sealed class CurrencyCatalog
         var map = EnsureMap();
         if (map.TryGetValue(key, out var direct))
         {
-            return direct with { Metadata = metadata, Category = NormalizeCategory(direct.Category, direct.Name, metadata) };
+            var directImage = direct.Image;
+            if (string.IsNullOrWhiteSpace(directImage) && ExchangeMetadataAliases.TryGetValue(key, out var directAlias))
+            {
+                directImage = directAlias.FallbackImage;
+            }
+
+            return direct with
+            {
+                Metadata = metadata,
+                Image = directImage,
+                Category = NormalizeCategory(direct.Category, direct.Name, metadata),
+            };
+        }
+
+        if (ExchangeMetadataAliases.TryGetValue(key, out var knownAlias) &&
+            map.TryGetValue(NormalizeMetadata(knownAlias.CatalogAlias), out var knownItem))
+        {
+            return knownItem with
+            {
+                Metadata = metadata,
+                Image = string.IsNullOrWhiteSpace(knownItem.Image) ? knownAlias.FallbackImage : knownItem.Image,
+                Category = NormalizeCategory(knownItem.Category, knownItem.Name, metadata),
+            };
         }
 
         // Trade catalog image names often omit the type prefix; try the basename suffix too.
@@ -423,6 +461,8 @@ public sealed class CurrencyCatalog
             Currency("CurrencyHorizon", "Orb of Horizons", "horizon"),
             Currency("CurrencyHarbinger", "Harbinger's Orb", "harbinger"),
             Currency("CurrencyShardMirror", "Mirror Shard", "mirror-shard"),
+            new EconomyCatalogItem("Delirium", "cluster-fog", "Refracting Fog", string.Empty, "Currency"),
+            new EconomyCatalogItem("VillageRune11", "runegraft-of-the-warp", "Runegraft of the Warp", string.Empty, "Runegrafts"),
             Currency("CurrencyShardExalted", "Exalted Shard", "exalted-shard"),
             Currency("CurrencyShardChaos", "Chaos Shard", "chaos-shard"),
             Currency("CurrencyFossil", "Fossil", "fossil", "Fossils"),
@@ -538,6 +578,10 @@ public sealed class CurrencyCatalog
         if (category.Contains("oil", StringComparison.OrdinalIgnoreCase) || HasWord(name, "oil") ||
             HasWord(name, "oils") || metadata.Contains("oil", StringComparison.OrdinalIgnoreCase))
             return "Oils";
+        if (category.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("runegraft", StringComparison.OrdinalIgnoreCase))
+            return "Currency";
         if (category.Contains("currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return category.Length == 0 ? "Other" : category;
     }
