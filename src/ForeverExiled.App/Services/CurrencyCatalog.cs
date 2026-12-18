@@ -33,7 +33,7 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/CurrencyAfflictionRerollClusterEnchant -> Refracting Fog / Delirium.png
             ["afflictionrerollclusterenchant"] = new("Delirium", "Refracting Fog", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0iLCJzY2FsZSI6MX1d/e343b7ca20/Delirium.png"),
             // Metadata/Items/Currency/RunegraftBuffScaling -> Runegraft of the Warp / VillageRune11.png
-            ["runegraftbuffscaling"] = new("VillageRune11", "Runegraft of the Warp", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMSIsInNjYWxlIjoxfV0/3a56530c4f/VillageRune11.png"),
+            ["runegraftbuffscaling"] = new("VillageRune11", "Runegraft of the Warp", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMSIsInNjYWxlIjoxfV0/3a56530c4f/VillageRune11.png"),
             // Metadata/Items/Currency/CurrencyFractureRare -> Fracturing Orb / FracturingOrbCombined.png
             ["fracturerare"] = new("FracturingOrbCombined", "Fracturing Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYkNvbWJpbmVkIiwic2NhbGUiOjF9XQ/3fb18e8a5b/FracturingOrbCombined.png"),
             // Metadata/Items/Currency/CurrencyHellscapeUpgradeModTier -> Tainted Divine Teardrop.
@@ -43,7 +43,7 @@ public sealed class CurrencyCatalog
             // Metadata/Items/Currency/MushruneUber -> Prismatic Oil / PrismaticOil.png
             ["mushruneuber"] = new("PrismaticOil", "Prismatic Oil", "Oils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT2lscy9QcmlzbWF0aWNPaWwiLCJzY2FsZSI6MX1d/271183afbe/PrismaticOil.png"),
             // Metadata/Items/Currency/AncestralTattooArohongui5 shares the CommonInt tattoo icon.
-            ["ancestraltattooarohongui5"] = new("CommonIntTatttooEquipment", "Tattoo of the Arohongui Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattooarohongui5"] = new("CommonIntTatttooEquipment", "Tattoo of the Arohongui Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
             // The old ID now means Veiled Exalted Orb; the reintroduced Veiled Chaos Orb has a new ID.
             ["rerollrareveiled"] = new("VeiledExaltedOrb", "Veiled Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmVpbGVkRXhhbHRlZE9yYiIsInNjYWxlIjoxfV0/976e8acb0b/VeiledExaltedOrb.png"),
             // Metadata/Items/Currency/CurrencyRerollRareVeiledChaos -> Veiled Chaos Orb / VeiledChaosOrb.png
@@ -67,58 +67,58 @@ public sealed class CurrencyCatalog
             ["afflictionorbuniques"] = new("DeliriumOrbUniques", "Singular Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJVbmlxdWVzIiwic2NhbGUiOjF9XQ/f8eb9f0b63/DeliriumOrbUniques.png"),
             ["afflictionorbweapons"] = new("DeliriumOrbWeapons", "Blacksmith's Delirium Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJXZWFwb25zIiwic2NhbGUiOjF9XQ/eaa6f85f6c/DeliriumOrbWeapons.png"),
             ["afflictionshard"] = new("DeliriumSplinter", "Simulacrum Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bVNwbGludGVyIiwic2NhbGUiOjF9XQ/b36d2fcff6/DeliriumSplinter.png"),
-            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Currency", ""),
-            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Currency", ""),
-            ["ancestraltattooarohongui3"] = new("Tattoo of the Arohongui Warrior", "Tattoo of the Arohongui Warrior", "Currency", ""),
-            ["ancestraltattooarohongui4"] = new("Tattoo of the Arohongui Warmonger", "Tattoo of the Arohongui Warmonger", "Currency", ""),
-            ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Currency", ""),
-            ["ancestraltattoohinekora2"] = new("Tattoo of the Hinekora Deathwarden", "Tattoo of the Hinekora Deathwarden", "Currency", ""),
-            ["ancestraltattoohinekora3"] = new("Tattoo of the Hinekora Shaman", "Tattoo of the Hinekora Shaman", "Currency", ""),
-            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0hpbmVrb3JhQ29tbW9uVGF0dHRvb0VxdWlwbWVudCIsInNjYWxlIjoxfV0/50b889262a/HinekoraCommonTatttooEquipment.png"),
-            ["ancestraltattoohinekora5"] = new("Tattoo of the Hinekora Warmonger", "Tattoo of the Hinekora Warmonger", "Currency", ""),
-            ["ancestraltattookitava1"] = new("Tattoo of the Kitava Blood Drinker", "Tattoo of the Kitava Blood Drinker", "Currency", ""),
-            ["ancestraltattookitava2"] = new("Tattoo of the Kitava Rebel", "Tattoo of the Kitava Rebel", "Currency", ""),
-            ["ancestraltattookitava3"] = new("Tattoo of the Kitava Warrior", "Tattoo of the Kitava Warrior", "Currency", ""),
-            ["ancestraltattookitava4"] = new("Tattoo of the Kitava Heart Eater", "Tattoo of the Kitava Heart Eater", "Currency", ""),
-            ["ancestraltattookitava5"] = new("Tattoo of the Kitava Shaman", "Tattoo of the Kitava Shaman", "Currency", ""),
-            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Currency", ""),
-            ["ancestraltattoongamahu2"] = new("Tattoo of the Ngamahu Shaman", "Tattoo of the Ngamahu Shaman", "Currency", ""),
-            ["ancestraltattoongamahu3"] = new("Tattoo of the Ngamahu Warrior", "Tattoo of the Ngamahu Warrior", "Currency", ""),
-            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Currency", ""),
-            ["ancestraltattoongamahu5"] = new("Tattoo of the Ngamahu Woodcarver", "Tattoo of the Ngamahu Woodcarver", "Currency", ""),
-            ["ancestraltattooramako1"] = new("Tattoo of the Ramako Scout", "Tattoo of the Ramako Scout", "Currency", ""),
-            ["ancestraltattooramako2"] = new("Tattoo of the Ramako Archer", "Tattoo of the Ramako Archer", "Currency", ""),
-            ["ancestraltattooramako3"] = new("Tattoo of the Ramako Sniper", "Tattoo of the Ramako Sniper", "Currency", ""),
-            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Currency", ""),
-            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Currency", ""),
-            ["ancestraltattoorongokurai1"] = new("Tattoo of the Rongokurai Warrior", "Tattoo of the Rongokurai Warrior", "Currency", ""),
-            ["ancestraltattoorongokurai2"] = new("Tattoo of the Rongokurai Brute", "Tattoo of the Rongokurai Brute", "Currency", ""),
-            ["ancestraltattoorongokurai3"] = new("Tattoo of the Rongokurai Goliath", "Tattoo of the Rongokurai Goliath", "Currency", ""),
-            ["ancestraltattoorongokurai4"] = new("Tattoo of the Rongokurai Turtle", "Tattoo of the Rongokurai Turtle", "Currency", ""),
-            ["ancestraltattoorongokurai5"] = new("Tattoo of the Rongokurai Guard", "Tattoo of the Rongokurai Guard", "Currency", ""),
-            ["ancestraltattoospecialunique3"] = new("Journey Tattoo of the Body", "Journey Tattoo of the Body", "Currency", ""),
-            ["ancestraltattoospecialunique4"] = new("Journey Tattoo of the Mind", "Journey Tattoo of the Mind", "Currency", ""),
-            ["ancestraltattoospecialunique5"] = new("Unique3TatttooEquipment", "Journey Tattoo of the Soul", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL1VuaXF1ZTNUYXR0dG9vRXF1aXBtZW50Iiwic2NhbGUiOjF9XQ/f83d9c508a/Unique3TatttooEquipment.png"),
-            ["ancestraltattootasalio1"] = new("Tattoo of the Tasalio Bladedancer", "Tattoo of the Tasalio Bladedancer", "Currency", ""),
-            ["ancestraltattootasalio2"] = new("Tattoo of the Tasalio Tideshifter", "Tattoo of the Tasalio Tideshifter", "Currency", ""),
-            ["ancestraltattootasalio3"] = new("Tattoo of the Tasalio Shaman", "Tattoo of the Tasalio Shaman", "Currency", ""),
-            ["ancestraltattootasalio4"] = new("Tattoo of the Tasalio Warrior", "Tattoo of the Tasalio Warrior", "Currency", ""),
-            ["ancestraltattootasalio5"] = new("Tattoo of the Tasalio Scout", "Tattoo of the Tasalio Scout", "Currency", ""),
-            ["ancestraltattootawhoa1"] = new("Tattoo of the Tawhoa Naturalist", "Tattoo of the Tawhoa Naturalist", "Currency", ""),
-            ["ancestraltattootawhoa2"] = new("Tattoo of the Tawhoa Scout", "Tattoo of the Tawhoa Scout", "Currency", ""),
-            ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Currency", ""),
-            ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
-            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
-            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
-            ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Currency", ""),
-            ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Currency", ""),
-            ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Currency", ""),
-            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Currency", ""),
-            ["ancestraltattoovalako1"] = new("Tattoo of the Valako Stormrider", "Tattoo of the Valako Stormrider", "Currency", ""),
-            ["ancestraltattoovalako2"] = new("Tattoo of the Valako Scout", "Tattoo of the Valako Scout", "Currency", ""),
-            ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Currency", ""),
-            ["ancestraltattoovalako4"] = new("CommonStrTatttooEquipment", "Tattoo of the Valako Shieldbearer", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
-            ["ancestraltattoovalako5"] = new("CommonIntTatttooEquipment", "Tattoo of the Valako Shaman", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattooarohongui1"] = new("Tattoo of the Arohongui Moonwarden", "Tattoo of the Arohongui Moonwarden", "Tattoos", ""),
+            ["ancestraltattooarohongui2"] = new("Tattoo of the Arohongui Scout", "Tattoo of the Arohongui Scout", "Tattoos", ""),
+            ["ancestraltattooarohongui3"] = new("Tattoo of the Arohongui Warrior", "Tattoo of the Arohongui Warrior", "Tattoos", ""),
+            ["ancestraltattooarohongui4"] = new("Tattoo of the Arohongui Warmonger", "Tattoo of the Arohongui Warmonger", "Tattoos", ""),
+            ["ancestraltattoohinekora1"] = new("Tattoo of the Hinekora Warrior", "Tattoo of the Hinekora Warrior", "Tattoos", ""),
+            ["ancestraltattoohinekora2"] = new("Tattoo of the Hinekora Deathwarden", "Tattoo of the Hinekora Deathwarden", "Tattoos", ""),
+            ["ancestraltattoohinekora3"] = new("Tattoo of the Hinekora Shaman", "Tattoo of the Hinekora Shaman", "Tattoos", ""),
+            ["ancestraltattoohinekora4"] = new("Tattoo of the Hinekora Storyteller", "Tattoo of the Hinekora Storyteller", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0hpbmVrb3JhQ29tbW9uVGF0dHRvb0VxdWlwbWVudCIsInNjYWxlIjoxfV0/50b889262a/HinekoraCommonTatttooEquipment.png"),
+            ["ancestraltattoohinekora5"] = new("Tattoo of the Hinekora Warmonger", "Tattoo of the Hinekora Warmonger", "Tattoos", ""),
+            ["ancestraltattookitava1"] = new("Tattoo of the Kitava Blood Drinker", "Tattoo of the Kitava Blood Drinker", "Tattoos", ""),
+            ["ancestraltattookitava2"] = new("Tattoo of the Kitava Rebel", "Tattoo of the Kitava Rebel", "Tattoos", ""),
+            ["ancestraltattookitava3"] = new("Tattoo of the Kitava Warrior", "Tattoo of the Kitava Warrior", "Tattoos", ""),
+            ["ancestraltattookitava4"] = new("Tattoo of the Kitava Heart Eater", "Tattoo of the Kitava Heart Eater", "Tattoos", ""),
+            ["ancestraltattookitava5"] = new("Tattoo of the Kitava Shaman", "Tattoo of the Kitava Shaman", "Tattoos", ""),
+            ["ancestraltattoongamahu1"] = new("Tattoo of the Ngamahu Firewalker", "Tattoo of the Ngamahu Firewalker", "Tattoos", ""),
+            ["ancestraltattoongamahu2"] = new("Tattoo of the Ngamahu Shaman", "Tattoo of the Ngamahu Shaman", "Tattoos", ""),
+            ["ancestraltattoongamahu3"] = new("Tattoo of the Ngamahu Warrior", "Tattoo of the Ngamahu Warrior", "Tattoos", ""),
+            ["ancestraltattoongamahu4"] = new("Tattoo of the Ngamahu Warmonger", "Tattoo of the Ngamahu Warmonger", "Tattoos", ""),
+            ["ancestraltattoongamahu5"] = new("Tattoo of the Ngamahu Woodcarver", "Tattoo of the Ngamahu Woodcarver", "Tattoos", ""),
+            ["ancestraltattooramako1"] = new("Tattoo of the Ramako Scout", "Tattoo of the Ramako Scout", "Tattoos", ""),
+            ["ancestraltattooramako2"] = new("Tattoo of the Ramako Archer", "Tattoo of the Ramako Archer", "Tattoos", ""),
+            ["ancestraltattooramako3"] = new("Tattoo of the Ramako Sniper", "Tattoo of the Ramako Sniper", "Tattoos", ""),
+            ["ancestraltattooramako4"] = new("Tattoo of the Ramako Fleetfoot", "Tattoo of the Ramako Fleetfoot", "Tattoos", ""),
+            ["ancestraltattooramako5"] = new("Tattoo of the Ramako Shaman", "Tattoo of the Ramako Shaman", "Tattoos", ""),
+            ["ancestraltattoorongokurai1"] = new("Tattoo of the Rongokurai Warrior", "Tattoo of the Rongokurai Warrior", "Tattoos", ""),
+            ["ancestraltattoorongokurai2"] = new("Tattoo of the Rongokurai Brute", "Tattoo of the Rongokurai Brute", "Tattoos", ""),
+            ["ancestraltattoorongokurai3"] = new("Tattoo of the Rongokurai Goliath", "Tattoo of the Rongokurai Goliath", "Tattoos", ""),
+            ["ancestraltattoorongokurai4"] = new("Tattoo of the Rongokurai Turtle", "Tattoo of the Rongokurai Turtle", "Tattoos", ""),
+            ["ancestraltattoorongokurai5"] = new("Tattoo of the Rongokurai Guard", "Tattoo of the Rongokurai Guard", "Tattoos", ""),
+            ["ancestraltattoospecialunique3"] = new("Journey Tattoo of the Body", "Journey Tattoo of the Body", "Tattoos", ""),
+            ["ancestraltattoospecialunique4"] = new("Journey Tattoo of the Mind", "Journey Tattoo of the Mind", "Tattoos", ""),
+            ["ancestraltattoospecialunique5"] = new("Unique3TatttooEquipment", "Journey Tattoo of the Soul", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL1VuaXF1ZTNUYXR0dG9vRXF1aXBtZW50Iiwic2NhbGUiOjF9XQ/f83d9c508a/Unique3TatttooEquipment.png"),
+            ["ancestraltattootasalio1"] = new("Tattoo of the Tasalio Bladedancer", "Tattoo of the Tasalio Bladedancer", "Tattoos", ""),
+            ["ancestraltattootasalio2"] = new("Tattoo of the Tasalio Tideshifter", "Tattoo of the Tasalio Tideshifter", "Tattoos", ""),
+            ["ancestraltattootasalio3"] = new("Tattoo of the Tasalio Shaman", "Tattoo of the Tasalio Shaman", "Tattoos", ""),
+            ["ancestraltattootasalio4"] = new("Tattoo of the Tasalio Warrior", "Tattoo of the Tasalio Warrior", "Tattoos", ""),
+            ["ancestraltattootasalio5"] = new("Tattoo of the Tasalio Scout", "Tattoo of the Tasalio Scout", "Tattoos", ""),
+            ["ancestraltattootawhoa1"] = new("Tattoo of the Tawhoa Naturalist", "Tattoo of the Tawhoa Naturalist", "Tattoos", ""),
+            ["ancestraltattootawhoa2"] = new("Tattoo of the Tawhoa Scout", "Tattoo of the Tawhoa Scout", "Tattoos", ""),
+            ["ancestraltattootawhoa3"] = new("Tattoo of the Tawhoa Warrior", "Tattoo of the Tawhoa Warrior", "Tattoos", ""),
+            ["ancestraltattootawhoa4"] = new("CommonDexTatttooEquipment", "Tattoo of the Tawhoa Herbalist", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png"),
+            ["ancestraltattootawhoa5"] = new("Tattoo of the Tawhoa Shaman", "Tattoo of the Tawhoa Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattootukohama1"] = new("Tattoo of the Tukohama Shaman", "Tattoo of the Tukohama Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
+            ["ancestraltattootukohama2"] = new("Tattoo of the Tukohama Warrior", "Tattoo of the Tukohama Warrior", "Tattoos", ""),
+            ["ancestraltattootukohama3"] = new("Tattoo of the Tukohama Brawler", "Tattoo of the Tukohama Brawler", "Tattoos", ""),
+            ["ancestraltattootukohama4"] = new("Tattoo of the Tukohama Warmonger", "Tattoo of the Tukohama Warmonger", "Tattoos", ""),
+            ["ancestraltattootukohama5"] = new("Tattoo of the Tukohama Warcaller", "Tattoo of the Tukohama Warcaller", "Tattoos", ""),
+            ["ancestraltattoovalako1"] = new("Tattoo of the Valako Stormrider", "Tattoo of the Valako Stormrider", "Tattoos", ""),
+            ["ancestraltattoovalako2"] = new("Tattoo of the Valako Scout", "Tattoo of the Valako Scout", "Tattoos", ""),
+            ["ancestraltattoovalako3"] = new("Tattoo of the Valako Warrior", "Tattoo of the Valako Warrior", "Tattoos", ""),
+            ["ancestraltattoovalako4"] = new("CommonStrTatttooEquipment", "Tattoo of the Valako Shieldbearer", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/5cf69ce758/CommonStrTatttooEquipment.png"),
+            ["ancestraltattoovalako5"] = new("CommonIntTatttooEquipment", "Tattoo of the Valako Shaman", "Tattoos", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png"),
             ["astrolabeabyss"] = new("AtlasMissionAbyss", "Lightless Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQWJ5c3MiLCJzY2FsZSI6MX1d/884b53d9f6/AtlasMissionAbyss.png"),
             ["astrolabebestiary"] = new("AtlasMissionBestiary", "Feral Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmVzdGlhcnkiLCJzY2FsZSI6MX1d/060e272614/AtlasMissionBestiary.png"),
             ["astrolabebetrayal"] = new("AtlasMissionBetrayal", "Immortal Astrolabe", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXRsYXMvQXRsYXNNaXNzaW9uQmV0cmF5YWwiLCJzY2FsZSI6MX1d/448fbf5692/AtlasMissionBetrayal.png"),
@@ -177,12 +177,12 @@ public sealed class CurrencyCatalog
             ["jewelleryqualityspeed"] = new("SpeedModifierCatalyst", "Accelerating Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1NwZWVkTW9kaWZpZXJDYXRhbHlzdCIsInNjYWxlIjoxfV0/6493f34e78/SpeedModifierCatalyst.png"),
             ["jewelleryqualitysuffix"] = new("QualitySuffixCatalyst", "Dextral Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1F1YWxpdHlTdWZmaXhDYXRhbHlzdCIsInNjYWxlIjoxfV0/e38f82e21d/QualitySuffixCatalyst.png"),
             ["jewelleryqualityvaal"] = new("TaintedCatalyst", "Tainted Catalyst", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL1RhaW50ZWRDYXRhbHlzdCIsInNjYWxlIjoxfV0/5ce364bd70/TaintedCatalyst.png"),
-            ["legioncocoonbodyarmour"] = new("MarakethEnshroudingCrystal", "Maraketh Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL01hcmFrZXRoRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/99a72ff6c4/MarakethEnshroudingCrystal.png"),
-            ["legioncocoonboots"] = new("ImperialEnshroudingCrystal", "Imperial Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0ltcGVyaWFsRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/4cff71674a/ImperialEnshroudingCrystal.png"),
-            ["legioncocoongloves"] = new("KaruiEnshroudingCrystal", "Karui Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0thcnVpRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/38f2c4415b/KaruiEnshroudingCrystal.png"),
-            ["legioncocoonhelmet"] = new("VaalEnshroudingCrystal", "Vaal Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1ZhYWxFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/f720c31594/VaalEnshroudingCrystal.png"),
-            ["legioncocoonquiver"] = new("AfarudEnshroudingCrystal", "Afarud Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0FmYXJ1ZEVuc2hyb3VkaW5nQ3J5c3RhbCIsInNjYWxlIjoxfV0/6e040b24a0/AfarudEnshroudingCrystal.png"),
-            ["legioncocoonshield"] = new("TemplarEnshroudingCrystal", "Templar Enshrouding Crystal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1RlbXBsYXJFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/bed89fe6b1/TemplarEnshroudingCrystal.png"),
+            ["legioncocoonbodyarmour"] = new("MarakethEnshroudingCrystal", "Maraketh Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL01hcmFrZXRoRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/99a72ff6c4/MarakethEnshroudingCrystal.png"),
+            ["legioncocoonboots"] = new("ImperialEnshroudingCrystal", "Imperial Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0ltcGVyaWFsRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/4cff71674a/ImperialEnshroudingCrystal.png"),
+            ["legioncocoongloves"] = new("KaruiEnshroudingCrystal", "Karui Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0thcnVpRW5zaHJvdWRpbmdDcnlzdGFsIiwic2NhbGUiOjF9XQ/38f2c4415b/KaruiEnshroudingCrystal.png"),
+            ["legioncocoonhelmet"] = new("VaalEnshroudingCrystal", "Vaal Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1ZhYWxFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/f720c31594/VaalEnshroudingCrystal.png"),
+            ["legioncocoonquiver"] = new("AfarudEnshroudingCrystal", "Afarud Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0FmYXJ1ZEVuc2hyb3VkaW5nQ3J5c3RhbCIsInNjYWxlIjoxfV0/6e040b24a0/AfarudEnshroudingCrystal.png"),
+            ["legioncocoonshield"] = new("TemplarEnshroudingCrystal", "Templar Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1RlbXBsYXJFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/bed89fe6b1/TemplarEnshroudingCrystal.png"),
             ["legioneternalempireshard"] = new("EternalEmpireShard", "Timeless Eternal Empire Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlU2hhcmQiLCJzY2FsZSI6MX1d/f404e7925c/EternalEmpireShard.png"),
             ["legionkaruishard"] = new("KaruiShard", "Timeless Karui Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aVNoYXJkIiwic2NhbGUiOjF9XQ/dd21055148/KaruiShard.png"),
             ["legionmarakethshard"] = new("MarakethShard", "Timeless Maraketh Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aFNoYXJkIiwic2NhbGUiOjF9XQ/04ec0d80fe/MarakethShard.png"),
@@ -221,36 +221,36 @@ public sealed class CurrencyCatalog
             ["rerollimplicit"] = new("CurrencyImplicitMod", "Blessed Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJbXBsaWNpdE1vZCIsInNjYWxlIjoxfV0/48e700cc20/CurrencyImplicitMod.png"),
             ["rerollunique"] = new("Metadata/Items/Currency/CurrencyAncientOrb", "Ancient Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jaWVudE9yYiIsInNjYWxlIjoxfV0/83015d0dc9/AncientOrb.png"),
             ["ritualstone"] = new("Effigy", "Ritual Vessel", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL0VmZmlneSIsInNjYWxlIjoxfV0/1686de4490/Effigy.png"),
-            ["runegraftailmentredirect"] = new("VillageRune23", "Runegraft of Loyalty", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMyIsInNjYWxlIjoxfV0/b856c79baa/VillageRune23.png"),
-            ["runegraftattributeglobaldefences"] = new("VillageRune1", "Runegraft of the Fortress", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxIiwic2NhbGUiOjF9XQ/98d663edbd/VillageRune1.png"),
-            ["runegraftbootsgloves"] = new("VillageRune3", "Runegraft of the Bound", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzIiwic2NhbGUiOjF9XQ/7e7fa2cc52/VillageRune3.png"),
-            ["runegraftchainmana"] = new("VillageRune7", "Runegraft of Refraction", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU3Iiwic2NhbGUiOjF9XQ/953733102b/VillageRune7.png"),
-            ["runegraftconnection"] = new("VillageRune29", "Runegraft of Connection", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyOSIsInNjYWxlIjoxfV0/741ebd3bc3/VillageRune29.png"),
-            ["runegraftconsecratedground"] = new("VillageRune36", "Runegraft of Consecration", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNiIsInNjYWxlIjoxfV0/1e9982bd4b/VillageRune36.png"),
-            ["runegraftcooldownrefresh"] = new("VillageRune19", "Runegraft of Time", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxOSIsInNjYWxlIjoxfV0/9c1836484c/VillageRune19.png"),
-            ["runegraftcritrecoup"] = new("VillageRune22", "Runegraft of Restitching", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMiIsInNjYWxlIjoxfV0/84a974b87d/VillageRune22.png"),
-            ["runegraftdamagepersocket"] = new("VillageRune8", "Runegraft of the Jeweller", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU4Iiwic2NhbGUiOjF9XQ/f5ea7b3aa9/VillageRune8.png"),
-            ["runegraftelusive"] = new("VillageRune32", "Runegraft of the Agile", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMiIsInNjYWxlIjoxfV0/20d6340a74/VillageRune32.png"),
-            ["runegraftfishing"] = new("VillageRune10", "Runegraft of the Angler", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMCIsInNjYWxlIjoxfV0/7a75e42c42/VillageRune10.png"),
-            ["runegraftflatoffhandattacktime"] = new("VillageRune6", "Runegraft of the Sinistral", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU2Iiwic2NhbGUiOjF9XQ/2eed968220/VillageRune6.png"),
-            ["runegraftfortificationbanner"] = new("VillageRune37", "Runegraft of Rallying", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNyIsInNjYWxlIjoxfV0/45985fdb24/VillageRune37.png"),
-            ["runegraftlifeflaskrage"] = new("VillageRune34", "Runegraft of Fury", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNCIsInNjYWxlIjoxfV0/c453ece978/VillageRune34.png"),
-            ["runegraftlifefrommanaflasks"] = new("VillageRune21", "Runegraft of Quaffing", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMSIsInNjYWxlIjoxfV0/d9dc5f6d05/VillageRune21.png"),
-            ["runegraftlowliferestore"] = new("VillageRune5", "Runegraft of the River", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU1Iiwic2NhbGUiOjF9XQ/239b52bb4d/VillageRune5.png"),
-            ["runegraftmatchedattackdamage"] = new("VillageRune4", "Runegraft of the Combatant", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU0Iiwic2NhbGUiOjF9XQ/81bdd89a32/VillageRune4.png"),
-            ["runegraftnovamarkedtarget"] = new("VillageRune25", "Runegraft of the Novamark", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNSIsInNjYWxlIjoxfV0/fb0f9a5935/VillageRune25.png"),
-            ["runegraftpoisonconversion"] = new("VillageRune33", "Runegraft of Rotblood", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMyIsInNjYWxlIjoxfV0/57870db175/VillageRune33.png"),
-            ["runegraftrandomcurse"] = new("VillageRune15", "Runegraft of Blasphemy", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxNSIsInNjYWxlIjoxfV0/a2bc8d267f/VillageRune15.png"),
-            ["runegraftresurgence"] = new("VillageRune31", "Runegraft of Resurgence", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMSIsInNjYWxlIjoxfV0/fd0ff25805/VillageRune31.png"),
-            ["runegraftsouls"] = new("VillageRune12", "Runegraft of the Soulwick", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMiIsInNjYWxlIjoxfV0/6a9ec770d5/VillageRune12.png"),
-            ["runegraftspellbound"] = new("VillageRune26", "Runegraft of the Spellbound", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNiIsInNjYWxlIjoxfV0/e19a7e066a/VillageRune26.png"),
-            ["runegraftspelllifecost"] = new("VillageRune24", "Runegraft of the Witchmark", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNCIsInNjYWxlIjoxfV0/b83d8d141d/VillageRune24.png"),
-            ["runegraftsuffering"] = new("VillageRune27", "Runegraft of Suffering", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNyIsInNjYWxlIjoxfV0/4095f212ff/VillageRune27.png"),
-            ["runegraftsupportlevels"] = new("VillageRune14", "Runegraft of Gemcraft", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxNCIsInNjYWxlIjoxfV0/6288329dc0/VillageRune14.png"),
-            ["runegrafttinctures"] = new("VillageRune30", "Runegraft of the Imbued", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMCIsInNjYWxlIjoxfV0/63d0c522fb/VillageRune30.png"),
-            ["runegrafttreacherousauras"] = new("VillageRune20", "Runegraft of Treachery", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMCIsInNjYWxlIjoxfV0/6f462c33f6/VillageRune20.png"),
-            ["runegraftunexciting"] = new("VillageRune2", "Runegraft of Stability", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyIiwic2NhbGUiOjF9XQ/c0bfc39082/VillageRune2.png"),
-            ["runegraftwarcryspeed"] = new("VillageRune13", "Runegraft of Bellows", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMyIsInNjYWxlIjoxfV0/0cbbd105c0/VillageRune13.png"),
+            ["runegraftailmentredirect"] = new("VillageRune23", "Runegraft of Loyalty", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMyIsInNjYWxlIjoxfV0/b856c79baa/VillageRune23.png"),
+            ["runegraftattributeglobaldefences"] = new("VillageRune1", "Runegraft of the Fortress", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxIiwic2NhbGUiOjF9XQ/98d663edbd/VillageRune1.png"),
+            ["runegraftbootsgloves"] = new("VillageRune3", "Runegraft of the Bound", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzIiwic2NhbGUiOjF9XQ/7e7fa2cc52/VillageRune3.png"),
+            ["runegraftchainmana"] = new("VillageRune7", "Runegraft of Refraction", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU3Iiwic2NhbGUiOjF9XQ/953733102b/VillageRune7.png"),
+            ["runegraftconnection"] = new("VillageRune29", "Runegraft of Connection", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyOSIsInNjYWxlIjoxfV0/741ebd3bc3/VillageRune29.png"),
+            ["runegraftconsecratedground"] = new("VillageRune36", "Runegraft of Consecration", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNiIsInNjYWxlIjoxfV0/1e9982bd4b/VillageRune36.png"),
+            ["runegraftcooldownrefresh"] = new("VillageRune19", "Runegraft of Time", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxOSIsInNjYWxlIjoxfV0/9c1836484c/VillageRune19.png"),
+            ["runegraftcritrecoup"] = new("VillageRune22", "Runegraft of Restitching", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMiIsInNjYWxlIjoxfV0/84a974b87d/VillageRune22.png"),
+            ["runegraftdamagepersocket"] = new("VillageRune8", "Runegraft of the Jeweller", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU4Iiwic2NhbGUiOjF9XQ/f5ea7b3aa9/VillageRune8.png"),
+            ["runegraftelusive"] = new("VillageRune32", "Runegraft of the Agile", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMiIsInNjYWxlIjoxfV0/20d6340a74/VillageRune32.png"),
+            ["runegraftfishing"] = new("VillageRune10", "Runegraft of the Angler", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMCIsInNjYWxlIjoxfV0/7a75e42c42/VillageRune10.png"),
+            ["runegraftflatoffhandattacktime"] = new("VillageRune6", "Runegraft of the Sinistral", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU2Iiwic2NhbGUiOjF9XQ/2eed968220/VillageRune6.png"),
+            ["runegraftfortificationbanner"] = new("VillageRune37", "Runegraft of Rallying", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNyIsInNjYWxlIjoxfV0/45985fdb24/VillageRune37.png"),
+            ["runegraftlifeflaskrage"] = new("VillageRune34", "Runegraft of Fury", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzNCIsInNjYWxlIjoxfV0/c453ece978/VillageRune34.png"),
+            ["runegraftlifefrommanaflasks"] = new("VillageRune21", "Runegraft of Quaffing", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMSIsInNjYWxlIjoxfV0/d9dc5f6d05/VillageRune21.png"),
+            ["runegraftlowliferestore"] = new("VillageRune5", "Runegraft of the River", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU1Iiwic2NhbGUiOjF9XQ/239b52bb4d/VillageRune5.png"),
+            ["runegraftmatchedattackdamage"] = new("VillageRune4", "Runegraft of the Combatant", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmU0Iiwic2NhbGUiOjF9XQ/81bdd89a32/VillageRune4.png"),
+            ["runegraftnovamarkedtarget"] = new("VillageRune25", "Runegraft of the Novamark", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNSIsInNjYWxlIjoxfV0/fb0f9a5935/VillageRune25.png"),
+            ["runegraftpoisonconversion"] = new("VillageRune33", "Runegraft of Rotblood", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMyIsInNjYWxlIjoxfV0/57870db175/VillageRune33.png"),
+            ["runegraftrandomcurse"] = new("VillageRune15", "Runegraft of Blasphemy", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxNSIsInNjYWxlIjoxfV0/a2bc8d267f/VillageRune15.png"),
+            ["runegraftresurgence"] = new("VillageRune31", "Runegraft of Resurgence", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMSIsInNjYWxlIjoxfV0/fd0ff25805/VillageRune31.png"),
+            ["runegraftsouls"] = new("VillageRune12", "Runegraft of the Soulwick", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMiIsInNjYWxlIjoxfV0/6a9ec770d5/VillageRune12.png"),
+            ["runegraftspellbound"] = new("VillageRune26", "Runegraft of the Spellbound", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNiIsInNjYWxlIjoxfV0/e19a7e066a/VillageRune26.png"),
+            ["runegraftspelllifecost"] = new("VillageRune24", "Runegraft of the Witchmark", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNCIsInNjYWxlIjoxfV0/b83d8d141d/VillageRune24.png"),
+            ["runegraftsuffering"] = new("VillageRune27", "Runegraft of Suffering", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyNyIsInNjYWxlIjoxfV0/4095f212ff/VillageRune27.png"),
+            ["runegraftsupportlevels"] = new("VillageRune14", "Runegraft of Gemcraft", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxNCIsInNjYWxlIjoxfV0/6288329dc0/VillageRune14.png"),
+            ["runegrafttinctures"] = new("VillageRune30", "Runegraft of the Imbued", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUzMCIsInNjYWxlIjoxfV0/63d0c522fb/VillageRune30.png"),
+            ["runegrafttreacherousauras"] = new("VillageRune20", "Runegraft of Treachery", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyMCIsInNjYWxlIjoxfV0/6f462c33f6/VillageRune20.png"),
+            ["runegraftunexciting"] = new("VillageRune2", "Runegraft of Stability", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUyIiwic2NhbGUiOjF9XQ/c0bfc39082/VillageRune2.png"),
+            ["runegraftwarcryspeed"] = new("VillageRune13", "Runegraft of Bellows", "Runegrafts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2V0dGxlcnMvVmlsbGFnZVJ1bmUxMyIsInNjYWxlIjoxfV0/0cbbd105c0/VillageRune13.png"),
             ["stackedexalt"] = new("PrimordialExaltedOrb", "Primordial Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU3Ryb25naG9sZHMvUHJpbW9yZGlhbEV4YWx0ZWRPcmIiLCJzY2FsZSI6MX1d/e885112ad7/PrimordialExaltedOrb.png"),
             ["upgradeinfluencemod"] = new("MavenOrb", "Orb of Dominance", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5PcmIiLCJzY2FsZSI6MX1d/f307d80bfd/MavenOrb.png"),
             ["valdopuzzlebox"] = new("ValdosPuzzleBox", "Valdo's Puzzle Box", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVmFsZG9zUHV6emxlQm94Iiwic2NhbGUiOjF9XQ/bed9b1b28b/ValdosPuzzleBox.png"),
@@ -350,19 +350,19 @@ public sealed class CurrencyCatalog
             ["delvecraftingsockets"] = new("EncrustedFossil", "Fundamental Fossil", "Fossils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvRW5jcnVzdGVkRm9zc2lsIiwic2NhbGUiOjF9XQ/17b85500f2/EncrustedFossil.png"),
             ["delvecraftingspeed"] = new("ShudderingFossil", "Shuddering Fossil", "Fossils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvU2h1ZGRlcmluZ0Zvc3NpbCIsInNjYWxlIjoxfV0/ecd4122277/ShudderingFossil.png"),
             ["delvecraftingvaal"] = new("BloodstainedFossil", "Bloodstained Fossil", "Fossils", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvQmxvb2RzdGFpbmVkRm9zc2lsIiwic2NhbGUiOjF9XQ/91236983e9/BloodstainedFossil.png"),
-            ["atlasallflamepack"] = new("AllflameAtlas", "Allflame Ember of the Multitude", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUF0bGFzIiwic2NhbGUiOjF9XQ/d6b8ab90ac/AllflameAtlas.png"),
-            ["betrayalallflamepack"] = new("AllflameBetrayal", "Allflame Ember of Kulemak", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUJldHJheWFsIiwic2NhbGUiOjF9XQ/a587ae1050/AllflameBetrayal.png"),
-            ["cleansedallflamepack"] = new("AllflameCleansed", "Allflame Ember of the Ethereal", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUNsZWFuc2VkIiwic2NhbGUiOjF9XQ/44a42b802a/AllflameCleansed.png"),
-            ["cloisterallflamepack"] = new("AllflameCloister", "Allflame Ember of the Cloister", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUNsb2lzdGVyIiwic2NhbGUiOjF9XQ/98f5889478/AllflameCloister.png"),
+            ["atlasallflamepack"] = new("AllflameAtlas", "Allflame Ember of the Multitude", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUF0bGFzIiwic2NhbGUiOjF9XQ/d6b8ab90ac/AllflameAtlas.png"),
+            ["betrayalallflamepack"] = new("AllflameBetrayal", "Allflame Ember of Kulemak", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUJldHJheWFsIiwic2NhbGUiOjF9XQ/a587ae1050/AllflameBetrayal.png"),
+            ["cleansedallflamepack"] = new("AllflameCleansed", "Allflame Ember of the Ethereal", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUNsZWFuc2VkIiwic2NhbGUiOjF9XQ/44a42b802a/AllflameCleansed.png"),
+            ["cloisterallflamepack"] = new("AllflameCloister", "Allflame Ember of the Cloister", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUNsb2lzdGVyIiwic2NhbGUiOjF9XQ/98f5889478/AllflameCloister.png"),
             ["fragmentpantheonflask"] = new("SinFlaskEmpty", "Divine Vessel", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9TaW5GbGFza0VtcHR5Iiwic2NhbGUiOjF9XQ/3a2d49608a/SinFlaskEmpty.png"),
-            ["goldallflamepack"] = new("AllflameGold", "Allflame Ember of the Gilded", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUdvbGQiLCJzY2FsZSI6MX1d/976f5428d1/AllflameGold.png"),
+            ["goldallflamepack"] = new("AllflameGold", "Allflame Ember of the Gilded", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUdvbGQiLCJzY2FsZSI6MX1d/976f5428d1/AllflameGold.png"),
             ["incursionuberfragment"] = new("UberVaalComplete", "Royal Visage", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyVmFhbENvbXBsZXRlIiwic2NhbGUiOjF9XQ/994d9e2821/UberVaalComplete.png"),
-            ["meatsackallflamepack"] = new("AllflameMeatsack", "Allflame Ember of Flesh", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZU1lYXRzYWNrIiwic2NhbGUiOjF9XQ/bf3177e0f2/AllflameMeatsack.png"),
-            ["pantheonallflamepack"] = new("AllflamePantheon", "Allflame Ember of the Divine", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVBhbnRoZW9uIiwic2NhbGUiOjF9XQ/47e6436654/AllflamePantheon.png"),
-            ["propagationallflamepack"] = new("AllflameFungus", "Allflame Ember of Propagation", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUZ1bmd1cyIsInNjYWxlIjoxfV0/6395f054e0/AllflameFungus.png"),
-            ["resplendenceallflamepack"] = new("AllflameBeetle", "Allflame Ember of Resplendence", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUJlZXRsZSIsInNjYWxlIjoxfV0/cf352a5781/AllflameBeetle.png"),
-            ["toadallflamepack"] = new("AllflameToad", "Allflame Ember of Toads", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVRvYWQiLCJzY2FsZSI6MX1d/ffddb1a1e2/AllflameToad.png"),
-            ["wildwoodallflamepack"] = new("AllflameWildwood", "Allflame Ember of the Wildwood", "Fragments", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVdpbGR3b29kIiwic2NhbGUiOjF9XQ/5c1042cde7/AllflameWildwood.png"),
+            ["meatsackallflamepack"] = new("AllflameMeatsack", "Allflame Ember of Flesh", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZU1lYXRzYWNrIiwic2NhbGUiOjF9XQ/bf3177e0f2/AllflameMeatsack.png"),
+            ["pantheonallflamepack"] = new("AllflamePantheon", "Allflame Ember of the Divine", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVBhbnRoZW9uIiwic2NhbGUiOjF9XQ/47e6436654/AllflamePantheon.png"),
+            ["propagationallflamepack"] = new("AllflameFungus", "Allflame Ember of Propagation", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUZ1bmd1cyIsInNjYWxlIjoxfV0/6395f054e0/AllflameFungus.png"),
+            ["resplendenceallflamepack"] = new("AllflameBeetle", "Allflame Ember of Resplendence", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUJlZXRsZSIsInNjYWxlIjoxfV0/cf352a5781/AllflameBeetle.png"),
+            ["toadallflamepack"] = new("AllflameToad", "Allflame Ember of Toads", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVRvYWQiLCJzY2FsZSI6MX1d/ffddb1a1e2/AllflameToad.png"),
+            ["wildwoodallflamepack"] = new("AllflameWildwood", "Allflame Ember of the Wildwood", "Allflame Embers", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZVdpbGR3b29kIiwic2NhbGUiOjF9XQ/5c1042cde7/AllflameWildwood.png"),
             ["ancestralomenonchancemakeunique"] = new("VoodooOmens1Purple", "Omen of Fortune", "Omens", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb09tZW5zMVB1cnBsZSIsInNjYWxlIjoxfV0/f7558b6e48/VoodooOmens1Purple.png"),
             ["ancestralomenonchromaticaddwhitesockets"] = new("VoodooOmens4Purple", "Omen of Trichromatism", "Omens", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb09tZW5zNFB1cnBsZSIsInNjYWxlIjoxfV0/cc40d87dcb/VoodooOmens4Purple.png"),
             ["ancestralomenoncriticallifeavoiddamage"] = new("VoodooOmens1Yellow", "Omen of Death-dancing", "Omens", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb09tZW5zMVllbGxvdyIsInNjYWxlIjoxfV0/cbc6367481/VoodooOmens1Yellow.png"),
@@ -394,16 +394,16 @@ public sealed class CurrencyCatalog
             ["delvestackablesocketablecurrencyreroll2"] = new("Reroll2x1A", "Potent Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngxQSIsInNjYWxlIjoxfV0/bee1bcfe36/Reroll2x1A.png"),
             ["delvestackablesocketablecurrencyreroll3"] = new("Reroll2x2A", "Powerful Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngyQSIsInNjYWxlIjoxfV0/80b90b6b94/Reroll2x2A.png"),
             ["delvestackablesocketablecurrencyreroll4"] = new("Reroll2x2C", "Prime Chaotic Resonator", "Resonators", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngyQyIsInNjYWxlIjoxfV0/c624d45072/Reroll2x2C.png"),
-            ["threadabyss"] = new("AbyssThread", "Abyss Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9BYnlzc1RocmVhZCIsInNjYWxlIjoxfV0/fa2302d9d4/AbyssThread.png"),
-            ["threadbestiary"] = new("BestiaryThread", "Bestiary Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CZXN0aWFyeVRocmVhZCIsInNjYWxlIjoxfV0/7fd44c21e8/BestiaryThread.png"),
-            ["threadbetrayal"] = new("BetrayalThread", "Betrayal Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CZXRyYXlhbFRocmVhZCIsInNjYWxlIjoxfV0/fa10b037f1/BetrayalThread.png"),
-            ["threadblight"] = new("BlightThread", "Blight Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CbGlnaHRUaHJlYWQiLCJzY2FsZSI6MX1d/add7a8099e/BlightThread.png"),
-            ["threadbreach"] = new("BreachThread", "Breach Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CcmVhY2hUaHJlYWQiLCJzY2FsZSI6MX1d/d600d1d343/BreachThread.png"),
-            ["threadexpedition"] = new("ExpeditionThread", "Expedition Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9FeHBlZGl0aW9uVGhyZWFkIiwic2NhbGUiOjF9XQ/9541c89bf9/ExpeditionThread.png"),
-            ["threadincursion"] = new("IncursionThread", "Incursion Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9JbmN1cnNpb25UaHJlYWQiLCJzY2FsZSI6MX1d/c727d5bfc4/IncursionThread.png"),
-            ["threadlegion"] = new("LegionThread", "Legion Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9MZWdpb25UaHJlYWQiLCJzY2FsZSI6MX1d/819bd1a22b/LegionThread.png"),
-            ["threadritual"] = new("RitualThread", "Ritual Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9SaXR1YWxUaHJlYWQiLCJzY2FsZSI6MX1d/ec35a48af4/RitualThread.png"),
-            ["threadultimatum"] = new("UltimatumThread", "Ultimatum Thread", "Other", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9VbHRpbWF0dW1UaHJlYWQiLCJzY2FsZSI6MX1d/74155b9b4e/UltimatumThread.png"),
+            ["threadabyss"] = new("AbyssThread", "Abyss Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9BYnlzc1RocmVhZCIsInNjYWxlIjoxfV0/fa2302d9d4/AbyssThread.png"),
+            ["threadbestiary"] = new("BestiaryThread", "Bestiary Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CZXN0aWFyeVRocmVhZCIsInNjYWxlIjoxfV0/7fd44c21e8/BestiaryThread.png"),
+            ["threadbetrayal"] = new("BetrayalThread", "Betrayal Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CZXRyYXlhbFRocmVhZCIsInNjYWxlIjoxfV0/fa10b037f1/BetrayalThread.png"),
+            ["threadblight"] = new("BlightThread", "Blight Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CbGlnaHRUaHJlYWQiLCJzY2FsZSI6MX1d/add7a8099e/BlightThread.png"),
+            ["threadbreach"] = new("BreachThread", "Breach Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9CcmVhY2hUaHJlYWQiLCJzY2FsZSI6MX1d/d600d1d343/BreachThread.png"),
+            ["threadexpedition"] = new("ExpeditionThread", "Expedition Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9FeHBlZGl0aW9uVGhyZWFkIiwic2NhbGUiOjF9XQ/9541c89bf9/ExpeditionThread.png"),
+            ["threadincursion"] = new("IncursionThread", "Incursion Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9JbmN1cnNpb25UaHJlYWQiLCJzY2FsZSI6MX1d/c727d5bfc4/IncursionThread.png"),
+            ["threadlegion"] = new("LegionThread", "Legion Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9MZWdpb25UaHJlYWQiLCJzY2FsZSI6MX1d/819bd1a22b/LegionThread.png"),
+            ["threadritual"] = new("RitualThread", "Ritual Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9SaXR1YWxUaHJlYWQiLCJzY2FsZSI6MX1d/ec35a48af4/RitualThread.png"),
+            ["threadultimatum"] = new("UltimatumThread", "Ultimatum Thread", "Threads", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9VbHRpbWF0dW1UaHJlYWQiLCJzY2FsZSI6MX1d/74155b9b4e/UltimatumThread.png"),
             ["voidbornvaultkey"] = new("CosmicCoreSupporterVaultKey", "Voidborn Reliquary Key", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Db3NtaWNDb3JlU3VwcG9ydGVyVmF1bHRLZXkiLCJzY2FsZSI6MX1d/1f2d34a36d/CosmicCoreSupporterVaultKey.png"),
         };
 
@@ -930,6 +930,54 @@ public sealed class CurrencyCatalog
 
     private static string NormalizeCategory(string category, string name = "", string metadata = "")
     {
+        // Preserve the stash-style item groups before broader trade categories such as Fragments,
+        // Omens, and Currency. Faustus metadata IDs and trade-catalog categories are not identical;
+        // the three separate Memory Thread items are intentionally not part of the Threads group.
+        var isMemoryThread = metadata.Contains("MemoryThread", StringComparison.OrdinalIgnoreCase) ||
+                             name.Contains("Memory Thread", StringComparison.OrdinalIgnoreCase);
+        if (category.Contains("thread", StringComparison.OrdinalIgnoreCase) ||
+            (!isMemoryThread && name.EndsWith("Thread", StringComparison.OrdinalIgnoreCase)) ||
+            metadata.Contains("/Items/Threads/", StringComparison.OrdinalIgnoreCase))
+            return "Threads";
+        if (category.Contains("wombgift", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("wombgift", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("BreachFruit", StringComparison.OrdinalIgnoreCase))
+            return "Wombgifts";
+        if (category.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("runegraft", StringComparison.OrdinalIgnoreCase))
+            return "Runegrafts";
+        if (category.Contains("runecraft", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("runecraft", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("runecraft", StringComparison.OrdinalIgnoreCase))
+            return "Runecrafts";
+        if (category.Contains("allflame", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("allflame", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("allflame", StringComparison.OrdinalIgnoreCase))
+            return "Allflame Embers";
+        if (category.Contains("corpse", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("corpse", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("corpse", StringComparison.OrdinalIgnoreCase))
+            return "Corpses";
+        if (HasWord(category, "viscera") || HasWord(name, "viscera") || HasWord(metadata, "viscera"))
+            return "Viscera";
+        if (category.Contains("tattoo", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("tattoo", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("tattoo", StringComparison.OrdinalIgnoreCase))
+            return "Tattoos";
+        if (category.Contains("ducat", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("ducat", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("ducat", StringComparison.OrdinalIgnoreCase))
+            return "Ducats";
+        if (category.Contains("enshrouding", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("enshrouding", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("enshrouding", StringComparison.OrdinalIgnoreCase))
+            return "Enshrouding Crystals";
+        if (category.Contains("artifact", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("artifact", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("artifact", StringComparison.OrdinalIgnoreCase))
+            return "Artifacts";
+
         // Some resonator metadata is nested below DelveCrafting. Classify the more specific
         // socketable-currency path before the generic DelveCrafting fossil rule.
         if (category.Contains("resonator", StringComparison.OrdinalIgnoreCase) ||
@@ -968,10 +1016,6 @@ public sealed class CurrencyCatalog
         if (category.Contains("oil", StringComparison.OrdinalIgnoreCase) || HasWord(name, "oil") ||
             HasWord(name, "oils") || metadata.Contains("oil", StringComparison.OrdinalIgnoreCase))
             return "Oils";
-        if (category.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("runegraft", StringComparison.OrdinalIgnoreCase))
-            return "Currency";
         if (category.Contains("currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return category.Length == 0 ? "Other" : category;
     }

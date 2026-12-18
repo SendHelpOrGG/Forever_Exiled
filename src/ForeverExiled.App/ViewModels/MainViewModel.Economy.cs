@@ -11,6 +11,13 @@ namespace ForeverExiled.App.ViewModels;
 /// <summary>Market and Flips state for the Economy destination.</summary>
 public partial class MainViewModel
 {
+    private static readonly HashSet<string> NamedMarketCategories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Currency", "Fragments", "Threads", "Wombgifts", "Runegrafts", "Runecrafts", "Allflame Embers",
+        "Corpses", "Viscera", "Tattoos", "Omens", "Ducats", "Enshrouding Crystals",
+        "Divination Cards", "Artifacts", "Oils", "Fossils", "Resonators", "Essences", "Scarabs",
+    };
+
     private bool _syncingEconomyLeaguePicker;
     private bool _syncingEconomySettings;
     private CancellationTokenSource? _marketSearchDebounce;
@@ -189,13 +196,24 @@ public partial class MainViewModel
             ("All", "All markets", false),
             ("Currency", "Currency", false),
             ("Fragments", "Fragments", false),
+            ("Threads", "Threads", false),
+            ("Wombgifts", "Wombgifts", false),
+            ("Runegrafts", "Runegrafts", false),
+            ("Runecrafts", "Runecrafts", false),
+            ("Allflame Embers", "Allflame Embers", false),
+            ("Corpses", "Corpses", false),
+            ("Viscera", "Viscera", false),
+            ("Tattoos", "Tattoos", false),
+            ("Omens", "Omens", false),
+            ("Ducats", "Ducats", false),
+            ("Enshrouding Crystals", "Enshrouding Crystals", false),
             ("Divination Cards", "Divination Cards", false),
+            ("Artifacts", "Artifacts", false),
+            ("Oils", "Oils", false),
             ("Fossils", "Fossils", false),
             ("Resonators", "Resonators", false),
             ("Essences", "Essences", false),
             ("Scarabs", "Scarabs", false),
-            ("Oils", "Oils", false),
-            ("Omens", "Omens", false),
             ("Other", "Other stackables", false),
             ("Equipment", "Equipment & Gems", true),
         })
@@ -594,8 +612,7 @@ public partial class MainViewModel
     {
         if (selected.Equals("Other", StringComparison.OrdinalIgnoreCase))
         {
-            return !new[] { "Currency", "Fragments", "Divination Cards", "Fossils", "Resonators", "Essences", "Scarabs", "Oils", "Omens" }
-                .Contains(actual, StringComparer.OrdinalIgnoreCase);
+            return !NamedMarketCategories.Contains(actual);
         }
 
         return selected.Equals(actual, StringComparison.OrdinalIgnoreCase);
