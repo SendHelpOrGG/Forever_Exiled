@@ -222,7 +222,12 @@ public partial class MainViewModel
             ("Equipment", "Equipment & Gems", true),
         })
         {
-            EconomyCategories.Add(new EconomyCategoryItem(key, label, SelectEconomyCategory, needsTradeSearch));
+            EconomyCategories.Add(new EconomyCategoryItem(
+                key,
+                label,
+                SelectEconomyCategory,
+                needsTradeSearch,
+                _economy.GetCategoryIcon(key)));
         }
         EconomyCategories[0].IsSelected = true;
 

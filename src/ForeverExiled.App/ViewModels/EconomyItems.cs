@@ -8,17 +8,25 @@ namespace ForeverExiled.App.ViewModels;
 /// <summary>A clickable category in the Market rail.</summary>
 public sealed partial class EconomyCategoryItem : ObservableObject
 {
-    public EconomyCategoryItem(string key, string label, Action<EconomyCategoryItem> onSelected, bool needsTradeSearch = false)
+    public EconomyCategoryItem(
+        string key,
+        string label,
+        Action<EconomyCategoryItem> onSelected,
+        bool needsTradeSearch = false,
+        string icon = "")
     {
         Key = key;
         Label = label;
         NeedsTradeSearch = needsTradeSearch;
+        Icon = icon;
         Command = new RelayCommand(() => onSelected(this));
     }
 
     public string Key { get; }
     public string Label { get; }
     public bool NeedsTradeSearch { get; }
+    public string Icon { get; }
+    public bool HasIcon => !string.IsNullOrWhiteSpace(Icon);
     public string Tooltip => NeedsTradeSearch ? "Needs trade search — not requested yet" : Label;
     public RelayCommand Command { get; }
 

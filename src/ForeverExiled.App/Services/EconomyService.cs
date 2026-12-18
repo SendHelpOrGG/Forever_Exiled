@@ -14,6 +14,78 @@ public sealed class EconomyService
     private const string ContactEmailRequiredMessage = "Enter your email in setting to get Economy data updates";
     private static readonly TimeSpan RefreshGrace = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RequestSpacing = TimeSpan.FromSeconds(1);
+
+    private sealed record CategoryIconDefinition(
+        string Metadata,
+        string ImageCategory,
+        string FallbackImage = "",
+        string LocalAsset = "");
+
+    // Each category uses a representative PoE item icon. CDN fallbacks are catalog-sourced so the
+    // rail still has art before the first online catalog refresh (or when no catalog is cached).
+    private static readonly IReadOnlyDictionary<string, CategoryIconDefinition> CategoryIcons =
+        new Dictionary<string, CategoryIconDefinition>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["All"] = new(
+                "Metadata/Items/Currency/CurrencyRerollRare",
+                "Currency",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png"),
+            ["Currency"] = new(
+                "Metadata/Items/Currency/CurrencyRerollRare",
+                "Currency",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png"),
+            ["Fragments"] = new("uberbosskeyeater", "Fragments"),
+            ["Delirium Orbs"] = new("afflictionorbcurrency", "Delirium Orbs"),
+            ["Astrolabes"] = new("astrolabebestiary", "Astrolabes"),
+            ["Catalysts"] = new(
+                "AbrasiveCatalyst",
+                "Catalysts",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2F0YWx5c3RzL0FicmFzaXZlQ2F0YWx5c3QiLCJzY2FsZSI6MX1d/aca49c3cc0/AbrasiveCatalyst.png"),
+            ["Chisels"] = new("mapqualitycurrency", "Chisels"),
+            ["Tainted Currency"] = new("hellscapererollrare", "Tainted Currency"),
+            ["Eldritch Currency"] = new("eldritchrerollrare", "Eldritch Currency"),
+            ["Lifeforce"] = new("harvestseedblue", "Lifeforce"),
+            ["Threads"] = new("threadabyss", "Threads"),
+            ["Runegrafts"] = new("runegraftbuffscaling", "Runegrafts"),
+            ["Allflame Embers"] = new("meatsackallflamepack", "Allflame Embers"),
+            ["Tattoos"] = new("ancestraltattootawhoa5", "Tattoos"),
+            ["Omens"] = new("ancestralomenondeathcreateportal", "Omens"),
+            ["Ducats"] = new(
+                "deepwaterabysscurrency",
+                "Ducats",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png"),
+            ["Enshrouding Crystals"] = new(
+                "AfarudEnshroudingCrystal",
+                "Enshrouding Crystals",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0FmYXJ1ZEVuc2hyb3VkaW5nQ3J5c3RhbCIsInNjYWxlIjoxfV0/6e040b24a0/AfarudEnshroudingCrystal.png"),
+            ["Divination Cards"] = new(
+                "Metadata/Items/DivinationCards/DivinationCardHouseOfMirrors",
+                "Divination Cards"),
+            ["Artifacts"] = new(
+                "",
+                "Artifacts",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL1JpdHVhbFNwbGludGVyIiwic2NhbGUiOjF9XQ/702c7441d8/RitualSplinter.png"),
+            ["Oils"] = new("mushrune1", "Oils"),
+            ["Fossils"] = new(
+                "AbberantFossil",
+                "Fossils",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvQWJiZXJhbnRGb3NzaWwiLCJzY2FsZSI6MX1d/0ebc664beb/AbberantFossil.png"),
+            ["Resonators"] = new("delvestackablesocketablecurrencyreroll2", "Resonators"),
+            ["Essences"] = new(
+                "Anger2",
+                "Essences",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjIiLCJzY2FsZSI6MX1d/3963f7ecaf/Anger2.png"),
+            ["Scarabs"] = new(
+                "AbyssScarab",
+                "Scarabs",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJTY2FyYWJzIiwic2NhbGUiOjF9XQ/ca1dcdc38b/DeliriumOrbScarabs.png"),
+            ["Other"] = new(
+                "Metadata/Items/Currency/CurrencyStackedDeck",
+                "Other stackables",
+                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwic2NhbGUiOjF9XQ/8e83aea79a/Deck.png"),
+            ["Equipment"] = new("", "Equipment", LocalAsset: "gem_absolution.png"),
+        };
+
     private readonly IEconomySource _source;
     private readonly CurrencyCatalog _catalog;
     private readonly AppStore _store;
@@ -77,6 +149,46 @@ public sealed class EconomyService
     }
 
     public bool HasValidContactEmail => _userAgent.HasValidContactEmail;
+
+    /// <summary>Returns the representative game item art used by one Market category row.</summary>
+    public string GetCategoryIcon(string category)
+    {
+        if (!CategoryIcons.TryGetValue(category, out var definition))
+        {
+            return string.Empty;
+        }
+
+        if (!string.IsNullOrWhiteSpace(definition.LocalAsset))
+        {
+            return definition.LocalAsset;
+        }
+
+        EconomyCatalogItem? item = string.IsNullOrWhiteSpace(definition.Metadata)
+            ? null
+            : _catalog.Resolve(definition.Metadata);
+        if (string.IsNullOrWhiteSpace(item?.Image))
+        {
+            var categoryItem = _catalog.Items
+                .Where(candidate => candidate.Category.Equals(category, StringComparison.OrdinalIgnoreCase))
+                .Where(candidate => !string.IsNullOrWhiteSpace(candidate.Image))
+                .OrderBy(candidate => candidate.Name, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+            if (categoryItem is not null)
+            {
+                item = categoryItem;
+            }
+        }
+
+        var image = item?.Image;
+        if (string.IsNullOrWhiteSpace(image))
+        {
+            image = definition.FallbackImage;
+        }
+
+        var metadata = item?.Metadata ?? definition.Metadata;
+        var name = item?.Name ?? string.Empty;
+        return EconomyAnalyzer.MakeImageUri(image ?? string.Empty, metadata, name, definition.ImageCategory);
+    }
 
     public void Initialize(AppSettings settings)
     {

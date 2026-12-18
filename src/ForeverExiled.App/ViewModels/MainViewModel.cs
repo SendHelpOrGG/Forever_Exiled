@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.020", "Adds representative item icons to Economy market categories."),
         new AppVersionChange("v1.015", "Classifies all oils under Oils and restores catalog-backed icons for missing market rows."),
         new AppVersionChange("v1.014", "Adds 349 Faustus metadata aliases (300 catalog images), refreshes expired schedules, and leaves two conflicting IDs unmapped."),
         new AppVersionChange("v1.013", "Opens the Economy snapshot explicitly in Windows Notepad, not the default .json app."),

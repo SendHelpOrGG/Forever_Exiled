@@ -578,7 +578,7 @@ public static class EconomyAnalyzer
         volumes[id] = volumes.TryGetValue(id, out var current) ? current + amount : amount;
     }
 
-    private static string MakeImageUri(string image, string metadata, string name, string category)
+    internal static string MakeImageUri(string image, string metadata, string name, string category)
     {
         const string imageBaseUri = "https://web.poecdn.com/image/";
         const string generatedImageBaseUri = "https://web.poecdn.com/gen/image/";
