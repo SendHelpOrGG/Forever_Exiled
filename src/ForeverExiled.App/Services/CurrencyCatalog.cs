@@ -939,28 +939,14 @@ public sealed class CurrencyCatalog
             (!isMemoryThread && name.EndsWith("Thread", StringComparison.OrdinalIgnoreCase)) ||
             metadata.Contains("/Items/Threads/", StringComparison.OrdinalIgnoreCase))
             return "Threads";
-        if (category.Contains("wombgift", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("wombgift", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("BreachFruit", StringComparison.OrdinalIgnoreCase))
-            return "Wombgifts";
         if (category.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("runegraft", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("runegraft", StringComparison.OrdinalIgnoreCase))
             return "Runegrafts";
-        if (category.Contains("runecraft", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("runecraft", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("runecraft", StringComparison.OrdinalIgnoreCase))
-            return "Runecrafts";
         if (category.Contains("allflame", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("allflame", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("allflame", StringComparison.OrdinalIgnoreCase))
             return "Allflame Embers";
-        if (category.Contains("corpse", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("corpse", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("corpse", StringComparison.OrdinalIgnoreCase))
-            return "Corpses";
-        if (HasWord(category, "viscera") || HasWord(name, "viscera") || HasWord(metadata, "viscera"))
-            return "Viscera";
         if (category.Contains("tattoo", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("tattoo", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("tattoo", StringComparison.OrdinalIgnoreCase))

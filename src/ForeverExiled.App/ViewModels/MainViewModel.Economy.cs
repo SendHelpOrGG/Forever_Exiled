@@ -13,9 +13,9 @@ public partial class MainViewModel
 {
     private static readonly HashSet<string> NamedMarketCategories = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Currency", "Fragments", "Threads", "Wombgifts", "Runegrafts", "Runecrafts", "Allflame Embers",
-        "Corpses", "Viscera", "Tattoos", "Omens", "Ducats", "Enshrouding Crystals",
-        "Divination Cards", "Artifacts", "Oils", "Fossils", "Resonators", "Essences", "Scarabs",
+        "Currency", "Fragments", "Threads", "Runegrafts", "Allflame Embers",
+        "Tattoos", "Omens", "Ducats", "Enshrouding Crystals", "Divination Cards",
+        "Artifacts", "Oils", "Fossils", "Resonators", "Essences", "Scarabs",
     };
 
     private bool _syncingEconomyLeaguePicker;
@@ -197,12 +197,8 @@ public partial class MainViewModel
             ("Currency", "Currency", false),
             ("Fragments", "Fragments", false),
             ("Threads", "Threads", false),
-            ("Wombgifts", "Wombgifts", false),
             ("Runegrafts", "Runegrafts", false),
-            ("Runecrafts", "Runecrafts", false),
             ("Allflame Embers", "Allflame Embers", false),
-            ("Corpses", "Corpses", false),
-            ("Viscera", "Viscera", false),
             ("Tattoos", "Tattoos", false),
             ("Omens", "Omens", false),
             ("Ducats", "Ducats", false),
