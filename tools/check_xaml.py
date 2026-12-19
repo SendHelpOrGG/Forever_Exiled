@@ -802,6 +802,12 @@ def check_economy_table_headers() -> None:
         if volume_label is None or volume_icon is None:
             fail("EconomyView.xaml: Market volume amounts must be followed by a visible Chaos Orb icon")
 
+        market_hover = next((item for item in market_template.iter()
+                             if local_name(item.tag) == "HoverBehavior"), None)
+        if market_hover is None or any(key in market_hover.attrib
+                                       for key in ("GlowKey", "RestingGlowKey", "LiftX", "LiftY")):
+            fail("EconomyView.xaml: virtualized Market rows must not animate DropShadows or lift on hover")
+
 
 def check_economy_league_picker() -> None:
     """The league picker must remain a visible, hit-testable native Windows Picker."""

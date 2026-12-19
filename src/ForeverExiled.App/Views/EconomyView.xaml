@@ -189,9 +189,9 @@
             <Border Style="{StaticResource EconomyACard}" StrokeThickness="0" Padding="10.35,13.8" Margin="0,0,0,4.6"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi"
-                                             GlowKey="Glow" GlowRadius="18" GlowOffsetY="6"
-                                             GlowOpacity="0.18" LiftX="1" LiftY="-1" />
+                    <!-- CollectionView recycles these rows; keep hover paint-only so WinUI never
+                         races an asynchronous DropShadow update against a disposed row wrapper. -->
+                    <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="2.1*,172.5,172.5,172.5" ColumnSpacing="11.5">
                     <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center">
