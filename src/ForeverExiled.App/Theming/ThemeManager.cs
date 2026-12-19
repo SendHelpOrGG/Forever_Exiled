@@ -35,6 +35,24 @@ public static class ThemeManager
     }
 
     /// <summary>
+    /// Reinstalls the selected palette after the native window is created. Some platform roots miss
+    /// the pre-window resource installation for their first background paint; replacing the palette
+    /// once the window exists makes DynamicResource backgrounds pick up the saved theme immediately.
+    /// </summary>
+    public static void ReapplyCurrent()
+    {
+        if (_app is null && Application.Current is Application running)
+        {
+            _app = running;
+        }
+
+        if (_app is not null)
+        {
+            Install(Current);
+        }
+    }
+
+    /// <summary>
     /// Repaints the running app. Returns false when the palette was already the current one, so a
     /// re-click on the active swatch does no work.
     /// </summary>

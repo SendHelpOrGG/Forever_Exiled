@@ -41,6 +41,10 @@ public partial class App : Application
             MinimumHeight = 760,
         };
 
+        // Reinstall after the native root exists so its first DynamicResource-backed background paint
+        // uses the saved palette instead of waiting for the user to change themes.
+        window.Created += (_, _) => ThemeManager.ReapplyCurrent();
+
         // the log is one run's, not the installation's: closing the window ends it, and the run that
         // ended is kept as previous.log rather than thrown away
         window.Destroying += (_, _) =>
