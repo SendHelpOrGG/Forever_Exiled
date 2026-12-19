@@ -59,7 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
-        new AppVersionChange("v1.050", "Hides stale icons until each recycled Market row loads its own art."),
+        new AppVersionChange("v1.051", "Fades Market rows in only after their item icons decode."),
         new AppVersionChange("v1.049", "Removes per-hover shadows from virtualized Market rows to prevent WinUI disposal errors."),
         new AppVersionChange("v1.048", "Removes the Picker title that duplicated and clipped the selected league."),
         new AppVersionChange("v1.047", "Fixes WinUI acrylic brush initialization for a clean build."),

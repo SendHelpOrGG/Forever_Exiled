@@ -796,15 +796,17 @@ def check_economy_table_headers() -> None:
         item_icon = next((item for item in market_template.iter()
                           if local_name(item.tag) == "Image"
                           and item.get("Source") == "{Binding Image}"), None)
-        loading_trigger = next((item for item in item_icon.iter()
-                                if local_name(item.tag) == "DataTrigger"
-                                and "Path=IsLoading" in item.get("Binding", "")
-                                and "RelativeSource Self" in item.get("Binding", "")), None) \
-            if item_icon is not None else None
-        if loading_trigger is None or loading_trigger.get("Value") != "True" or not any(
-                local_name(setter.tag) == "Setter" and setter.get("Property") == "Opacity" and setter.get("Value") == "0"
-                for setter in loading_trigger):
-            fail("EconomyView.xaml: recycled Market rows must hide the previous item icon while the next one loads")
+        reveal_behavior = next((item for item in market_template.iter()
+                                if local_name(item.tag) == "MarketRowImageRevealBehavior"), None)
+        reveal_behavior_path = APP / "Behaviors" / "MarketRowImageRevealBehavior.cs"
+        reveal_behavior_source = reveal_behavior_path.read_text(encoding="utf-8") \
+            if reveal_behavior_path.exists() else ""
+        if item_icon is None or reveal_behavior is None or \
+                "FadeToAsync(_visibleOpacity" not in reveal_behavior_source or \
+                "nameof(Image.IsLoading)" not in reveal_behavior_source or \
+                "PixelWidth > 0" not in reveal_behavior_source or \
+                "PixelHeight > 0" not in reveal_behavior_source:
+            fail("EconomyView.xaml: Market rows must fade in only after their recycled item icon decodes")
         volume_label = next((item for item in market_labels
                              if item.get("Text") == "{Binding VolumeText}"), None)
         volume_icon = next((item for item in market_template.iter()

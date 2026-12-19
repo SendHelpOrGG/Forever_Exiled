@@ -189,8 +189,9 @@
             <Border Style="{StaticResource EconomyACard}" StrokeThickness="0" Padding="10.35,13.8" Margin="0,0,0,4.6"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
-                    <!-- CollectionView recycles these rows; keep hover paint-only so WinUI never
-                         races an asynchronous DropShadow update against a disposed row wrapper. -->
+                    <!-- Fade the whole row only after its item art has decoded. -->
+                    <behaviors:MarketRowImageRevealBehavior />
+                    <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="2.1*,172.5,172.5,172.5" ColumnSpacing="11.5">
@@ -200,16 +201,7 @@
                                 Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center"
                                 IsVisible="{Binding HasImage}">
                             <Border.StrokeShape><RoundRectangle CornerRadius="6.9" /></Border.StrokeShape>
-                            <Image Source="{Binding Image}" Aspect="AspectFit">
-                                <!-- CollectionView reuses Image handlers; hide the old platform bitmap until the new URI loads. -->
-                                <Image.Triggers>
-                                    <DataTrigger TargetType="Image"
-                                                 Binding="{Binding Path=IsLoading, Source={RelativeSource Self}}"
-                                                 Value="True">
-                                        <Setter Property="Opacity" Value="0" />
-                                    </DataTrigger>
-                                </Image.Triggers>
-                            </Image>
+                            <Image Source="{Binding Image}" Aspect="AspectFit" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
                             <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
