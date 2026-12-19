@@ -824,6 +824,8 @@ def check_economy_league_picker() -> None:
             picker.get("SelectedItem") != "{Binding SelectedEconomyLeague, Mode=TwoWay}" or \
             picker.get("ItemDisplayBinding") != "{Binding DisplayName}":
         fail("SettingsView.xaml: the Economy league Picker is missing its options or two-way selection binding")
+    if "Title" in picker.attrib:
+        fail("SettingsView.xaml: leave Picker.Title unset; WinUI renders it above the selected league value")
 
     parent = parents.get(picker)
     if parent is None or local_name(parent.tag) != "Border" or \

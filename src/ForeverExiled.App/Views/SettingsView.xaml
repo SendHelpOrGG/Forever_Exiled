@@ -258,13 +258,13 @@
                                 HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
                                 VerticalOptions="Center">
                             <!-- Keep the native control visible and hit-testable so Windows can open its
-                                 selection popup; the handler styling removes only its duplicate frame. -->
+                                 selection popup. Leave Title unset: WinUI renders it above the selected item;
+                                 handler styling removes the duplicate frame. -->
                             <Picker AutomationId="EconomyLeaguePicker"
                                     ItemsSource="{Binding EconomyLeagueOptions}"
                                     ItemDisplayBinding="{Binding DisplayName}"
                                     SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                    Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
-                                    TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextPrimary}" BackgroundColor="Transparent"
                                     FontFamily="Inter" FontSize="11.5"
                                     HorizontalOptions="Fill" VerticalOptions="Fill"
                                     HeightRequest="28" MinimumHeightRequest="28" />
