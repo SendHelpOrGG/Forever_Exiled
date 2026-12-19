@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.056", "Batches Market filter updates to avoid per-row collection events."),
         new AppVersionChange("v1.055", "Avoids frame-by-frame Market row layout work to reduce lag."),
         new AppVersionChange("v1.054", "Keeps Market row ripple responsive by shortening layout reflow."),
         new AppVersionChange("v1.053", "Flows decoded Market rows into place with a continuous list ripple."),

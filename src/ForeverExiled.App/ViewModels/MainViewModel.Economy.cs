@@ -28,7 +28,7 @@ public partial class MainViewModel
     private bool _useDivineMarketPrices = true;
 
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
-    public ObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
+    public ResettableObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
     public ObservableCollection<PillItem> EconomyMarketCurrencyPills { get; } = new();
     public ObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
     public ObservableCollection<EconomyOpportunityRow> EconomyCrossPairFlips { get; } = new();
@@ -560,11 +560,7 @@ public partial class MainViewModel
             orderedRows[index].SetMarketListIndex(index);
         }
 
-        EconomyMarketRows.Clear();
-        foreach (var item in orderedRows)
-        {
-            EconomyMarketRows.Add(item);
-        }
+        EconomyMarketRows.ReplaceAll(orderedRows);
         OnPropertyChanged(nameof(HasMarketRows));
     }
 

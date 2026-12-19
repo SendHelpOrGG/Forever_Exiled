@@ -9,10 +9,12 @@ markup, so it is checked here:
 
   * the card list and the ranking are ObservableCollections that are never reassigned,
   * their item types can be re-pointed (Apply) and tell their bindings what moved (Announce),
-  * the ranking's rebuild waits for the pane that shows it, and the pane asks for it on arrival.
+  * the ranking's rebuild waits for the pane that shows it, and the pane asks for it on arrival,
+  * a Market filter swaps all matching rows with one Reset instead of one CollectionChanged per item.
 
 This fails when any of that is undone — a `Combos = ...` assignment, a list typed IReadOnlyList, an
-Apply that announces nothing, or a meta pane that shows a ranking built before the last pick.
+Apply that announces nothing, a Market filter that emits one event per result, or a meta pane that
+shows a ranking built before the last pick.
 """
 from __future__ import annotations
 
@@ -33,6 +35,8 @@ MAIN_PAGE = ROOT / "src" / "ForeverExiled.App" / "Views" / "MainPage.xaml.cs"
 JEWEL_CARD = ROOT / "src" / "ForeverExiled.App" / "Views" / "Controls" / "ClusterJewelCard.cs"
 HOVER = ROOT / "src" / "ForeverExiled.App" / "Behaviors" / "HoverBehavior.cs"
 PANEL_VIEW = ROOT / "src" / "ForeverExiled.App" / "Views" / "PanelView.xaml"
+MARKET_VM = VIEWMODELS / "MainViewModel.Economy.cs"
+MARKET_ROWS = VIEWMODELS / "ResettableObservableCollection.cs"
 
 failures: list[str] = []
 
@@ -61,6 +65,8 @@ def main() -> int:
     main_page = MAIN_PAGE.read_text(encoding="utf-8")
     jewel_card = JEWEL_CARD.read_text(encoding="utf-8")
     hover = HOVER.read_text(encoding="utf-8")
+    market_vm = MARKET_VM.read_text(encoding="utf-8")
+    market_rows = MARKET_ROWS.read_text(encoding="utf-8")
 
     # ── the card list is one collection, kept ────────────────────────────────────────────────
     if "public ObservableCollection<ComboItem> Combos { get; } = new();" not in shell_vm:
@@ -76,6 +82,20 @@ def main() -> int:
         fail("Views/ClusterView.xaml: the card stack no longer binds Combos")
     if 'BindableLayout.ItemsSource="{Binding TopNotables}"' not in panel_view:
         fail("Views/PanelView.xaml: the ranking no longer binds TopNotables")
+
+    # ── a Market filter emits one collection reset, not one event for every result ─────────────
+    filter_start = market_vm.find("private void ApplyMarketFilter()")
+    filter_end = market_vm.find("private void ApplyCardFilter()", filter_start)
+    filter_body = market_vm[filter_start:filter_end] if filter_start >= 0 and filter_end > filter_start else ""
+    if "EconomyMarketRows.ReplaceAll(orderedRows);" not in filter_body or \
+            "EconomyMarketRows.Clear()" in filter_body or "EconomyMarketRows.Add(" in filter_body:
+        fail("ViewModels/MainViewModel.Economy.cs: Market rows must update with one batch Reset, not "
+             "an event for every category result")
+    if "NotifyCollectionChangedAction.Reset" not in market_rows or \
+            "OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset))" \
+            not in market_rows:
+        fail("ViewModels/ResettableObservableCollection.cs: ReplaceAll must notify CollectionView once "
+             "after its items are ready")
 
     # ── the rows can be re-pointed, and only what moved is announced ─────────────────────────
     combo = class_body(items, "ComboItem")
@@ -153,8 +173,8 @@ def main() -> int:
             print("  " + problem)
         return 1
 
-    print("list reuse: cards and the ranking keep their rows, the ranking is built where it is "
-          "shown, the hover card is built once per jewel and not at all while the pointer sweeps")
+    print("list updates: Market filters send one Reset; cards and the ranking keep their rows, "
+          "and the hover card is built once per jewel, not while the pointer sweeps")
     return 0
 
 
