@@ -254,18 +254,39 @@
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Default league" Style="{StaticResource ARowLabel}" />
-                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="9,0"
+                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
                                 HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
                                 VerticalOptions="Center">
-                            <Picker AutomationId="EconomyLeaguePicker"
-                                    ItemsSource="{Binding EconomyLeagueOptions}"
-                                    ItemDisplayBinding="{Binding DisplayName}"
-                                    SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                    Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
-                                    TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
-                                    FontFamily="Inter" FontSize="12"
-                                    HorizontalOptions="Fill" VerticalOptions="Center"
-                                    HeightRequest="28" MinimumHeightRequest="28" />
+                            <Grid>
+                                <!-- Keep the native Picker for the Windows selection popup, but draw its
+                                     collapsed face ourselves so its text and chevron share the exact row alignment. -->
+                                <Picker AutomationId="EconomyLeaguePicker"
+                                        ItemsSource="{Binding EconomyLeagueOptions}"
+                                        ItemDisplayBinding="{Binding DisplayName}"
+                                        SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                        Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
+                                        TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
+                                        FontFamily="Inter" FontSize="11.5"
+                                        HorizontalOptions="Fill" VerticalOptions="Fill"
+                                        HeightRequest="28" MinimumHeightRequest="28" Opacity="0" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,0,5,0"
+                                      InputTransparent="True">
+                                    <Label Text="{Binding EconomyLeagueDisplayText}" FontFamily="Inter" FontSize="11.5"
+                                           TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding SelectedEconomyLeague}"
+                                                         Value="{x:Null}">
+                                                <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="9" TextColor="{DynamicResource TextSecondary}"
+                                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
                         </Border>
                         <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
@@ -293,9 +314,10 @@
                                    Placeholder="name@example.com"
                                    TextColor="{DynamicResource TextPrimary}"
                                    PlaceholderColor="{DynamicResource TextFaint}"
+                                   FontFamily="Inter" FontSize="11.5"
                                    BackgroundColor="Transparent" Keyboard="Email"
                                    HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
-                                   VerticalOptions="Center"
+                                   HorizontalOptions="Fill" VerticalOptions="Center"
                                    HeightRequest="28" MinimumHeightRequest="28" MaxLength="200" />
                         </Border>
                         <Label Grid.Column="2" Text="Valid email required" Style="{StaticResource ARowValue}"

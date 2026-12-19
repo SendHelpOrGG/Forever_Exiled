@@ -6,7 +6,9 @@ using Microsoft.UI.Xaml.Media;
 // the SDK imports Microsoft.Maui.Controls globally as well, so a platform control named by its
 // bare type is ambiguous (CS0104: Button is the one that bites). Aliases, not another using.
 using WinButton = Microsoft.UI.Xaml.Controls.Button;
+using WinComboBox = Microsoft.UI.Xaml.Controls.ComboBox;
 using WinTextBlock = Microsoft.UI.Xaml.Controls.TextBlock;
+using WinTextBox = Microsoft.UI.Xaml.Controls.TextBox;
 
 namespace ForeverExiled.App.Platforms.Windows;
 
@@ -23,9 +25,9 @@ namespace ForeverExiled.App.Platforms.Windows;
 /// The form unpackaged Windows does understand is a bare relative name — <c>Inter.ttf#Inter</c>,
 /// resolved against the folder the executable sits in, which is the first place MAUI's registrar
 /// looks and the destination the csproj copies the faces to. So after MAUI has mapped the font, this
-/// replaces the family with that form: on the label or button itself, and on every run inside a
-/// formatted label, because a span's font is mapped on its own and would otherwise put the system
-/// face back inside the sentence.
+/// replaces the family with that form on labels, buttons, entries and pickers, and on every run
+/// inside a formatted label, because a span's font is mapped on its own and would otherwise put the
+/// system face back inside the sentence.
 /// </summary>
 internal static class UnpackagedFonts
 {
@@ -61,6 +63,11 @@ internal static class UnpackagedFonts
         // text as well is what keeps the runs' families from reverting to the ones that cannot load
         LabelHandler.Mapper.AppendToMapping(nameof(ILabel.Text), ApplyLabelFamily);
 
+        EntryHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
+            ApplyInputFamily(handler.PlatformView, view.Font));
+        PickerHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
+            ApplyInputFamily(handler.PlatformView, view.Font));
+
         ButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
         {
             // IButton itself carries no font: ITextButton is the shape with text in it
@@ -79,6 +86,24 @@ internal static class UnpackagedFonts
         {
             block.FontFamily = family;
             ApplyRuns(block, family);
+        }
+    }
+
+    private static void ApplyInputFamily(object platformView, Microsoft.Maui.Font font)
+    {
+        if (!TryResolve(font, out var family))
+        {
+            return;
+        }
+
+        switch (platformView)
+        {
+            case WinTextBox textBox:
+                textBox.FontFamily = family;
+                break;
+            case WinComboBox comboBox:
+                comboBox.FontFamily = family;
+                break;
         }
     }
 
