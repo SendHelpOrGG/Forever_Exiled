@@ -793,6 +793,18 @@ def check_economy_table_headers() -> None:
                            and item.get("IsVisible") == "{Binding HasSelectedPrice}"), None)
         if price_icon is None:
             fail("EconomyView.xaml: the selected price is missing its matching currency icon")
+        item_icon = next((item for item in market_template.iter()
+                          if local_name(item.tag) == "Image"
+                          and item.get("Source") == "{Binding Image}"), None)
+        loading_trigger = next((item for item in item_icon.iter()
+                                if local_name(item.tag) == "DataTrigger"
+                                and "Path=IsLoading" in item.get("Binding", "")
+                                and "RelativeSource Self" in item.get("Binding", "")), None) \
+            if item_icon is not None else None
+        if loading_trigger is None or loading_trigger.get("Value") != "True" or not any(
+                local_name(setter.tag) == "Setter" and setter.get("Property") == "Opacity" and setter.get("Value") == "0"
+                for setter in loading_trigger):
+            fail("EconomyView.xaml: recycled Market rows must hide the previous item icon while the next one loads")
         volume_label = next((item for item in market_labels
                              if item.get("Text") == "{Binding VolumeText}"), None)
         volume_icon = next((item for item in market_template.iter()
