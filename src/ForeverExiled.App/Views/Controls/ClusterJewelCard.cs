@@ -18,8 +18,10 @@ namespace ForeverExiled.App.Views.Controls;
 /// </summary>
 public sealed class ClusterJewelCard : ContentView
 {
-    /// <summary>The study's tooltip width.</summary>
-    public const double CardWidth = 316;
+    private const double UiScale = 1.15;
+
+    /// <summary>The study's tooltip width, enlarged with the cluster view.</summary>
+    public const double CardWidth = 316 * UiScale;
 
     public static readonly BindableProperty CardProperty = BindableProperty.Create(
         nameof(Card),
@@ -34,7 +36,7 @@ public sealed class ClusterJewelCard : ContentView
     /// The built card for each jewel, kept so that sliding the pointer back over a row is free.
     ///
     /// Every hover used to rebuild this whole tree — a head, eight labels, the hairlines, the tag row,
-    /// the art, and a border carrying a 90px shadow — and then measure it. Crossing ten rows quickly
+    /// the art, and a border carrying its scaled shadow — and then measure it. Crossing ten rows quickly
     /// did that ten times in a few hundred milliseconds, which is the freeze reported when the pointer
     /// is dragged down the list. The card for a jewel does not change, so it is built once and shown
     /// again from here; the height is remembered beside it for the same reason.
@@ -99,8 +101,8 @@ public sealed class ClusterJewelCard : ContentView
 
     private static BoxView Hairline(double top, double bottom) => new()
     {
-        HeightRequest = 1,
-        Margin = new Thickness(0, top, 0, bottom),
+        HeightRequest = UiScale,
+        Margin = new Thickness(0, top * UiScale, 0, bottom * UiScale),
     };
 
     /// <summary>
@@ -121,7 +123,7 @@ public sealed class ClusterJewelCard : ContentView
         }
 
         var measured = Content is View content ? content.Measure(CardWidth, double.PositiveInfinity).Height : 0;
-        var height = measured > 0 ? measured : 380;
+        var height = measured > 0 ? measured : 380 * UiScale;
         _heights[card] = height;
         return height;
     }
@@ -159,12 +161,12 @@ public sealed class ClusterJewelCard : ContentView
         // ---- the head: name over the base type, on the selected-glass step the study gives it
         var head = new VerticalStackLayout
         {
-            Padding = new Thickness(12, 9, 12, 8),
-            Spacing = 2,
+            Padding = new Thickness(12 * UiScale, 9 * UiScale, 12 * UiScale, 8 * UiScale),
+            Spacing = 2 * UiScale,
         };
 
         head.SetDynamicResource(BackgroundColorProperty, "GlassSel");
-        head.Add(Line(card.BaseType.ToUpperInvariant(), "TextSecondary", 10.5, FontAttributes.Bold));
+        head.Add(Line(card.BaseType.ToUpperInvariant(), "TextSecondary", 10.5 * UiScale, FontAttributes.Bold));
 
         var headRule = Hairline(6, 0);
         headRule.SetDynamicResource(BoxView.ColorProperty, "BorderStrong");
@@ -174,14 +176,14 @@ public sealed class ClusterJewelCard : ContentView
         {
             // the name sits above the base type in the study's header, so it goes in first
             // noir prints the jewel's name in its gold where the other palettes use the accent
-            head.Children.Insert(0, Line(card.Name, "TipTitle", 16.5, FontAttributes.Bold));
+            head.Children.Insert(0, Line(card.Name, "TipTitle", 16.5 * UiScale, FontAttributes.Bold));
         }
 
         // ---- the body: the item's own lines, each in the colour its kind earns
         var body = new VerticalStackLayout
         {
-            Padding = new Thickness(14, 9, 14, 0),
-            Spacing = 3,
+            Padding = new Thickness(14 * UiScale, 9 * UiScale, 14 * UiScale, 0),
+            Spacing = 3 * UiScale,
         };
 
         foreach (var line in card.Lines)
@@ -200,7 +202,7 @@ public sealed class ClusterJewelCard : ContentView
                 continue;
             }
 
-            body.Add(Line(line.Text, KeyFor(line.Kind), 11.5));
+            body.Add(Line(line.Text, KeyFor(line.Kind), 11.5 * UiScale));
         }
 
         if (card.HasIcon)
@@ -208,29 +210,29 @@ public sealed class ClusterJewelCard : ContentView
             body.Add(new Image
             {
                 Source = card.IconSource,
-                WidthRequest = 40,
-                HeightRequest = 40,
+                WidthRequest = 40 * UiScale,
+                HeightRequest = 40 * UiScale,
                 Aspect = Aspect.AspectFit,
                 HorizontalOptions = LayoutOptions.Center,
-                Margin = new Thickness(0, 8, 0, 10),
+                Margin = new Thickness(0, 8 * UiScale, 0, 10 * UiScale),
             });
         }
 
-        var shell = new VerticalStackLayout { Spacing = 0, Padding = new Thickness(0, 0, 0, 6) };
+        var shell = new VerticalStackLayout { Spacing = 0, Padding = new Thickness(0, 0, 0, 6 * UiScale) };
         shell.Add(head);
         shell.Add(body);
 
         var frame = new Border
         {
             BackgroundColor = Color.FromArgb("#08070C"),
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            StrokeThickness = UiScale,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 * UiScale },
             Padding = 0,
             Shadow = new Shadow
             {
                 Brush = new SolidColorBrush(Colors.Black),
-                Offset = new Point(0, 44),
-                Radius = 90,
+                Offset = new Point(0, 44 * UiScale),
+                Radius = 90 * UiScale,
                 Opacity = 0.55f,
             },
             Content = shell,
@@ -248,7 +250,7 @@ public sealed class ClusterJewelCard : ContentView
             Direction = FlexDirection.Row,
             Wrap = FlexWrap.Wrap,
             JustifyContent = FlexJustify.Center,
-            Margin = new Thickness(0, 4, 0, 3),
+            Margin = new Thickness(0, 4 * UiScale, 0, 3 * UiScale),
         };
 
         foreach (var chip in chips)
@@ -257,15 +259,15 @@ public sealed class ClusterJewelCard : ContentView
             {
                 BackgroundColor = chip.TintColor,
                 Stroke = chip.BorderColor,
-                StrokeThickness = 1,
-                StrokeShape = new RoundRectangle { CornerRadius = 3 },
-                Padding = new Thickness(5, 0),
-                Margin = new Thickness(2, 0),
+                StrokeThickness = UiScale,
+                StrokeShape = new RoundRectangle { CornerRadius = 3 * UiScale },
+                Padding = new Thickness(5 * UiScale, 0),
+                Margin = new Thickness(2 * UiScale, 0),
                 Content = new Label
                 {
                     Text = chip.Label,
                     TextColor = chip.TextColor,
-                    FontSize = 11,
+                    FontSize = 11 * UiScale,
                     VerticalOptions = LayoutOptions.Center,
                 },
             });

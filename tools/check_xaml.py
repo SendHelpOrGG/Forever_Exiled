@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "src" / "ForeverExiled.App"
 NS = "{http://schemas.microsoft.com/dotnet/2021/maui}"
 XNS = "{http://schemas.microsoft.com/winfx/2009/xaml}"
+# The app's three selected data views use the same page-local 15% size treatment as Economy.
+VIEW_SCALE = 1.15
 
 failures: list[str] = []
 
@@ -502,6 +504,10 @@ def css_padding(block: str) -> list[float] | None:
     return values
 
 
+def scaled_view_value(value: float | None) -> float | None:
+    return value * VIEW_SCALE if value is not None else None
+
+
 def xaml_padding(block: str) -> list[float] | None:
     """A Thickness in CSS order (top, right, bottom, left).
 
@@ -526,12 +532,11 @@ def xaml_padding(block: str) -> list[float] | None:
 
 
 def check_header_chips() -> None:
-    """The pills in the skill header must state the study's numbers, not numbers of their own.
+    """The skill-header pills track the study, enlarged by the app's 15% page scale.
 
-    The two rows were measured a size too small — 9px text in a 5/9 pill — and the app followed the
-    study into that. They are now 11px/7,12, and this keeps the pair in step: the stylesheet is the
-    measurement, the XAML is the copy, and a change to one without the other is the drift this
-    catches.
+    The baseline stylesheet remains the measurement; the local XAML copies those values at the
+    selected-view scale, and this catches either a drift in the baseline tokens or a missed scale on
+    the cluster view.
     """
     sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
     theme = APP / "Themes" / "Atrium.xaml"
@@ -565,9 +570,9 @@ def check_header_chips() -> None:
             "Themes/Atrium.xaml ASizeChip")
 
     # the chips are spaced by a left margin in XAML (CSS `gap` on the row), so the two have to agree
-    size_margin = re.search(r'<Border Style="\{StaticResource ASizeChip\}" Margin="([\d.]+)', view_text)
+    size_margin = re.search(r'<Border Style="\{StaticResource ClusterASizeChip\}" Margin="([\d.]+)', view_text)
     compare("the size row's gap",
-            css_px(css_rule(sheets, ".m-atrium .a-sizes"), "gap"),
+            scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-sizes"), "gap")),
             float(size_margin.group(1)) if size_margin else None,
             "ClusterView.xaml the size chips")
 
@@ -577,13 +582,13 @@ def check_header_chips() -> None:
     if char_name:
         match = re.search(r'FontSize="([\d.]+)"', char_name.group(0))
         compare("the character chip's name",
-                css_px(css_rule(sheets, ".m-atrium .a-char b"), "font-size"),
+                scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-char b"), "font-size")),
                 float(match.group(1)) if match else None,
                 "ClusterView.xaml the character chip")
     char_border = re.search(r'<Border Padding="([^"]+)"[^>]*IsVisible="\{Binding HasPickedCombo\}"', view_text, re.S)
     if char_border:
         compare("the character chip's vertical padding",
-                (css_padding(char_block) or [None])[0],
+                scaled_view_value((css_padding(char_block) or [None])[0]),
                 xaml_padding(char_border.group(0))[0],
                 "ClusterView.xaml the character chip")
 
@@ -592,7 +597,7 @@ def check_header_chips() -> None:
     if cls_label:
         match = re.search(r'FontSize="([\d.]+)"', cls_label.group(0))
         compare("the class chip's text",
-                css_px(cls_block, "font-size"),
+                scaled_view_value(css_px(cls_block, "font-size")),
                 float(match.group(1)) if match else None,
                 "ClusterView.xaml the class chip")
     cls_border = re.search(r'<Border Padding="([^"]+)"[^>]*ToolTipProperties\.Text="\{Binding Tooltip\}"', view_text, re.S)
@@ -601,12 +606,12 @@ def check_header_chips() -> None:
         css_pads = css_padding(cls_block)
         if paddings and css_pads:
             for index in range(min(len(paddings), len(css_pads))):
-                compare(f"the class chip's padding[{index}]", css_pads[index], paddings[index],
+                compare(f"the class chip's padding[{index}]", css_pads[index] * VIEW_SCALE, paddings[index],
                         "ClusterView.xaml the class chip")
     portrait = re.search(r'WidthRequest="([\d.]+)" HeightRequest="([\d.]+)"[^>]*IsVisible="\{Binding HasImage\}"', view_text, re.S)
     if portrait:
         compare("the class portrait's size",
-                css_px(css_rule(sheets, ".m-atrium .a-cls img"), "width"),
+                scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-cls img"), "width")),
                 float(portrait.group(1)),
                 "ClusterView.xaml the class chip")
 
@@ -617,6 +622,49 @@ def _style_setter(text: str, key: str, prop: str) -> float | None:
         return None
     setter = re.search(rf'<Setter Property="{re.escape(prop)}" Value="([\d.]+)"', style.group(0))
     return float(setter.group(1)) if setter else None
+
+
+def _effective_style_font_size(text: str, key: str, seen: set[str] | None = None) -> float | None:
+    seen = seen or set()
+    if key in seen:
+        return None
+    seen.add(key)
+    style = re.search(rf'<Style x:Key="{re.escape(key)}"([^>]*)>(.*?)</Style>', text, re.S)
+    if not style:
+        return None
+    setter = re.search(r'<Setter Property="FontSize" Value="([\d.]+)"', style.group(2))
+    if setter:
+        return float(setter.group(1))
+    based = re.search(r'BasedOn="\{StaticResource\s+(\w+)\}', style.group(1))
+    return _effective_style_font_size(text, based.group(1), seen) if based else None
+
+
+def check_view_scale() -> None:
+    """Each page-local text variant must be 15% above its effective Atrium base style."""
+    theme = APP / "Themes" / "Atrium.xaml"
+    if not theme.exists():
+        return
+    theme_text = theme.read_text(encoding="utf-8")
+    for filename, prefix in (("ClusterView.xaml", "Cluster"),
+                             ("PanelView.xaml", "Panel"),
+                             ("WatchersEyeView.xaml", "Eye")):
+        path = APP / "Views" / filename
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for style in re.finditer(r'<Style x:Key="(' + re.escape(prefix) + r'A\w+)"([^>]*)>(.*?)</Style>', text, re.S):
+            key, attrs, body = style.group(1), style.group(2), style.group(3)
+            local = re.search(r'<Setter Property="FontSize" Value="([\d.]+)"', body)
+            based = re.search(r'BasedOn="\{StaticResource\s+(\w+)\}', attrs)
+            if not local or not based:
+                continue
+            baseline = _effective_style_font_size(theme_text, based.group(1))
+            if baseline is not None:
+                expected = baseline * VIEW_SCALE
+                actual = float(local.group(1))
+                if abs(expected - actual) > 0.01:
+                    fail(f"{filename}: style {key} sets {actual:g}px but {based.group(1)} at the "
+                         f"15% page scale is {expected:g}px")
 
 
 def check_class_chips() -> None:
@@ -672,9 +720,10 @@ def check_notable_rows() -> None:
 
     The app put "Dagger pool · weight 240" where the study puts "12%", in a 40px column: every row
     was clipped mid-word and the ranking read as a column of stumps ("Dagger", "Armou", "Elemer").
-    The study's numbers are the measurement — 54px for the bar, 36px for the figure, 8px between —
-    so this compares the row against designs.css and refuses to let the sentence come back into a
-    column that cannot hold it. The sentence belongs on the row's tooltip.
+    The study's baseline numbers are the measurement — 54px for the bar, 36px for the figure, 8px
+    between — and the cluster inspector applies the 15% page scale to all three. This compares the
+    row against that scaled baseline and refuses to let the sentence come back into a column that
+    cannot hold it. The sentence belongs on the row's tooltip.
     """
     sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
     view = APP / "Views" / "PanelView.xaml"
@@ -722,9 +771,10 @@ def check_notable_rows() -> None:
     actual = [part.strip() for part in row.group(1).split(",")]
     if len(studied := [actual[0]] + actual[1:]) == len(study) + 1:
         # the name column is the star; the two fixed ones are the study's bar and figure
-        for expected, got, what in zip(study, actual[1:], ("the bar", "the figure")):
+        for baseline, got, what in zip(study, actual[1:], ("the bar", "the figure")):
+            expected = baseline * VIEW_SCALE
             if abs(expected - float(got.rstrip("px"))) > 0.01:
-                fail(f"PanelView.xaml:{line}: {what} is {got} but the study's `.a-notrow` says "
+                fail(f"PanelView.xaml:{line}: {what} is {got} but the scaled `.a-notrow` baseline is "
                      f"{expected:g}px")
     else:
         fail(f"PanelView.xaml:{line}: the notables row states {row.group(1)!r}; the study draws "
@@ -732,17 +782,18 @@ def check_notable_rows() -> None:
 
     if gap is not None:
         stated = float(row.group(2)) if row.group(2) else 0.0
-        if abs(gap - stated) > 0.01:
+        expected_gap = gap * VIEW_SCALE
+        if abs(expected_gap - stated) > 0.01:
             fail(f"PanelView.xaml:{line}: the notables row spaces its columns {stated:g}px apart, "
-                 f"the study {gap:g}px")
+                 f"the scaled study gap is {expected_gap:g}px")
 
     # the figure at the end has to be a figure: a sentence in that column is what overflowed
     tail = re.search(r'<Label Grid.Column="2"[^>]*Text="\{Binding (\w+)\}', section)
     if not tail:
         fail(f"PanelView.xaml:{line}: the notables row has no label in its last column")
     elif tail.group(1) != "ValueText":
-        fail(f"PanelView.xaml:{line}: the notables row prints {tail.group(1)} in the 36px column — "
-             f"that column holds a share (ValueText); the sentence belongs on the tooltip")
+        fail(f"PanelView.xaml:{line}: the notables row prints {tail.group(1)} in the final share column — "
+             f"that column holds ValueText; the sentence belongs on the tooltip")
 
     if 'ToolTipProperties.Text="{Binding DetailText}"' not in section:
         fail(f"PanelView.xaml:{line}: the notables row carries no DetailText tooltip, so the pool "
@@ -751,12 +802,11 @@ def check_notable_rows() -> None:
 
 
 def check_cards() -> None:
-    """The combination card's type, art and padding are the study's, and they are what was resized.
+    """The combination card keeps the study's 10% baseline and adds the selected view's 15% scale.
 
-    The cards were asked to grow 10%: 54px art became 59.4, the title 14 became 15.4, the share 26
-    became 28.6. The study is where those numbers are written down, so this reads them out of
-    `.a-card*` and refuses an app that grew by a different amount — or grew the art frame and not the
-    image inside it, which is how the 54px border would have clipped a 59.4px picture.
+    The global styles still match the study; ClusterView wraps their art, type, padding and row geometry
+    in page-local variants. This checks the resulting view sizes, including that the art frame and the
+    picture inside it grow together rather than clipping the picture.
     """
     sheets = [ROOT / "preview" / "designs" / "designs.css", ROOT / "preview" / "atrium.css"]
     theme = APP / "Themes" / "Atrium.xaml"
@@ -817,17 +867,19 @@ def check_cards() -> None:
     css_cols = re.search(r"grid-template-columns:\s*([^;]+);", css_rule(sheets, ".m-atrium .a-card"))
     if css_cols and grid:
         art = re.search(r"([\d.]+)px", css_cols.group(1))
-        compare("the card's art column", float(art.group(1)) if art else None,
+        compare("the card's art column", scaled_view_value(float(art.group(1)) if art else None),
                 float(grid.group(1)), "ClusterView.xaml the combination card")
-        compare("the card's column gap", css_px(css_rule(sheets, ".m-atrium .a-card"), "gap"),
+        compare("the card's column gap",
+                scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-card"), "gap")),
                 float(grid.group(2)), "ClusterView.xaml the combination card")
     frame = re.search(r'<Border WidthRequest="([\d.]+)" HeightRequest="([\d.]+)" Padding="([\d.]+)"[^>]*>\s*<Border.StrokeShape>\s*<RoundRectangle CornerRadius="([\d.]+)"',
                       view_text[grid.end():], re.S) if grid else None
     if frame:
-        compare("the frame around the card art", css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width"),
+        compare("the frame around the card art",
+                scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-cardart"), "width")),
                 float(frame.group(1)), "ClusterView.xaml the combination card")
         compare("the frame's corner radius",
-                css_px(css_rule(sheets, ".m-atrium .a-cardart"), "border-radius"),
+                scaled_view_value(css_px(css_rule(sheets, ".m-atrium .a-cardart"), "border-radius")),
                 float(frame.group(4)), "ClusterView.xaml the combination card")
     else:
         fail("ClusterView.xaml: the combination card's art frame is no longer a sized Border — the "
@@ -932,6 +984,7 @@ def main() -> int:
     check_plates()
     check_style_setters()
     check_style_targets()
+    check_view_scale()
     check_class_chips()
     check_header_chips()
     check_notable_rows()

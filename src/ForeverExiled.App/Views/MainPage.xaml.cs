@@ -17,11 +17,11 @@ namespace ForeverExiled.App.Views;
 /// </summary>
 public partial class MainPage : ContentPage
 {
-    /// <summary>The study's gap between a hovered row and its card.</summary>
-    private const double CardGap = 14;
+    /// <summary>The study's gap between a hovered row and its card, enlarged with the cluster view.</summary>
+    private const double CardGap = 16.1;
 
     /// <summary>How close to an edge the card may come.</summary>
-    private const double Edge = 12;
+    private const double Edge = 13.8;
 
     private readonly MainViewModel _viewModel;
 

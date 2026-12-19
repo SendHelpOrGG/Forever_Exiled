@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.038", "Enlarges the Watcher's Eyes and Cluster Jewels interfaces by 15%."),
         new AppVersionChange("v1.037", "Reduces palette shading so tab background artwork stays visible."),
         new AppVersionChange("v1.036", "Adds the new Rare Items background artwork."),
         new AppVersionChange("v1.035", "Refreshes the Settings, Flasks, and Economy background artwork."),

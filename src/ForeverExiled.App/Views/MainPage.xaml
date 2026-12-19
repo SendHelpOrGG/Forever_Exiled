@@ -149,7 +149,7 @@
 
         <!-- ============================= the screens ============================= -->
 
-        <Grid Grid.Row="1" Padding="32,18,32,16" ColumnDefinitions="*,344" ColumnSpacing="30"
+        <Grid Grid.Row="1" Padding="36.8,20.7,36.8,18.4" ColumnDefinitions="*,395.6" ColumnSpacing="34.5"
               IsVisible="{Binding IsClusterJewelsActive}">
             <views:ClusterView />
             <views:PanelView Grid.Column="1" />

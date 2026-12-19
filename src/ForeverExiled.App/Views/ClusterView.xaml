@@ -13,20 +13,92 @@
     xmlns:controls="clr-namespace:ForeverExiled.App.Views.Controls"
     x:Class="ForeverExiled.App.Views.ClusterView">
 
-    <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+    <ContentView.Resources>
+        <!-- Page-scoped 15% size variants match Economy while keeping the cluster layout in flow. -->
+        <Style x:Key="ClusterAText" TargetType="Label" BasedOn="{StaticResource AText}">
+            <Setter Property="FontSize" Value="14.95" />
+        </Style>
+        <Style x:Key="ClusterAKicker" TargetType="Label" BasedOn="{StaticResource AKicker}">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="CharacterSpacing" Value="0.253" />
+        </Style>
+        <Style x:Key="ClusterATitle" TargetType="Label" BasedOn="{StaticResource ATitle}">
+            <Setter Property="FontSize" Value="52.9" />
+            <Setter Property="CharacterSpacing" Value="-0.046" />
+        </Style>
+        <Style x:Key="ClusterASub" TargetType="Label" BasedOn="{StaticResource ASub}">
+            <Setter Property="FontSize" Value="13.8" />
+        </Style>
+        <Style x:Key="ClusterACard" TargetType="Border" BasedOn="{StaticResource ACard}">
+            <Setter Property="Padding" Value="18.975,11.385" />
+            <Setter Property="StrokeThickness" Value="1.15" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="15.18" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ClusterACardTitle" TargetType="Label" BasedOn="{StaticResource ACardTitle}">
+            <Setter Property="FontSize" Value="17.71" />
+        </Style>
+        <Style x:Key="ClusterAMod" TargetType="Label" BasedOn="{StaticResource AMod}">
+            <Setter Property="FontSize" Value="13.915" />
+        </Style>
+        <Style x:Key="ClusterAGear" TargetType="Label" BasedOn="{StaticResource AGear}">
+            <Setter Property="FontSize" Value="13.2825" />
+        </Style>
+        <Style x:Key="ClusterAPct" TargetType="Label" BasedOn="{StaticResource APct}">
+            <Setter Property="FontSize" Value="32.89" />
+        </Style>
+        <Style x:Key="ClusterAChar" TargetType="Label" BasedOn="{StaticResource AChar}">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="CharacterSpacing" Value="0.115" />
+        </Style>
+        <Style x:Key="ClusterAEmptyTitle" TargetType="Label" BasedOn="{StaticResource AEmptyTitle}">
+            <Setter Property="FontSize" Value="34.5" />
+            <Setter Property="CharacterSpacing" Value="-0.0345" />
+        </Style>
+        <Style x:Key="ClusterAEmptySub" TargetType="Label" BasedOn="{StaticResource AEmptySub}">
+            <Setter Property="FontSize" Value="13.8" />
+        </Style>
+        <Style x:Key="ClusterASizeChip" TargetType="Border" BasedOn="{StaticResource ASizeChip}">
+            <Setter Property="Padding" Value="12.42,7.245" />
+            <Setter Property="StrokeThickness" Value="1.15" />
+        </Style>
+        <Style x:Key="ClusterASizeLabel" TargetType="Label" BasedOn="{StaticResource ASizeLabel}">
+            <Setter Property="FontSize" Value="11.385" />
+            <Setter Property="CharacterSpacing" Value="0.1495" />
+        </Style>
+        <Style x:Key="ClusterASizeCount" TargetType="Label" BasedOn="{StaticResource ASizeCount}">
+            <Setter Property="FontSize" Value="11.385" />
+            <Setter Property="CharacterSpacing" Value="0.1495" />
+        </Style>
+        <Style x:Key="ClusterAStatLabel" TargetType="Label" BasedOn="{StaticResource AStatLabel}">
+            <Setter Property="FontSize" Value="12.65" />
+            <Setter Property="CharacterSpacing" Value="0.184" />
+        </Style>
+        <Style x:Key="ClusterAStatValue" TargetType="Label" BasedOn="{StaticResource AStatValue}">
+            <Setter Property="FontSize" Value="46" />
+        </Style>
+        <Style x:Key="ClusterAStatValueAccent" TargetType="Label" BasedOn="{StaticResource AStatValueAccent}">
+            <Setter Property="FontSize" Value="46" />
+        </Style>
+    </ContentView.Resources>
+
+    <Grid x:Name="ClusterRoot" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="11.5">
 
         <!-- ===================== kicker + the size switcher =====================
              The kicker row, and under it the line saying what the list's shares are of. That line
              spans the row rather than sitting in the kicker's Auto column: at league scale it reads
              "3,951 of 4,195 sampled builds run a medium cluster jewel", and in the same Auto column
-             it stretched that column past the window and took the size chips with it. 35 = the 26px
-             rule plus the 9px gap, so the sentence hangs under the word, not under the line. -->
-        <VerticalStackLayout Grid.Row="0" Spacing="2">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
-                    <BoxView WidthRequest="26" HeightRequest="1" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
-                    <Label Text="CLUSTER JEWELS" Style="{StaticResource AKicker}" VerticalOptions="Center" />
-                    <Label Text="{Binding ComboHeaderText}" Style="{StaticResource AKicker}"
+             it stretched that column past the window and took the size chips with it. 40.25 = the
+             enlarged 29.9px rule plus the 10.35px gap, so the sentence hangs under the word. -->
+        <VerticalStackLayout Grid.Row="0" Spacing="2.3">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18.4">
+                <HorizontalStackLayout Spacing="10.35" VerticalOptions="Center">
+                    <BoxView WidthRequest="29.9" HeightRequest="1.15" Color="{DynamicResource AccentSoft}" VerticalOptions="Center" />
+                    <Label Text="CLUSTER JEWELS" Style="{StaticResource ClusterAKicker}" VerticalOptions="Center" />
+                    <Label Text="{Binding ComboHeaderText}" Style="{StaticResource ClusterAKicker}"
                         TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
 
@@ -34,7 +106,7 @@
                     BindableLayout.ItemsSource="{Binding SizePills}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource ASizeChip}" Margin="3.6,0,0,0">
+                            <Border Style="{StaticResource ClusterASizeChip}" Margin="4.14,0,0,0">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Command}" />
                                     <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
@@ -50,8 +122,8 @@
                                     </DataTrigger>
                                 </Border.Triggers>
 
-                                <HorizontalStackLayout Spacing="4.5">
-                                    <Label Text="{Binding Label}" Style="{StaticResource ASizeLabel}" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="5.175">
+                                    <Label Text="{Binding Label}" Style="{StaticResource ClusterASizeLabel}" VerticalOptions="Center">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
                                                 <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
@@ -61,7 +133,7 @@
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
-                                    <Label Text="{Binding CountText}" Style="{StaticResource ASizeCount}"
+                                    <Label Text="{Binding CountText}" Style="{StaticResource ClusterASizeCount}"
                                         IsVisible="{Binding HasCount}" VerticalOptions="Center">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
@@ -76,56 +148,56 @@
                     </BindableLayout.ItemTemplate>
                 </FlexLayout>
             </Grid>
-            <Label Text="{Binding ComboHintText}" Style="{StaticResource AGear}"
-                TextColor="{DynamicResource TextFaint}" Margin="35,2,0,0"
+            <Label Text="{Binding ComboHintText}" Style="{StaticResource ClusterAGear}"
+                TextColor="{DynamicResource TextFaint}" Margin="40.25,2.3,0,0"
                 ToolTipProperties.Text="{Binding ComboHintText}" />
         </VerticalStackLayout>
 
         <!-- ============================= the title ============================== -->
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16">
-            <Border WidthRequest="56" HeightRequest="56" Padding="5"
-                Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="18.4">
+            <Border WidthRequest="64.4" HeightRequest="64.4" Padding="5.75"
+                Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.15"
                 BackgroundColor="{DynamicResource SurfaceSunken}"
                 VerticalOptions="Start">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
+                    <RoundRectangle CornerRadius="13.8" />
                 </Border.StrokeShape>
                 <Image Source="{Binding SelectedSkillGemImage}"
                     Aspect="AspectFit"
                     IsVisible="{Binding HasSelectedSkillGemImage}" />
             </Border>
 
-            <VerticalStackLayout Grid.Column="1" Spacing="2">
-                <Label Text="{Binding SelectedSkillName}" Style="{StaticResource ATitle}" />
+            <VerticalStackLayout Grid.Column="1" Spacing="2.3">
+                <Label Text="{Binding SelectedSkillName}" Style="{StaticResource ClusterATitle}" />
                 <!-- the damage type, then the gem's own tags, exactly as the study's byline reads -->
-                <Label Text="{Binding SelectedSkillSubLine}" Style="{StaticResource ASub}"
+                <Label Text="{Binding SelectedSkillSubLine}" Style="{StaticResource ClusterASub}"
                     LineBreakMode="WordWrap" />
 
                 <!-- The study's meta row: the character running the picked combination, then one
                      chip per class that plays the skill, best share first. Both are pills and the
                      hover carries the sentence the visible line is too short for. -->
-                <controls:WrapPanel Margin="0,9,0,0" RowSpacing="7.2" ColumnSpacing="10.8">
-                    <Border Padding="13.5,6.3" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1"
+                <controls:WrapPanel Margin="0,10.35,0,0" RowSpacing="8.28" ColumnSpacing="12.42">
+                    <Border Padding="15.525,7.245" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.15"
                         BackgroundColor="{DynamicResource HoverFill}" IsVisible="{Binding HasPickedCombo}"
                         HorizontalOptions="Start" VerticalOptions="Center"
                         ToolTipProperties.Text="the build running this combination">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="999" />
                         </Border.StrokeShape>
-                        <HorizontalStackLayout Spacing="7.2">
-                            <!-- the study's <b>: 14.4px in the semi-bold face, which is a family here -->
-                            <Label Text="{Binding PickedCombo.TopBuildText}" Style="{StaticResource AText}"
-                                FontFamily="InterSemiBold" FontSize="14.4" VerticalOptions="Center" />
-                            <Label Text="{Binding PickedCombo.TopBuildMeta}" Style="{StaticResource AChar}"
-                                FontSize="9.9" HorizontalTextAlignment="Start" VerticalOptions="Center" />
+                        <HorizontalStackLayout Spacing="8.28">
+                            <!-- the study's 14.4px semi-bold line, enlarged with the rest of this view -->
+                            <Label Text="{Binding PickedCombo.TopBuildText}" Style="{StaticResource ClusterAText}"
+                                FontFamily="InterSemiBold" FontSize="16.56" VerticalOptions="Center" />
+                            <Label Text="{Binding PickedCombo.TopBuildMeta}" Style="{StaticResource ClusterAChar}"
+                                FontSize="11.385" HorizontalTextAlignment="Start" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
 
-                    <HorizontalStackLayout Spacing="7.2" HorizontalOptions="Start" VerticalOptions="Center"
+                    <HorizontalStackLayout Spacing="8.28" HorizontalOptions="Start" VerticalOptions="Center"
                         BindableLayout.ItemsSource="{Binding SelectedSkillClassChips}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate>
-                                <Border Padding="3.6,3.6,11.7,3.6" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                <Border Padding="4.14,4.14,13.455,4.14" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.15"
                                     BackgroundColor="{DynamicResource GhostFill}" VerticalOptions="Center"
                                     ToolTipProperties.Text="{Binding Tooltip}">
                                     <Border.StrokeShape>
@@ -137,8 +209,8 @@
                                         <behaviors:HoverBehavior StrokeKey="AccentBrush"
                                             RestingStrokeKey="BorderBrush" />
                                     </Border.Behaviors>
-                                    <HorizontalStackLayout Spacing="6.3">
-                                        <Border WidthRequest="23.4" HeightRequest="23.4" Padding="0" StrokeThickness="1"
+                                    <HorizontalStackLayout Spacing="7.245">
+                                        <Border WidthRequest="26.91" HeightRequest="26.91" Padding="0" StrokeThickness="1.15"
                                             Stroke="{DynamicResource BorderStrongBrush}"
                                             IsVisible="{Binding HasImage}">
                                             <Border.StrokeShape>
@@ -148,7 +220,7 @@
                                         </Border>
                                         <!-- the name is always printed: a class without a portrait must not
                                              leave an empty pill behind -->
-                                        <Label Text="{Binding Text}" Style="{StaticResource AText}" FontSize="11.7"
+                                        <Label Text="{Binding Text}" Style="{StaticResource ClusterAText}" FontSize="13.455"
                                             TextColor="{DynamicResource TextSecondary}" VerticalOptions="Center">
                                             <Label.Behaviors>
                                                 <behaviors:HoverBehavior TextKey="TextPrimary"
@@ -165,33 +237,33 @@
         </Grid>
 
         <!-- ============================= the numbers ============================ -->
-        <HorizontalStackLayout Grid.Row="2" Spacing="38" Margin="0,4,0,0">
+        <HorizontalStackLayout Grid.Row="2" Spacing="43.7" Margin="0,4.6,0,0">
             <VerticalStackLayout Spacing="0">
-                <Label Text="AVERAGE DPS" Style="{StaticResource AStatLabel}" />
-                <Label Text="{Binding SelectedSkillAverageDps}" Style="{StaticResource AStatValueAccent}" />
+                <Label Text="AVERAGE DPS" Style="{StaticResource ClusterAStatLabel}" />
+                <Label Text="{Binding SelectedSkillAverageDps}" Style="{StaticResource ClusterAStatValueAccent}" />
             </VerticalStackLayout>
-            <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
+            <BoxView WidthRequest="1.15" Color="{DynamicResource Border}" />
             <VerticalStackLayout Spacing="0">
-                <Label Text="PEAK DPS" Style="{StaticResource AStatLabel}" />
-                <Label Text="{Binding SelectedSkillPeakDps}" Style="{StaticResource AStatValue}" />
+                <Label Text="PEAK DPS" Style="{StaticResource ClusterAStatLabel}" />
+                <Label Text="{Binding SelectedSkillPeakDps}" Style="{StaticResource ClusterAStatValue}" />
             </VerticalStackLayout>
-            <BoxView WidthRequest="1" Color="{DynamicResource Border}" />
+            <BoxView WidthRequest="1.15" Color="{DynamicResource Border}" />
             <VerticalStackLayout Spacing="0">
-                <Label Text="BUILDS" Style="{StaticResource AStatLabel}"
+                <Label Text="BUILDS" Style="{StaticResource ClusterAStatLabel}"
                     ToolTipProperties.Text="{Binding SelectedSkillSampleText}" />
-                <Label Text="{Binding SelectedSkillBuilds}" Style="{StaticResource AStatValue}" />
+                <Label Text="{Binding SelectedSkillBuilds}" Style="{StaticResource ClusterAStatValue}" />
             </VerticalStackLayout>
         </HorizontalStackLayout>
 
         <!-- ========================= the combination list ======================= -->
         <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
-            <VerticalStackLayout Spacing="6" Padding="0,2,0,8"
+            <VerticalStackLayout Spacing="6.9" Padding="0,2.3,0,9.2"
                 BindableLayout.ItemsSource="{Binding Combos}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource ACard}">
+                        <Border Style="{StaticResource ClusterACard}">
                             <Border.Behaviors>
-                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="26" GlowOffsetY="18" LiftX="2" />
+                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" LiftX="2.3" />
                             </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
@@ -213,47 +285,47 @@
                                 </DataTrigger>
                             </Border.Triggers>
 
-                            <Grid ColumnDefinitions="59.4,*,Auto" ColumnSpacing="17.6">
-                                <Border WidthRequest="59.4" HeightRequest="59.4" Padding="4.4" StrokeThickness="1"
+                            <Grid ColumnDefinitions="68.31,*,Auto" ColumnSpacing="20.24">
+                                <Border WidthRequest="68.31" HeightRequest="68.31" Padding="5.06" StrokeThickness="1.15"
                                     Stroke="{DynamicResource BorderStrongBrush}"
                                     BackgroundColor="{DynamicResource SwitchTrack}"
                                     VerticalOptions="Center">
                                     <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="8.8" />
+                                        <RoundRectangle CornerRadius="10.12" />
                                     </Border.StrokeShape>
                                     <Image Source="{Binding SizeImage}" Aspect="AspectFit" />
                                 </Border>
 
-                                <VerticalStackLayout Grid.Column="1" Spacing="2.2" VerticalOptions="Center">
-                                    <Label Text="{Binding Label}" Style="{StaticResource ACardTitle}" />
-                                    <Label Text="{Binding ModLine}" Style="{StaticResource AMod}"
+                                <VerticalStackLayout Grid.Column="1" Spacing="2.53" VerticalOptions="Center">
+                                    <Label Text="{Binding Label}" Style="{StaticResource ClusterACardTitle}" />
+                                    <Label Text="{Binding ModLine}" Style="{StaticResource ClusterAMod}"
                                         IsVisible="{Binding HasModLine}" />
-                                    <Label Text="{Binding GearText}" Style="{StaticResource AGear}" />
+                                    <Label Text="{Binding GearText}" Style="{StaticResource ClusterAGear}" />
 
-                                    <Grid HeightRequest="3.3" Margin="0,5.5,0,0">
+                                    <Grid HeightRequest="3.795" Margin="0,6.325,0,0">
                                         <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
                                             <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="2" />
+                                                <RoundRectangle CornerRadius="2.3" />
                                             </Border.StrokeShape>
                                         </Border>
                                         <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
                                             HorizontalOptions="Start"
-                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=682}">
+                                            WidthRequest="{Binding BarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=784.3}">
                                             <Border.Behaviors>
                                                 <behaviors:GrowInBehavior Duration="900" />
                                             </Border.Behaviors>
                                             <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="2" />
+                                                <RoundRectangle CornerRadius="2.3" />
                                             </Border.StrokeShape>
                                         </Border>
                                     </Grid>
                                 </VerticalStackLayout>
 
-                                <VerticalStackLayout Grid.Column="2" Spacing="1.1" VerticalOptions="Center"
-                                    HorizontalOptions="End" MinimumWidthRequest="94.6">
-                                    <Label Text="{Binding PercentText}" Style="{StaticResource APct}"
+                                <VerticalStackLayout Grid.Column="2" Spacing="1.265" VerticalOptions="Center"
+                                    HorizontalOptions="End" MinimumWidthRequest="108.79">
+                                    <Label Text="{Binding PercentText}" Style="{StaticResource ClusterAPct}"
                                         ToolTipProperties.Text="{Binding PercentCaption}" />
-                                    <Label Text="{Binding TopBuildText}" Style="{StaticResource AChar}" />
+                                    <Label Text="{Binding TopBuildText}" Style="{StaticResource ClusterAChar}" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>
@@ -264,10 +336,10 @@
 
         <!-- nothing to list: say why, in the same voice as the rest of the frame -->
         <Grid Grid.Row="3" IsVisible="{Binding ShowComboEmptyState}" InputTransparent="True">
-            <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
-                <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource AEmptyTitle}"
+            <VerticalStackLayout Spacing="6.9" VerticalOptions="Center" HorizontalOptions="Center">
+                <Label Text="{Binding ComboEmptyTitle}" Style="{StaticResource ClusterAEmptyTitle}"
                     HorizontalTextAlignment="Center" />
-                <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource AEmptySub}" />
+                <Label Text="{Binding ComboEmptyMessage}" Style="{StaticResource ClusterAEmptySub}" />
             </VerticalStackLayout>
         </Grid>
 
