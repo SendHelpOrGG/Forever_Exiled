@@ -1156,6 +1156,44 @@ def check_hover_text() -> None:
                      f"{resting.group(1)} — after one hover it never returns to its own colour")
 
 
+def check_market_volume_bar() -> None:
+    """Market volume bars use the selected category's stable scale and fill the actual track."""
+    model_path = APP / "ViewModels" / "EconomyItems.cs"
+    view_model_path = APP / "ViewModels" / "MainViewModel.Economy.cs"
+    view_path = APP / "Views" / "EconomyView.xaml"
+    model = model_path.read_text(encoding="utf-8")
+    view_model = view_model_path.read_text(encoding="utf-8")
+    view = view_path.read_text(encoding="utf-8")
+
+    if "public double VolumeBarScale => VolumeBarPercent / 100d;" not in model:
+        fail("EconomyItems.cs: Market volume percent must map to a 0-1 scale for the full-width bar")
+    if "Math.Clamp(volume / maxVolume * 100, 0, 100)" not in model or "volume > 0" not in model:
+        fail("EconomyItems.cs: empty or invalid Market volumes must produce an empty bar")
+
+    start = view_model.find("private void ApplyMarketFilter()")
+    end = view_model.find("private void ApplyCardFilter()", start)
+    block = view_model[start:end] if start >= 0 and end > start else ""
+    category_at = block.find("categoryRows.Where(item => CategoryMatches(SelectedEconomyCategory, item.Category))")
+    materialize_at = block.find("var categoryScaleRows = categoryRows.ToArray();")
+    maximum_at = block.find("categoryScaleRows\n            .Select(item => item.Point.VolumeChaosPerHour)")
+    search_at = block.find("var search = MarketSearchText.Trim();")
+    set_scale_at = block.find("item.SetVolumeScale(maxVolume);")
+    if not (0 <= category_at < materialize_at < maximum_at < search_at and set_scale_at > maximum_at):
+        fail("MainViewModel.Economy.cs: volume bars must scale to the selected category before search filtering")
+
+    try:
+        tree = ET.parse(view_path)
+        bars = [element for element in tree.iter()
+                if local_name(element.tag) == "Border" and
+                element.get("ScaleX") == "{Binding VolumeBarScale}"]
+    except ET.ParseError:
+        bars = []
+    if not any(bar.get("AnchorX") == "0" and bar.get("HorizontalOptions") == "Fill" for bar in bars):
+        fail("EconomyView.xaml: the volume fill must scale from the left edge across the real track")
+    if 'WidthRequest="{Binding VolumeBarPercent, Converter={StaticResource PercentWidth}' in view:
+        fail("EconomyView.xaml: the Market volume bar still has a fixed-width cap")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -1178,6 +1216,7 @@ def main() -> int:
     check_header_chips()
     check_notable_rows()
     check_cards()
+    check_market_volume_bar()
     check_hover_text()
     check_custom_prefixes(properties, commands, keys)
 

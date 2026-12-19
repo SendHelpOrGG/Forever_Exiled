@@ -251,8 +251,8 @@
                                 <Border.StrokeShape><RoundRectangle CornerRadius="3.45" /></Border.StrokeShape>
                             </Border>
                             <Border Background="{DynamicResource MeterGradient}" StrokeThickness="0"
-                                    HorizontalOptions="Start"
-                                    WidthRequest="{Binding VolumeBarPercent, Converter={StaticResource PercentWidth}, ConverterParameter=76}">
+                                    HorizontalOptions="Fill" AnchorX="0"
+                                    ScaleX="{Binding VolumeBarScale}">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="3.45" /></Border.StrokeShape>
                             </Border>
                         </Grid>

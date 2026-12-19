@@ -459,7 +459,6 @@ public partial class MainViewModel
 
         if (marketChanged)
         {
-            var maxVolume = snapshot.Markets.Count > 0 ? snapshot.Markets.Max(item => item.VolumeChaosPerHour) : 0;
             foreach (var category in EconomyCategories)
             {
                 category.Count = category.Key switch
@@ -471,7 +470,7 @@ public partial class MainViewModel
             }
 
             _allMarketRows = snapshot.Markets
-                .Select(item => new EconomyMarketRow(item, maxVolume, _useDivineMarketPrices))
+                .Select(item => new EconomyMarketRow(item, _useDivineMarketPrices))
                 .ToList();
             ApplyMarketFilter();
         }
@@ -521,12 +520,26 @@ public partial class MainViewModel
 
     private void ApplyMarketFilter()
     {
-        IEnumerable<EconomyMarketRow> rows = _allMarketRows;
+        IEnumerable<EconomyMarketRow> categoryRows = _allMarketRows;
         if (!SelectedEconomyCategory.Equals("All", StringComparison.OrdinalIgnoreCase))
         {
-            rows = rows.Where(item => CategoryMatches(SelectedEconomyCategory, item.Category));
+            categoryRows = categoryRows.Where(item => CategoryMatches(SelectedEconomyCategory, item.Category));
         }
 
+        // Keep the denominator tied to the whole selected category, not the current search results,
+        // so narrowing a search does not make every remaining bar jump to a new scale.
+        var categoryScaleRows = categoryRows.ToArray();
+        var maxVolume = categoryScaleRows
+            .Select(item => item.Point.VolumeChaosPerHour)
+            .Where(volume => volume > 0 && double.IsFinite(volume))
+            .DefaultIfEmpty(0)
+            .Max();
+        foreach (var item in _allMarketRows)
+        {
+            item.SetVolumeScale(maxVolume);
+        }
+
+        IEnumerable<EconomyMarketRow> rows = categoryScaleRows;
         var search = MarketSearchText.Trim();
         if (search.Length > 0)
         {

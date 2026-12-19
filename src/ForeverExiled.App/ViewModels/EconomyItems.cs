@@ -82,7 +82,7 @@ public sealed partial class EconomyMarketRow : ObservableObject
     // The market catalog's Divine Orb artwork is CurrencyModValues.png, not CurrencyDivineOrb.png.
     public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png?scale=1&h=1&w=1";
 
-    public EconomyMarketRow(EconomyPricePoint point, double maxVolume, bool isDivinePrice = true)
+    public EconomyMarketRow(EconomyPricePoint point, bool isDivinePrice = true)
     {
         Point = point;
         _isDivinePrice = isDivinePrice;
@@ -98,7 +98,6 @@ public sealed partial class EconomyMarketRow : ObservableObject
         HasChaosPrice = point.IsTradedInLatestHour && point.Chaos > 0;
         HasDivinePrice = point.IsTradedInLatestHour && point.Divine > 0;
         VolumeText = point.IsTradedInLatestHour ? FormatVolume(point.VolumeChaosPerHour) : "—";
-        VolumeBarPercent = maxVolume > 0 ? Math.Clamp(point.VolumeChaosPerHour * 100 / maxVolume, 0, 100) : 0;
         ChangePercent = point.ChangePercent;
         ChangeText = (point.ChangePercent > 0 ? "+" : string.Empty) + point.ChangePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
         IsPositive = point.ChangePercent > 0;
@@ -135,7 +134,22 @@ public sealed partial class EconomyMarketRow : ObservableObject
     public bool HasSelectedPrice => IsDivinePrice ? HasDivinePrice : HasChaosPrice;
     public string VolumeText { get; }
     public bool HasVolume => IsTradedInLatestHour;
-    public double VolumeBarPercent { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VolumeBarScale))]
+    private double _volumeBarPercent;
+
+    public double VolumeBarScale => VolumeBarPercent / 100d;
+
+    public void SetVolumeScale(double maxVolume)
+    {
+        var volume = Point.VolumeChaosPerHour;
+        VolumeBarPercent = maxVolume > 0 && double.IsFinite(maxVolume) &&
+                           volume > 0 && double.IsFinite(volume)
+            ? Math.Clamp(volume / maxVolume * 100, 0, 100)
+            : 0;
+    }
+
     public double ChangePercent { get; }
     public string ChangeText { get; }
     public bool IsPositive { get; }
