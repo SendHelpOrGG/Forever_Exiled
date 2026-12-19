@@ -778,6 +778,12 @@ def check_economy_table_headers() -> None:
     if market_vm.exists() and 'private string _economyTrendHeader = "24H TREND";' not in market_vm.read_text(encoding="utf-8"):
         fail("MainViewModel.Economy.cs: the default Market trend heading must be 24H TREND")
 
+    market_collection = next((item for item in root.iter()
+                              if local_name(item.tag) == "CollectionView"
+                              and item.get("ItemsSource") == "{Binding EconomyMarketRows}"), None)
+    if market_collection is None or market_collection.get("ItemSizingStrategy") != "MeasureAllItems":
+        fail("EconomyView.xaml: Market flow animation requires individually measured row slots")
+
     market_template = next((item for item in root.iter()
                             if local_name(item.tag) == "DataTemplate"
                             and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
@@ -806,7 +812,18 @@ def check_economy_table_headers() -> None:
                 "nameof(Image.IsLoading)" not in reveal_behavior_source or \
                 "PixelWidth > 0" not in reveal_behavior_source or \
                 "PixelHeight > 0" not in reveal_behavior_source:
-            fail("EconomyView.xaml: Market rows must fade in only after their recycled item icon decodes")
+            fail("EconomyView.xaml: Market rows must reveal only after their recycled item icon decodes")
+        required_flow = (
+            "FlowDuration = 560", "RippleStepMilliseconds = 54", "StartFlowAnimation",
+            "row.HeightRequest = 0;", "row.HeightRequest = expandedHeight * openingProgress;",
+            "DispatchDelayed(LoadFallbackDelay", "FromMilliseconds(2500)",
+        )
+        if any(check not in reveal_behavior_source for check in required_flow):
+            fail("MarketRowImageRevealBehavior.cs: the continuous list-flow animation or decode fallback is missing")
+        market_row_source = (APP / "ViewModels" / "EconomyItems.cs").read_text(encoding="utf-8")
+        market_vm_source = market_vm.read_text(encoding="utf-8") if market_vm.exists() else ""
+        if "MarketListIndex" not in market_row_source or "SetMarketListIndex(index)" not in market_vm_source:
+            fail("EconomyMarketRows must carry their sorted positions for the continuous ripple cadence")
         volume_label = next((item for item in market_labels
                              if item.get("Text") == "{Binding VolumeText}"), None)
         volume_icon = next((item for item in market_template.iter()

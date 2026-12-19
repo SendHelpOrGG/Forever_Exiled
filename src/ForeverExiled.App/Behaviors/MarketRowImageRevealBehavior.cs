@@ -7,10 +7,19 @@ using WinBitmapSource = Microsoft.UI.Xaml.Media.Imaging.BitmapSource;
 
 namespace ForeverExiled.App.Behaviors;
 
-/// <summary>Fades a recycled Market row in once its item icon has decoded.</summary>
+/// <summary>Flows a recycled Market row into its sorted slot after its item icon decodes.</summary>
 public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 {
     private const uint FadeDuration = 180;
+    private const uint FlowDuration = 560;
+    private const double FlowOffset = 13;
+    private const double LandingOffset = -1;
+    private const double LandingScale = 1.003;
+    private const double StartingScale = 0.992;
+    private const double LandingKeyframe = 0.68;
+    private const double RippleStepMilliseconds = 54;
+    private const int MaxRippleIndex = 9;
+    private const string FlowAnimationName = "MarketRowContinuousFlow";
     private static readonly TimeSpan LoadFallbackDelay = TimeSpan.FromMilliseconds(2500);
 
     private Border? _row;
@@ -19,17 +28,28 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private string _readySource = string.Empty;
     private string _pendingSource = string.Empty;
     private double _visibleOpacity = 1;
+    private double _originalHeightRequest = -1;
+    private double _originalTranslationY;
+    private double _originalScale = 1;
+    private double _naturalHeight;
+    private Thickness _originalMargin;
     private int _generation;
     private int _fallbackGeneration = -1;
     private bool _loading;
     private bool _revealed;
     private bool _initialized;
+    private bool _slotCollapsed;
+    private bool _needsSlotMeasure = true;
 
     protected override void OnAttachedTo(Border bindable)
     {
         base.OnAttachedTo(bindable);
         _row = bindable;
         _visibleOpacity = bindable.Opacity;
+        _originalHeightRequest = bindable.HeightRequest;
+        _originalMargin = bindable.Margin;
+        _originalTranslationY = bindable.TranslationY;
+        _originalScale = bindable.Scale;
         bindable.Opacity = 0;
         bindable.Loaded += OnLoaded;
         bindable.BindingContextChanged += OnBindingContextChanged;
@@ -43,6 +63,10 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         bindable.BindingContextChanged -= OnBindingContextChanged;
         Reset();
         DetachIcon();
+        bindable.HeightRequest = _originalHeightRequest;
+        bindable.Margin = _originalMargin;
+        bindable.TranslationY = _originalTranslationY;
+        bindable.Scale = _originalScale;
         bindable.Opacity = _visibleOpacity;
         _row = null;
     }
@@ -50,6 +74,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private void OnLoaded(object? sender, EventArgs args)
     {
         AttachIcon();
+        PrepareCollapsedSlot();
         Reconcile(allowUntrackedImage: !_initialized);
         _initialized |= _row?.BindingContext is not null;
     }
@@ -68,6 +93,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         {
             if (!IsCurrent(row, generation)) return;
             AttachIcon();
+            PrepareCollapsedSlot();
             Reconcile(allowUntrackedImage: !_initialized);
             _initialized = true;
         });
@@ -170,6 +196,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     {
         if (_row?.BindingContext is not EconomyMarketRow marketRow) return;
         AttachIcon();
+        if (!_revealed) PrepareCollapsedSlot();
 
         if (_icon is not { } image || SourceKey(image).Length == 0)
         {
@@ -221,10 +248,23 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         _revealed = false;
         _loading = false;
         _pendingSource = string.Empty;
+        _needsSlotMeasure = true;
         if (_row is { } row)
         {
             row.CancelAnimations();
             row.Opacity = 0;
+            row.TranslationY = _originalTranslationY;
+            row.Scale = _originalScale;
+            if (_naturalHeight > 0)
+            {
+                CollapseSlot(row);
+            }
+            else
+            {
+                row.HeightRequest = _originalHeightRequest;
+                row.Margin = _originalMargin;
+                _slotCollapsed = false;
+            }
         }
 
         if (_icon is { } image)
@@ -236,14 +276,83 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         if (_iconFrame is not null) _iconFrame.Opacity = 1;
     }
 
+    private bool PrepareCollapsedSlot()
+    {
+        if (_row is not { } row || row.BindingContext is not EconomyMarketRow) return false;
+        if (_slotCollapsed && !_needsSlotMeasure) return true;
+
+        var previousHeightRequest = row.HeightRequest;
+        var previousMargin = row.Margin;
+        var measuredHeight = 0d;
+        try
+        {
+            // Temporarily restore natural layout constraints so a recycled row can be measured for
+            // its new binding context before its slot is collapsed again.
+            row.HeightRequest = _originalHeightRequest;
+            row.Margin = _originalMargin;
+            var width = row.Width > 0 && double.IsFinite(row.Width) ? row.Width : 1200d;
+            measuredHeight = row.Measure(width, double.PositiveInfinity).Height;
+            if (measuredHeight <= 0 && row.Height > 0) measuredHeight = row.Height;
+        }
+        catch (Exception)
+        {
+            measuredHeight = row.Height;
+        }
+        finally
+        {
+            row.HeightRequest = previousHeightRequest;
+            row.Margin = previousMargin;
+        }
+
+        if (measuredHeight <= 0 || !double.IsFinite(measuredHeight))
+        {
+            measuredHeight = _naturalHeight;
+        }
+
+        _needsSlotMeasure = false;
+        if (measuredHeight <= 0 || !double.IsFinite(measuredHeight))
+        {
+            _slotCollapsed = false;
+            return false;
+        }
+
+        _naturalHeight = measuredHeight;
+        CollapseSlot(row);
+        return true;
+    }
+
+    private void CollapseSlot(Border row)
+    {
+        row.CancelAnimations();
+        row.HeightRequest = 0;
+        row.Margin = new Thickness(_originalMargin.Left, 0, _originalMargin.Right, 0);
+        row.Opacity = 0;
+        row.TranslationY = _originalTranslationY;
+        row.Scale = _originalScale;
+        _slotCollapsed = true;
+    }
+
     private void HideUntilReady()
     {
-        if (_row is { } row && _revealed)
+        if (_row is not { } row) return;
+        if (_revealed)
         {
-            row.CancelAnimations();
-            row.Opacity = 0;
             _revealed = false;
             _generation++;
+            CancelFallback();
+            row.CancelAnimations();
+        }
+
+        if (!_slotCollapsed) PrepareCollapsedSlot();
+        if (_naturalHeight > 0)
+        {
+            CollapseSlot(row);
+        }
+        else
+        {
+            row.Opacity = 0;
+            row.TranslationY = _originalTranslationY;
+            row.Scale = _originalScale;
         }
 
         if (_icon is not null) _icon.Opacity = 0;
@@ -253,6 +362,8 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private void Reveal(bool iconReady)
     {
         if (_row is not { } row) return;
+        if (!_slotCollapsed && !_revealed) PrepareCollapsedSlot();
+
         if (iconReady)
         {
             if (_iconFrame is not null) _iconFrame.Opacity = 1;
@@ -270,7 +381,95 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 
         if (_revealed) return;
         _revealed = true;
-        _ = FadeRowAsync(row, _generation);
+        var generation = _generation;
+        if (_slotCollapsed && _naturalHeight > 0)
+        {
+            var delay = iconReady ? RippleDelay(row.BindingContext) : TimeSpan.Zero;
+            if (delay <= TimeSpan.Zero)
+            {
+                StartFlowAnimation(row, generation);
+            }
+            else
+            {
+                row.Dispatcher.DispatchDelayed(delay, () =>
+                {
+                    if (IsCurrent(row, generation) && _revealed)
+                    {
+                        StartFlowAnimation(row, generation);
+                    }
+                });
+            }
+        }
+        else
+        {
+            _ = FadeRowAsync(row, generation);
+        }
+    }
+
+    private void StartFlowAnimation(Border row, int generation)
+    {
+        if (!IsCurrent(row, generation) || !_revealed) return;
+        if (!_slotCollapsed || _naturalHeight <= 0)
+        {
+            _ = FadeRowAsync(row, generation);
+            return;
+        }
+
+        var expandedHeight = _naturalHeight;
+        if (!double.IsFinite(expandedHeight) || expandedHeight <= 0)
+        {
+            _ = FadeRowAsync(row, generation);
+            return;
+        }
+
+        row.HeightRequest = 0;
+        row.Margin = new Thickness(_originalMargin.Left, 0, _originalMargin.Right, 0);
+        row.Opacity = 0;
+        row.TranslationY = _originalTranslationY + FlowOffset;
+        row.Scale = _originalScale * StartingScale;
+
+        var animation = new Animation(progress =>
+        {
+            progress = Math.Clamp(progress, 0, 1);
+            var openingProgress = Easing.CubicOut.Ease(progress);
+            var landingProgress = progress <= LandingKeyframe
+                ? Easing.CubicOut.Ease(progress / LandingKeyframe)
+                : Easing.CubicOut.Ease((progress - LandingKeyframe) / (1 - LandingKeyframe));
+            var landingOffset = progress <= LandingKeyframe
+                ? FlowOffset + (LandingOffset - FlowOffset) * landingProgress
+                : LandingOffset * (1 - landingProgress);
+            var scale = progress <= LandingKeyframe
+                ? StartingScale + (LandingScale - StartingScale) * landingProgress
+                : LandingScale + (1 - LandingScale) * landingProgress;
+            var opacityProgress = Easing.CubicOut.Ease(Math.Clamp(progress / LandingKeyframe, 0, 1));
+
+            row.HeightRequest = expandedHeight * openingProgress;
+            row.Margin = new Thickness(
+                _originalMargin.Left,
+                _originalMargin.Top * openingProgress,
+                _originalMargin.Right,
+                _originalMargin.Bottom * openingProgress);
+            row.Opacity = _visibleOpacity * opacityProgress;
+            row.TranslationY = _originalTranslationY + landingOffset;
+            row.Scale = _originalScale * scale;
+        });
+        animation.Commit(row, FlowAnimationName, rate: 16, length: FlowDuration, easing: Easing.Linear,
+            finished: (_, canceled) =>
+            {
+                if (!IsCurrent(row, generation)) return;
+                RestoreExpandedSlot(row);
+                if (canceled && !_revealed) row.Opacity = 0;
+            });
+    }
+
+    private void RestoreExpandedSlot(Border row)
+    {
+        row.HeightRequest = _originalHeightRequest;
+        row.Margin = _originalMargin;
+        row.Opacity = _visibleOpacity;
+        row.TranslationY = _originalTranslationY;
+        row.Scale = _originalScale;
+        _slotCollapsed = false;
     }
 
     private void ScheduleFallback()
@@ -300,7 +499,11 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     {
         try { await row.FadeToAsync(_visibleOpacity, FadeDuration, Easing.CubicOut); }
         catch (Exception) { /* The row may have been recycled mid-fade. */ }
-        if (IsCurrent(row, generation)) row.Opacity = _visibleOpacity;
+        if (IsCurrent(row, generation))
+        {
+            row.Opacity = _visibleOpacity;
+            row.TranslationY = _originalTranslationY;
+        }
     }
 
     private async Task FadeIconAsync(Image image, int generation)
@@ -312,8 +515,16 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     }
 
     private void CancelFallback() => _fallbackGeneration = -1;
-    private bool IsCurrentIcon(Image image) => ReferenceEquals(_icon, image) && _row is not null;
-    private bool IsCurrent(Border row, int generation) => ReferenceEquals(_row, row) && generation == _generation;
+
+    private bool IsCurrent(Border row, int generation) =>
+        ReferenceEquals(_row, row) && generation == _generation;
+
+    private static TimeSpan RippleDelay(object? bindingContext)
+    {
+        var index = bindingContext is EconomyMarketRow marketRow ? marketRow.MarketListIndex : 0;
+        var stagger = Math.Clamp(index, 0, MaxRippleIndex) * RippleStepMilliseconds;
+        return TimeSpan.FromMilliseconds(stagger);
+    }
 
     private static string SourceKey(Image image) =>
         image.Source is UriImageSource uriSource ? uriSource.Uri?.AbsoluteUri ?? string.Empty : string.Empty;

@@ -158,6 +158,11 @@ public sealed partial class EconomyMarketRow : ObservableObject
     public bool IsTradedInLatestHour { get; }
     public string DetailText { get; }
 
+    /// <summary>Zero-based position in the current filtered and sorted Market list, used for reveal cadence.</summary>
+    public int MarketListIndex { get; private set; }
+
+    public void SetMarketListIndex(int index) => MarketListIndex = Math.Max(0, index);
+
     public static string FormatCurrency(double value) => value.ToString(value >= 100 ? "N0" : "0.##", CultureInfo.InvariantCulture);
 
     public static string FormatVolume(double value) => value switch

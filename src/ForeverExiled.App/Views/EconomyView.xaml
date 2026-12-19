@@ -189,7 +189,7 @@
             <Border Style="{StaticResource EconomyACard}" StrokeThickness="0" Padding="10.35,13.8" Margin="0,0,0,4.6"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
-                    <!-- Fade the whole row only after its item art has decoded. -->
+                    <!-- Hold the row until its icon decodes, then ripple it into its sorted list slot. -->
                     <behaviors:MarketRowImageRevealBehavior />
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
@@ -547,7 +547,8 @@
 
                             <Grid Grid.Row="2">
                                 <CollectionView ItemsSource="{Binding EconomyMarketRows}" SelectionMode="None"
-                                                ItemsLayout="VerticalList" ItemTemplate="{StaticResource EconomyMarketRowTemplate}"
+                                                ItemsLayout="VerticalList" ItemSizingStrategy="MeasureAllItems"
+                                                ItemTemplate="{StaticResource EconomyMarketRowTemplate}"
                                                 VerticalScrollBarVisibility="Never" />
                                 <Grid IsVisible="{Binding HasMarketRows, Converter={StaticResource InverseBool}}"
                                       InputTransparent="True">

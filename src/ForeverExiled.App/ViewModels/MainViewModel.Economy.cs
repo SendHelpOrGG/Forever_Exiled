@@ -554,8 +554,14 @@ public partial class MainViewModel
             _ => _sortDescending ? rows.OrderByDescending(item => item.Point.VolumeChaosPerHour) : rows.OrderBy(item => item.Point.VolumeChaosPerHour),
         };
 
+        var orderedRows = rows.ToList();
+        for (var index = 0; index < orderedRows.Count; index++)
+        {
+            orderedRows[index].SetMarketListIndex(index);
+        }
+
         EconomyMarketRows.Clear();
-        foreach (var item in rows)
+        foreach (var item in orderedRows)
         {
             EconomyMarketRows.Add(item);
         }
