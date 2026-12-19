@@ -45,7 +45,6 @@ public partial class MainViewModel
     public bool HasEconomyData => _economySnapshot.LatestHour > 0;
     public bool HasEconomyContactEmail => _economy.HasValidContactEmail;
     public bool ShowEconomyContactWarning => !_economy.HasValidContactEmail;
-    public string EconomyLeagueDisplayText => SelectedEconomyLeague?.DisplayName ?? "Choose a league";
     public bool HasMarketRows => EconomyMarketRows.Count > 0;
     public bool HasCardFlips => EconomyCardFlips.Count > 0;
     public bool HasCrossPairFlips => EconomyCrossPairFlips.Count > 0;
@@ -156,7 +155,6 @@ public partial class MainViewModel
 
     partial void OnSelectedEconomyLeagueChanged(EconomyLeague? value)
     {
-        OnPropertyChanged(nameof(EconomyLeagueDisplayText));
         if (value is null || _syncingEconomyLeaguePicker)
         {
             return;

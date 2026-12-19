@@ -257,36 +257,17 @@
                         <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
                                 HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
                                 VerticalOptions="Center">
-                            <Grid>
-                                <!-- Keep the native Picker for the Windows selection popup, but draw its
-                                     collapsed face ourselves so its text and chevron share the exact row alignment. -->
-                                <Picker AutomationId="EconomyLeaguePicker"
-                                        ItemsSource="{Binding EconomyLeagueOptions}"
-                                        ItemDisplayBinding="{Binding DisplayName}"
-                                        SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                        Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
-                                        TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
-                                        FontFamily="Inter" FontSize="11.5"
-                                        HorizontalOptions="Fill" VerticalOptions="Fill"
-                                        HeightRequest="28" MinimumHeightRequest="28" Opacity="0" />
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,0,5,0"
-                                      InputTransparent="True">
-                                    <Label Text="{Binding EconomyLeagueDisplayText}" FontFamily="Inter" FontSize="11.5"
-                                           TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center"
-                                           LineBreakMode="TailTruncation">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding SelectedEconomyLeague}"
-                                                         Value="{x:Null}">
-                                                <Setter Property="TextColor" Value="{DynamicResource TextFaint}" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-                                    <Label Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
-                                           FontSize="9" TextColor="{DynamicResource TextSecondary}"
-                                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                                           VerticalOptions="Center" />
-                                </Grid>
-                            </Grid>
+                            <!-- Keep the native control visible and hit-testable so Windows can open its
+                                 selection popup; the handler styling removes only its duplicate frame. -->
+                            <Picker AutomationId="EconomyLeaguePicker"
+                                    ItemsSource="{Binding EconomyLeagueOptions}"
+                                    ItemDisplayBinding="{Binding DisplayName}"
+                                    SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                    Title="Choose a league" TextColor="{DynamicResource TextPrimary}"
+                                    TitleColor="{DynamicResource TextFaint}" BackgroundColor="Transparent"
+                                    FontFamily="Inter" FontSize="11.5"
+                                    HorizontalOptions="Fill" VerticalOptions="Fill"
+                                    HeightRequest="28" MinimumHeightRequest="28" />
                         </Border>
                         <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />

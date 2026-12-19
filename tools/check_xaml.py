@@ -803,6 +803,34 @@ def check_economy_table_headers() -> None:
             fail("EconomyView.xaml: Market volume amounts must be followed by a visible Chaos Orb icon")
 
 
+def check_economy_league_picker() -> None:
+    """The league picker must remain a visible, hit-testable native Windows Picker."""
+    path = APP / "Views" / "SettingsView.xaml"
+    if not path.exists():
+        return
+
+    root = ET.parse(path).getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
+    picker = next((element for element in root.iter()
+                   if local_name(element.tag) == "Picker"
+                   and element.get("AutomationId") == "EconomyLeaguePicker"), None)
+    if picker is None:
+        fail("SettingsView.xaml: the Economy league Picker is missing")
+        return
+
+    if picker.get("Opacity") in ("0", "0.0") or picker.get("InputTransparent") == "True" or picker.get("IsEnabled") == "False":
+        fail("SettingsView.xaml: the native Economy league Picker is hidden or cannot receive input")
+    if picker.get("ItemsSource") != "{Binding EconomyLeagueOptions}" or \
+            picker.get("SelectedItem") != "{Binding SelectedEconomyLeague, Mode=TwoWay}" or \
+            picker.get("ItemDisplayBinding") != "{Binding DisplayName}":
+        fail("SettingsView.xaml: the Economy league Picker is missing its options or two-way selection binding")
+
+    parent = parents.get(picker)
+    if parent is None or local_name(parent.tag) != "Border" or \
+            parent.get("Style") != "{StaticResource ASegGroup}":
+        fail("SettingsView.xaml: the visible Economy league Picker must sit inside its rounded segment surface")
+
+
 def check_class_chips() -> None:
     """The row under the skill title is one chip per class, each with its share in the hover.
 
@@ -1123,6 +1151,7 @@ def main() -> int:
     check_style_targets()
     check_view_scale()
     check_economy_table_headers()
+    check_economy_league_picker()
     check_class_chips()
     check_header_chips()
     check_notable_rows()
