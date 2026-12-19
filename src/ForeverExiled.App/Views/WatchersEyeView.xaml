@@ -114,7 +114,7 @@
             <Setter Property="FontSize" Value="13.225" />
             <Setter Property="Padding" Value="16.1,8.05" />
             <Setter Property="BorderWidth" Value="1.15" />
-            <Setter Property="CornerRadius" Value="9.2" />
+            <Setter Property="CornerRadius" Value="9" />
             <Setter Property="MinimumHeightRequest" Value="36.8" />
         </Style>
         <!-- One row per modifier / per gem, the panel's own ranking row: name, bar, figure. -->

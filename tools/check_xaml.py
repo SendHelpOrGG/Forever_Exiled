@@ -434,6 +434,36 @@ def check_style_setters() -> None:
                      f"{prop} more than once")
 
 
+def check_button_corner_radii() -> None:
+    """Button.CornerRadius is an integer; a fractional XAML value fails at runtime parsing."""
+    for path in APP.rglob("*.xaml"):
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue  # check_file reports the malformed document
+
+        relative = path.relative_to(ROOT)
+        for element in root.iter():
+            tag = local_name(element.tag)
+            values: list[str] = []
+            if tag == "Button" and "CornerRadius" in element.attrib:
+                values.append(element.get("CornerRadius", ""))
+            elif tag == "Style":
+                target = element.get("TargetType", "").replace("{x:Type ", "").rstrip("}").split(":")[-1]
+                if target != "Button":
+                    continue
+                values.extend(setter.get("Value", "") for setter in element.iter()
+                              if local_name(setter.tag) == "Setter"
+                              and setter.get("Property") == "CornerRadius")
+
+            for value in values:
+                value = value.strip()
+                if value.startswith("{"):
+                    continue  # a resource or binding supplies its value at runtime
+                if not re.fullmatch(r"[+-]?\d+", value):
+                    fail(f"{relative}: Button.CornerRadius '{value}' is not an integer")
+
+
 def check_plates() -> None:
     """The frame keeps one painting per destination and fades between them.
 
@@ -1043,6 +1073,7 @@ def main() -> int:
     check_fonts()
     check_plates()
     check_style_setters()
+    check_button_corner_radii()
     check_style_targets()
     check_view_scale()
     check_economy_table_headers()
