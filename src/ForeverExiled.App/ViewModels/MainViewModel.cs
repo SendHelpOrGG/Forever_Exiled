@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.045", "Aligns Market headers, adds a Divine/Chaos toggle, and marks volume with Chaos Orbs."),
         new AppVersionChange("v1.044", "Blurs the app behind release notes and keeps version history current."),
         new AppVersionChange("v1.043", "Aligns Economy settings controls and standardizes their typography."),
         new AppVersionChange("v1.042", "Applies the saved palette when the Windows window first opens."),

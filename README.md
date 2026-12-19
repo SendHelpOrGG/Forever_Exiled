@@ -39,8 +39,9 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   roll, weighted average DPS and the highest-DPS build using it.
 
 **Economy**
-- **Market**: full-volume Faustus stackable prices, Divine above Chaos, 24-hour trends by
-  default (7-day history optional), Value high-to-low sorting by default, and search/sort across all items.
+- **Market**: full-volume Faustus stackable prices in selectable Divine or Chaos Orb units,
+  24-hour trends by default (7-day history optional), Value high-to-low sorting by default, and
+  search/sort across all items.
 - **Flips**: divination-card set costs, conservative cross-pair cycles and in-pair spreads.
   Reward-side values needing trade search carry `!`; a missing Faustus trade in the latest
   closed hour is shown as `—`.
@@ -80,7 +81,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.044` for this source revision), sourced from
+The top-right label is the app version (`v1.045` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

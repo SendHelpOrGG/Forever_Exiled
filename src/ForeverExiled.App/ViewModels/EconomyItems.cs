@@ -76,15 +76,16 @@ public sealed partial class EconomySortPillItem : ObservableObject
 }
 
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
-public sealed class EconomyMarketRow
+public sealed partial class EconomyMarketRow : ObservableObject
 {
     public const string ChaosOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png?scale=1&h=1&w=1";
     // The market catalog's Divine Orb artwork is CurrencyModValues.png, not CurrencyDivineOrb.png.
     public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png?scale=1&h=1&w=1";
 
-    public EconomyMarketRow(EconomyPricePoint point, double maxVolume)
+    public EconomyMarketRow(EconomyPricePoint point, double maxVolume, bool isDivinePrice = true)
     {
         Point = point;
+        _isDivinePrice = isDivinePrice;
         Name = point.Name;
         Category = point.Category;
         Image = point.Image;
@@ -122,7 +123,18 @@ public sealed class EconomyMarketRow
     public string DivineIcon { get; }
     public bool HasChaosPrice { get; }
     public bool HasDivinePrice { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedPriceText))]
+    [NotifyPropertyChangedFor(nameof(SelectedPriceIcon))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedPrice))]
+    private bool _isDivinePrice;
+
+    public string SelectedPriceText => IsDivinePrice ? DivineText : ChaosText;
+    public string SelectedPriceIcon => IsDivinePrice ? DivineIcon : ChaosIcon;
+    public bool HasSelectedPrice => IsDivinePrice ? HasDivinePrice : HasChaosPrice;
     public string VolumeText { get; }
+    public bool HasVolume => IsTradedInLatestHour;
     public double VolumeBarPercent { get; }
     public double ChangePercent { get; }
     public string ChangeText { get; }

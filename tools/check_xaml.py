@@ -756,6 +756,52 @@ def check_economy_table_headers() -> None:
     if setters.get("VerticalOptions") != "Center" or setters.get("VerticalTextAlignment") != "Center":
         fail("EconomyView.xaml: table-head labels are not vertically centered")
 
+    market_header = headers.get("ITEM")
+    if market_header is not None:
+        market_labels = [child for child in market_header if local_name(child.tag) == "Label"]
+        if not any(label.get("Text") == "{Binding EconomyTrendHeader}" for label in market_labels):
+            fail("EconomyView.xaml: the Market trend heading no longer binds its history-aware label")
+        if not any(label.get("Text") == "VOLUME" and label.get("Grid.Column") == "3"
+                   for label in market_labels):
+            fail("EconomyView.xaml: the Market volume heading must be VOLUME in the final column")
+
+        currency_toggle = next((element for element in market_header
+                                if local_name(element.tag) == "Border"
+                                and element.get("AutomationId") == "EconomyMarketCurrencyToggle"), None)
+        if currency_toggle is None or currency_toggle.get("Grid.Column") != "2":
+            fail("EconomyView.xaml: the Divine/Chaos selector is not aligned in the Market price column")
+        elif not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
+                     for element in currency_toggle.iter()):
+            fail("EconomyView.xaml: the Market price selector is missing its currency options")
+
+    market_vm = APP / "ViewModels" / "MainViewModel.Economy.cs"
+    if market_vm.exists() and 'private string _economyTrendHeader = "24H TREND";' not in market_vm.read_text(encoding="utf-8"):
+        fail("MainViewModel.Economy.cs: the default Market trend heading must be 24H TREND")
+
+    market_template = next((item for item in root.iter()
+                            if local_name(item.tag) == "DataTemplate"
+                            and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
+    if market_template is not None:
+        market_labels = [item for item in market_template.iter() if local_name(item.tag) == "Label"]
+        if not any(item.get("Text") == "{Binding SelectedPriceText}" for item in market_labels):
+            fail("EconomyView.xaml: Market rows do not display their selected currency price")
+        if any(item.get("Text") in ("{Binding DivineText}", "{Binding ChaosText}") for item in market_labels):
+            fail("EconomyView.xaml: Market rows still show Divine and Chaos prices together")
+        price_icon = next((item for item in market_template.iter()
+                           if local_name(item.tag) == "Image"
+                           and item.get("Source") == "{Binding SelectedPriceIcon}"
+                           and item.get("IsVisible") == "{Binding HasSelectedPrice}"), None)
+        if price_icon is None:
+            fail("EconomyView.xaml: the selected price is missing its matching currency icon")
+        volume_label = next((item for item in market_labels
+                             if item.get("Text") == "{Binding VolumeText}"), None)
+        volume_icon = next((item for item in market_template.iter()
+                            if local_name(item.tag) == "Image"
+                            and item.get("Source") == "{Binding ChaosIcon}"
+                            and item.get("IsVisible") == "{Binding HasVolume}"), None)
+        if volume_label is None or volume_icon is None:
+            fail("EconomyView.xaml: Market volume amounts must be followed by a visible Chaos Orb icon")
+
 
 def check_class_chips() -> None:
     """The row under the skill title is one chip per class, each with its share in the hover.

@@ -25,9 +25,11 @@ public partial class MainViewModel
     private EconomySnapshot _economySnapshot = new();
     private string _marketSort = "value";
     private bool _sortDescending = true;
+    private bool _useDivineMarketPrices = true;
 
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
     public ObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
+    public ObservableCollection<PillItem> EconomyMarketCurrencyPills { get; } = new();
     public ObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
     public ObservableCollection<EconomyOpportunityRow> EconomyCrossPairFlips { get; } = new();
     public ObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
@@ -241,6 +243,16 @@ public partial class MainViewModel
         }
         EconomySortPills.First(pill => pill.Key == _marketSort).IsSelected = true;
 
+        foreach (var (key, label) in new[]
+                 {
+                     ("divine", "DIVINE"),
+                     ("chaos", "CHAOS"),
+                 })
+        {
+            EconomyMarketCurrencyPills.Add(new PillItem(key, label, string.Empty, SelectMarketCurrency));
+        }
+        EconomyMarketCurrencyPills[0].IsSelected = true;
+
         foreach (var hours in new[] { 24, 168 })
         {
             var label = hours == 24 ? "24h" : "7d";
@@ -317,6 +329,24 @@ public partial class MainViewModel
     }
 
     private void SelectEconomySort(EconomySortPillItem item) => SetSort(item.Key);
+
+    private void SelectMarketCurrency(PillItem pill)
+    {
+        if (pill.Key is not ("divine" or "chaos"))
+        {
+            return;
+        }
+
+        _useDivineMarketPrices = pill.Key == "divine";
+        foreach (var option in EconomyMarketCurrencyPills)
+        {
+            option.IsSelected = option.Key == pill.Key;
+        }
+        foreach (var row in _allMarketRows)
+        {
+            row.IsDivinePrice = _useDivineMarketPrices;
+        }
+    }
 
     private void SelectEconomyCategory(EconomyCategoryItem item)
     {
@@ -442,7 +472,9 @@ public partial class MainViewModel
                 };
             }
 
-            _allMarketRows = snapshot.Markets.Select(item => new EconomyMarketRow(item, maxVolume)).ToList();
+            _allMarketRows = snapshot.Markets
+                .Select(item => new EconomyMarketRow(item, maxVolume, _useDivineMarketPrices))
+                .ToList();
             ApplyMarketFilter();
         }
         if (cardsChanged)
