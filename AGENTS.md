@@ -10,4 +10,4 @@ For every completed user-requested change to this repository:
 4. If a build tool is unavailable, run the checks that are available and report the limitation. If a real validation failure remains, fix it before committing. Never force-push; safely inspect and reconcile any non-fast-forward rejection.
 5. If GitHub authentication fails, ask the user to reconnect GitHub in Arena; never request credentials in chat.
 
-Follow the project versioning rule in `README.md`: increment `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and keep the README's stated source version in sync.
+Follow the project versioning rule in `README.md`: increment `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, keep the README's stated source version in sync, and prepend a matching `AppVersionChange` entry in `src/ForeverExiled.App/ViewModels/MainViewModel.cs`. Give every entry a short, informative description; if previous commits are missing notes, backfill those versions too. Run `python3 tools/check_release_notes.py` to verify the version, README, and history agree.

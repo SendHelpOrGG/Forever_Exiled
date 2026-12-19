@@ -205,7 +205,8 @@
         <!-- =========================== version history =========================== -->
         <Grid Grid.Row="0" Grid.RowSpan="3" ZIndex="1000"
               IsVisible="{Binding IsVersionHistoryVisible}">
-            <BoxView BackgroundColor="{DynamicResource Scrim}" />
+            <Border x:Name="ReleaseNotesBackdrop" BackgroundColor="Transparent" StrokeThickness="0" />
+            <BoxView BackgroundColor="{DynamicResource Scrim}" Opacity="0.34" />
             <Border Style="{StaticResource ASetCard}" Padding="20" WidthRequest="660" HeightRequest="610"
                     HorizontalOptions="Center" VerticalOptions="Center">
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="11">

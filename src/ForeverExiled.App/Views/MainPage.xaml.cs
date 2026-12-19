@@ -3,6 +3,11 @@ using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
 using ForeverExiled.App.Models;
+using ForeverExiled.App.Theming;
+using WinAcrylicBackgroundSource = Microsoft.UI.Xaml.Media.AcrylicBackgroundSource;
+using WinAcrylicBrush = Microsoft.UI.Xaml.Media.AcrylicBrush;
+using WinBorder = Microsoft.UI.Xaml.Controls.Border;
+using WinColor = Windows.UI.Color;
 
 namespace ForeverExiled.App.Views;
 
@@ -60,7 +65,36 @@ public partial class MainPage : ContentPage
         {
             CrossFadePlate();
         }
+        else if (args.PropertyName == nameof(MainViewModel.IsVersionHistoryVisible)
+                 && _viewModel.IsVersionHistoryVisible)
+        {
+            Dispatcher.Dispatch(ApplyVersionHistoryBlur);
+        }
     }
+
+    private void ApplyVersionHistoryBlur()
+    {
+        if (ReleaseNotesBackdrop.Handler?.PlatformView is not WinBorder backdrop)
+        {
+            return;
+        }
+
+        var themeBackground = ThemeManager.ColorOf("Bg");
+        var tint = WinColor.FromArgb(255,
+            ToByte(themeBackground.Red), ToByte(themeBackground.Green), ToByte(themeBackground.Blue));
+
+        backdrop.Background = new WinAcrylicBrush
+        {
+            BackgroundSource = WinAcrylicBackgroundSource.Backdrop,
+            TintColor = tint,
+            TintOpacity = 0.18,
+            FallbackColor = WinColor.FromArgb(210,
+                ToByte(themeBackground.Red), ToByte(themeBackground.Green), ToByte(themeBackground.Blue)),
+        };
+    }
+
+    private static byte ToByte(float component) =>
+        (byte)Math.Clamp((int)Math.Round(component * 255), 0, 255);
 
     /// <summary>Cross-fades the frame's plate to the destination now chosen.</summary>
     private async void CrossFadePlate()

@@ -59,6 +59,12 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.044", "Blurs the app behind release notes and keeps version history current."),
+        new AppVersionChange("v1.043", "Aligns Economy settings controls and standardizes their typography."),
+        new AppVersionChange("v1.042", "Applies the saved palette when the Windows window first opens."),
+        new AppVersionChange("v1.041", "Fixes Watcher's Eye button corner-radius parsing."),
+        new AppVersionChange("v1.040", "Adds repository rules for automatic commits and pushes."),
+        new AppVersionChange("v1.039", "Removes Economy header bars, aligns columns, and fixes jewel-card shadow scaling."),
         new AppVersionChange("v1.038", "Enlarges the Watcher's Eyes and Cluster Jewels interfaces by 15%."),
         new AppVersionChange("v1.037", "Reduces palette shading so tab background artwork stays visible."),
         new AppVersionChange("v1.036", "Adds the new Rare Items background artwork."),
@@ -73,7 +79,7 @@ public partial class MainViewModel : ObservableObject
         new AppVersionChange("v1.021", "Adds Fragment art, fixes a Tattoo icon and market categories, and removes Other stackables."),
         new AppVersionChange("v1.020", "Adds representative item icons to Economy market categories."),
         new AppVersionChange("v1.015", "Classifies all oils under Oils and restores catalog-backed icons for missing market rows."),
-        new AppVersionChange("v1.014", "Adds 349 Faustus metadata aliases (300 catalog images), refreshes expired schedules, and leaves two conflicting IDs unmapped."),
+        new AppVersionChange("v1.014", "Maps 349 Faustus aliases, refreshes expired schedules, and leaves two conflicting IDs unmapped."),
         new AppVersionChange("v1.013", "Opens the Economy snapshot explicitly in Windows Notepad, not the default .json app."),
         new AppVersionChange("v1.012", "Opens the Economy snapshot with the default JSON app when Notepad++ is not installed, and falls back to its folder."),
         new AppVersionChange("v1.011", "Maps Faustus currency and tattoo IDs to verified catalog names and icons, including the distinct Veiled Orb metadata."),

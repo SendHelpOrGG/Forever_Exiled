@@ -80,9 +80,10 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.043` for this source revision), sourced from
+The top-right label is the app version (`v1.044` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
-`ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit.
+`ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
+short, informative matching entry to `MainViewModel.VersionHistory`.
 
 ### Demo data is not league data
 
@@ -1002,6 +1003,7 @@ python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# 
                                   # embeds (a mismatch there is a null document, silently)
 python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths, command
                                   # names and image references against the C#
+python3 tools/check_release_notes.py # keeps the project version, README and version history aligned
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen
                                   # colours, and that switching them is actually wired up
                                   # — in the MAUI app and in the browser preview
@@ -1016,7 +1018,7 @@ node tools/preview_smoke_test.js  # drives the preview in jsdom: screens, filter
 node tools/designs_check.js       # the design study on 8081 is still the study the app follows
 python3 tools/generate_demo_snapshot.py   # regenerates the bundled sample snapshot
 python3 tools/build_standalone.py --check # the single-file preview matches its sources
-# For every commit, increment ApplicationDisplayVersion by .001 and ApplicationVersion by 1.
+# For every commit, increment the app versions and add a matching MainViewModel.VersionHistory note.
 ```
 
 `check_xaml.py` catches a binding that names a property the view model no longer has, which is what
