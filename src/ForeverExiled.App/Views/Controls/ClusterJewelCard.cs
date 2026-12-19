@@ -232,7 +232,7 @@ public sealed class ClusterJewelCard : ContentView
             {
                 Brush = new SolidColorBrush(Colors.Black),
                 Offset = new Point(0, 44 * UiScale),
-                Radius = 90 * UiScale,
+                Radius = (float)(90 * UiScale),
                 Opacity = 0.55f,
             },
             Content = shell,

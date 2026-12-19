@@ -667,6 +667,66 @@ def check_view_scale() -> None:
                          f"15% page scale is {expected:g}px")
 
 
+def check_economy_table_headers() -> None:
+    """Economy column headings stay unboxed and line up with the rows in all four panes."""
+    path = APP / "Views" / "EconomyView.xaml"
+    if not path.exists():
+        return
+    root = ET.parse(path).getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
+    expected = {
+        "ITEM": ("10.35,5.75", "2.1*,172.5,172.5,172.5", "11.5", "EconomyMarketRowTemplate"),
+        "CARD · REWARD": ("10.35,5.75", "2.1*,103.5,115,115,103.5,103.5,32.2", "9.2", "EconomyCardFlipTemplate"),
+        "ROUTE": ("11.5,5.75", "1.3*,2*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
+        "PAIR": ("11.5,5.75", "1.3*,2*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
+    }
+    headers: dict[str, ET.Element] = {}
+    for element in root.iter():
+        if local_name(element.tag) != "Grid":
+            continue
+        labels = [child for child in element if local_name(child.tag) == "Label"]
+        for title in expected:
+            if any(label.get("Text") == title for label in labels):
+                headers[title] = element
+
+    for title, (padding, columns, spacing, row_template) in expected.items():
+        grid = headers.get(title)
+        if grid is None:
+            fail(f"EconomyView.xaml: the {title} table heading is missing")
+            continue
+        parent = parents.get(grid)
+        if parent is None or local_name(parent.tag) != "Grid":
+            fail(f"EconomyView.xaml: the {title} heading is wrapped in a Border instead of sitting bare in the pane")
+        if grid.get("Padding") != padding:
+            fail(f"EconomyView.xaml: the {title} heading inset is {grid.get('Padding')!r}, expected {padding!r}")
+        if grid.get("ColumnDefinitions") != columns or grid.get("ColumnSpacing") != spacing:
+            fail(f"EconomyView.xaml: the {title} heading columns do not match their data row")
+        if any(key in grid.attrib for key in ("Background", "BackgroundColor", "Stroke", "StrokeThickness")):
+            fail(f"EconomyView.xaml: the {title} heading has a background or border")
+        if parent is not None and any(local_name(sibling.tag) == "BoxView" for sibling in parent):
+            fail(f"EconomyView.xaml: the {title} heading still has a divider border underneath it")
+        for label in (child for child in grid if local_name(child.tag) == "Label"):
+            if label.get("Style") != "{StaticResource EconomyATableHead}":
+                fail(f"EconomyView.xaml: the {title} heading label is not using the centered table-head style")
+
+        template = next((item for item in root.iter()
+                         if local_name(item.tag) == "DataTemplate"
+                         and item.get(XNS + "Key") == row_template), None)
+        row_grid = next((item for item in template.iter()
+                         if local_name(item.tag) == "Grid"
+                         and item.get("ColumnDefinitions") == columns), None) if template is not None else None
+        if row_grid is None or row_grid.get("ColumnSpacing") != spacing:
+            fail(f"EconomyView.xaml: the {title} heading no longer shares the data row's columns")
+
+    style = next((item for item in root.iter()
+                  if local_name(item.tag) == "Style"
+                  and item.get(XNS + "Key") == "EconomyATableHead"), None)
+    setters = ({item.get("Property"): item.get("Value") for item in style}
+               if style is not None else {})
+    if setters.get("VerticalOptions") != "Center" or setters.get("VerticalTextAlignment") != "Center":
+        fail("EconomyView.xaml: table-head labels are not vertically centered")
+
+
 def check_class_chips() -> None:
     """The row under the skill title is one chip per class, each with its share in the hover.
 
@@ -985,6 +1045,7 @@ def main() -> int:
     check_style_setters()
     check_style_targets()
     check_view_scale()
+    check_economy_table_headers()
     check_class_chips()
     check_header_chips()
     check_notable_rows()
