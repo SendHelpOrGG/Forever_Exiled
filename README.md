@@ -81,7 +81,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.054` for this source revision), sourced from
+The top-right label is the app version (`v1.055` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

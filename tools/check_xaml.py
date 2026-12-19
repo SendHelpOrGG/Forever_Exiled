@@ -814,17 +814,16 @@ def check_economy_table_headers() -> None:
                 "PixelHeight > 0" not in reveal_behavior_source:
             fail("EconomyView.xaml: Market rows must reveal only after their recycled item icon decodes")
         required_flow = (
-            "FlowDuration = 560", "SlotExpandDuration = 160", "RippleStepMilliseconds = 54",
-            "StartFlowAnimation", "row.HeightRequest = 0;",
-            "row.HeightRequest = expandedHeight * slotProgress;",
+            "FlowDuration = 560", "RippleStepMilliseconds = 54", "StartRevealAnimation",
+            "row.HeightRequest = _naturalHeight;", "row.Margin = _originalMargin;",
             "DispatchDelayed(LoadFallbackDelay", "FromMilliseconds(2500)",
         )
         if any(check not in reveal_behavior_source for check in required_flow):
             fail("MarketRowImageRevealBehavior.cs: the continuous list-flow animation or decode fallback is missing")
         animation_updates = reveal_behavior_source.split("var animation = new Animation(progress =>", 1)[-1].split(
             "});\n        animation.Commit", 1)[0]
-        if "row.Margin =" in animation_updates:
-            fail("MarketRowImageRevealBehavior.cs: do not remeasure Market row margins on every animation frame")
+        if "row.HeightRequest" in animation_updates or "row.Margin" in animation_updates:
+            fail("MarketRowImageRevealBehavior.cs: animation frames must not trigger Market row remeasurement")
         market_row_source = (APP / "ViewModels" / "EconomyItems.cs").read_text(encoding="utf-8")
         market_vm_source = market_vm.read_text(encoding="utf-8") if market_vm.exists() else ""
         if "MarketListIndex" not in market_row_source or "SetMarketListIndex(index)" not in market_vm_source:

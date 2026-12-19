@@ -12,8 +12,6 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 {
     private const uint FadeDuration = 180;
     private const uint FlowDuration = 560;
-    private const uint SlotExpandDuration = 160;
-    private const double SlotExpandFraction = (double)SlotExpandDuration / FlowDuration;
     private const double FlowOffset = 13;
     private const double LandingOffset = -1;
     private const double LandingScale = 1.003;
@@ -386,10 +384,10 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         var generation = _generation;
         if (_slotCollapsed && _naturalHeight > 0)
         {
-            var delay = iconReady ? RippleDelay(row.BindingContext) : TimeSpan.Zero;
+            var delay = RippleDelay(row.BindingContext);
             if (delay <= TimeSpan.Zero)
             {
-                StartFlowAnimation(row, generation);
+                StartRevealAnimation(row, generation);
             }
             else
             {
@@ -397,7 +395,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
                 {
                     if (IsCurrent(row, generation) && _revealed)
                     {
-                        StartFlowAnimation(row, generation);
+                        StartRevealAnimation(row, generation);
                     }
                 });
             }
@@ -408,44 +406,27 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         }
     }
 
-    private void StartFlowAnimation(Border row, int generation)
+    private void StartRevealAnimation(Border row, int generation)
     {
         if (!IsCurrent(row, generation) || !_revealed) return;
-        if (!_slotCollapsed || _naturalHeight <= 0)
+        if (!_slotCollapsed || _naturalHeight <= 0 || !double.IsFinite(_naturalHeight))
         {
             _ = FadeRowAsync(row, generation);
             return;
         }
 
-        var expandedHeight = _naturalHeight;
-        if (!double.IsFinite(expandedHeight) || expandedHeight <= 0)
-        {
-            _ = FadeRowAsync(row, generation);
-            return;
-        }
-
-        row.HeightRequest = 0;
+        // Expand the sorted slot once. Animating layout size every frame repeatedly measures the
+        // virtualized CollectionView; only render transforms run for the rest of the ripple.
+        row.HeightRequest = _naturalHeight;
         row.Margin = _originalMargin;
+        _slotCollapsed = false;
         row.Opacity = 0;
         row.TranslationY = _originalTranslationY + FlowOffset;
         row.Scale = _originalScale * StartingScale;
-        var slotExpanded = false;
 
         var animation = new Animation(progress =>
         {
             progress = Math.Clamp(progress, 0, 1);
-            if (progress <= SlotExpandFraction)
-            {
-                var slotProgress = Easing.CubicOut.Ease(progress / SlotExpandFraction);
-                row.HeightRequest = expandedHeight * slotProgress;
-            }
-            else if (!slotExpanded)
-            {
-                // If a busy frame skips the short reflow window, finish the layout change once
-                // rather than leaving the row collapsed until its visual landing ends.
-                row.HeightRequest = expandedHeight;
-                slotExpanded = true;
-            }
             var landingProgress = progress <= LandingKeyframe
                 ? Easing.CubicOut.Ease(progress / LandingKeyframe)
                 : Easing.CubicOut.Ease((progress - LandingKeyframe) / (1 - LandingKeyframe));
@@ -472,8 +453,6 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 
     private void RestoreExpandedSlot(Border row)
     {
-        row.HeightRequest = _originalHeightRequest;
-        row.Margin = _originalMargin;
         row.Opacity = _visibleOpacity;
         row.TranslationY = _originalTranslationY;
         row.Scale = _originalScale;
