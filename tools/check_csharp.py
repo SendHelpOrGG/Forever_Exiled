@@ -78,6 +78,8 @@ LANDMINES: list[tuple[str, str]] = [
     (r"\bContent\s*=\s*null\s*;",
      "ContentView.Content is annotated non-null — use null! and say why (CS8625)"),
     (r"\bApplication\.Current\.MainPage\b", "Application.MainPage is obsolete — resolve the window's page (CS0618)"),
+    (r"\bMicrosoft\.UI\.Xaml\.Media\.AcrylicBackgroundSource\b",
+     "WinUI AcrylicBrush has no AcrylicBackgroundSource type; omit the unsupported BackgroundSource initializer (CS0234)"),
 ]
 
 

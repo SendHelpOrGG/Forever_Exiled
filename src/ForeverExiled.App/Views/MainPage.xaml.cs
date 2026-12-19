@@ -4,7 +4,6 @@ using ForeverExiled.App.ViewModels;
 using ForeverExiled.App.Views.Controls;
 using ForeverExiled.App.Models;
 using ForeverExiled.App.Theming;
-using WinAcrylicBackgroundSource = Microsoft.UI.Xaml.Media.AcrylicBackgroundSource;
 using WinAcrylicBrush = Microsoft.UI.Xaml.Media.AcrylicBrush;
 using WinBorder = Microsoft.UI.Xaml.Controls.Border;
 using WinColor = Windows.UI.Color;
@@ -85,7 +84,6 @@ public partial class MainPage : ContentPage
 
         backdrop.Background = new WinAcrylicBrush
         {
-            BackgroundSource = WinAcrylicBackgroundSource.Backdrop,
             TintColor = tint,
             TintOpacity = 0.18,
             FallbackColor = WinColor.FromArgb(210,
