@@ -12,6 +12,8 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 {
     private const uint FadeDuration = 180;
     private const uint FlowDuration = 560;
+    private const uint SlotExpandDuration = 160;
+    private const double SlotExpandFraction = (double)SlotExpandDuration / FlowDuration;
     private const double FlowOffset = 13;
     private const double LandingOffset = -1;
     private const double LandingScale = 1.003;
@@ -423,15 +425,27 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         }
 
         row.HeightRequest = 0;
-        row.Margin = new Thickness(_originalMargin.Left, 0, _originalMargin.Right, 0);
+        row.Margin = _originalMargin;
         row.Opacity = 0;
         row.TranslationY = _originalTranslationY + FlowOffset;
         row.Scale = _originalScale * StartingScale;
+        var slotExpanded = false;
 
         var animation = new Animation(progress =>
         {
             progress = Math.Clamp(progress, 0, 1);
-            var openingProgress = Easing.CubicOut.Ease(progress);
+            if (progress <= SlotExpandFraction)
+            {
+                var slotProgress = Easing.CubicOut.Ease(progress / SlotExpandFraction);
+                row.HeightRequest = expandedHeight * slotProgress;
+            }
+            else if (!slotExpanded)
+            {
+                // If a busy frame skips the short reflow window, finish the layout change once
+                // rather than leaving the row collapsed until its visual landing ends.
+                row.HeightRequest = expandedHeight;
+                slotExpanded = true;
+            }
             var landingProgress = progress <= LandingKeyframe
                 ? Easing.CubicOut.Ease(progress / LandingKeyframe)
                 : Easing.CubicOut.Ease((progress - LandingKeyframe) / (1 - LandingKeyframe));
@@ -443,12 +457,6 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
                 : LandingScale + (1 - LandingScale) * landingProgress;
             var opacityProgress = Easing.CubicOut.Ease(Math.Clamp(progress / LandingKeyframe, 0, 1));
 
-            row.HeightRequest = expandedHeight * openingProgress;
-            row.Margin = new Thickness(
-                _originalMargin.Left,
-                _originalMargin.Top * openingProgress,
-                _originalMargin.Right,
-                _originalMargin.Bottom * openingProgress);
             row.Opacity = _visibleOpacity * opacityProgress;
             row.TranslationY = _originalTranslationY + landingOffset;
             row.Scale = _originalScale * scale;
