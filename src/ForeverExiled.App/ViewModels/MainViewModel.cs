@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.070", "Shows cached and missing Market icon-file counts in the Economy header."),
         new AppVersionChange("v1.069", "Stops the hover lift on text cards, so the words stay sharp under the pointer."),
         new AppVersionChange("v1.068", "Keeps the palette bar full width on the picked tile and moves the tick down into the name row."),
         new AppVersionChange("v1.067", "Moves the selected-palette tick beside the palette name, clear of the swatches and the tile edge."),

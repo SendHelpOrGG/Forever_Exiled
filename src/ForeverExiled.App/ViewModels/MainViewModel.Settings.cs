@@ -294,7 +294,7 @@ public partial class MainViewModel
     {
         await _economy.ClearCacheAsync().ConfigureAwait(true);
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
-        StatusMessage = "Economy history, diagnostics and logs deleted.";
+        StatusMessage = "Economy history, cached icons, diagnostics and logs deleted.";
         ShowToast("Cache cleared");
     }
 

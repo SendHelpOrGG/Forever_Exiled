@@ -63,6 +63,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<PoeUserAgent>();
         builder.Services.AddSingleton<RateLimitTracker>();
         builder.Services.AddSingleton<CurrencyCatalog>();
+        builder.Services.AddSingleton<IconImageCache>();
         builder.Services.AddSingleton<CurrencyExchangeSource>();
         builder.Services.AddSingleton<IEconomySource>(services => services.GetRequiredService<CurrencyExchangeSource>());
         builder.Services.AddSingleton<EconomyService>();

@@ -2,8 +2,8 @@
 
 **Status:** approved 2026-12-16. Faustus-only v1. No trade-site calls in v1.
 **Scope:** full Faustus volume (all stackables), 2 subtabs (Market + Flips), 24h history
-default (7d via Settings), league from Settings (default current softcore), JSON-only
-storage, per-policy header-driven limiter, `!` badge for trade-dependent data.
+default (7d via Settings), league from Settings (default current softcore), JSON economy data plus
+a durable icon-file cache, per-policy header-driven limiter, `!` badge for trade-dependent data.
 
 This document is the contract for implementation. It does not contain code.
 
@@ -19,7 +19,7 @@ This document is the contract for implementation. It does not contain code.
 | League | Settings picker, default = current softcore (resolved from `category.current`, never hardcoded). |
 | Refresh | Hour boundary + 5–10 min grace, but use header time if GGG ever sends one (parse headers first, fallback to grace). |
 | Limiter | Per-policy, header-driven trackers. One `HttpClient`, one tracker per policy. |
-| Storage | JSON-only, no SQLite. 24h default, Settings pill to extend to 7 days. |
+| Storage | Faustus digests/catalog/prices are JSON; trusted CDN icon bytes are disk-cached. No SQLite. 24h default, Settings pill to extend to 7 days. |
 | UA contact | A valid email must be saved in Settings before any Economy HTTP requests; otherwise remain offline and show a warning. |
 | Value display | Divine top / chaos bottom; Market defaults to Value, high-to-low. |
 | History | 24h now, 7d via Settings. |
@@ -31,22 +31,24 @@ MauiProgram.cs (DI)
 ├── HttpClient (singleton, SocketsHttpHandler, gzip, pooled)
 ├── CurrencyCatalog (singleton — static data mapping)
 ├── RateLimitTracker (singleton — per-policy, header-driven)
-├── EconomyService (singleton — background refresh, cache, derivation)
+├── IconImageCache (singleton — lazy, URL-hashed CDN icon files)
+├── EconomyService (singleton — background refresh, JSON cache, derivation)
 └── MainViewModel (singleton, existing)
     └── MainViewModel.Economy.cs (new partial — Market/Flips state + commands)
 ```
 
-- `EconomyService` owns all network + cache + derivation. `MainViewModel.Economy.cs`
-  only binds to it (same pattern as `.Clusters.cs`, `.Eyes.cs`, `.Meta.cs`).
+- `EconomyService` owns Faustus API access, JSON history and price derivation; `IconImageCache`
+  owns lazy CDN icon downloads and persistent files. `MainViewModel.Economy.cs` only binds to the
+  Economy service (same pattern as `.Clusters.cs`, `.Eyes.cs`, `.Meta.cs`).
 - `IEconomySource` interface behind `EconomyService`: v1 = `CurrencyExchangeSource`
   (CDN). Later = `TradeSearchSource`. ViewModel binds to the interface.
-- `AppStore` extended with `economy/` folder. Reuses `WriteAtomic`, `AppendLog`,
-  `SaveDiagnosticText`, `GetCacheSizeBytes`, `ClearCache`.
+- `AppStore` owns `economy/` JSON data and `icons/` URL-hash files. `GetCacheSizeBytes` counts both;
+  the Settings `ClearCache` action clears both along with diagnostics and logs.
 - `AppSettings` extended (see §7). `SampleData` stays as offline/demo fallback.
 - `CraftingMath` looks up live chaos equivalents from `EconomyService`, falls back
   to `CurrencyPrices` constants when offline/sample. Odds math untouched.
 
-## 2. File layout (JSON-only, under `AppStore` root)
+## 2. File layout (under `AppStore` root)
 
 ```
 %LOCALAPPDATA%/forever-exiled/
@@ -55,13 +57,20 @@ MauiProgram.cs (DI)
     catalog.json            # static mapping + leagues list
     prices.json             # derived chaos equivalents + volumes + sparklines
     state.json              # last fetched hour, next_change_id, league, realm, historyHours
+  icons/
+    {sha256-of-url}.img     # lazily downloaded trusted CDN icon; reused from disk
 ```
 
 - Startup reads `prices.json` instantly (offline-first). Background refresh fills gaps.
 - Atomic writes (`.tmp` then move) so a crash never corrupts `prices.json`.
+- Icon requests are lazy and URL-keyed: `CachedIcon` supplies a stream from `icons/{sha256(url)}.img`
+  after the first successful CDN download. Simultaneous misses for one URL share one request; failed
+  downloads are not cached. The Economy header tooltip distinguishes cached Market rows from unique
+  icon URLs and counts local files, not decoded/rendered images. The user-facing `ClearCache` action
+  removes `economy/` and `icons/`.
 - Single writer (`EconomyService`), `CancellationToken` on window close.
 - Pruning: raw + derived older than `EconomyHistoryHours` deleted.
-  24h ≈ 1.5 MB gzipped; 7d ≈ 11 MB. `ClearCache` deletes `economy/` too.
+  24h ≈ 1.5 MB gzipped; 7d ≈ 11 MB. Icon files persist until `ClearCache` or app-data removal.
 
 ### `catalog.json` (small, refreshed rarely)
 

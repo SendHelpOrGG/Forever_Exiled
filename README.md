@@ -46,6 +46,11 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   Reward-side values needing trade search carry `!`; a missing Faustus trade in the latest
   closed hour is shown as `—`.
 - Uses only hourly public Faustus data in v1. No OAuth, trade-site searches or listing fetches.
+- Item, reward and currency icons are fetched lazily once per URL, saved under app data, and read
+  locally on reuse and later launches. Settings → Cache clears them. The Economy header shows cached
+  and missing Market-row counts; its tooltip separates rows from unique URLs and clarifies that these
+  are cache-file counts, not rendered-image counts. Debug builds also report `[icon-cache]` coverage,
+  download and disk-hit lines in Visual Studio's Debug output.
 
 **Settings**
 - A page of its own in the study's shape: General and Themes as underline tabs, then two cards side
@@ -81,7 +86,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.069` for this source revision), sourced from
+The top-right label is the app version (`v1.070` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

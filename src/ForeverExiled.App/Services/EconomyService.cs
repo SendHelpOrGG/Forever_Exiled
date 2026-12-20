@@ -7,7 +7,8 @@ namespace ForeverExiled.App.Services;
 
 /// <summary>
 /// Owns Faustus network access, the hourly JSON cache, league filtering and derived prices. The UI
-/// receives immutable snapshots and never performs HTTP or graph work on its thread.
+/// receives immutable snapshots and never performs HTTP or graph work on its thread; Economy icon
+/// downloads are handled separately by the durable IconImageCache.
 /// </summary>
 public sealed class EconomyService
 {
@@ -83,6 +84,7 @@ public sealed class EconomyService
     private readonly CurrencyCatalog _catalog;
     private readonly AppStore _store;
     private readonly PoeUserAgent _userAgent;
+    private readonly IconImageCache _iconCache;
     private readonly SemaphoreSlim _historyGate = new(1, 1);
     private readonly SemaphoreSlim _wakeSignal = new(0, 1);
     private readonly object _sync = new();
@@ -112,12 +114,15 @@ public sealed class EconomyService
         IEconomySource source,
         CurrencyCatalog catalog,
         AppStore store,
-        PoeUserAgent userAgent)
+        PoeUserAgent userAgent,
+        IconImageCache iconCache)
     {
         _source = source;
         _catalog = catalog;
         _store = store;
         _userAgent = userAgent;
+        _iconCache = iconCache;
+        _iconCache.MarketCoverageChanged += OnIconMarketCoverageChanged;
     }
 
     public event Action<EconomySnapshot>? SnapshotChanged;
@@ -125,6 +130,15 @@ public sealed class EconomyService
     public event Action<IReadOnlyList<EconomyLeague>>? LeaguesChanged;
 
     public event Action<string>? DefaultLeagueResolved;
+
+    public event Action<EconomyIconCoverage>? MarketIconCoverageChanged;
+
+    /// <summary>Updates the Market icon-cache coverage displayed in the Economy header.</summary>
+    public void TrackMarketIconCoverage(IReadOnlyList<EconomyPricePoint> markets) =>
+        _iconCache.TrackMarketCoverage(markets);
+
+    private void OnIconMarketCoverageChanged(EconomyIconCoverage coverage) =>
+        MarketIconCoverageChanged?.Invoke(coverage);
 
     public EconomySnapshot CurrentSnapshot
     {
@@ -372,6 +386,7 @@ public sealed class EconomyService
         await _historyGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            await _iconCache.ClearAppCacheAsync(_store.ClearCache, cancellationToken).ConfigureAwait(false);
             lock (_publishSync)
             {
                 EconomySnapshot empty;
@@ -386,7 +401,6 @@ public sealed class EconomyService
                     _completedInitialSync = false;
                     _snapshot = empty = new EconomySnapshot { League = _league, HistoryHours = _historyHours };
                 }
-                _store.ClearCache();
                 SnapshotChanged?.Invoke(empty);
             }
             WakeBackgroundLoop();

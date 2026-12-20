@@ -5,8 +5,8 @@ using System.Text.Json.Serialization;
 namespace ForeverExiled.App.Models;
 
 /// <summary>
-/// The app-owned local data folder: settings, run logs, diagnostics and the JSON-only Faustus
-/// economy cache. Build-analysis sample data remains embedded in the assembly.
+/// The app-owned local data folder: settings, run logs, diagnostics, Faustus JSON data and durable
+/// Economy icon files. Build-analysis sample data remains embedded in the assembly.
 /// </summary>
 public sealed class AppStore
 {
@@ -22,6 +22,8 @@ public sealed class AppStore
     public static JsonSerializerOptions JsonOptions { get; } = CreateJsonOptions();
 
     public string Root => _root;
+
+    public string IconCacheRoot => Path.Combine(_root, "icons");
 
     public string EconomyRoot => Path.Combine(_root, "economy");
 
@@ -342,8 +344,8 @@ public sealed class AppStore
     public void ClearCache()
     {
         // Preferences are not cache: clearing downloaded data must not silently reset the user's
-        // league, contact or theme. Remove the app's cached economy payloads and diagnostics/logs.
-        foreach (var folder in new[] { Path.Combine(_root, "diagnostics"), Path.Combine(_root, "logs"), EconomyRoot })
+        // league, contact or theme. Remove economy payloads, cached icons, diagnostics and logs.
+        foreach (var folder in new[] { Path.Combine(_root, "diagnostics"), Path.Combine(_root, "logs"), EconomyRoot, IconCacheRoot })
         {
             if (!Directory.Exists(folder))
             {

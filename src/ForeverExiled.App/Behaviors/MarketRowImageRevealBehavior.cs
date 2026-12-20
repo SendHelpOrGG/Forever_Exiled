@@ -2,6 +2,7 @@ using System.ComponentModel;
 using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.Services;
 using ForeverExiled.App.ViewModels;
+using ForeverExiled.App.Views.Controls;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using WinUIImage = Microsoft.UI.Xaml.Controls.Image;
@@ -513,8 +514,15 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         return TimeSpan.FromMilliseconds(Math.Clamp(index, 0, MaxAnimatedRows - 1) * RippleStepMilliseconds);
     }
 
-    private static string SourceKey(Image image) =>
-        image.Source is UriImageSource uriSource ? uriSource.Uri?.AbsoluteUri ?? string.Empty : string.Empty;
+    private static string SourceKey(Image image)
+    {
+        if (image is CachedIcon cachedIcon)
+        {
+            return cachedIcon.ImageUrl;
+        }
+
+        return image.Source is UriImageSource uriSource ? uriSource.Uri?.AbsoluteUri ?? string.Empty : string.Empty;
+    }
 
     private static bool HasDecodedImage(Image image) =>
         image.Handler?.PlatformView is WinUIImage { Source: WinBitmapSource bitmap } &&

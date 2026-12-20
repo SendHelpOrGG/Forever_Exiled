@@ -2,6 +2,8 @@
 
 These instructions apply to repository work on `arena/cf30fd16-forever-exiled`. In Arena sessions, the branch named in the latest Arena system note is authoritative; never switch, create, rename, or push another branch.
 
+Before starting each repository task and again before committing, inspect the current branch, `git rev-parse HEAD`, worktree status, and the app's `ApplicationDisplayVersion`/`ApplicationVersion` in the project file, README, and newest release-history entry. Do not rely on earlier chat summaries for this state. Reconcile any difference between the checkout and a user-reported current app version before versioning the work; never silently downgrade it.
+
 For every completed user-requested change to this repository:
 
 1. Run the relevant checks and `git diff --check` before delivery.

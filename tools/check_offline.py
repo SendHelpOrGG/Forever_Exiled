@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Enforce the approved, narrowly-scoped economy network boundary.
 
-The app now makes public requests only for Faustus hourly digests, trade static/item labels and the
-public league list. There is no OAuth, trade search, cookie, poe.ninja or preview-side network source.
-The endpoint code is isolated under Services, and every outgoing request carries the identifying
-PoeUserAgent. This checker allows only that small source set and the exact GGG/CDN/repository hosts;
-new networking elsewhere remains a failure.
+The app now makes public requests only for Faustus hourly digests, trade static/item labels, the
+public league list and lazily requested PoE CDN icons. There is no OAuth, trade search, cookie,
+poe.ninja or preview-side network source. The endpoint code is isolated under Services, and each
+GGG data request carries the identifying PoeUserAgent. This checker allows only that small source
+set and the exact GGG/CDN/repository hosts; new networking elsewhere remains a failure.
 
 Checked, over everything that ships:
   1. network APIs are confined to MauiProgram + the approved Services files;
@@ -31,6 +31,7 @@ ALLOWED_NETWORK_FILES = {
     "src/ForeverExiled.App/Services/CurrencyCatalog.cs",
     "src/ForeverExiled.App/Services/CurrencyExchangeSource.cs",
     "src/ForeverExiled.App/Services/EconomyService.cs",
+    "src/ForeverExiled.App/Services/IconImageCache.cs",
     "src/ForeverExiled.App/Services/RateLimitTracker.cs",
     "src/ForeverExiled.App/Services/PoeUserAgent.cs",
 }
@@ -148,7 +149,10 @@ def main() -> int:
     for path in preview_sources():
         text = path.read_text(encoding="utf-8", errors="replace")
         counted += 1
-        for at, url, _, _ in external_urls(text):
+        for at, url, host, _ in external_urls(text):
+            # SVG namespace URIs identify document vocabularies; they are not fetched resources.
+            if host in {"schemas.microsoft.com", "schemas.openxmlformats.org", "www.w3.org", "json.schemastore.org"}:
+                continue
             report(path, text, at, f"external URL `{url}` in the preview")
 
     for path in loaded_json_documents():

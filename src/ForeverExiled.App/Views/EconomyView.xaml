@@ -159,7 +159,7 @@
                     </DataTrigger>
                 </Border.Triggers>
                 <Grid ColumnDefinitions="32.2,*,Auto,Auto" ColumnSpacing="8.05">
-                    <Image Grid.Column="0" Source="{Binding Icon}" WidthRequest="25.3" HeightRequest="25.3"
+                    <controls:CachedIcon Grid.Column="0" ImageUrl="{Binding Icon}" WidthRequest="25.3" HeightRequest="25.3"
                            Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center"
                            IsVisible="{Binding HasIcon}" InputTransparent="True" />
                     <Label Grid.Column="1" Text="{Binding Label}" Style="{StaticResource EconomyAText}" FontSize="13.225"
@@ -201,7 +201,7 @@
                                 Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center"
                                 IsVisible="{Binding HasImage}">
                             <Border.StrokeShape><RoundRectangle CornerRadius="6.9" /></Border.StrokeShape>
-                            <Image Source="{Binding Image}" Aspect="AspectFit" />
+                            <controls:CachedIcon ImageUrl="{Binding Image}" Aspect="AspectFit" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
                             <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
@@ -242,7 +242,7 @@
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>
-                        <Image Source="{Binding SelectedPriceIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                        <controls:CachedIcon ImageUrl="{Binding SelectedPriceIcon}" WidthRequest="20.7" HeightRequest="20.7"
                                Aspect="AspectFit" IsVisible="{Binding HasSelectedPrice}" />
                     </HorizontalStackLayout>
 
@@ -262,7 +262,7 @@
                             <Label Text="{Binding VolumeText}" Style="{StaticResource EconomyAChar}"
                                    TextColor="{DynamicResource TextSecondary}" Opacity="1"
                                    VerticalOptions="Center" />
-                            <Image Source="{Binding ChaosIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                            <controls:CachedIcon ImageUrl="{Binding ChaosIcon}" WidthRequest="16.1" HeightRequest="16.1"
                                    Aspect="AspectFit" IsVisible="{Binding HasVolume}" InputTransparent="True" />
                         </HorizontalStackLayout>
                     </Grid>
@@ -273,7 +273,7 @@
         <DataTemplate x:Key="EconomyTitleEntityTokenTemplate">
             <HorizontalStackLayout Spacing="3.45" Margin="0,0,3.45,0" VerticalOptions="Center"
                                    FlexLayout.Shrink="0">
-                <Image Source="{Binding Image}" WidthRequest="18.4" HeightRequest="18.4" Aspect="AspectFit"
+                <controls:CachedIcon ImageUrl="{Binding Image}" WidthRequest="18.4" HeightRequest="18.4" Aspect="AspectFit"
                        IsVisible="{Binding HasImage}" InputTransparent="True" />
                 <Label Text="{Binding Text}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
                        FontSize="13.8" VerticalOptions="Center" HorizontalOptions="Fill"
@@ -297,13 +297,13 @@
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
                                     Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="6.9" /></Border.StrokeShape>
-                                <Image Source="{Binding Image}" Aspect="AspectFit" />
+                                <controls:CachedIcon ImageUrl="{Binding Image}" Aspect="AspectFit" />
                             </Border>
                             <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
                                 <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
                                        FontSize="13.8" LineBreakMode="TailTruncation" />
                                 <HorizontalStackLayout Spacing="3.45" VerticalOptions="Center">
-                                    <Image Source="{Binding RewardImage}" WidthRequest="16.1" HeightRequest="16.1"
+                                    <controls:CachedIcon ImageUrl="{Binding RewardImage}" WidthRequest="16.1" HeightRequest="16.1"
                                            Aspect="AspectFit" IsVisible="{Binding HasRewardImage}" InputTransparent="True" />
                                     <Label Text="{Binding Reward}" Style="{StaticResource EconomyAGear}" FontSize="10.925"
                                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
@@ -319,7 +319,7 @@
                                                ToolTipProperties.Text="Set cost in Chaos Orbs">
                             <Label Text="{Binding CostText}" Style="{StaticResource EconomyANotPct}"
                                    FontSize="13.225" VerticalOptions="Center" />
-                            <Image Source="{Binding CostIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                            <controls:CachedIcon ImageUrl="{Binding CostIcon}" WidthRequest="20.7" HeightRequest="20.7"
                                    Aspect="AspectFit" IsVisible="{Binding HasCostIcon}" />
                         </HorizontalStackLayout>
 
@@ -410,6 +410,10 @@
                     <Label Text="FAUSTUS · CURRENCY EXCHANGE" Style="{StaticResource EconomyAKicker}" VerticalOptions="Center" />
                     <Label Text="PUBLIC · HOURLY DIGEST" Style="{StaticResource EconomyAKicker}"
                            TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                    <Label AutomationId="EconomyIconCacheStatus" Text="{Binding EconomyIconCoverageText}"
+                           Style="{StaticResource EconomyAKicker}" TextColor="{DynamicResource TextSecondary}"
+                           VerticalOptions="Center" LineBreakMode="TailTruncation" MaximumWidthRequest="280"
+                           ToolTipProperties.Text="{Binding EconomyIconCoverageTooltip}" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Grid.Column="1" Spacing="13.8" VerticalOptions="Center">
                     <VerticalStackLayout Spacing="1.15" HorizontalOptions="End">

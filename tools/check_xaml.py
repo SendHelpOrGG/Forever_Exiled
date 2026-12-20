@@ -802,14 +802,14 @@ def check_economy_table_headers() -> None:
         if any(item.get("Text") in ("{Binding DivineText}", "{Binding ChaosText}") for item in market_labels):
             fail("EconomyView.xaml: Market rows still show Divine and Chaos prices together")
         price_icon = next((item for item in market_template.iter()
-                           if local_name(item.tag) == "Image"
-                           and item.get("Source") == "{Binding SelectedPriceIcon}"
+                           if local_name(item.tag) == "CachedIcon"
+                           and item.get("ImageUrl") == "{Binding SelectedPriceIcon}"
                            and item.get("IsVisible") == "{Binding HasSelectedPrice}"), None)
         if price_icon is None:
             fail("EconomyView.xaml: the selected price is missing its matching currency icon")
         item_icon = next((item for item in market_template.iter()
-                          if local_name(item.tag) == "Image"
-                          and item.get("Source") == "{Binding Image}"), None)
+                          if local_name(item.tag) == "CachedIcon"
+                          and item.get("ImageUrl") == "{Binding Image}"), None)
         reveal_behavior = next((item for item in market_template.iter()
                                 if local_name(item.tag) == "MarketRowImageRevealBehavior"), None)
         reveal_behavior_path = APP / "Behaviors" / "MarketRowImageRevealBehavior.cs"
@@ -840,8 +840,8 @@ def check_economy_table_headers() -> None:
         volume_label = next((item for item in market_labels
                              if item.get("Text") == "{Binding VolumeText}"), None)
         volume_icon = next((item for item in market_template.iter()
-                            if local_name(item.tag) == "Image"
-                            and item.get("Source") == "{Binding ChaosIcon}"
+                            if local_name(item.tag) == "CachedIcon"
+                            and item.get("ImageUrl") == "{Binding ChaosIcon}"
                             and item.get("IsVisible") == "{Binding HasVolume}"), None)
         if volume_label is None or volume_icon is None:
             fail("EconomyView.xaml: Market volume amounts must be followed by a visible Chaos Orb icon")
@@ -860,6 +860,90 @@ def check_economy_table_headers() -> None:
         if row_hover is None or any(key in row_hover.attrib
                                     for key in ("GlowKey", "RestingGlowKey", "LiftX", "LiftY")):
             fail(f"EconomyView.xaml: virtualized {template_key} rows must not animate DropShadows or lift on hover")
+
+
+def check_economy_icon_cache() -> None:
+    """Dynamic Economy icons must be backed by the app-managed persistent disk cache."""
+    view_path = APP / "Views" / "EconomyView.xaml"
+    if not view_path.exists():
+        return
+
+    try:
+        root = ET.parse(view_path).getroot()
+    except ET.ParseError:
+        return
+
+    expected_bindings = {
+        "{Binding Icon}",
+        "{Binding Image}",
+        "{Binding SelectedPriceIcon}",
+        "{Binding ChaosIcon}",
+        "{Binding RewardImage}",
+        "{Binding CostIcon}",
+    }
+    cached_icons = [element for element in root.iter() if local_name(element.tag) == "CachedIcon"]
+    cached_bindings = {element.get("ImageUrl") for element in cached_icons}
+    for binding in expected_bindings - cached_bindings:
+        fail(f"EconomyView.xaml: {binding} is not loaded through the local icon cache")
+
+    uncached_remote_bindings = [
+        element.get("Source") for element in root.iter()
+        if local_name(element.tag) == "Image" and element.get("Source") in expected_bindings
+    ]
+    if uncached_remote_bindings:
+        fail("EconomyView.xaml: a dynamic Economy icon still binds directly to Image.Source")
+
+    coverage_label = next((element for element in root.iter()
+                           if local_name(element.tag) == "Label"
+                           and element.get("AutomationId") == "EconomyIconCacheStatus"), None)
+    if coverage_label is None or coverage_label.get("Text") != "{Binding EconomyIconCoverageText}" or \
+            coverage_label.get("ToolTipProperties.Text") != "{Binding EconomyIconCoverageTooltip}":
+        fail("EconomyView.xaml: the Economy header is missing its cached/missing icon count label")
+
+    cache_path = APP / "Services" / "IconImageCache.cs"
+    cache = cache_path.read_text(encoding="utf-8") if cache_path.exists() else ""
+    required_cache = (
+        "new StreamImageSource", "SHA256.HashData", "File.Move(temporaryPath, path, overwrite: true)",
+        "GetOrAdd(key, candidate)", "IsTrustedIconUri", "MaxIconBytes = 2 * 1024 * 1024",
+        "LogDiskHit", "LogDownloadStarted", "MarketCoverageChanged", "market-coverage", "ClearAppCacheAsync",
+    )
+    if any(check not in cache for check in required_cache):
+        fail("IconImageCache.cs: durable URL-keyed, de-duplicated disk caching or cache diagnostics are missing")
+
+    control_path = APP / "Views" / "Controls" / "CachedIcon.cs"
+    control = control_path.read_text(encoding="utf-8") if control_path.exists() else ""
+    if "ImageUrlProperty" not in control or "CreateImageSource(uri)" not in control:
+        fail("CachedIcon.cs: Economy Image controls are not routed through IconImageCache")
+
+    reveal_path = APP / "Behaviors" / "MarketRowImageRevealBehavior.cs"
+    reveal = reveal_path.read_text(encoding="utf-8") if reveal_path.exists() else ""
+    if "image is CachedIcon cachedIcon" not in reveal or "return cachedIcon.ImageUrl;" not in reveal:
+        fail("MarketRowImageRevealBehavior.cs: Market decode tracking must key cached icons by their URL")
+
+    app_store_path = APP / "Models" / "AppStore.cs"
+    app_store = app_store_path.read_text(encoding="utf-8") if app_store_path.exists() else ""
+    if "IconCacheRoot" not in app_store or "IconCacheRoot })" not in app_store:
+        fail("AppStore.cs: local icons are not stored with app data and included in Clear Cache")
+
+    program_path = APP / "MauiProgram.cs"
+    program = program_path.read_text(encoding="utf-8") if program_path.exists() else ""
+    if "AddSingleton<IconImageCache>()" not in program:
+        fail("MauiProgram.cs: IconImageCache is not registered for Economy images")
+
+    economy_service_path = APP / "Services" / "EconomyService.cs"
+    economy_service = economy_service_path.read_text(encoding="utf-8") if economy_service_path.exists() else ""
+    if "_iconCache.ClearAppCacheAsync(_store.ClearCache" not in economy_service:
+        fail("EconomyService.cs: clearing app cache can leave an icon download recreating files")
+
+    market_vm_path = APP / "ViewModels" / "MainViewModel.Economy.cs"
+    market_vm = market_vm_path.read_text(encoding="utf-8") if market_vm_path.exists() else ""
+    coverage_requirements = (
+        "_economy.TrackMarketIconCoverage(snapshot.Markets)", "EconomyIconCoverageText",
+        "coverage.RowsCached", "coverage.RowsMissing", "coverage.RowsWithIcon", "coverage.MarketRows",
+        "coverage.UniqueUrlsCached", "coverage.UniqueUrls", "not rendered-image counts",
+    )
+    if any(check not in market_vm for check in coverage_requirements):
+        fail("MainViewModel.Economy.cs: the Economy header must distinguish row and unique-URL cache-file counts")
 
 
 def check_economy_league_picker() -> None:
@@ -1250,6 +1334,7 @@ def main() -> int:
     check_style_targets()
     check_view_scale()
     check_economy_table_headers()
+    check_economy_icon_cache()
     check_economy_league_picker()
     check_class_chips()
     check_header_chips()

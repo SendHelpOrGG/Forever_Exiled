@@ -78,6 +78,12 @@ public partial class MainViewModel
     private string _economyStatusText = "Waiting for the first closed-hour digest.";
 
     [ObservableProperty]
+    private string _economyIconCoverageText = "ICONS · CHECKING";
+
+    [ObservableProperty]
+    private string _economyIconCoverageTooltip = "Waiting for Market rows; counts will reflect local icon files, not rendered images.";
+
+    [ObservableProperty]
     private string _marketDivineText = "Divine/Chaos rate unavailable";
 
     [ObservableProperty]
@@ -275,6 +281,7 @@ public partial class MainViewModel
         EconomyRewardFilterPills[0].IsSelected = true;
 
         _economy.SnapshotChanged += OnEconomySnapshotChanged;
+        _economy.MarketIconCoverageChanged += OnEconomyIconCoverageChanged;
         _economy.LeaguesChanged += OnEconomyLeaguesChanged;
         _economy.DefaultLeagueResolved += OnDefaultEconomyLeagueResolved;
         PopulateEconomyLeagues();
@@ -426,6 +433,23 @@ public partial class MainViewModel
     private void OnEconomySnapshotChanged(EconomySnapshot snapshot) =>
         MainThread.BeginInvokeOnMainThread(() => ApplyEconomySnapshot(snapshot));
 
+    private void OnEconomyIconCoverageChanged(EconomyIconCoverage coverage)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            EconomyIconCoverageText =
+                $"ICONS · {coverage.RowsCached:N0} CACHED · {coverage.RowsMissing:N0} MISSING";
+            var rowsWithoutIconUrl = Math.Max(0, coverage.MarketRows - coverage.RowsWithIcon);
+            EconomyIconCoverageTooltip = coverage.MarketRows == 0
+                ? "No Market rows are available to check yet."
+                : $"{coverage.RowsCached:N0} of {coverage.RowsWithIcon:N0} Market rows with supported icon URLs " +
+                  $"have a local file; {coverage.RowsMissing:N0} are missing. " +
+                  $"{rowsWithoutIconUrl:N0} of {coverage.MarketRows:N0} total Market rows have no supported URL and are excluded. " +
+                  $"Distinct icon URLs cached: {coverage.UniqueUrlsCached:N0} of {coverage.UniqueUrls:N0}. " +
+                  "These are cache-file counts, not rendered-image counts.";
+        });
+    }
+
     private void OnEconomyLeaguesChanged(IReadOnlyList<EconomyLeague> leagues) =>
         MainThread.BeginInvokeOnMainThread(PopulateEconomyLeagues);
 
@@ -467,6 +491,9 @@ public partial class MainViewModel
 
         if (marketChanged)
         {
+            EconomyIconCoverageText = "ICONS · CHECKING";
+            EconomyIconCoverageTooltip = "Checking local files for the current Market item icons.";
+            _economy.TrackMarketIconCoverage(snapshot.Markets);
             foreach (var category in EconomyCategories)
             {
                 category.Count = category.Key switch

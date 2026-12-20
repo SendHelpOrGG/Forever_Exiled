@@ -83,6 +83,18 @@ public sealed record EconomyFlipOpportunity(
     double VolumeChaosPerHour,
     string Detail);
 
+/// <summary>Local icon-file coverage for the current Market rows.</summary>
+public sealed record EconomyIconCoverage(
+    int MarketRows,
+    int RowsWithIcon,
+    int RowsCached,
+    int UniqueUrls,
+    int UniqueUrlsCached)
+{
+    public int RowsMissing => Math.Max(0, RowsWithIcon - RowsCached);
+    public int UniqueUrlsMissing => Math.Max(0, UniqueUrls - UniqueUrlsCached);
+}
+
 /// <summary>
 /// UI-ready view of the selected league and retained hourly digests. This is also the persisted
 /// prices.json shape; the raw hourly files remain the source of truth for re-filtering leagues.
