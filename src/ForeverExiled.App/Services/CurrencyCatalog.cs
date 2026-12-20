@@ -262,10 +262,10 @@ public sealed class CurrencyCatalog
             ["mutatedaddmodtorare"] = new("FoulbornExalted", "Foulborn Exalted Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Gb3VsYm9ybkV4YWx0ZWQiLCJzY2FsZSI6MX1d/e2146eb9af/FoulbornExalted.png"),
             ["mutatedupgrademagictorare"] = new("FoulbornRegal", "Foulborn Regal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Gb3VsYm9yblJlZ2FsIiwic2NhbGUiOjF9XQ/9226ef718f/FoulbornRegal.png"),
             ["passiverefund"] = new("CurrencyPassiveSkillRefund", "Orb of Regret", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lQYXNzaXZlU2tpbGxSZWZ1bmQiLCJzY2FsZSI6MX1d/32d499f562/CurrencyPassiveSkillRefund.png"),
-            ["refreshbarter"] = new("BarterRefreshCurrency", "Exotic Coinage", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9CYXJ0ZXJSZWZyZXNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/0542d74d3c/BarterRefreshCurrency.png"),
-            ["refreshdealer"] = new("DealerRefreshCurrency", "Scrap Metal", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9EZWFsZXJSZWZyZXNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/7c2be64768/DealerRefreshCurrency.png"),
-            ["refreshgambler"] = new("GamblerRefreshCurrency", "Astragali", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9HYW1ibGVyUmVmcmVzaEN1cnJlbmN5Iiwic2NhbGUiOjF9XQ/ff5640db4c/GamblerRefreshCurrency.png"),
-            ["refreshsaga"] = new("DannigRerollCurrency", "Burial Medallion", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9EYW5uaWdSZXJvbGxDdXJyZW5jeSIsInNjYWxlIjoxfV0/58eed604a2/DannigRerollCurrency.png"),
+            ["refreshbarter"] = new("BarterRefreshCurrency", "Exotic Coinage", "Artifacts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9CYXJ0ZXJSZWZyZXNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/0542d74d3c/BarterRefreshCurrency.png"),
+            ["refreshdealer"] = new("DealerRefreshCurrency", "Scrap Metal", "Artifacts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9EZWFsZXJSZWZyZXNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/7c2be64768/DealerRefreshCurrency.png"),
+            ["refreshgambler"] = new("GamblerRefreshCurrency", "Astragali", "Artifacts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9HYW1ibGVyUmVmcmVzaEN1cnJlbmN5Iiwic2NhbGUiOjF9XQ/ff5640db4c/GamblerRefreshCurrency.png"),
+            ["refreshsaga"] = new("DannigRerollCurrency", "Burial Medallion", "Artifacts", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9EYW5uaWdSZXJvbGxDdXJyZW5jeSIsInNjYWxlIjoxfV0/58eed604a2/DannigRerollCurrency.png"),
             ["removezanainfluence"] = new("ZanaPinnacleOrb2", "Orb of Unravelling", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvWmFuYVBpbm5hY2xlT3JiMiIsInNjYWxlIjoxfV0/68c2c8e04c/ZanaPinnacleOrb2.png"),
             ["rerolldefences"] = new("SacredOrb", "Sacred Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2FjcmVkT3JiIiwic2NhbGUiOjF9XQ/0380fd0dba/SacredOrb.png"),
             ["rerollimplicit"] = new("CurrencyImplicitMod", "Blessed Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJbXBsaWNpdE1vZCIsInNjYWxlIjoxfV0/48e700cc20/CurrencyImplicitMod.png"),
@@ -980,15 +980,16 @@ public sealed class CurrencyCatalog
 
     private static string NormalizeCategory(string category, string name = "", string metadata = "")
     {
-        // Preserve the stash-style item groups before broader trade categories such as Fragments,
-        // Omens, and Currency. Faustus metadata IDs and trade-catalog categories are not identical;
-        // the three separate Memory Thread items are intentionally not part of the Threads group.
+        // Preserve specific item identity over a broad trade-catalog category. Faustus snapshots
+        // can label fragments as Threads; only actual thread names/metadata belong in that group.
+        // The three separate Memory Thread items are intentionally excluded from Threads.
         var isMemoryThread = metadata.Contains("MemoryThread", StringComparison.OrdinalIgnoreCase) ||
                              name.Contains("Memory Thread", StringComparison.OrdinalIgnoreCase);
-        if (category.Contains("thread", StringComparison.OrdinalIgnoreCase) ||
-            (!isMemoryThread && name.EndsWith("Thread", StringComparison.OrdinalIgnoreCase)) ||
-            metadata.Contains("/Items/Threads/", StringComparison.OrdinalIgnoreCase))
-            return "Threads";
+        var isThreadItem = !isMemoryThread &&
+                           (name.EndsWith("Thread", StringComparison.OrdinalIgnoreCase) ||
+                            metadata.Contains("/Items/Threads/", StringComparison.OrdinalIgnoreCase));
+        if (isThreadItem) return "Threads";
+        if (category.Contains("thread", StringComparison.OrdinalIgnoreCase)) return "Fragments";
 
         // Astrolabes have appeared in both the Currency and Fragments trade catalogs. Exclude
         // equipment with Astrolabe in its base-item name by limiting the name-based rule to these

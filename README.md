@@ -46,6 +46,8 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   Reward-side values needing trade search carry `!`; a missing Faustus trade in the latest
   closed hour is shown as `—`.
 - Uses only hourly public Faustus data in v1. No OAuth, trade-site searches or listing fetches.
+- Threads are identified by item metadata/name so fragments do not inherit a broad Threads category;
+  Astragali, Burial Medallion, Scrap Metal, and Exotic Coinage appear under Artifacts.
 - Item, reward and currency icons are fetched lazily once per URL, saved under app data, and read
   locally on reuse and later launches. Settings → Cache clears them. The Economy header shows cached
   and missing Market-row counts; its tooltip separates rows from unique URLs and clarifies that these
@@ -86,7 +88,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.072` for this source revision), sourced from
+The top-right label is the app version (`v1.073` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.
@@ -1009,6 +1011,7 @@ python3 tools/check_csharp.py     # parses every .cs file with tree-sitter's C# 
                                   # embeds (a mismatch there is a null document, silently)
 python3 tools/check_xaml.py       # validates XAML: resource keys, binding paths, command
                                   # names and image references against the C#
+python3 tools/check_currency_categories.py # protects Market Fragments/Threads and Expedition mappings
 python3 tools/check_release_notes.py # keeps the project version, README and version history aligned
 python3 tools/check_themes.py     # the eleven palettes: completeness, contrast, no frozen
                                   # colours, and that switching them is actually wired up

@@ -63,10 +63,7 @@ public sealed class EconomyService
             ["Divination Cards"] = new(
                 "Metadata/Items/DivinationCards/DivinationCardHouseOfMirrors",
                 "Divination Cards"),
-            ["Artifacts"] = new(
-                "",
-                "Artifacts",
-                "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL1JpdHVhbFNwbGludGVyIiwic2NhbGUiOjF9XQ/702c7441d8/RitualSplinter.png"),
+            ["Artifacts"] = new("refreshgambler", "Artifacts"),
             ["Oils"] = new("mushrune1", "Oils"),
             ["Fossils"] = new(
                 "AbberantFossil",
