@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.072", "Starts the Market trend and volume heads at their column edges, over the sparkline and the volume bar."),
         new AppVersionChange("v1.071", "Brings back the card lift on hover and lands it on whole screen pixels, so the text stays sharp."),
         new AppVersionChange("v1.070", "Shows cached and missing Market icon-file counts in the Economy header."),
         new AppVersionChange("v1.069", "Stops the hover lift on text cards, so the words stay sharp under the pointer."),

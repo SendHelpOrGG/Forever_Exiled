@@ -537,12 +537,14 @@
                                 </HorizontalStackLayout>
                             </Grid>
 
-                            <!-- The currency selector and headings share the row's column widths and inset. -->
+                            <!-- The currency selector and headings share the row's column widths and inset.
+                                 Each head starts at its own column's left edge, over the first thing the
+                                 column prints: the icon, the sparkline, the volume bar. -->
                             <Grid Grid.Row="1" Padding="10.35,5.75"
                                   ColumnDefinitions="2.1*,172.5,172.5,172.5" ColumnSpacing="11.5">
                                 <Label Text="ITEM" Style="{StaticResource EconomyATableHead}" />
                                 <Label Grid.Column="1" Text="{Binding EconomyTrendHeader}" Style="{StaticResource EconomyATableHead}"
-                                       HorizontalTextAlignment="End" />
+                                       HorizontalTextAlignment="Start" />
                                 <Border Grid.Column="2" AutomationId="EconomyMarketCurrencyToggle"
                                         Style="{StaticResource EconomyASegGroup}" HorizontalOptions="End"
                                         VerticalOptions="Center"
@@ -551,7 +553,7 @@
                                                            BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
                                 </Border>
                                 <Label Grid.Column="3" Text="VOLUME" Style="{StaticResource EconomyATableHead}"
-                                       HorizontalTextAlignment="End" />
+                                       HorizontalTextAlignment="Start" />
                             </Grid>
 
                             <Grid Grid.Row="2">
