@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.077", "Maps the remaining Anguish, Loathing and Zeal Essences to their correct icons."),
         new AppVersionChange("v1.076", "Adds the small hover slide and press scale to the Economy category rows and sort pills."),
         new AppVersionChange("v1.075", "Lists Market row names whose icons are missing from the local cache."),
         new AppVersionChange("v1.074", "Gives the Flips and Spread rows, and the sort pills, the same hover tint, stroke and text colour as the category rows."),

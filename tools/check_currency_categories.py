@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the Market's Fragments/Threads split and Expedition Artifacts mapping."""
+"""Guard Market category rules and catalog crosswalks for exposed item icons."""
 from __future__ import annotations
 
 import re
@@ -16,6 +16,21 @@ EXPECTED_EXPEDITION_ITEMS = {
     "refreshsaga": ("Burial Medallion", "DannigRerollCurrency.png"),
     "refreshdealer": ("Scrap Metal", "DealerRefreshCurrency.png"),
     "refreshbarter": ("Exotic Coinage", "BarterRefreshCurrency.png"),
+}
+
+EXPECTED_ESSENCE_ICON_MAPPINGS = {
+    "anguish2": (
+        "Anguish5", "Screaming Essence of Anguish",
+        "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Bbmd1aXNoNSIsInNjYWxlIjoxfV0/f1577676f8/Anguish5.png",
+    ),
+    "loathing1": (
+        "Loathing4", "Wailing Essence of Loathing",
+        "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Mb2F0aGluZzQiLCJzY2FsZSI6MX1d/77278edd37/Loathing4.png",
+    ),
+    "zeal1": (
+        "Zeal4", "Wailing Essence of Zeal",
+        "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9aZWFsNCIsInNjYWxlIjoxfV0/a4af1958b7/Zeal4.png",
+    ),
 }
 
 
@@ -44,6 +59,18 @@ def main() -> int:
         if re.search(pattern, catalog) is None:
             failures.append(f"CurrencyCatalog is missing the Artifacts mapping/icon for {name}")
 
+    essence_normalization = (
+        'const string currencyEssencePrefix = "currencyessence";',
+        "leaf = leaf[currencyEssencePrefix.Length..];",
+    )
+    if any(check not in catalog for check in essence_normalization):
+        failures.append("CurrencyCatalog must normalize CurrencyEssence metadata before resolving Essence aliases")
+
+    for key, (catalog_alias, name, image) in EXPECTED_ESSENCE_ICON_MAPPINGS.items():
+        expected_line = f'["{key}"] = new("{catalog_alias}", "{name}", "Essences", "{image}"),'
+        if expected_line not in catalog:
+            failures.append(f"CurrencyCatalog is missing the exact icon crosswalk for {name}")
+
     if '["Artifacts"] = new("refreshgambler", "Artifacts")' not in economy:
         failures.append("EconomyService must use the Astragali icon as the Artifacts category icon")
 
@@ -53,7 +80,7 @@ def main() -> int:
             print("  " + failure)
         return 1
 
-    print("Market currency categories: thread identity, fragment fallback, and four Expedition Artifacts are wired")
+    print("Market catalog: thread identity, Expedition categories, and the remaining Essence icon crosswalks are wired")
     return 0
 
 
