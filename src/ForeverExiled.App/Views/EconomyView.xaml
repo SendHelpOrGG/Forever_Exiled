@@ -81,6 +81,9 @@
              stroke shape, 10% inset, label metrics, and hover/selected states. -->
         <DataTemplate x:Key="EconomySortPill">
             <Border Style="{StaticResource EconomyASizeChip}" Margin="4.14,0,0,0">
+                <Border.Behaviors>
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
                     <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
@@ -144,6 +147,9 @@
         <DataTemplate x:Key="EconomyCategoryRow">
             <Border Style="{StaticResource EconomyASeg}" Padding="10.35,8.05" Margin="0,0,0,3.45"
                     ToolTipProperties.Text="{Binding Tooltip}">
+                <Border.Behaviors>
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
                     <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
