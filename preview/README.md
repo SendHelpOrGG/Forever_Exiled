@@ -10,6 +10,10 @@ double-clicking it and asks no network for anything. Rebuild it with
 `python3 tools/build_standalone.py` after changing anything under `preview/`; the art over 400 kB is
 downscaled on the way in, which is what keeps it around eight megabytes.
 
+`preview/motion-lab.html` is a separate sandbox for the Settings UI rework, the Market row reveal
+motion and app-wide effects. It is not part of the app mirror or its smoke test; open it at
+`/motion-lab.html` on the preview server.
+
 The design study packs the same way: `preview/atrium-gallery.html` is the whole of 8081 - the
 header, the ten directions, every palette, the plates, the gem icons and the ascendancy portraits -
 in one file, built by `python3 tools/build_gallery_standalone.py`. It is the study and not the app:
@@ -90,6 +94,7 @@ missing asset or a console error.
 | File | What it is |
 | --- | --- |
 | `index.html` | the page: `fonts.css`, the study's stylesheet, `atrium.css`, and one empty frame |
+| `motion-lab.html` | separate sandbox: Settings rework, row motion and app effects |
 | `fonts.css` | the three Inter weights as `@font-face` rules over `assets/fonts/`, so no page asks a font CDN |
 | `atrium.js` | the screens — bar, clusters, inspector, settings, the four pending pages |
 | `model.js` | the data half: aggregation, formatting, craft maths, state, palette choice. No DOM |
