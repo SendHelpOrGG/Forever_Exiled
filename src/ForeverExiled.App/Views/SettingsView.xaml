@@ -235,7 +235,7 @@
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Animate Market rows" Style="{StaticResource ARowLabel}" />
-                        <Label Grid.Column="1" Text="Off by default for smoother lists; turn on to animate reveals."
+                        <Label Grid.Column="1" Text="A light stagger animates the first 8 results; later rows appear immediately."
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
                         <controls:ToggleSwitch Grid.Column="2" AutomationId="SettingsAnimateMarketRows"

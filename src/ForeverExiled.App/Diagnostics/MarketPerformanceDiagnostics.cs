@@ -88,7 +88,7 @@ internal static class MarketPerformanceDiagnostics
         Debug.WriteLine(
             $"[market-perf] filter#{filterNumber} category={category} sourceRows={sourceRows} " +
             $"categoryRows={categoryRows} resultRows={resultRows} searchActive={searchActive} sort={sort} " +
-            $"sizing=MeasureAllItems flowMotion={(flowMotionEnabled ? "on" : "off")} " +
+            $"sizing=MeasureFirstItem flowMotion={(flowMotionEnabled ? "on" : "off")} " +
             $"ms(category={categoryMs:F1},scaleAllRows={scaleMs:F1}," +
             $"sortIndex={sortAndIndexMs:F1},reset={resetMs:F1},total={totalMs:F1})");
 

@@ -189,7 +189,7 @@
             <Border Style="{StaticResource EconomyACard}" StrokeThickness="0" Padding="10.35,13.8" Margin="0,0,0,4.6"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
-                    <!-- Hold until the icon decodes; optionally flow the row into its sorted slot. -->
+                    <!-- Hold until the icon decodes; animate only a small first batch with a light fade. -->
                     <behaviors:MarketRowImageRevealBehavior />
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
@@ -207,7 +207,8 @@
                             <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
                                    FontSize="13.8" LineBreakMode="TailTruncation" />
                             <Label Text="{Binding Category}" Style="{StaticResource EconomyAGear}"
-                                   FontSize="10.925" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
+                                   FontSize="10.925" TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                   LineBreakMode="TailTruncation" />
                         </VerticalStackLayout>
                     </Grid>
 
@@ -546,8 +547,9 @@
                             </Grid>
 
                             <Grid Grid.Row="2">
+                                <!-- Fixed-height table rows share one template; size the first row to avoid measuring the full list. -->
                                 <CollectionView ItemsSource="{Binding EconomyMarketRows}" SelectionMode="None"
-                                                ItemsLayout="VerticalList" ItemSizingStrategy="MeasureAllItems"
+                                                ItemsLayout="VerticalList" ItemSizingStrategy="MeasureFirstItem"
                                                 ItemTemplate="{StaticResource EconomyMarketRowTemplate}"
                                                 VerticalScrollBarVisibility="Never" />
                                 <Grid IsVisible="{Binding HasMarketRows, Converter={StaticResource InverseBool}}"

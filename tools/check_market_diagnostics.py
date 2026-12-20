@@ -38,6 +38,7 @@ def main() -> int:
         "sourceRows=",
         "categoryRows=",
         "resultRows=",
+        "sizing=MeasureFirstItem",
         "scaleAllRows=",
         "sortIndex=",
         "reset=",
@@ -69,7 +70,7 @@ def main() -> int:
             failures.append(f"Market row behavior is missing diagnostic hook {token}")
     if "bindable.Unloaded += OnUnloaded;" not in behavior or "bindable.Unloaded -= OnUnloaded;" not in behavior:
         failures.append("Market row behavior does not balance Loaded/Unloaded diagnostics")
-    if "if (!MarketRowMotionOptions.AnimationsEnabled)" not in behavior:
+    if "MarketRowMotionOptions.AnimationsEnabled" not in behavior or "ShouldAnimateRow()" not in behavior:
         failures.append("Market behavior does not honor the saved row-motion preference")
     if "AnimateMarketRows { get; set; }" not in settings_model or \
             "AnimateMarketRows { get; set; } = true" in settings_model:
@@ -89,8 +90,15 @@ def main() -> int:
             "AnimationsEnabled { get; set; } = true" in motion_options:
         failures.append("Market motion runtime option must default to off for smooth first launch")
 
-    if 'ItemSizingStrategy="MeasureAllItems"' not in xaml:
-        failures.append("Market sizing strategy changed during diagnosis; keep the baseline controlled")
+    if 'ItemSizingStrategy="MeasureFirstItem"' not in xaml:
+        failures.append("Market rows should use first-item sizing to avoid measuring every result")
+    if "private const int MaxAnimatedRows = 8;" not in behavior or \
+            "marketRow.MarketListIndex < MaxAnimatedRows" not in behavior:
+        failures.append("Animated Market work is not bounded to the first eight results")
+    if any(token in behavior for token in (
+            "row.Measure(", "new Animation(", "row.HeightRequest", "row.Margin",
+            "row.TranslationY", "row.Scale")):
+        failures.append("Market reveal still changes row layout/transforms or creates custom frame animation")
 
     if failures:
         print(f"{len(failures)} Market diagnostics problem(s):")

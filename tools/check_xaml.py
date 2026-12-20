@@ -781,8 +781,8 @@ def check_economy_table_headers() -> None:
     market_collection = next((item for item in root.iter()
                               if local_name(item.tag) == "CollectionView"
                               and item.get("ItemsSource") == "{Binding EconomyMarketRows}"), None)
-    if market_collection is None or market_collection.get("ItemSizingStrategy") != "MeasureAllItems":
-        fail("EconomyView.xaml: Market flow animation requires individually measured row slots")
+    if market_collection is None or market_collection.get("ItemSizingStrategy") != "MeasureFirstItem":
+        fail("EconomyView.xaml: Market should size the shared row template once, not measure every item")
 
     market_template = next((item for item in root.iter()
                             if local_name(item.tag) == "DataTemplate"
@@ -813,17 +813,17 @@ def check_economy_table_headers() -> None:
                 "PixelWidth > 0" not in reveal_behavior_source or \
                 "PixelHeight > 0" not in reveal_behavior_source:
             fail("EconomyView.xaml: Market rows must reveal only after their recycled item icon decodes")
-        required_flow = (
-            "FlowDuration = 560", "RippleStepMilliseconds = 54", "StartRevealAnimation",
-            "row.HeightRequest = _naturalHeight;", "row.Margin = _originalMargin;",
+        required_reveal = (
+            "FadeDuration = 180", "RippleStepMilliseconds = 24", "MaxAnimatedRows = 8",
+            "StartRevealAnimation", "if (!ShouldAnimateRow())",
             "DispatchDelayed(LoadFallbackDelay", "FromMilliseconds(2500)",
         )
-        if any(check not in reveal_behavior_source for check in required_flow):
-            fail("MarketRowImageRevealBehavior.cs: the continuous list-flow animation or decode fallback is missing")
-        animation_updates = reveal_behavior_source.split("var animation = new Animation(progress =>", 1)[-1].split(
-            "});", 1)[0]
-        if "row.HeightRequest" in animation_updates or "row.Margin" in animation_updates:
-            fail("MarketRowImageRevealBehavior.cs: animation frames must not trigger Market row remeasurement")
+        if any(check not in reveal_behavior_source for check in required_reveal):
+            fail("MarketRowImageRevealBehavior.cs: bounded fade reveals or the decode fallback are missing")
+        if any(token in reveal_behavior_source for token in (
+                "row.Measure(", "new Animation(", "row.HeightRequest", "row.Margin",
+                "row.TranslationY", "row.Scale")):
+            fail("MarketRowImageRevealBehavior.cs: reveals must not change row layout/transforms or create per-frame animation")
         market_row_source = (APP / "ViewModels" / "EconomyItems.cs").read_text(encoding="utf-8")
         market_vm_source = market_vm.read_text(encoding="utf-8") if market_vm.exists() else ""
         if "MarketListIndex" not in market_row_source or "SetMarketListIndex(index)" not in market_vm_source:
