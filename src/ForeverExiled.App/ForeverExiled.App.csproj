@@ -30,8 +30,8 @@
     <ApplicationTitle>Forever Exiled</ApplicationTitle>
     <ApplicationId>com.foreverexiled.app</ApplicationId>
     <!-- User-facing version shown in the app bar. Increment both values once for every commit. -->
-    <ApplicationDisplayVersion>1.058</ApplicationDisplayVersion>
-    <ApplicationVersion>1058</ApplicationVersion>
+    <ApplicationDisplayVersion>1.059</ApplicationDisplayVersion>
+    <ApplicationVersion>1059</ApplicationVersion>
 
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>

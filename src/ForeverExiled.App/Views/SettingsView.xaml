@@ -234,6 +234,17 @@
 
                     <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
                     <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
+                        <Label Text="Animate Market rows" Style="{StaticResource ARowLabel}" />
+                        <Label Grid.Column="1" Text="Disable the reveal motion if larger categories feel choppy."
+                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                        <controls:ToggleSwitch Grid.Column="2" AutomationId="SettingsAnimateMarketRows"
+                                               IsOn="{Binding SettingsAnimateMarketRows, Mode=TwoWay}"
+                                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
                         <Label Text="Economy snapshot" Style="{StaticResource ARowLabel}" />
                         <Label Grid.Column="1" Text="prices.json · selected-league data"
                                Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"

@@ -97,6 +97,9 @@ public partial class MainViewModel
     private string _settingsContactEmail = string.Empty;
 
     [ObservableProperty]
+    private bool _settingsAnimateMarketRows = true;
+
+    [ObservableProperty]
     private bool _settingsAutoRefreshEconomy = true;
 
     [ObservableProperty]
@@ -168,6 +171,12 @@ public partial class MainViewModel
             EconomyStatusText = "Loading selected league's local history…";
             _economy.Configure(_settings, backfill: false);
         }
+    }
+
+    partial void OnSettingsAnimateMarketRowsChanged(bool value)
+    {
+        _settings.AnimateMarketRows = value;
+        MarketRowMotionOptions.AnimationsEnabled = value;
     }
 
     partial void OnSettingsAutoRefreshEconomyChanged(bool value)
@@ -588,6 +597,7 @@ public partial class MainViewModel
             SelectedEconomyCategory,
             search.Length > 0,
             _marketSort + (_sortDescending ? " desc" : " asc"),
+            SettingsAnimateMarketRows,
             _allMarketRows.Count,
             categoryScaleRows.Length,
             orderedRows.Count,
@@ -656,6 +666,7 @@ public partial class MainViewModel
         _syncingEconomySettings = true;
         try
         {
+            SettingsAnimateMarketRows = _settings.AnimateMarketRows;
             SettingsAutoRefreshEconomy = _settings.AutoRefreshEconomy;
             SettingsShowPrivateLeagues = _settings.ShowPrivateLeagues;
             _syncingEconomyLeaguePicker = true;

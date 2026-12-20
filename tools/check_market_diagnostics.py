@@ -10,6 +10,11 @@ APP = ROOT / "src" / "ForeverExiled.App"
 DIAGNOSTICS = APP / "Diagnostics" / "MarketPerformanceDiagnostics.cs"
 BEHAVIOR = APP / "Behaviors" / "MarketRowImageRevealBehavior.cs"
 MARKET_VM = APP / "ViewModels" / "MainViewModel.Economy.cs"
+SETTINGS_MODEL = APP / "Models" / "AppSettings.cs"
+SETTINGS_VM = APP / "ViewModels" / "MainViewModel.Settings.cs"
+SHELL_VM = APP / "ViewModels" / "MainViewModel.cs"
+SETTINGS_VIEW = APP / "Views" / "SettingsView.xaml"
+MOTION_OPTIONS = APP / "Services" / "MarketRowMotionOptions.cs"
 XAML = APP / "Views" / "EconomyView.xaml"
 
 
@@ -18,6 +23,11 @@ def main() -> int:
     diagnostics = DIAGNOSTICS.read_text(encoding="utf-8")
     behavior = BEHAVIOR.read_text(encoding="utf-8")
     market_vm = MARKET_VM.read_text(encoding="utf-8")
+    settings_model = SETTINGS_MODEL.read_text(encoding="utf-8")
+    settings_vm = SETTINGS_VM.read_text(encoding="utf-8")
+    shell_vm = SHELL_VM.read_text(encoding="utf-8")
+    settings_view = SETTINGS_VIEW.read_text(encoding="utf-8")
+    motion_options = MOTION_OPTIONS.read_text(encoding="utf-8")
     xaml = XAML.read_text(encoding="utf-8")
 
     if "[Conditional(\"DEBUG\")]" not in diagnostics or "#if DEBUG" not in diagnostics:
@@ -36,7 +46,6 @@ def main() -> int:
         "flowMotion=",
         "flowAnimations=",
         "indexStarts:",
-        "FOREVEREXILED_MARKET_FLOW_OFF",
     ):
         if token not in diagnostics:
             failures.append(f"Market diagnostics are missing {token!r}")
@@ -60,8 +69,23 @@ def main() -> int:
             failures.append(f"Market row behavior is missing diagnostic hook {token}")
     if "bindable.Unloaded += OnUnloaded;" not in behavior or "bindable.Unloaded -= OnUnloaded;" not in behavior:
         failures.append("Market row behavior does not balance Loaded/Unloaded diagnostics")
-    if "if (MarketPerformanceDiagnostics.FlowAnimationsDisabled)" not in behavior:
-        failures.append("Market behavior has no Debug-only animation-off A/B path")
+    if "if (!MarketRowMotionOptions.AnimationsEnabled)" not in behavior:
+        failures.append("Market behavior does not honor the saved row-motion preference")
+    if "AnimateMarketRows { get; set; } = true" not in settings_model:
+        failures.append("AppSettings does not persist a backward-compatible Market motion default")
+    if 'SettingsAnimateMarketRows, Mode=TwoWay' not in settings_view:
+        failures.append("SettingsView has no two-way Market row-motion toggle")
+    if "OnSettingsAnimateMarketRowsChanged" not in market_vm or \
+            "MarketRowMotionOptions.AnimationsEnabled = value;" not in market_vm:
+        failures.append("Market row-motion setting does not update the runtime behavior preference")
+    if "_settings.AnimateMarketRows = draft.AnimateMarketRows;" not in settings_vm:
+        failures.append("Cancel does not restore the saved Market row-motion preference")
+    if "SettingsAnimateMarketRows = _settings.AnimateMarketRows;" not in shell_vm:
+        failures.append("MainViewModel does not initialize the Market row-motion setting")
+    if "FOREVEREXILED_MARKET_FLOW_OFF" in diagnostics:
+        failures.append("Market motion still depends on a Visual Studio environment variable")
+    if "public static bool AnimationsEnabled { get; set; } = true;" not in motion_options:
+        failures.append("Market motion runtime option does not default to the existing behavior")
 
     if 'ItemSizingStrategy="MeasureAllItems"' not in xaml:
         failures.append("Market sizing strategy changed during diagnosis; keep the baseline controlled")

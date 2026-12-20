@@ -13,7 +13,7 @@ namespace ForeverExiled.App.ViewModels;
 
 /// <summary>
 /// Settings: sample analysis, palette and local paperwork, plus the public Faustus economy's league,
-/// history, refresh and User-Agent contact options. There is no account crawl or trade-search flow.
+/// history, refresh, row motion and User-Agent contact options. There is no account crawl or trade-search flow.
 /// </summary>
 public partial class MainViewModel
 {
@@ -86,6 +86,7 @@ public partial class MainViewModel
         _settings.EconomyLeague = draft.EconomyLeague;
         _settings.EconomyHistoryHours = draft.EconomyHistoryHours;
         _settings.ContactEmail = draft.ContactEmail;
+        _settings.AnimateMarketRows = draft.AnimateMarketRows;
         _settings.AutoRefreshEconomy = draft.AutoRefreshEconomy;
         _settings.ShowPrivateLeagues = draft.ShowPrivateLeagues;
 

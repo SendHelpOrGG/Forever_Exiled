@@ -9,16 +9,13 @@ namespace ForeverExiled.App.Diagnostics;
 /// <summary>
 /// Low-volume Market diagnostics for Visual Studio's Debug output. Loaded/attached row counts are
 /// MAUI template-row proxies for native realization, not a claim about exact WinUI viewport items.
-/// In Debug, FOREVEREXILED_MARKET_FLOW_OFF=1 skips only the row motion for an A/B comparison; release
-/// builds keep normal behavior and omit the diagnostics.
+/// Diagnostic counters are omitted outside Debug builds; the motion state is the saved app preference.
 /// </summary>
 internal static class MarketPerformanceDiagnostics
 {
 #if DEBUG
     private static readonly object Sync = new();
     private static readonly int[] FlowStartsByIndex = new int[11];
-    private static readonly bool _flowAnimationsDisabled = string.Equals(
-        Environment.GetEnvironmentVariable("FOREVEREXILED_MARKET_FLOW_OFF"), "1", StringComparison.Ordinal);
     private static long _filterNumber;
     private static string _category = "(none)";
     private static int _attachedRows;
@@ -39,18 +36,6 @@ internal static class MarketPerformanceDiagnostics
     private static int _flowCancellations;
     private static int _activitySnapshotPending;
 #endif
-
-    public static bool FlowAnimationsDisabled
-    {
-        get
-        {
-#if DEBUG
-            return _flowAnimationsDisabled;
-#else
-            return false;
-#endif
-        }
-    }
 
     [Conditional("DEBUG")]
     public static void BeginFilter()
@@ -82,6 +67,7 @@ internal static class MarketPerformanceDiagnostics
         string category,
         bool searchActive,
         string sort,
+        bool flowMotionEnabled,
         int sourceRows,
         int categoryRows,
         int resultRows,
@@ -102,7 +88,7 @@ internal static class MarketPerformanceDiagnostics
         Debug.WriteLine(
             $"[market-perf] filter#{filterNumber} category={category} sourceRows={sourceRows} " +
             $"categoryRows={categoryRows} resultRows={resultRows} searchActive={searchActive} sort={sort} " +
-            $"sizing=MeasureAllItems flowMotion={(FlowAnimationsDisabled ? "off" : "on")} " +
+            $"sizing=MeasureAllItems flowMotion={(flowMotionEnabled ? "on" : "off")} " +
             $"ms(category={categoryMs:F1},scaleAllRows={scaleMs:F1}," +
             $"sortIndex={sortAndIndexMs:F1},reset={resetMs:F1},total={totalMs:F1})");
 

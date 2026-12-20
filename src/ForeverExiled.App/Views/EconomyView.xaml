@@ -189,7 +189,7 @@
             <Border Style="{StaticResource EconomyACard}" StrokeThickness="0" Padding="10.35,13.8" Margin="0,0,0,4.6"
                     ToolTipProperties.Text="{Binding DetailText}">
                 <Border.Behaviors>
-                    <!-- Hold the row until its icon decodes, then ripple it into its sorted list slot. -->
+                    <!-- Hold until the icon decodes; optionally flow the row into its sorted slot. -->
                     <behaviors:MarketRowImageRevealBehavior />
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />

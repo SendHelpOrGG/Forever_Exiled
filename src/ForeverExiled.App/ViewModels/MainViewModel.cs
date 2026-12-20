@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.059", "Adds a saved Economy setting to disable Market row motion."),
         new AppVersionChange("v1.058", "Adds a Debug switch to compare Market performance without row motion."),
         new AppVersionChange("v1.057", "Logs Market filter and row-animation performance diagnostics in Debug builds."),
         new AppVersionChange("v1.056", "Batches Market filter updates to avoid per-row collection events."),
@@ -136,6 +137,8 @@ public partial class MainViewModel : ObservableObject
         _economy = economy;
         _settings = _store.LoadSettings();
         ShowUniqueJewels = _settings.ShowUniqueJewels;
+        SettingsAnimateMarketRows = _settings.AnimateMarketRows;
+        MarketRowMotionOptions.AnimationsEnabled = _settings.AnimateMarketRows;
 
         // one destination per screen. The cluster jewel screens are panes inside the first
         // destination, switched by the pills above them, not separate sidebar rows.

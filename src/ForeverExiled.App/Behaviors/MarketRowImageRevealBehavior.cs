@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ForeverExiled.App.Diagnostics;
+using ForeverExiled.App.Services;
 using ForeverExiled.App.ViewModels;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
@@ -8,7 +9,7 @@ using WinBitmapSource = Microsoft.UI.Xaml.Media.Imaging.BitmapSource;
 
 namespace ForeverExiled.App.Behaviors;
 
-/// <summary>Flows a recycled Market row into its sorted slot after its item icon decodes.</summary>
+/// <summary>Reveals a recycled Market row after its item icon decodes, with optional motion.</summary>
 public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 {
     private const uint FadeDuration = 180;
@@ -298,7 +299,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             row.Opacity = 0;
             row.TranslationY = _originalTranslationY;
             row.Scale = _originalScale;
-            if (_naturalHeight > 0)
+            if (MarketRowMotionOptions.AnimationsEnabled && _naturalHeight > 0)
             {
                 CollapseSlot(row);
             }
@@ -322,6 +323,16 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private bool PrepareCollapsedSlot()
     {
         if (_row is not { } row || row.BindingContext is not EconomyMarketRow) return false;
+        if (!MarketRowMotionOptions.AnimationsEnabled)
+        {
+            row.HeightRequest = _originalHeightRequest;
+            row.Margin = _originalMargin;
+            _naturalHeight = 0;
+            _slotCollapsed = false;
+            _needsSlotMeasure = false;
+            return false;
+        }
+
         if (_slotCollapsed && !_needsSlotMeasure) return true;
 
         var previousHeightRequest = row.HeightRequest;
@@ -392,13 +403,15 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             row.CancelAnimations();
         }
 
-        if (!_slotCollapsed) PrepareCollapsedSlot();
-        if (_naturalHeight > 0)
+        if (!_slotCollapsed || !MarketRowMotionOptions.AnimationsEnabled) PrepareCollapsedSlot();
+        if (MarketRowMotionOptions.AnimationsEnabled && _naturalHeight > 0)
         {
             CollapseSlot(row);
         }
         else
         {
+            row.HeightRequest = _originalHeightRequest;
+            row.Margin = _originalMargin;
             row.Opacity = 0;
             row.TranslationY = _originalTranslationY;
             row.Scale = _originalScale;
@@ -418,8 +431,10 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             if (_iconFrame is not null) _iconFrame.Opacity = 1;
             if (_icon is { } image)
             {
-                if (_revealed && image.Opacity < 1) _ = FadeIconAsync(image, _generation);
-                else if (!_revealed) image.Opacity = 1;
+                if (_revealed && image.Opacity < 1 && MarketRowMotionOptions.AnimationsEnabled)
+                    _ = FadeIconAsync(image, _generation);
+                else if (!_revealed || !MarketRowMotionOptions.AnimationsEnabled)
+                    image.Opacity = 1;
             }
         }
         else
@@ -431,6 +446,12 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         if (_revealed) return;
         _revealed = true;
         var generation = _generation;
+        if (!MarketRowMotionOptions.AnimationsEnabled)
+        {
+            ShowWithoutMotion(row);
+            return;
+        }
+
         if (_slotCollapsed && _naturalHeight > 0)
         {
             var delay = RippleDelay(row.BindingContext);
@@ -458,22 +479,17 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private void StartRevealAnimation(Border row, int generation)
     {
         if (!IsCurrent(row, generation) || !_revealed) return;
+        if (!MarketRowMotionOptions.AnimationsEnabled)
+        {
+            ShowWithoutMotion(row);
+            return;
+        }
+
         if (!_slotCollapsed || _naturalHeight <= 0 || !double.IsFinite(_naturalHeight))
         {
             _ = FadeRowAsync(row, generation);
             return;
         }
-
-#if DEBUG
-        if (MarketPerformanceDiagnostics.FlowAnimationsDisabled)
-        {
-            row.HeightRequest = _naturalHeight;
-            row.Margin = _originalMargin;
-            _slotCollapsed = false;
-            RestoreExpandedSlot(row);
-            return;
-        }
-#endif
 
         // Expand the sorted slot once. Animating layout size every frame repeatedly measures the
         // virtualized CollectionView; only render transforms run for the rest of the ripple.
@@ -518,6 +534,13 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
                 RestoreExpandedSlot(row);
                 if (canceled && !_revealed) row.Opacity = 0;
             });
+    }
+
+    private void ShowWithoutMotion(Border row)
+    {
+        row.HeightRequest = _originalHeightRequest;
+        row.Margin = _originalMargin;
+        RestoreExpandedSlot(row);
     }
 
     private void RestoreExpandedSlot(Border row)

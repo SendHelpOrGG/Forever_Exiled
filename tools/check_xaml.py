@@ -821,7 +821,7 @@ def check_economy_table_headers() -> None:
         if any(check not in reveal_behavior_source for check in required_flow):
             fail("MarketRowImageRevealBehavior.cs: the continuous list-flow animation or decode fallback is missing")
         animation_updates = reveal_behavior_source.split("var animation = new Animation(progress =>", 1)[-1].split(
-            "});\n        animation.Commit", 1)[0]
+            "});", 1)[0]
         if "row.HeightRequest" in animation_updates or "row.Margin" in animation_updates:
             fail("MarketRowImageRevealBehavior.cs: animation frames must not trigger Market row remeasurement")
         market_row_source = (APP / "ViewModels" / "EconomyItems.cs").read_text(encoding="utf-8")
