@@ -263,7 +263,9 @@
                     <DataTemplate>
                         <Border Style="{StaticResource ClusterACard}">
                             <Border.Behaviors>
-                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" LiftX="2.3" PressScale="0.985" />
+                                <!-- no lift and no press scale on a card that carries text: a
+                                     half-pixel slide resamples the glyphs and the words go soft. -->
+                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" />
                             </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />
