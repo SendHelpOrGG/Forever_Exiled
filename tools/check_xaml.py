@@ -698,16 +698,24 @@ def check_view_scale() -> None:
 
 
 def check_economy_table_headers() -> None:
-    """Economy column headings stay unboxed and line up with the rows in all four panes."""
+    """Economy column headings stay unboxed and line up with the Market, card, and spread rows."""
     path = APP / "Views" / "EconomyView.xaml"
     if not path.exists():
         return
+    view_text = path.read_text(encoding="utf-8")
+    if "Cross-Pair" in view_text or "CrossPair" in view_text:
+        fail("EconomyView.xaml: retired Cross-Pair subtab or pane is still present")
+    for relative in (
+            "Services/EconomyAnalyzer.cs", "Services/EconomyService.cs",
+            "Models/EconomyData.cs", "ViewModels/MainViewModel.Economy.cs"):
+        source = (APP / relative).read_text(encoding="utf-8")
+        if "Cross-Pair" in source or "CrossPair" in source:
+            fail(f"{relative}: retired Cross-Pair analysis or binding is still present")
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
         "ITEM": ("10.35,5.75", "2.1*,172.5,172.5,172.5", "11.5", "EconomyMarketRowTemplate"),
         "CARD · REWARD": ("10.35,5.75", "2.1*,103.5,115,115,103.5,103.5,32.2", "9.2", "EconomyCardFlipTemplate"),
-        "ROUTE": ("11.5,5.75", "1.3*,2*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
         "PAIR": ("11.5,5.75", "1.3*,2*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}

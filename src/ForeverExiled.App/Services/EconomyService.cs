@@ -1013,7 +1013,6 @@ public sealed class EconomyService
                 DivineInChaos = current.DivineInChaos,
                 Markets = current.Markets,
                 DivinationCardFlips = current.DivinationCardFlips,
-                CrossPairFlips = current.CrossPairFlips,
                 SpreadFlips = current.SpreadFlips,
                 Status = status,
             };

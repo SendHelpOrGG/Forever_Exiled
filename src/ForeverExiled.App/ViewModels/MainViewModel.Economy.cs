@@ -33,7 +33,6 @@ public partial class MainViewModel
     public ResettableObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
     public ObservableCollection<PillItem> EconomyMarketCurrencyPills { get; } = new();
     public ObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
-    public ObservableCollection<EconomyOpportunityRow> EconomyCrossPairFlips { get; } = new();
     public ObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
     public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
     public ObservableCollection<EconomySortPillItem> EconomySortPills { get; } = new();
@@ -49,14 +48,12 @@ public partial class MainViewModel
     public bool ShowEconomyContactWarning => !_economy.HasValidContactEmail;
     public bool HasMarketRows => EconomyMarketRows.Count > 0;
     public bool HasCardFlips => EconomyCardFlips.Count > 0;
-    public bool HasCrossPairFlips => EconomyCrossPairFlips.Count > 0;
     public bool HasSpreadFlips => EconomySpreadFlips.Count > 0;
 
     [ObservableProperty]
     private string _activeFlipPane = "Divination Cards";
 
     public bool IsDivinationCardsPaneActive => ActiveFlipPane == "Divination Cards";
-    public bool IsCrossPairPaneActive => ActiveFlipPane == "Cross-Pair";
     public bool IsSpreadPaneActive => ActiveFlipPane == "Spread";
 
     [ObservableProperty]
@@ -117,7 +114,6 @@ public partial class MainViewModel
     partial void OnActiveFlipPaneChanged(string value)
     {
         OnPropertyChanged(nameof(IsDivinationCardsPaneActive));
-        OnPropertyChanged(nameof(IsCrossPairPaneActive));
         OnPropertyChanged(nameof(IsSpreadPaneActive));
     }
 
@@ -293,9 +289,6 @@ public partial class MainViewModel
     private void ShowDivinationCardsPane() => ActiveFlipPane = "Divination Cards";
 
     [RelayCommand]
-    private void ShowCrossPairPane() => ActiveFlipPane = "Cross-Pair";
-
-    [RelayCommand]
     private void ShowSpreadPane() => ActiveFlipPane = "Spread";
 
     [RelayCommand]
@@ -450,7 +443,6 @@ public partial class MainViewModel
         var previous = _economySnapshot;
         var marketChanged = !ReferenceEquals(previous.Markets, snapshot.Markets);
         var cardsChanged = !ReferenceEquals(previous.DivinationCardFlips, snapshot.DivinationCardFlips);
-        var crossPairsChanged = !ReferenceEquals(previous.CrossPairFlips, snapshot.CrossPairFlips);
         var spreadsChanged = !ReferenceEquals(previous.SpreadFlips, snapshot.SpreadFlips);
         var priceDataChanged = marketChanged || previous.LatestHour != snapshot.LatestHour ||
                                !string.Equals(previous.League, snapshot.League, StringComparison.OrdinalIgnoreCase);
@@ -492,14 +484,6 @@ public partial class MainViewModel
                 .ToList();
             ApplyCardFilter();
         }
-        if (crossPairsChanged)
-        {
-            EconomyCrossPairFlips.Clear();
-            foreach (var flip in snapshot.CrossPairFlips)
-            {
-                EconomyCrossPairFlips.Add(new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem));
-            }
-        }
         if (spreadsChanged)
         {
             EconomySpreadFlips.Clear();
@@ -520,7 +504,6 @@ public partial class MainViewModel
 
         OnPropertyChanged(nameof(HasEconomyData));
         if (cardsChanged) OnPropertyChanged(nameof(HasCardFlips));
-        if (crossPairsChanged) OnPropertyChanged(nameof(HasCrossPairFlips));
         if (spreadsChanged) OnPropertyChanged(nameof(HasSpreadFlips));
         OnPropertyChanged(nameof(FooterCountsText));
         UpdateFooters();
