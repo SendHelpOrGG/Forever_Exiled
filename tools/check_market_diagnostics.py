@@ -71,8 +71,9 @@ def main() -> int:
         failures.append("Market row behavior does not balance Loaded/Unloaded diagnostics")
     if "if (!MarketRowMotionOptions.AnimationsEnabled)" not in behavior:
         failures.append("Market behavior does not honor the saved row-motion preference")
-    if "AnimateMarketRows { get; set; } = true" not in settings_model:
-        failures.append("AppSettings does not persist a backward-compatible Market motion default")
+    if "AnimateMarketRows { get; set; }" not in settings_model or \
+            "AnimateMarketRows { get; set; } = true" in settings_model:
+        failures.append("AppSettings must persist Market motion as opt-in by default")
     if 'SettingsAnimateMarketRows, Mode=TwoWay' not in settings_view:
         failures.append("SettingsView has no two-way Market row-motion toggle")
     if "OnSettingsAnimateMarketRowsChanged" not in market_vm or \
@@ -84,8 +85,9 @@ def main() -> int:
         failures.append("MainViewModel does not initialize the Market row-motion setting")
     if "FOREVEREXILED_MARKET_FLOW_OFF" in diagnostics:
         failures.append("Market motion still depends on a Visual Studio environment variable")
-    if "public static bool AnimationsEnabled { get; set; } = true;" not in motion_options:
-        failures.append("Market motion runtime option does not default to the existing behavior")
+    if "public static bool AnimationsEnabled { get; set; }" not in motion_options or \
+            "AnimationsEnabled { get; set; } = true" in motion_options:
+        failures.append("Market motion runtime option must default to off for smooth first launch")
 
     if 'ItemSizingStrategy="MeasureAllItems"' not in xaml:
         failures.append("Market sizing strategy changed during diagnosis; keep the baseline controlled")

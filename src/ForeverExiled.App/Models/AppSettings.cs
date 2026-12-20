@@ -32,8 +32,8 @@ public sealed class AppSettings
     /// <summary>Required contact in the identifying GGG User-Agent; without a valid email Economy makes no requests.</summary>
     public string ContactEmail { get; set; } = string.Empty;
 
-    /// <summary>Animate Market rows as their item icons become ready.</summary>
-    public bool AnimateMarketRows { get; set; } = true;
+    /// <summary>Opt in to animated Market row reveals; off by default for smoother large lists.</summary>
+    public bool AnimateMarketRows { get; set; }
 
     /// <summary>Fetch the just-closed Faustus digest on the hourly schedule.</summary>
     public bool AutoRefreshEconomy { get; set; } = true;

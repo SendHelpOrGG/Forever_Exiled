@@ -97,7 +97,7 @@ public partial class MainViewModel
     private string _settingsContactEmail = string.Empty;
 
     [ObservableProperty]
-    private bool _settingsAnimateMarketRows = true;
+    private bool _settingsAnimateMarketRows;
 
     [ObservableProperty]
     private bool _settingsAutoRefreshEconomy = true;
