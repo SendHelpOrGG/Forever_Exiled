@@ -27,6 +27,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private int _fallbackGeneration = -1;
     private bool _loading;
     private bool _revealed;
+    private bool _animating;
     private bool _initialized;
 #if DEBUG
     private bool _diagnosticsLoaded;
@@ -38,16 +39,13 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         base.OnAttachedTo(bindable);
         _row = bindable;
         _visibleOpacity = bindable.Opacity;
-        bindable.Opacity = 0;
         bindable.Loaded += OnLoaded;
 #if DEBUG
         bindable.Unloaded += OnUnloaded;
-#endif
-        bindable.BindingContextChanged += OnBindingContextChanged;
-#if DEBUG
         MarketPerformanceDiagnostics.RowAttached();
 #endif
-        AttachIcon();
+        bindable.BindingContextChanged += OnBindingContextChanged;
+        PrepareRow();
     }
 
     protected override void OnDetachingFrom(Border bindable)
@@ -56,9 +54,6 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         bindable.Loaded -= OnLoaded;
 #if DEBUG
         bindable.Unloaded -= OnUnloaded;
-#endif
-        bindable.BindingContextChanged -= OnBindingContextChanged;
-#if DEBUG
         if (_diagnosticsLoaded)
         {
             _diagnosticsLoaded = false;
@@ -66,7 +61,8 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         }
         MarketPerformanceDiagnostics.RowDetached();
 #endif
-        Reset();
+        bindable.BindingContextChanged -= OnBindingContextChanged;
+        ResetReveal(hideRow: false);
         DetachIcon();
         bindable.Opacity = _visibleOpacity;
         _row = null;
@@ -81,6 +77,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             MarketPerformanceDiagnostics.RowLoaded();
         }
 #endif
+        if (!ShouldAnimateRow()) return;
         AttachIcon();
         Reconcile(allowUntrackedImage: !_initialized);
         _initialized |= _row?.BindingContext is not null;
@@ -99,21 +96,54 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 
     private void OnBindingContextChanged(object? sender, EventArgs args)
     {
-        Reset();
-        if (_row?.BindingContext is null)
+        if (_row is not { } row) return;
+        if (!ShouldAnimateRow())
         {
+            // Rows past the animated batch (or with row motion off) appear at once. They never
+            // wait for an icon decode, subscribe to the image, or queue dispatcher work, so
+            // recycling and filtering do not add per-row overhead to the scroll.
+            ShowImmediate(row);
             return;
         }
 
-        var row = _row;
+        BeginAnimatedReveal(row);
+    }
+
+    private void PrepareRow()
+    {
+        if (_row is not { } row) return;
+        if (!ShouldAnimateRow())
+        {
+            ShowImmediate(row);
+            return;
+        }
+
+        BeginAnimatedReveal(row);
+    }
+
+    private void BeginAnimatedReveal(Border row)
+    {
+        ResetReveal(hideRow: true);
         var generation = _generation;
         row.Dispatcher.Dispatch(() =>
         {
             if (!IsCurrent(row, generation)) return;
+            if (!ShouldAnimateRow())
+            {
+                ShowImmediate(row);
+                return;
+            }
             AttachIcon();
             Reconcile(allowUntrackedImage: !_initialized);
             _initialized = true;
         });
+    }
+
+    private void ShowImmediate(Border row)
+    {
+        ResetReveal(hideRow: false);
+        DetachIcon();
+        row.Opacity = _visibleOpacity;
     }
 
     private void AttachIcon()
@@ -164,7 +194,13 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         var generation = _generation;
         row.Dispatcher.Dispatch(() =>
         {
-            if (IsCurrent(row, generation)) Reconcile(allowUntrackedImage: !_initialized);
+            if (!IsCurrent(row, generation)) return;
+            if (!ShouldAnimateRow())
+            {
+                ShowImmediate(row);
+                return;
+            }
+            Reconcile(allowUntrackedImage: !_initialized);
         });
     }
 
@@ -173,6 +209,12 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         if (!ReferenceEquals(_icon, image) || SourceKey(image) != source ||
             _row?.BindingContext is not EconomyMarketRow)
             return;
+        if (_row is not { } row) return;
+        if (!ShouldAnimateRow())
+        {
+            ShowImmediate(row);
+            return;
+        }
 
         if (isLoading)
         {
@@ -212,6 +254,11 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private void Reconcile(bool allowUntrackedImage)
     {
         if (_row?.BindingContext is not EconomyMarketRow marketRow) return;
+        if (!ShouldAnimateRow())
+        {
+            if (_row is { } immediateRow) ShowImmediate(immediateRow);
+            return;
+        }
         AttachIcon();
 
         if (_icon is not { } image || SourceKey(image).Length == 0)
@@ -257,34 +304,40 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         }
     }
 
-    private void Reset()
+    private void ResetReveal(bool hideRow)
     {
         _generation++;
         CancelFallback();
         _revealed = false;
         _loading = false;
         _pendingSource = string.Empty;
+#if DEBUG
+        StopDiagnosticFlow(canceled: true);
+#endif
         if (_row is { } row)
         {
-#if DEBUG
-            StopDiagnosticFlow(canceled: true);
-#endif
-            row.CancelAnimations();
-            row.Opacity = 0;
+            if (_animating || hideRow) row.CancelAnimations();
+            _animating = false;
+            if (hideRow) row.Opacity = 0;
         }
 
         if (_icon is { } image)
         {
-            image.CancelAnimations();
-            image.Opacity = 0;
+            if (hideRow) image.CancelAnimations();
+            if (hideRow) image.Opacity = 0;
         }
 
-        if (_iconFrame is not null) _iconFrame.Opacity = 1;
+        if (_iconFrame is not null && hideRow) _iconFrame.Opacity = 1;
     }
 
     private void HideUntilReady()
     {
         if (_row is not { } row) return;
+        if (!ShouldAnimateRow())
+        {
+            ShowImmediate(row);
+            return;
+        }
         if (_revealed)
         {
             _revealed = false;
@@ -293,7 +346,8 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 #if DEBUG
             StopDiagnosticFlow(canceled: true);
 #endif
-            row.CancelAnimations();
+            if (_animating) row.CancelAnimations();
+            _animating = false;
         }
 
         // Preserve natural size and transform; only opacity changes, so decoding an icon cannot
@@ -394,6 +448,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         MarketPerformanceDiagnostics.FlowStarted(
             row.BindingContext is EconomyMarketRow marketRow ? marketRow.MarketListIndex : -1);
 #endif
+        _animating = true;
         try
         {
             await row.FadeToAsync(_visibleOpacity, FadeDuration, Easing.CubicOut);
@@ -405,7 +460,11 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 #if DEBUG
         if (IsCurrent(row, generation)) StopDiagnosticFlow(canceled: false);
 #endif
-        if (IsCurrent(row, generation)) row.Opacity = _visibleOpacity;
+        if (IsCurrent(row, generation))
+        {
+            _animating = false;
+            row.Opacity = _visibleOpacity;
+        }
     }
 
     private async Task FadeIconAsync(Image image, int generation)

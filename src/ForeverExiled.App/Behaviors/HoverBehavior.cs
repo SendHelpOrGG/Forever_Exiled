@@ -170,8 +170,13 @@ public sealed class HoverBehavior : Behavior<View>
 
         if (_hovered)
         {
-            Restore();
+            _hovered = false;
+            Restore(animate: false);
         }
+
+        // A recycled row can be detached while its lift is still running; stop the animation
+        // instead of letting it tick on a view that is being reused for another item.
+        bindable.CancelAnimations();
 
         if (_paletteChanged is not null)
         {
@@ -247,7 +252,7 @@ public sealed class HoverBehavior : Behavior<View>
         }
     }
 
-    private void Restore()
+    private void Restore(bool animate = true)
     {
         var view = _view!;
 
@@ -276,6 +281,14 @@ public sealed class HoverBehavior : Behavior<View>
             // Shadow is annotated non-null but a view with no shadow holds null; the null-forgiving
             // operator is what the annotation and the property's actual default disagree about.
             view.Shadow = (RestingGlowKey.Length > 0 ? _restingGlow : _ownedShadow)!;
+        }
+
+        if (!animate)
+        {
+            if (LiftX != 0 || LiftY != 0) view.TranslationX = view.TranslationY = 0;
+            if (Scale != 1) view.Scale = 1;
+            if (Rotation != 0) view.Rotation = 0;
+            return;
         }
 
         if (LiftX != 0 || LiftY != 0)
