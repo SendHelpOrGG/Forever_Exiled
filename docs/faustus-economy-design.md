@@ -14,7 +14,7 @@ This document is the contract for implementation. It does not contain code.
 | # | Decision |
 |---|---|
 | Scope | Full Faustus volume (all stackables); no special label or sort priority for crafting currencies. |
-| Subtabs | Economy → Market + Flips (2). Flips → Divination Cards + Cross-Pair + Spread (3). 6-Link/Vendor/Harvest greyed with `!` until trade search arrives. |
+| Subtabs | Economy → Market + Flips (2). Flips → Divination Cards + Spread (2). 6-Link/Vendor/Harvest greyed with `!` until trade search arrives. |
 | `!` | Badge next to value. `!` = needs trade search, not requested yet. `—` = no Faustus trade this hour. |
 | League | Settings picker, default = current softcore (resolved from `category.current`, never hardcoded). |
 | Refresh | Hour boundary + 5–10 min grace, but use header time if GGG ever sends one (parse headers first, fallback to grace). |
@@ -102,7 +102,7 @@ verified override table for top ~20 cards.
       "sparkline": [1.0, 1.0, 1.0], "change24hPct": 0.0,
       "needsTradeSearch": false }
   ],
-  "flips": { "crossPair": [], "spread": [], "divCards": [] }
+  "flips": { "spread": [], "divCards": [] }
 }
 ```
 
@@ -149,10 +149,8 @@ Economy HTTP requests.
 
 ## 5. Flip detection (local, 0 extra requests)
 
-- **Cross-Pair:** Bellman-Ford negative-cycle over hub graph (edges `-log(rate)`,
-  conservative worse-end rate). Volume-percentile filter (90th percentile, abs floor 20),
-  2-hour persistence, 2% threshold, gold-fee deduction, `high/low > 3` exclusion.
-- **Spread:** in-pair `lowest_ratio` vs `highest_ratio` per market, same filters.
+- **Spread:** in-pair `lowest_ratio` vs `highest_ratio` per market. Volume-percentile filter
+  (90th percentile, absolute floor 20), 2-hour persistence, 2% threshold, and `high/low > 3` exclusion.
 - **Divination Cards:** `setCost = stackSize × cardChaos` (Faustus, local).
   `revenue = !`, `profit/margin/confidence = !`. Missing card market → `—`.
 - **Odd trades:** zero/near-zero stock both sides + huge transfer → "Instant", never ranked.
@@ -169,7 +167,7 @@ Economy HTTP requests.
   main table (`Item | 24h sparkline+% | Value (divine top/chaos bottom) | Volume c/h + bars`,
   `Filter Currency` search). All currencies follow the selected Value/Volume/Change sort.
   `CollectionView` virtualization, debounced search, and sort by Value/Volume/Change.
-- **Flips:** header + warning banner, sub-subtabs (Divination Cards / Cross-Pair / Spread),
+- **Flips:** header + warning banner, sub-subtabs (Divination Cards / Spread),
   filters (`All/Uniques/Currency/Other` for div cards), table
   (`Item+count | Cost | Revenue | Profit | Margin | Confidence` + expand chevron).
   Div-card Revenue/Profit/Margin/Confidence show **`!` badge**.
@@ -223,7 +221,7 @@ signed-out (no `POESESSID`).
 ## 10. Implementation phases
 
 1. **Market** (services + cache + Market subtab + Settings Economy card).
-2. **Flips** (Cross-Pair + Spread + Divination Cards with `!`).
+2. **Flips** (Spread + Divination Cards with `!`).
 3. **Crafting pin** (live `CraftRouteItem` costs from `EconomyService`).
 
 ## Appendix — sources
@@ -235,8 +233,6 @@ signed-out (no `POESESSID`).
 - `service:cxapi` public note: `https://www.pathofexile.com/developer/docs/authorization`
 - Digest field semantics + size + 404 behavior (verified live):
   `https://github.com/STEPAN-BANDERA/economy-bubble/blob/main/docs/exchange-api.md`
-- Flip algorithm (Bellman-Ford, volume percentile, persistence):
-  `https://github.com/Faizak9x/poe2-faustus-arb`
 - PoeStash div-card flips (set cost vs reward, 60-min refresh):
   `https://www.poestash.com/poe1/earn/flips/div-cards`
 - Bottled Faith = 6× Succor of the Sinless:

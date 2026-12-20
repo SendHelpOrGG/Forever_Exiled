@@ -59,7 +59,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
-        new AppVersionChange("v1.063", "Adds a separate motion and UI preview page for the Settings rework and app animations."),
+        new AppVersionChange("v1.064", "Adds a separate motion and UI preview page for the Settings rework and app animations."),
+        new AppVersionChange("v1.063", "Removes Cross-Pair from Flips; keeps Divination Cards and Spread."),
         new AppVersionChange("v1.062", "Removes per-row animation work from Economy lists so scrolling and filtering stay smooth."),
         new AppVersionChange("v1.061", "Bounds Market row reveals and sizes the shared row template once."),
         new AppVersionChange("v1.060", "Defaults Market row motion off; users can opt in if they prefer it."),

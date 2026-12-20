@@ -73,9 +73,8 @@ public sealed record EconomyDivinationCardFlip(
     bool HasMarketData,
     bool NeedsTradeSearch = true);
 
-/// <summary>A locally detected Faustus-only spread or cross-pair route.</summary>
+/// <summary>A locally detected Faustus-only in-pair spread opportunity.</summary>
 public sealed record EconomyFlipOpportunity(
-    string Kind,
     string Key,
     string Title,
     string Route,
@@ -99,7 +98,6 @@ public sealed class EconomySnapshot
     public double DivineInChaos { get; init; }
     public IReadOnlyList<EconomyPricePoint> Markets { get; init; } = Array.Empty<EconomyPricePoint>();
     public IReadOnlyList<EconomyDivinationCardFlip> DivinationCardFlips { get; init; } = Array.Empty<EconomyDivinationCardFlip>();
-    public IReadOnlyList<EconomyFlipOpportunity> CrossPairFlips { get; init; } = Array.Empty<EconomyFlipOpportunity>();
     public IReadOnlyList<EconomyFlipOpportunity> SpreadFlips { get; init; } = Array.Empty<EconomyFlipOpportunity>();
     public string Status { get; init; } = string.Empty;
 

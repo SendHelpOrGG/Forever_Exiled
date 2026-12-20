@@ -249,7 +249,7 @@ public sealed class EconomyEntityToken
     public bool HasImage => !string.IsNullOrWhiteSpace(Image);
 }
 
-/// <summary>Cross-pair or in-pair spread row, derived entirely from Faustus hourly data.</summary>
+/// <summary>In-pair spread row, derived entirely from Faustus hourly data.</summary>
 public sealed class EconomyOpportunityRow
 {
     public EconomyOpportunityRow(
@@ -262,15 +262,10 @@ public sealed class EconomyOpportunityRow
         Opportunity = opportunity;
         Title = opportunity.Title;
         Route = opportunity.Route;
-        var isCrossPair = opportunity.Kind.Equals("Cross-Pair", StringComparison.OrdinalIgnoreCase);
-        var itemIds = opportunity.Key.Split(
-            isCrossPair ? '>' : '|',
-            StringSplitOptions.RemoveEmptyEntries);
+        var itemIds = opportunity.Key.Split('|', StringSplitOptions.RemoveEmptyEntries);
         var items = itemIds.Select(resolveDisplayItem).ToArray();
-        var titleSourceSeparator = isCrossPair ? " → " : " ↔ ";
-        var titleTokenSeparator = isCrossPair ? "→" : "↔";
         TitleEntities = items.Length > 0
-            ? BuildEntityTokens(items, opportunity.Title, titleSourceSeparator, titleTokenSeparator)
+            ? BuildEntityTokens(items, opportunity.Title, " ↔ ", "↔")
             : new[] { new EconomyEntityToken(opportunity.Title) };
         MarginText = opportunity.MarginPercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
         HoursSeenText = opportunity.HoursSeen + " h";
