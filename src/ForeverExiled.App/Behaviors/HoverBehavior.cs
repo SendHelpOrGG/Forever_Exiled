@@ -1,5 +1,6 @@
 using ForeverExiled.App.Theming;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Devices;
 
 namespace ForeverExiled.App.Behaviors;
 
@@ -269,7 +270,7 @@ public sealed class HoverBehavior : Behavior<View>
 
         if (LiftX != 0 || LiftY != 0)
         {
-            _ = view.TranslateToAsync(LiftX, LiftY, 90, Easing.CubicOut);
+            _ = view.TranslateToAsync(ScreenPixels(LiftX), ScreenPixels(LiftY), 90, Easing.CubicOut);
         }
 
         if (Scale != 1)
@@ -343,6 +344,17 @@ public sealed class HoverBehavior : Behavior<View>
     /// resource — so it is the one value read here and then frozen for the life of the hover.
     /// </summary>
     private static Color ThemeColor(string key) => ThemeManager.ColorOf(key);
+
+    /// <summary>
+    /// A distance that lands on whole screen pixels. The study's lift is 2.3 points, and a card that
+    /// stops on part of a pixel has its text resampled — the words go soft for as long as the pointer
+    /// rests on it. Snapping keeps the same motion on every screen scale and keeps the words sharp.
+    /// </summary>
+    private static double ScreenPixels(double points)
+    {
+        var density = DeviceDisplay.Current.MainDisplayInfo.Density;
+        return density <= 0 ? Math.Round(points) : Math.Round(points * density) / density;
+    }
 
     private Shadow HoverGlow() =>
         _hoverGlow ??= BuildShadow(GlowKey, GlowRadius, GlowOffsetY, GlowOpacity);

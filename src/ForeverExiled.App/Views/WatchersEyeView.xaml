@@ -333,7 +333,7 @@
                                         <!-- no lift and no press scale on a card that carries text: a
                                              half-pixel slide resamples the glyphs and the words go soft.
                                              The glow and the accent edge carry the hover instead. -->
-                                        <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" />
+                                        <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" LiftX="2.3" PressScale="0.985" />
                                     </Border.Behaviors>
 
                                     <Grid ColumnDefinitions="39.1,*,Auto" ColumnSpacing="18.4">
