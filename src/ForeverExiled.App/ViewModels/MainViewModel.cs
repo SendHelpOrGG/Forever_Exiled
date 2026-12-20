@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.066", "Matches the Settings theme grid to the preview: equal columns, taller swatches, a tinted pick and a centred drawn tick."),
         new AppVersionChange("v1.065", "Reworks Settings with grouped sections, adds page and tooltip motion, and smooths Market row reveals."),
         new AppVersionChange("v1.064", "Adds a separate motion and UI preview page for the Settings rework and app animations."),
         new AppVersionChange("v1.063", "Removes Cross-Pair from Flips; keeps Divination Cards and Spread."),
