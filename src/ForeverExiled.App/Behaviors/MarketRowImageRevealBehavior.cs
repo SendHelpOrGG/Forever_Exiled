@@ -13,6 +13,8 @@ namespace ForeverExiled.App.Behaviors;
 public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 {
     private const uint FadeDuration = 180;
+    private const uint RiseDuration = 260;
+    private const double RiseOffset = 8;
     private const double RippleStepMilliseconds = 24;
     private const int MaxAnimatedRows = 8;
     private static readonly TimeSpan LoadFallbackDelay = TimeSpan.FromMilliseconds(2500);
@@ -65,6 +67,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         ResetReveal(hideRow: false);
         DetachIcon();
         bindable.Opacity = _visibleOpacity;
+        bindable.TranslationY = 0;
         _row = null;
     }
 
@@ -144,6 +147,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         ResetReveal(hideRow: false);
         DetachIcon();
         row.Opacity = _visibleOpacity;
+        row.TranslationY = 0;
     }
 
     private void AttachIcon()
@@ -318,6 +322,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         {
             if (_animating || hideRow) row.CancelAnimations();
             _animating = false;
+            row.TranslationY = hideRow ? RiseOffset : 0;
             if (hideRow) row.Opacity = 0;
         }
 
@@ -350,9 +355,10 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             _animating = false;
         }
 
-        // Preserve natural size and transform; only opacity changes, so decoding an icon cannot
-        // trigger CollectionView measurement or move neighboring rows.
+        // Only opacity and a small render translation change, so decoding an icon cannot trigger
+        // CollectionView measurement or move neighboring rows.
         row.Opacity = 0;
+        row.TranslationY = RiseOffset;
         if (_icon is not null) _icon.Opacity = 0;
         if (_iconFrame is not null) _iconFrame.Opacity = 1;
     }
@@ -415,7 +421,11 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         _ = FadeRowAsync(row, generation);
     }
 
-    private void ShowWithoutMotion(Border row) => row.Opacity = _visibleOpacity;
+    private void ShowWithoutMotion(Border row)
+    {
+        row.Opacity = _visibleOpacity;
+        row.TranslationY = 0;
+    }
 
     private void ScheduleFallback()
     {
@@ -451,7 +461,9 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         _animating = true;
         try
         {
-            await row.FadeToAsync(_visibleOpacity, FadeDuration, Easing.CubicOut);
+            await Task.WhenAll(
+                row.FadeToAsync(_visibleOpacity, FadeDuration, Easing.CubicOut),
+                row.TranslateToAsync(0, 0, RiseDuration, Easing.CubicOut));
         }
         catch (Exception)
         {
@@ -464,6 +476,7 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         {
             _animating = false;
             row.Opacity = _visibleOpacity;
+            row.TranslationY = 0;
         }
     }
 

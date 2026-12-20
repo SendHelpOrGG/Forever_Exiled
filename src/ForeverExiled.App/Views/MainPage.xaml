@@ -151,18 +151,36 @@
 
         <Grid Grid.Row="1" Padding="36.8,20.7,36.8,18.4" ColumnDefinitions="*,395.6" ColumnSpacing="34.5"
               IsVisible="{Binding IsClusterJewelsActive}">
+            <Grid.Behaviors>
+                <behaviors:RevealOnVisibleBehavior />
+            </Grid.Behaviors>
             <views:ClusterView />
             <views:PanelView Grid.Column="1" />
         </Grid>
 
         <!-- the second destination with a screen behind it, on the same plate-and-columns frame -->
-        <views:WatchersEyeView Grid.Row="1" IsVisible="{Binding IsWatchersEyesActive}" />
-        <views:EconomyView Grid.Row="1" IsVisible="{Binding IsEconomyActive}" />
+        <views:WatchersEyeView Grid.Row="1" IsVisible="{Binding IsWatchersEyesActive}">
+            <views:WatchersEyeView.Behaviors>
+                <behaviors:RevealOnVisibleBehavior />
+            </views:WatchersEyeView.Behaviors>
+        </views:WatchersEyeView>
+        <views:EconomyView Grid.Row="1" IsVisible="{Binding IsEconomyActive}">
+            <views:EconomyView.Behaviors>
+                <behaviors:RevealOnVisibleBehavior />
+            </views:EconomyView.Behaviors>
+        </views:EconomyView>
 
-        <views:SettingsView Grid.Row="1" IsVisible="{Binding IsSettingsActive}" />
+        <views:SettingsView Grid.Row="1" IsVisible="{Binding IsSettingsActive}">
+            <views:SettingsView.Behaviors>
+                <behaviors:RevealOnVisibleBehavior />
+            </views:SettingsView.Behaviors>
+        </views:SettingsView>
 
         <!-- a destination that is still being built says so, over its own plate -->
         <Grid Grid.Row="1" IsVisible="{Binding IsPlannedTabActive}" Padding="32,0">
+            <Grid.Behaviors>
+                <behaviors:RevealOnVisibleBehavior />
+            </Grid.Behaviors>
             <VerticalStackLayout Spacing="10" VerticalOptions="Center" HorizontalOptions="Center"
                                  MaximumWidthRequest="620">
                 <Label Text="IN PROGRESS" Style="{StaticResource AEmptyTag}" HorizontalTextAlignment="Center" />
@@ -200,6 +218,22 @@
                 TranslationY="{Binding ItemCardY}"
                 IsVisible="{Binding IsItemCardVisible}">
             <controls:ClusterJewelCard x:Name="JewelCardView" Card="{Binding ItemCard}" />
+        </Border>
+
+        <!-- a short confirmation, lower right, above the frame and below release notes -->
+        <Border x:Name="ToastHost" Grid.Row="0" Grid.RowSpan="3" ZIndex="900" InputTransparent="True"
+                IsVisible="{Binding IsToastVisible}" HorizontalOptions="End" VerticalOptions="End"
+                Margin="0,0,26,44" Padding="14,10" StrokeThickness="1"
+                Stroke="{DynamicResource AccentBrush}" BackgroundColor="{DynamicResource SurfaceGlass}"
+                Opacity="0" TranslationY="10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+            <HorizontalStackLayout Spacing="9" VerticalOptions="Center">
+                <BoxView Style="{StaticResource ASetDot}" />
+                <Label Text="{Binding ToastMessage}" Style="{StaticResource ASetSaveLabel}"
+                       FontSize="11.5" TextColor="{DynamicResource TextPrimary}" />
+            </HorizontalStackLayout>
         </Border>
 
         <!-- =========================== version history =========================== -->

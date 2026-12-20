@@ -69,6 +69,76 @@ public partial class MainPage : ContentPage
         {
             Dispatcher.Dispatch(ApplyVersionHistoryBlur);
         }
+        else if (args.PropertyName == nameof(MainViewModel.IsToastVisible))
+        {
+            AnimateToast();
+        }
+        else if (args.PropertyName == nameof(MainViewModel.IsItemCardVisible))
+        {
+            AnimateItemCard();
+        }
+    }
+
+    /// <summary>Brings the confirmation in from below; a hidden toast simply resets for the next one.</summary>
+    private async void AnimateToast()
+    {
+        ToastHost.CancelAnimations();
+        if (!_viewModel.IsToastVisible)
+        {
+            ToastHost.Opacity = 0;
+            ToastHost.TranslationY = 10;
+            return;
+        }
+
+        ToastHost.Opacity = 0;
+        ToastHost.TranslationY = 10;
+        try
+        {
+            await Task.WhenAll(
+                ToastHost.FadeToAsync(1, 180, Easing.CubicOut),
+                ToastHost.TranslateToAsync(0, 0, 220, Easing.CubicOut));
+        }
+        catch (Exception)
+        {
+            // torn down mid-entrance; leave the values the animation aimed for
+        }
+
+        if (_viewModel.IsToastVisible)
+        {
+            ToastHost.Opacity = 1;
+            ToastHost.TranslationY = 0;
+        }
+    }
+
+    /// <summary>Gives the hovered jewel card a short scale-and-fade entrance instead of a pop.</summary>
+    private async void AnimateItemCard()
+    {
+        ItemCardHost.CancelAnimations();
+        if (!_viewModel.IsItemCardVisible)
+        {
+            ItemCardHost.Opacity = 0;
+            ItemCardHost.Scale = 0.97;
+            return;
+        }
+
+        ItemCardHost.Opacity = 0;
+        ItemCardHost.Scale = 0.97;
+        try
+        {
+            await Task.WhenAll(
+                ItemCardHost.FadeToAsync(1, 140, Easing.CubicOut),
+                ItemCardHost.ScaleToAsync(1, 170, Easing.CubicOut));
+        }
+        catch (Exception)
+        {
+            // torn down mid-entrance; leave the values the animation aimed for
+        }
+
+        if (_viewModel.IsItemCardVisible)
+        {
+            ItemCardHost.Opacity = 1;
+            ItemCardHost.Scale = 1;
+        }
     }
 
     private void ApplyVersionHistoryBlur()

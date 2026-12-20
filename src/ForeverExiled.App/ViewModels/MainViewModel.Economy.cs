@@ -162,6 +162,7 @@ public partial class MainViewModel
         }
 
         _settings.EconomyLeague = value.Id;
+        RefreshSettingsDirtyState();
         if (_initialized)
         {
             EconomyStatusText = "Loading selected league's local history…";
@@ -173,11 +174,13 @@ public partial class MainViewModel
     {
         _settings.AnimateMarketRows = value;
         MarketRowMotionOptions.AnimationsEnabled = value;
+        RefreshSettingsDirtyState();
     }
 
     partial void OnSettingsAutoRefreshEconomyChanged(bool value)
     {
         _settings.AutoRefreshEconomy = value;
+        RefreshSettingsDirtyState();
         if (_initialized && !_syncingEconomySettings)
         {
             _economy.Configure(_settings, backfill: false);
@@ -187,6 +190,7 @@ public partial class MainViewModel
     partial void OnSettingsShowPrivateLeaguesChanged(bool value)
     {
         _settings.ShowPrivateLeagues = value;
+        RefreshSettingsDirtyState();
         if (_initialized && !_syncingEconomySettings)
         {
             _economy.Configure(_settings, backfill: false);
@@ -375,6 +379,7 @@ public partial class MainViewModel
 
         _settings.EconomyHistoryHours = hours >= 168 ? 168 : 24;
         RefreshEconomySettingsSurface();
+        RefreshSettingsDirtyState();
         OnPropertyChanged(nameof(IsHistory24Hours));
         OnPropertyChanged(nameof(IsHistory7Days));
         _economy.Configure(_settings, backfill: false);
@@ -690,6 +695,7 @@ public partial class MainViewModel
         {
             _syncingEconomySettings = false;
         }
+        RefreshSettingsDirtyState();
     }
 
     private static bool CategoryMatches(string selected, string actual)

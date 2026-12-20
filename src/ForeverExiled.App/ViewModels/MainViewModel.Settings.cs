@@ -37,9 +37,38 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Settings has two panes: the stored options, and the palette picker.</summary>
+    /// <summary>The selected Settings section: general, economy, appearance or device.</summary>
     [ObservableProperty]
-    private bool _themesPaneActive;
+    private string _settingsSection = "general";
+
+    public bool IsSettingsGeneralActive => SettingsSection == "general";
+
+    public bool IsSettingsEconomyActive => SettingsSection == "economy";
+
+    public bool IsSettingsAppearanceActive => SettingsSection == "appearance";
+
+    public bool IsSettingsDeviceActive => SettingsSection == "device";
+
+    /// <summary>Kept for callers that still ask for the palette pane by its old name.</summary>
+    public bool ThemesPaneActive => SettingsSection == "appearance";
+
+    partial void OnSettingsSectionChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsSettingsGeneralActive));
+        OnPropertyChanged(nameof(IsSettingsEconomyActive));
+        OnPropertyChanged(nameof(IsSettingsAppearanceActive));
+        OnPropertyChanged(nameof(IsSettingsDeviceActive));
+        OnPropertyChanged(nameof(ThemesPaneActive));
+    }
+
+    [ObservableProperty]
+    private bool _settingsHasUnsavedChanges;
+
+    [ObservableProperty]
+    private string _settingsSaveStateText = "All changes saved";
+
+    [ObservableProperty]
+    private string _settingsSaveDetailText = "No unsaved changes";
 
     /// <summary>
     /// What the settings were when the page was opened. Save keeps the edits, Cancel puts this back:
@@ -48,7 +77,49 @@ public partial class MainViewModel
     /// </summary>
     private AppSettings? _settingsDraft;
 
-    private void BeginSettingsDraft() => _settingsDraft = _settings.Clone();
+    private void BeginSettingsDraft()
+    {
+        _settingsDraft = _settings.Clone();
+        RefreshSettingsDirtyState();
+    }
+
+    /// <summary>Compares the live settings with the draft taken when Settings opened.</summary>
+    private void RefreshSettingsDirtyState()
+    {
+        if (_settingsDraft is null)
+        {
+            SettingsHasUnsavedChanges = false;
+            SettingsSaveStateText = "All changes saved";
+            SettingsSaveDetailText = "No unsaved changes";
+            return;
+        }
+
+        var changes = 0;
+        if (Math.Abs(_settings.MinPopularityPercent - _settingsDraft.MinPopularityPercent) > 0.0001) changes++;
+        if (_settings.ShowUniqueJewels != _settingsDraft.ShowUniqueJewels) changes++;
+        if (_settings.SampleDepth != _settingsDraft.SampleDepth) changes++;
+        if (!string.Equals(_settings.Theme, _settingsDraft.Theme, StringComparison.Ordinal)) changes++;
+        if (!string.Equals(_settings.EconomyLeague, _settingsDraft.EconomyLeague, StringComparison.Ordinal)) changes++;
+        if (_settings.EconomyHistoryHours != _settingsDraft.EconomyHistoryHours) changes++;
+        if (!string.Equals((SettingsContactEmail ?? string.Empty).Trim(), _settingsDraft.ContactEmail.Trim(), StringComparison.Ordinal)) changes++;
+        if (_settings.AnimateMarketRows != _settingsDraft.AnimateMarketRows) changes++;
+        if (_settings.AutoRefreshEconomy != _settingsDraft.AutoRefreshEconomy) changes++;
+        if (_settings.ShowPrivateLeagues != _settingsDraft.ShowPrivateLeagues) changes++;
+
+        SettingsHasUnsavedChanges = changes > 0;
+        SettingsSaveStateText = changes > 0 ? "Unsaved changes" : "All changes saved";
+        SettingsSaveDetailText = changes > 0
+            ? changes + (changes == 1 ? " unsaved change" : " unsaved changes")
+            : "No unsaved changes";
+    }
+
+    partial void OnSettingsContactEmailChanged(string value)
+    {
+        if (_settingsDraft is not null)
+        {
+            RefreshSettingsDirtyState();
+        }
+    }
 
     [RelayCommand]
     private void SaveSettings()
@@ -59,7 +130,9 @@ public partial class MainViewModel
         SettingsContactEmail = _settings.ContactEmail;
         RefreshEconomySettingsSurface();
         _settingsDraft = null;
+        RefreshSettingsDirtyState();
         StatusMessage = "Settings saved.";
+        ShowToast("Settings saved to this device");
         SelectTab(AppTab.ClusterJewels);
     }
 
@@ -70,9 +143,11 @@ public partial class MainViewModel
         {
             RestoreSettings(_settingsDraft);
             _settingsDraft = null;
+            RefreshSettingsDirtyState();
         }
 
         StatusMessage = "Settings left as they were.";
+        ShowToast("Changes reverted");
         SelectTab(AppTab.ClusterJewels);
     }
 
@@ -98,14 +173,27 @@ public partial class MainViewModel
         ThemeManager.Apply(_settings.Theme);
         RefreshSettingsSurface();
         RefreshEconomySettingsSurface();
+        RefreshSettingsDirtyState();
         Publish();
     }
 
     [RelayCommand]
-    private void ShowGeneralPane() => ThemesPaneActive = false;
+    private void ShowGeneralPane() => SettingsSection = "general";
 
     [RelayCommand]
-    private void ShowThemesPane() => ThemesPaneActive = true;
+    private void ShowThemesPane() => SettingsSection = "appearance";
+
+    [RelayCommand]
+    private void ShowSettingsGeneral() => SettingsSection = "general";
+
+    [RelayCommand]
+    private void ShowSettingsEconomy() => SettingsSection = "economy";
+
+    [RelayCommand]
+    private void ShowSettingsAppearance() => SettingsSection = "appearance";
+
+    [RelayCommand]
+    private void ShowSettingsDevice() => SettingsSection = "device";
 
     private void BuildThemeOptions()
     {
@@ -135,7 +223,9 @@ public partial class MainViewModel
         _settings.Theme = theme.Key;
         _store.SaveSettings(_settings);
         RefreshThemeSelection();
+        RefreshSettingsDirtyState();
         StatusMessage = $"Theme set to {theme.Label}.";
+        ShowToast($"Palette: {theme.Label}");
     }
 
     private void RefreshThemeSelection()
@@ -167,6 +257,7 @@ public partial class MainViewModel
         RefreshThemeSelection();
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
         DataFolderText = _store.Root;
+        RefreshSettingsDirtyState();
     }
 
     private void SelectDepthPill(PillItem pill)
@@ -204,6 +295,7 @@ public partial class MainViewModel
         await _economy.ClearCacheAsync().ConfigureAwait(true);
         CacheSizeText = FormatBytes(_store.GetCacheSizeBytes());
         StatusMessage = "Economy history, diagnostics and logs deleted.";
+        ShowToast("Cache cleared");
     }
 
     [RelayCommand]
@@ -364,6 +456,7 @@ public partial class MainViewModel
     {
         _ = Clipboard.Default.SetTextAsync(_store.Root);
         StatusMessage = "Data folder path copied to the clipboard.";
+        ShowToast("Path copied to the clipboard");
     }
 
     [RelayCommand]
@@ -399,6 +492,7 @@ public partial class MainViewModel
 
             await File.WriteAllTextAsync(path, builder.ToString()).ConfigureAwait(true);
             StatusMessage = "Report exported to " + path;
+            ShowToast("Tables exported as CSV");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

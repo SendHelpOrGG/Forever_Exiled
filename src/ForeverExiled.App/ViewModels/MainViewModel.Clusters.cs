@@ -540,6 +540,7 @@ public partial class MainViewModel
 
         _settings.ShowUniqueJewels = value;
         _store.SaveSettings(_settings);
+        RefreshSettingsDirtyState();
 
         RebuildCombos();
         RebuildMetaView();

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
-    Settings, from the study on 8081: a page of its own, not a dialog.
+    Settings, reworked: a header with a save-state pill, a section rail on the left, grouped cards on
+    the right and one save bar at the foot.
 
-    A 30px title and its one line of intent, two underline tabs, then two cards side by side —
-    each a column of rows, label left, control right, separated by a hairline — and a foot that
-    says where the values live and offers the study's two buttons.
-
-    The sample-analysis options, economy league/history/refresh/contact and device controls live
-    here. Save/Cancel write or revert the draft; the Faustus service receives its staged options when
-    they are saved.
+    The sections are General (sampling), Economy (contact, league, history, refresh and Market row
+    motion), Appearance (the eleven palettes) and This device (cache, folders, log and CSV export).
+    Save/Cancel write or revert the draft; the Faustus service receives its staged options when they
+    are saved.
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -52,350 +50,563 @@
         <VerticalStackLayout Padding="32,18,32,16" Spacing="0">
 
             <!-- ============================== the header ============================== -->
-            <Label Text="Settings" Style="{StaticResource ASetHead}" />
-            <Label Text="Stored on this device. Controls build analysis, economy history and presentation."
-                   Style="{StaticResource ASetSub}" Margin="0,7,0,0" />
-
-            <!-- ============================== the subtabs ============================= -->
-            <HorizontalStackLayout Spacing="22" Margin="0,18,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
                 <VerticalStackLayout Spacing="0">
-                    <VerticalStackLayout.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ShowGeneralPaneCommand}" />
-                    </VerticalStackLayout.GestureRecognizers>
-                    <Label Text="General" Style="{StaticResource ASubtab}" Padding="1,9,1,10">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="False">
-                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                                <Setter Property="FontFamily" Value="InterSemiBold" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-                    <BoxView HeightRequest="2" Color="{DynamicResource Accent}"
-                             IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}" />
+                    <Label Text="PREFERENCES" Style="{StaticResource ASetKicker}" />
+                    <Label Text="Settings" Style="{StaticResource ASetHead}" Margin="0,8,0,0" />
+                    <Label Text="Stored on this device. Sections are grouped by what they change: analysis, economy, appearance and files."
+                           Style="{StaticResource ASetSub}" Margin="0,7,0,0" />
                 </VerticalStackLayout>
 
-                <VerticalStackLayout Spacing="0">
-                    <VerticalStackLayout.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ShowThemesPaneCommand}" />
-                    </VerticalStackLayout.GestureRecognizers>
-                    <Label Text="Themes" Style="{StaticResource ASubtab}" Padding="1,9,1,10">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding ThemesPaneActive}" Value="True">
-                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                                <Setter Property="FontFamily" Value="InterSemiBold" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-                    <BoxView HeightRequest="2" Color="{DynamicResource Accent}" IsVisible="{Binding ThemesPaneActive}" />
-                </VerticalStackLayout>
-            </HorizontalStackLayout>
-
-            <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,-1,0,0" />
-
-            <!-- ================================ General =============================== -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,22,0,0"
-                  IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
-
-                <!-- ============================== sampling ============================== -->
-                <Border Style="{StaticResource ASetCard}">
-                    <VerticalStackLayout Spacing="0">
-                        <Label Text="Sampling" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
-
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Builds per skill" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding DepthPills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource SegPill}" />
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Popularity floor" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASegGroup}">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding PopularityPills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource SegPill}" />
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Show unique cluster jewels" Style="{StaticResource ARowLabel}"
-                                   LineBreakMode="TailTruncation" />
-                            <controls:ToggleSwitch Grid.Column="1" IsOn="{Binding ShowUniqueJewels, Mode=TwoWay}"
-                                                   VerticalOptions="Center" />
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- = = = = = = = = = = = = = = = = = = = = = = =- data = = = = = = = = = = = = = = = = = = = = = = =- -->
-                <Border Grid.Column="1" Style="{StaticResource ASetCard}">
-                    <VerticalStackLayout Spacing="0">
-                        <Label Text="This device" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
-
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Palette" Style="{StaticResource ARowLabel}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="8">
-                                <Label Text="{Binding SettingsThemeText}" Style="{StaticResource ARowValue}"
-                                       VerticalOptions="Center" MaximumWidthRequest="120" LineBreakMode="TailTruncation" />
-                                <Border Style="{StaticResource ASeg}" Padding="9,3">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding ShowThemesPaneCommand}" />
-                                    </Border.GestureRecognizers>
-                                    <Border.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                    </Border.Behaviors>
-                                    <Label Text="CHANGE" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                                </Border>
-                            </HorizontalStackLayout>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Cache" Style="{StaticResource ARowLabel}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="8">
-                                <Label Text="{Binding CacheSizeText}" Style="{StaticResource ARowValue}"
-                                       VerticalOptions="Center" Margin="0,0,4,0" />
-                                <Border Style="{StaticResource ASeg}" Padding="9,3">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding ClearCacheCommand}" />
-                                    </Border.GestureRecognizers>
-                                    <Border.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                    </Border.Behaviors>
-                                    <Label Text="CLEAR" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                                </Border>
-                            </HorizontalStackLayout>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Data folder" Style="{StaticResource ARowLabel}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="6">
-                                <Border Style="{StaticResource ASeg}" Padding="9,3">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding OpenDataFolderCommand}" />
-                                    </Border.GestureRecognizers>
-                                    <Border.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                    </Border.Behaviors>
-                                    <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                                </Border>
-                                <Border Style="{StaticResource ASeg}" Padding="9,3">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding CopyDataPathCommand}" />
-                                    </Border.GestureRecognizers>
-                                    <Border.Behaviors>
-                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                    </Border.Behaviors>
-                                    <Label Text="COPY" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                                </Border>
-                            </HorizontalStackLayout>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Log file" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASeg}" Padding="9,3">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenLogFileCommand}" />
-                                </Border.GestureRecognizers>
-                                <Border.Behaviors>
-                                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                </Border.Behaviors>
-                                <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                            </Border>
-                        </Grid>
-
-                        <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Padding="0,8">
-                            <Label Text="Export the tables" Style="{StaticResource ARowLabel}" />
-                            <Border Grid.Column="1" Style="{StaticResource ASeg}" Padding="9,3">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding ExportReportCommand}" />
-                                </Border.GestureRecognizers>
-                                <Border.Behaviors>
-                                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                                </Border.Behaviors>
-                                <Label Text="CSV" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                            </Border>
-                        </Grid>
-                    </VerticalStackLayout>
+                <Border Grid.Column="1" Style="{StaticResource ASetSavePill}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding SettingsHasUnsavedChanges}" Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <BoxView Style="{StaticResource ASetDot}">
+                            <BoxView.Triggers>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding SettingsHasUnsavedChanges}" Value="True">
+                                    <Setter Property="Color" Value="{DynamicResource Note}" />
+                                </DataTrigger>
+                            </BoxView.Triggers>
+                        </BoxView>
+                        <Label Text="{Binding SettingsSaveStateText}" Style="{StaticResource ASetSaveLabel}" />
+                    </HorizontalStackLayout>
                 </Border>
             </Grid>
 
-            <!-- ============================== Economy ================================ -->
-            <Border Style="{StaticResource ASetCard}" Margin="0,12,0,0"
-                    IsVisible="{Binding ThemesPaneActive, Converter={StaticResource InverseBool}}">
-                <VerticalStackLayout Spacing="0">
-                    <Label Text="Economy" Style="{StaticResource ASetTitle}" Margin="0,0,0,4" />
-                    <Label Text="Save a valid contact email to allow Economy requests. Without one, the app makes no Economy network requests and shows only cached data. This identifies the app; it is not OAuth and grants no account access."
-                           Style="{StaticResource ANote}" FontSize="11" LineBreakMode="WordWrap" Margin="0,0,0,7" />
+            <!-- ============================ rail + content ============================ -->
+            <Grid ColumnDefinitions="192,*" ColumnSpacing="26" Margin="0,22,0,0">
 
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="Animate Market rows" Style="{StaticResource ARowLabel}" />
-                        <Label Grid.Column="1" Text="A light stagger animates the first 8 results; later rows appear immediately."
-                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                        <controls:ToggleSwitch Grid.Column="2" AutomationId="SettingsAnimateMarketRows"
-                                               IsOn="{Binding SettingsAnimateMarketRows, Mode=TwoWay}"
-                                               VerticalOptions="Center" />
-                    </Grid>
+                <!-- ============================== section rail ============================== -->
+                <VerticalStackLayout Grid.Column="0" Spacing="3">
+                    <Label Text="SECTIONS" Style="{StaticResource ASetNavCap}" />
 
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="Economy snapshot" Style="{StaticResource ARowLabel}" />
-                        <Label Grid.Column="1" Text="prices.json · selected-league data"
-                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation"
-                               ToolTipProperties.Text="{Binding EconomySnapshotPath}" />
-                        <Border Grid.Column="2" Style="{StaticResource ASeg}" Padding="9,3"
-                                VerticalOptions="Center">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenEconomySnapshotCommand}" />
-                            </Border.GestureRecognizers>
-                            <Border.Behaviors>
-                                <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
-                            </Border.Behaviors>
-                            <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
-                        </Border>
-                    </Grid>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="Default league" Style="{StaticResource ARowLabel}" />
-                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
-                                HeightRequest="30" WidthRequest="280" HorizontalOptions="Start"
-                                VerticalOptions="Center">
-                            <!-- Keep the native control visible and hit-testable so Windows can open its
-                                 selection popup. Leave Title unset: WinUI renders it above the selected item;
-                                 handler styling removes the duplicate frame. -->
-                            <Picker AutomationId="EconomyLeaguePicker"
-                                    ItemsSource="{Binding EconomyLeagueOptions}"
-                                    ItemDisplayBinding="{Binding DisplayName}"
-                                    SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
-                                    TextColor="{DynamicResource TextPrimary}" BackgroundColor="Transparent"
-                                    FontFamily="Inter" FontSize="11.5"
-                                    HorizontalOptions="Fill" VerticalOptions="Fill"
-                                    HeightRequest="28" MinimumHeightRequest="28" />
-                        </Border>
-                        <Label Grid.Column="2" Text="Current softcore by default" Style="{StaticResource ARowValue}"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                    </Grid>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,Auto,*" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="History window" Style="{StaticResource ARowLabel}" />
-                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" VerticalOptions="Center">
-                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyHistoryPills}"
-                                                   BindableLayout.ItemTemplate="{StaticResource SegPill}" />
-                        </Border>
-                        <Label Grid.Column="2" Text="7 days backfills missing closed hours at one request per second."
-                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                    </Grid>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="User-Agent contact" Style="{StaticResource ARowLabel}" />
-                        <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
-                                HeightRequest="30" VerticalOptions="Center">
-                            <Entry AutomationId="EconomyContactEmail"
-                                   Text="{Binding SettingsContactEmail, Mode=TwoWay}"
-                                   Placeholder="name@example.com"
-                                   TextColor="{DynamicResource TextPrimary}"
-                                   PlaceholderColor="{DynamicResource TextFaint}"
-                                   FontFamily="Inter" FontSize="11.5"
-                                   BackgroundColor="Transparent" Keyboard="Email"
-                                   HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
-                                   HorizontalOptions="Fill" VerticalOptions="Center"
-                                   HeightRequest="28" MinimumHeightRequest="28" MaxLength="200" />
-                        </Border>
-                        <Label Grid.Column="2" Text="Valid email required" Style="{StaticResource ARowValue}"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                    </Grid>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="Refresh hourly" Style="{StaticResource ARowLabel}" />
-                        <Label Grid.Column="1" Text="Fetch the just-closed digest after the five-minute grace period."
-                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                        <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsAutoRefreshEconomy, Mode=TwoWay}"
-                                               VerticalOptions="Center" />
-                    </Grid>
-
-                    <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
-                    <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="14" HeightRequest="38" MinimumHeightRequest="38">
-                        <Label Text="Show private leagues" Style="{StaticResource ARowLabel}" />
-                        <Label Grid.Column="1" Text="Only leagues exposed by GGG's public league list can appear."
-                               Style="{StaticResource ARowValue}" HorizontalTextAlignment="Start"
-                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                        <controls:ToggleSwitch Grid.Column="2" IsOn="{Binding SettingsShowPrivateLeagues, Mode=TwoWay}"
-                                               VerticalOptions="Center" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- ================================ Themes ================================ -->
-            <VerticalStackLayout Spacing="0" Margin="0,18,0,0" IsVisible="{Binding ThemesPaneActive}">
-                <Label Text="The same layout in eleven palettes. Pick one and the whole frame changes under it — chrome, values, modifiers and the plate with it."
-                       Style="{StaticResource ANote}" FontSize="11.5" MaximumWidthRequest="820"
-                       LineBreakMode="WordWrap" />
-
-                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start"
-                            Margin="0,14,0,0"
-                            BindableLayout.ItemsSource="{Binding ThemeOptions}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource AThemeTile}" FlexLayout.Basis="19%" Margin="0,0,8,8"
-                                    Stroke="{Binding StrokeColor}" StrokeThickness="{Binding StrokeWidth}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Command}" />
-                                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
-                                                              PointerExitedCommand="{Binding LeaveCommand}" />
-                                </Border.GestureRecognizers>
-                                <Border.Triggers>
-                                    <!-- the tile's own palette draws its edge at rest; the pointer and the
-                                         selection both raise it. A trigger restores the binding it replaces,
-                                         which is why this is a trigger rather than a behaviour. -->
-                                    <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
-                                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                    <Border Style="{StaticResource ASetNav}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowSettingsGeneralCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSettingsGeneralActive}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="2,*" ColumnSpacing="10">
+                            <BoxView WidthRequest="2" HeightRequest="16" CornerRadius="1" VerticalOptions="Center"
+                                     Color="{DynamicResource Accent}" IsVisible="{Binding IsSettingsGeneralActive}" />
+                            <Label Grid.Column="1" Text="General" Style="{StaticResource ASetNavLabel}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSettingsGeneralActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontFamily" Value="InterSemiBold" />
                                     </DataTrigger>
-                                </Border.Triggers>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
 
-                                <VerticalStackLayout Spacing="8">
-                                    <!-- seven: field, panel, chrome, its light, notables, modifiers, gold -->
-                                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="3" HeightRequest="18">
-                                        <BoxView Color="{Binding Field0}" CornerRadius="3" />
-                                        <BoxView Grid.Column="1" Color="{Binding Field1}" CornerRadius="3" />
-                                        <BoxView Grid.Column="2" Color="{Binding Field2}" CornerRadius="3" />
-                                        <BoxView Grid.Column="3" Color="{Binding Field3}" CornerRadius="3" />
-                                        <BoxView Grid.Column="4" Color="{Binding Field4}" CornerRadius="3" />
-                                        <BoxView Grid.Column="5" Color="{Binding Field5}" CornerRadius="3" />
-                                        <BoxView Grid.Column="6" Color="{Binding Field6}" CornerRadius="3" />
-                                    </Grid>
+                    <Border Style="{StaticResource ASetNav}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowSettingsEconomyCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSettingsEconomyActive}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="2,*" ColumnSpacing="10">
+                            <BoxView WidthRequest="2" HeightRequest="16" CornerRadius="1" VerticalOptions="Center"
+                                     Color="{DynamicResource Accent}" IsVisible="{Binding IsSettingsEconomyActive}" />
+                            <Label Grid.Column="1" Text="Economy" Style="{StaticResource ASetNavLabel}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSettingsEconomyActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontFamily" Value="InterSemiBold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
 
-                                    <VerticalStackLayout Spacing="1">
-                                        <Label Text="{Binding Label}" Style="{StaticResource AThemeName}" />
-                                        <Label Text="{Binding Tag}" Style="{StaticResource AThemeTag}" />
+                    <Border Style="{StaticResource ASetNav}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowSettingsAppearanceCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSettingsAppearanceActive}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="2,*" ColumnSpacing="10">
+                            <BoxView WidthRequest="2" HeightRequest="16" CornerRadius="1" VerticalOptions="Center"
+                                     Color="{DynamicResource Accent}" IsVisible="{Binding IsSettingsAppearanceActive}" />
+                            <Label Grid.Column="1" Text="Appearance" Style="{StaticResource ASetNavLabel}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSettingsAppearanceActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontFamily" Value="InterSemiBold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource ASetNav}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowSettingsDeviceCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSettingsDeviceActive}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
+                                <Setter Property="Stroke" Value="{DynamicResource AccentDimBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="2,*" ColumnSpacing="10">
+                            <BoxView WidthRequest="2" HeightRequest="16" CornerRadius="1" VerticalOptions="Center"
+                                     Color="{DynamicResource Accent}" IsVisible="{Binding IsSettingsDeviceActive}" />
+                            <Label Grid.Column="1" Text="This device" Style="{StaticResource ASetNavLabel}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSettingsDeviceActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                                        <Setter Property="FontFamily" Value="InterSemiBold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource ASetCard}" Padding="12" Margin="0,14,0,0">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="DRAFT MODE" Style="{StaticResource ASetKicker}" FontSize="9" />
+                            <Label Text="Changes stay staged until you press Save. Cancel puts every value back."
+                                   Style="{StaticResource ASetRowHint}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ================================ sections ================================ -->
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="14">
+
+                    <!-- ================================ General ================================ -->
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding IsSettingsGeneralActive}">
+                        <VerticalStackLayout.Behaviors>
+                            <behaviors:RevealOnVisibleBehavior />
+                        </VerticalStackLayout.Behaviors>
+
+                        <Border Style="{StaticResource ASetCard}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,16,12">
+                                    <Border Style="{StaticResource ASetIconTile}">
+                                        <Label Text="&#xE8A9;" Style="{StaticResource ASetIconGlyph}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Sampling" Style="{StaticResource ASetGroupTitle}" />
+                                        <Label Text="How much of the ladder the analysis reads." Style="{StaticResource ASetGroupDesc}" />
                                     </VerticalStackLayout>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </FlexLayout>
-            </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="ANALYSIS" Style="{StaticResource ASetTag}" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
 
-            <!-- ================================= foot ================================= -->
-            <BoxView HeightRequest="1" Color="{DynamicResource Border}" Margin="0,16,0,0" />
-            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
-                <Label Text="Saved to this device · v0.9.4" Style="{StaticResource ANote}" VerticalOptions="Center" />
-                <HorizontalStackLayout Grid.Column="1" Spacing="8">
-                    <Button Text="Cancel" Style="{StaticResource ABtn}" Command="{Binding CancelSettingsCommand}" />
-                    <Button Text="Save" Style="{StaticResource ABtnPrimary}" Command="{Binding SaveSettingsCommand}" />
-                </HorizontalStackLayout>
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Builds per skill" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Depth of the sample behind each gem's combinations." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASegGroup}" VerticalOptions="Center">
+                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding DepthPills}"
+                                                               BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Popularity floor" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Hide skills below this share of sampled builds." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASegGroup}" VerticalOptions="Center">
+                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding PopularityPills}"
+                                                               BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Show unique cluster jewels" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Voices and Megalomaniac appear beside rare combinations." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <controls:ToggleSwitch Grid.Column="1" ScaleFactor="1.55"
+                                                           IsOn="{Binding ShowUniqueJewels, Mode=TwoWay}"
+                                                           VerticalOptions="Center" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- ================================ Economy ================================ -->
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding IsSettingsEconomyActive}">
+                        <VerticalStackLayout.Behaviors>
+                            <behaviors:RevealOnVisibleBehavior />
+                        </VerticalStackLayout.Behaviors>
+
+                        <Border Style="{StaticResource ASetCard}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,16,12">
+                                    <Border Style="{StaticResource ASetIconTile}">
+                                        <Label Text="&#xE713;" Style="{StaticResource ASetIconGlyph}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Economy access" Style="{StaticResource ASetGroupTitle}" />
+                                        <Label Text="Contact email and league selection for Faustus price data." Style="{StaticResource ASetGroupDesc}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="NETWORK" Style="{StaticResource ASetTag}" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="User-Agent contact" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="A valid email is required before Economy requests. It is not OAuth and grants no account access."
+                                               Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
+                                            HeightRequest="34" VerticalOptions="Center">
+                                        <Entry AutomationId="EconomyContactEmail"
+                                               Text="{Binding SettingsContactEmail, Mode=TwoWay}"
+                                               Placeholder="name@example.com"
+                                               TextColor="{DynamicResource TextPrimary}"
+                                               PlaceholderColor="{DynamicResource TextFaint}"
+                                               FontFamily="Inter" FontSize="11.5"
+                                               BackgroundColor="Transparent" Keyboard="Email"
+                                               HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
+                                               HorizontalOptions="Fill" VerticalOptions="Center"
+                                               HeightRequest="28" MinimumHeightRequest="28" MaxLength="200" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Default league" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Current softcore by default; history stays per league." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASegGroup}" Padding="10,0"
+                                            HeightRequest="34" WidthRequest="240" HorizontalOptions="Start"
+                                            VerticalOptions="Center">
+                                        <!-- Keep the native control visible and hit-testable so Windows can open its
+                                             selection popup. Leave Title unset: WinUI renders it above the selected item;
+                                             handler styling removes the duplicate frame. -->
+                                        <Picker AutomationId="EconomyLeaguePicker"
+                                                ItemsSource="{Binding EconomyLeagueOptions}"
+                                                ItemDisplayBinding="{Binding DisplayName}"
+                                                SelectedItem="{Binding SelectedEconomyLeague, Mode=TwoWay}"
+                                                TextColor="{DynamicResource TextPrimary}" BackgroundColor="Transparent"
+                                                FontFamily="Inter" FontSize="11.5"
+                                                HorizontalOptions="Fill" VerticalOptions="Fill"
+                                                HeightRequest="28" MinimumHeightRequest="28" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="History window" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="7 days backfills missing closed hours at one request per second." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASegGroup}" VerticalOptions="Center">
+                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyHistoryPills}"
+                                                               BindableLayout.ItemTemplate="{StaticResource SegPill}" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Economy snapshot" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="prices.json · selected-league data" Style="{StaticResource ASetRowHint}"
+                                               ToolTipProperties.Text="{Binding EconomySnapshotPath}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASetAction}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenEconomySnapshotCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Behaviors>
+                                            <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                        </Border.Behaviors>
+                                        <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                    </Border>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Style="{StaticResource ASetCard}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,16,12">
+                                    <Border Style="{StaticResource ASetIconTile}">
+                                        <Label Text="&#xE72C;" Style="{StaticResource ASetIconGlyph}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Refresh &amp; lists" Style="{StaticResource ASetGroupTitle}" />
+                                        <Label Text="When prices update, which leagues appear and how rows move." Style="{StaticResource ASetGroupDesc}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="HOURLY" Style="{StaticResource ASetTag}" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Refresh hourly" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Fetch the just-closed digest after the five-minute grace period." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <controls:ToggleSwitch Grid.Column="1" ScaleFactor="1.55"
+                                                           IsOn="{Binding SettingsAutoRefreshEconomy, Mode=TwoWay}"
+                                                           VerticalOptions="Center" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Show private leagues" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Only leagues exposed by GGG's public league list can appear." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <controls:ToggleSwitch Grid.Column="1" ScaleFactor="1.55"
+                                                           IsOn="{Binding SettingsShowPrivateLeagues, Mode=TwoWay}"
+                                                           VerticalOptions="Center" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Animate Market rows" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="A light stagger animates the first 8 results; later rows appear immediately."
+                                               Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <controls:ToggleSwitch Grid.Column="1" ScaleFactor="1.55" AutomationId="SettingsAnimateMarketRows"
+                                                           IsOn="{Binding SettingsAnimateMarketRows, Mode=TwoWay}"
+                                                           VerticalOptions="Center" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- ================================ Appearance ================================ -->
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding IsSettingsAppearanceActive}">
+                        <VerticalStackLayout.Behaviors>
+                            <behaviors:RevealOnVisibleBehavior />
+                        </VerticalStackLayout.Behaviors>
+
+                        <Border Style="{StaticResource ASetCard}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,16,12">
+                                    <Border Style="{StaticResource ASetIconTile}">
+                                        <Label Text="&#xE790;" Style="{StaticResource ASetIconGlyph}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Palette" Style="{StaticResource ASetGroupTitle}" />
+                                        <Label Text="One layout, eleven palettes. Pick one and the whole frame changes under it — chrome, values, modifiers and the plate with it."
+                                               Style="{StaticResource ASetGroupDesc}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding SettingsThemeText}" Style="{StaticResource ASetTag}" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" AlignContent="Start"
+                                            Margin="12,4,12,12"
+                                            BindableLayout.ItemsSource="{Binding ThemeOptions}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource AThemeTile}" FlexLayout.Basis="23%" Margin="0,0,10,10"
+                                                    Stroke="{Binding StrokeColor}" StrokeThickness="{Binding StrokeWidth}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                                                                              PointerExitedCommand="{Binding LeaveCommand}" />
+                                                </Border.GestureRecognizers>
+                                                <Border.Triggers>
+                                                    <!-- the tile's own palette draws its edge at rest; the pointer and the
+                                                         selection both raise it. A trigger restores the binding it replaces,
+                                                         which is why this is a trigger rather than a behaviour. -->
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                                                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+
+                                                <Grid>
+                                                    <VerticalStackLayout Spacing="8">
+                                                        <!-- seven: field, panel, chrome, its light, notables, modifiers, gold -->
+                                                        <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="3" HeightRequest="18">
+                                                            <BoxView Color="{Binding Field0}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="1" Color="{Binding Field1}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="2" Color="{Binding Field2}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="3" Color="{Binding Field3}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="4" Color="{Binding Field4}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="5" Color="{Binding Field5}" CornerRadius="3" />
+                                                            <BoxView Grid.Column="6" Color="{Binding Field6}" CornerRadius="3" />
+                                                        </Grid>
+
+                                                        <VerticalStackLayout Spacing="1">
+                                                            <Label Text="{Binding Label}" Style="{StaticResource AThemeName}" />
+                                                            <Label Text="{Binding Tag}" Style="{StaticResource AThemeTag}" />
+                                                        </VerticalStackLayout>
+                                                    </VerticalStackLayout>
+
+                                                    <Border Style="{StaticResource ASetThemeTick}" IsVisible="{Binding IsSelected}">
+                                                        <Label Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                               TextColor="{DynamicResource AccentInk}"
+                                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- ================================ This device ================================ -->
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding IsSettingsDeviceActive}">
+                        <VerticalStackLayout.Behaviors>
+                            <behaviors:RevealOnVisibleBehavior />
+                        </VerticalStackLayout.Behaviors>
+
+                        <Border Style="{StaticResource ASetCard}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,16,12">
+                                    <Border Style="{StaticResource ASetIconTile}">
+                                        <Label Text="&#xE7F8;" Style="{StaticResource ASetIconGlyph}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="Local files" Style="{StaticResource ASetGroupTitle}" />
+                                        <Label Text="Cache, data folder, log and table exports." Style="{StaticResource ASetGroupDesc}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="ON DEVICE" Style="{StaticResource ASetTag}" />
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Cache" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Decoded item icons and the compiled ladder snapshot." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
+                                        <Label Text="{Binding CacheSizeText}" Style="{StaticResource ASetRowValue}" />
+                                        <Border Style="{StaticResource ASetAction}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ClearCacheCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Behaviors>
+                                                <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                            </Border.Behaviors>
+                                            <Label Text="CLEAR" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Data folder" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Where snapshots, settings and economy history are kept." Style="{StaticResource ASetRowHint}"
+                                               ToolTipProperties.Text="{Binding DataFolderText}" />
+                                    </VerticalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                        <Border Style="{StaticResource ASetAction}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding OpenDataFolderCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Behaviors>
+                                                <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                            </Border.Behaviors>
+                                            <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                        </Border>
+                                        <Border Style="{StaticResource ASetAction}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding CopyDataPathCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Behaviors>
+                                                <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                            </Border.Behaviors>
+                                            <Label Text="COPY" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Log file" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Latest session log for support and diagnostics." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASetAction}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenLogFileCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Behaviors>
+                                            <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                        </Border.Behaviors>
+                                        <Label Text="OPEN" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                    </Border>
+                                </Grid>
+                                <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
+
+                                <Grid Style="{StaticResource ASetRow}" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="Export the tables" Style="{StaticResource ASetRowLabel}" />
+                                        <Label Text="Write combinations, notables and economy rows as CSV." Style="{StaticResource ASetRowHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource ASetAction}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ExportReportCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Behaviors>
+                                            <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" PressScale="0.96" />
+                                        </Border.Behaviors>
+                                        <Label Text="EXPORT CSV" Style="{StaticResource ASegLabel}" FontSize="9.5" CharacterSpacing="0.13" />
+                                    </Border>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- ================================= foot ================================= -->
+                    <Border Grid.Row="1" Style="{StaticResource ASetFoot}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding SettingsHasUnsavedChanges}" Value="True">
+                                <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <BoxView Style="{StaticResource ASetDot}">
+                                    <BoxView.Triggers>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding SettingsHasUnsavedChanges}" Value="True">
+                                            <Setter Property="Color" Value="{DynamicResource Note}" />
+                                        </DataTrigger>
+                                    </BoxView.Triggers>
+                                </BoxView>
+                                <Label Text="{Binding SettingsSaveDetailText}" Style="{StaticResource ASetRowValue}" />
+                                <Label Text="·" Style="{StaticResource ANote}" />
+                                <Label Text="Saved to this device" Style="{StaticResource ANote}" />
+                                <Label Text="{Binding AppVersionLabel}" Style="{StaticResource ANote}"
+                                       TextColor="{DynamicResource Gold}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                                <Button Text="Cancel" Style="{StaticResource ABtn}"
+                                        Command="{Binding CancelSettingsCommand}" />
+                                <Button Text="Save changes" Style="{StaticResource ABtnPrimary}"
+                                        Command="{Binding SaveSettingsCommand}"
+                                        IsEnabled="{Binding SettingsHasUnsavedChanges}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
         </VerticalStackLayout>
     </ScrollView>

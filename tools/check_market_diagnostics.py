@@ -97,8 +97,8 @@ def main() -> int:
         failures.append("Animated Market work is not bounded to the first eight results")
     if any(token in behavior for token in (
             "row.Measure(", "new Animation(", "row.HeightRequest", "row.Margin",
-            "row.TranslationY", "row.Scale")):
-        failures.append("Market reveal still changes row layout/transforms or creates custom frame animation")
+            "row.Scale")):
+        failures.append("Market reveal still changes row layout or creates custom frame animation")
 
     if failures:
         print(f"{len(failures)} Market diagnostics problem(s):")

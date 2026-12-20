@@ -108,9 +108,10 @@ public sealed class ToggleSwitch : ContentView
 
     private void Sync()
     {
+        _track.SetDynamicResource(BackgroundColorProperty, IsOn ? "AccentTint" : "SwitchTrack");
         _knob.SetDynamicResource(BackgroundColorProperty, IsOn ? "Accent" : "TextMuted");
         SyncStroke();
-        _ = _knob.TranslateToAsync(IsOn ? KnobOffset * ScaleFactor : 0, 0, 140, Easing.CubicOut);
+        _ = _knob.TranslateToAsync(IsOn ? KnobOffset * ScaleFactor : 0, 0, 160, Easing.CubicOut);
     }
 
     private void SyncStroke() =>

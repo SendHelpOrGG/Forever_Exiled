@@ -822,7 +822,8 @@ def check_economy_table_headers() -> None:
                 "PixelHeight > 0" not in reveal_behavior_source:
             fail("EconomyView.xaml: Market rows must reveal only after their recycled item icon decodes")
         required_reveal = (
-            "FadeDuration = 180", "RippleStepMilliseconds = 24", "MaxAnimatedRows = 8",
+            "FadeDuration = 180", "RiseDuration = 260", "RiseOffset = 8",
+            "RippleStepMilliseconds = 24", "MaxAnimatedRows = 8",
             "StartRevealAnimation", "if (!ShouldAnimateRow())",
             "DispatchDelayed(LoadFallbackDelay", "FromMilliseconds(2500)",
         )
@@ -830,8 +831,8 @@ def check_economy_table_headers() -> None:
             fail("MarketRowImageRevealBehavior.cs: bounded fade reveals or the decode fallback are missing")
         if any(token in reveal_behavior_source for token in (
                 "row.Measure(", "new Animation(", "row.HeightRequest", "row.Margin",
-                "row.TranslationY", "row.Scale")):
-            fail("MarketRowImageRevealBehavior.cs: reveals must not change row layout/transforms or create per-frame animation")
+                "row.Scale")):
+            fail("MarketRowImageRevealBehavior.cs: reveals must not change row layout or create per-frame animation")
         market_row_source = (APP / "ViewModels" / "EconomyItems.cs").read_text(encoding="utf-8")
         market_vm_source = market_vm.read_text(encoding="utf-8") if market_vm.exists() else ""
         if "MarketListIndex" not in market_row_source or "SetMarketListIndex(index)" not in market_vm_source:

@@ -55,6 +55,9 @@ public sealed class HoverBehavior : Behavior<View>
     /// <summary>A small scale the study uses on the brand mark.</summary>
     public double Scale { get; set; } = 1;
 
+    /// <summary>Scale while the pointer is held down — the press feedback on cards and buttons.</summary>
+    public double PressScale { get; set; } = 1;
+
     /// <summary>Degrees to turn while hovered — the study's gear mark takes 60.</summary>
     public double Rotation { get; set; }
 
@@ -153,6 +156,8 @@ public sealed class HoverBehavior : Behavior<View>
         _pointer = new PointerGestureRecognizer();
         _pointer.PointerEntered += OnEntered;
         _pointer.PointerExited += OnLeft;
+        _pointer.PointerPressed += OnPressed;
+        _pointer.PointerReleased += OnReleased;
         bindable.GestureRecognizers.Add(_pointer);
     }
 
@@ -164,6 +169,8 @@ public sealed class HoverBehavior : Behavior<View>
         {
             _pointer.PointerEntered -= OnEntered;
             _pointer.PointerExited -= OnLeft;
+            _pointer.PointerPressed -= OnPressed;
+            _pointer.PointerReleased -= OnReleased;
             bindable.GestureRecognizers.Remove(_pointer);
             _pointer = null;
         }
@@ -177,6 +184,10 @@ public sealed class HoverBehavior : Behavior<View>
         // A recycled row can be detached while its lift is still running; stop the animation
         // instead of letting it tick on a view that is being reused for another item.
         bindable.CancelAnimations();
+        if (Scale != 1 || PressScale != 1)
+        {
+            bindable.Scale = 1;
+        }
 
         if (_paletteChanged is not null)
         {
@@ -210,6 +221,26 @@ public sealed class HoverBehavior : Behavior<View>
 
         _hovered = false;
         Restore();
+    }
+
+    private void OnPressed(object? sender, PointerEventArgs e)
+    {
+        if (_view is not { } view || PressScale == 1)
+        {
+            return;
+        }
+
+        _ = view.ScaleToAsync(PressScale, 90, Easing.CubicOut);
+    }
+
+    private void OnReleased(object? sender, PointerEventArgs e)
+    {
+        if (_view is not { } view || PressScale == 1)
+        {
+            return;
+        }
+
+        _ = view.ScaleToAsync(_hovered && Scale != 1 ? Scale : 1, 140, Easing.CubicOut);
     }
 
     private void Apply()
@@ -286,7 +317,7 @@ public sealed class HoverBehavior : Behavior<View>
         if (!animate)
         {
             if (LiftX != 0 || LiftY != 0) view.TranslationX = view.TranslationY = 0;
-            if (Scale != 1) view.Scale = 1;
+            if (Scale != 1 || PressScale != 1) view.Scale = 1;
             if (Rotation != 0) view.Rotation = 0;
             return;
         }
@@ -296,7 +327,7 @@ public sealed class HoverBehavior : Behavior<View>
             _ = view.TranslateToAsync(0, 0, 110, Easing.CubicOut);
         }
 
-        if (Scale != 1)
+        if (Scale != 1 || PressScale != 1)
         {
             _ = view.ScaleToAsync(1, 160, Easing.CubicOut);
         }

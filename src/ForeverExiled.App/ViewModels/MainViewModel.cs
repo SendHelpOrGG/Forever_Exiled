@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.065", "Reworks Settings with grouped sections, adds page and tooltip motion, and smooths Market row reveals."),
         new AppVersionChange("v1.064", "Adds a separate motion and UI preview page for the Settings rework and app animations."),
         new AppVersionChange("v1.063", "Removes Cross-Pair from Flips; keeps Divination Cards and Spread."),
         new AppVersionChange("v1.062", "Removes per-row animation work from Economy lists so scrolling and filtering stay smooth."),
@@ -314,6 +315,46 @@ public partial class MainViewModel : ObservableObject
 
         // the footer's right run carries the last thing the app said, so it moves with it
         UpdateFooters();
+    }
+
+    /// <summary>A short confirmation shown over the frame, such as "Settings saved".</summary>
+    [ObservableProperty]
+    private string _toastMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _isToastVisible;
+
+    private CancellationTokenSource? _toastCancellation;
+
+    /// <summary>Shows a short confirmation and hides it again after a moment.</summary>
+    public void ShowToast(string message)
+    {
+        ToastMessage = message;
+        IsToastVisible = true;
+        _toastCancellation?.Cancel();
+        var cancellation = new CancellationTokenSource();
+        _toastCancellation = cancellation;
+        _ = HideToastLaterAsync(cancellation);
+    }
+
+    private async Task HideToastLaterAsync(CancellationTokenSource cancellation)
+    {
+        try
+        {
+            await Task.Delay(2400, cancellation.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            if (ReferenceEquals(_toastCancellation, cancellation))
+            {
+                IsToastVisible = false;
+            }
+        });
     }
 
     /// <summary>
