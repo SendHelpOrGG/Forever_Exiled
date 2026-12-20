@@ -688,7 +688,9 @@ public sealed partial class ThemeOptionItem : ObservableObject
 
     public Color StrokeColor => IsSelected ? Accent : RestingStroke;
 
-    public double StrokeWidth => IsSelected ? 1.6 : 1;
+    // one weight for both states: a thicker picked edge changed how the tile measured, so the
+    // picked tile looked smaller than its neighbours. The accent colour alone marks the pick.
+    public double StrokeWidth => 1;
 
     [ObservableProperty]
     private bool _isHovered;

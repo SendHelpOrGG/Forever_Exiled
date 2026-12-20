@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.068", "Keeps the palette bar full width on the picked tile and moves the tick down into the name row."),
         new AppVersionChange("v1.067", "Moves the selected-palette tick beside the palette name, clear of the swatches and the tile edge."),
         new AppVersionChange("v1.066", "Matches the Settings theme grid to the preview: equal columns, taller swatches, a tinted pick and a centred drawn tick."),
         new AppVersionChange("v1.065", "Reworks Settings with grouped sections, adds page and tooltip motion, and smooths Market row reveals."),

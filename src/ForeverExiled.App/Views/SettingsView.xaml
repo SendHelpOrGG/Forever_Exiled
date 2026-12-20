@@ -446,31 +446,32 @@
                                                         </DataTrigger>
                                                     </Border.Triggers>
 
-                                                    <!-- the tick sits beside the name, so it never covers a swatch
-                                                         and never crosses the tile's rounded edge -->
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                        <VerticalStackLayout Spacing="9">
-                                                            <!-- seven: field, panel, chrome, its light, notables, modifiers, gold -->
-                                                            <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="3"
-                                                                  HeightRequest="14" VerticalOptions="Start">
-                                                                <BoxView Color="{Binding Field0}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="1" Color="{Binding Field1}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="2" Color="{Binding Field2}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="3" Color="{Binding Field3}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="4" Color="{Binding Field4}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="5" Color="{Binding Field5}" CornerRadius="4" HeightRequest="14" />
-                                                                <BoxView Grid.Column="6" Color="{Binding Field6}" CornerRadius="4" HeightRequest="14" />
-                                                            </Grid>
+                                                    <!-- two rows: the swatches span the whole tile, so a picked tile keeps
+                                                         the same bar width as its neighbours; the tick sits in the name row -->
+                                                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto"
+                                                          RowSpacing="9" ColumnSpacing="8">
 
-                                                            <VerticalStackLayout Spacing="1">
-                                                                <Label Text="{Binding Label}" Style="{StaticResource AThemeName}" />
-                                                                <Label Text="{Binding Tag}" Style="{StaticResource AThemeTag}" />
-                                                            </VerticalStackLayout>
+                                                        <!-- seven: field, panel, chrome, its light, notables, modifiers, gold -->
+                                                        <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="3"
+                                                              HeightRequest="14" VerticalOptions="Start">
+                                                            <BoxView Color="{Binding Field0}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="1" Color="{Binding Field1}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="2" Color="{Binding Field2}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="3" Color="{Binding Field3}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="4" Color="{Binding Field4}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="5" Color="{Binding Field5}" CornerRadius="4" HeightRequest="14" />
+                                                            <BoxView Grid.Column="6" Color="{Binding Field6}" CornerRadius="4" HeightRequest="14" />
+                                                        </Grid>
+
+                                                        <VerticalStackLayout Grid.Row="1" Spacing="1">
+                                                            <Label Text="{Binding Label}" Style="{StaticResource AThemeName}" />
+                                                            <Label Text="{Binding Tag}" Style="{StaticResource AThemeTag}" />
                                                         </VerticalStackLayout>
 
                                                         <!-- a drawn tick, not a font glyph: the glyph sat off centre in the
                                                              disc and its ink could match the disc on a pale palette -->
-                                                        <Border Grid.Column="1" Style="{StaticResource ASetThemeTick}" IsVisible="{Binding IsSelected}">
+                                                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ASetThemeTick}"
+                                                                IsVisible="{Binding IsSelected}">
                                                             <Path Data="M1,5.6 L4.4,8.8 L10,2"
                                                                   Stroke="{DynamicResource BgBrush}" StrokeThickness="1.8"
                                                                   StrokeLineCap="Round" StrokeLineJoin="Round"
