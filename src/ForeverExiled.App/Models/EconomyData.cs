@@ -93,6 +93,7 @@ public sealed record EconomyIconCoverage(
 {
     public int RowsMissing => Math.Max(0, RowsWithIcon - RowsCached);
     public int UniqueUrlsMissing => Math.Max(0, UniqueUrls - UniqueUrlsCached);
+    public IReadOnlyList<string> MissingRowLabels { get; init; } = Array.Empty<string>();
 }
 
 /// <summary>

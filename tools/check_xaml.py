@@ -899,6 +899,28 @@ def check_economy_icon_cache() -> None:
     if coverage_label is None or coverage_label.get("Text") != "{Binding EconomyIconCoverageText}" or \
             coverage_label.get("ToolTipProperties.Text") != "{Binding EconomyIconCoverageTooltip}":
         fail("EconomyView.xaml: the Economy header is missing its cached/missing icon count label")
+    elif coverage_label.get("IsEnabled") != "{Binding HasMissingMarketIconRows}" or not any(
+            local_name(element.tag) == "TapGestureRecognizer" and
+            element.get("Command") == "{Binding ToggleMissingMarketIconListCommand}"
+            for element in coverage_label.iter()):
+        fail("EconomyView.xaml: the icon coverage label must open the missing-row list when names are available")
+
+    missing_list = next((element for element in root.iter()
+                         if local_name(element.tag) == "CollectionView"
+                         and element.get("ItemsSource") == "{Binding EconomyMissingIconRows}"), None)
+    if missing_list is None or not any(local_name(element.tag) == "Grid" and
+                                       element.get("IsVisible") == "{Binding IsMissingMarketIconListVisible}"
+                                       for element in root.iter()):
+        fail("EconomyView.xaml: the missing Market icon names must have a visible list panel")
+    elif not any(local_name(element.tag) == "TapGestureRecognizer" and
+                 element.get("Command") == "{Binding CloseMissingMarketIconListCommand}"
+                 for element in root.iter()):
+        fail("EconomyView.xaml: the missing Market icon list must be dismissible")
+
+    model_path = APP / "Models" / "EconomyData.cs"
+    model = model_path.read_text(encoding="utf-8") if model_path.exists() else ""
+    if "IReadOnlyList<string> MissingRowLabels" not in model:
+        fail("EconomyData.cs: icon coverage must carry the labels of uncached Market rows")
 
     cache_path = APP / "Services" / "IconImageCache.cs"
     cache = cache_path.read_text(encoding="utf-8") if cache_path.exists() else ""
@@ -909,6 +931,15 @@ def check_economy_icon_cache() -> None:
     )
     if any(check not in cache for check in required_cache):
         fail("IconImageCache.cs: durable URL-keyed, de-duplicated disk caching or cache diagnostics are missing")
+
+    missing_row_requirements = (
+        "var rowLabels = rows.Select(row =>", "row.Name", "row.Category", "row.Metadata",
+        "var missingRowLabels = Enumerable.Range(0, rowUrls.Length)",
+        "rowUrls[index] is { } url && !cachedUrls.Contains(url)",
+        "MissingRowLabels = missingRowLabels",
+    )
+    if any(check not in cache for check in missing_row_requirements):
+        fail("IconImageCache.cs: missing Market labels must map to rows with a supported URL absent from cache")
 
     control_path = APP / "Views" / "Controls" / "CachedIcon.cs"
     control = control_path.read_text(encoding="utf-8") if control_path.exists() else ""
@@ -944,6 +975,15 @@ def check_economy_icon_cache() -> None:
     )
     if any(check not in market_vm for check in coverage_requirements):
         fail("MainViewModel.Economy.cs: the Economy header must distinguish row and unique-URL cache-file counts")
+
+    missing_row_view_model_requirements = (
+        "EconomyMissingIconRows", "EconomyMissingIconRows.Clear()",
+        "coverage.MissingRowLabels", "foreach (var missingRow in coverage.MissingRowLabels)",
+        "HasMissingMarketIconRows", "ToggleMissingMarketIconList", "CloseMissingMarketIconList",
+        " · VIEW", "Click VIEW to list missing rows.",
+    )
+    if any(check not in market_vm for check in missing_row_view_model_requirements):
+        fail("MainViewModel.Economy.cs: missing icon names must reach the visible list and its commands")
 
 
 def check_economy_league_picker() -> None:

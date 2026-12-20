@@ -37,6 +37,7 @@ public partial class MainViewModel
     public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
     public ObservableCollection<EconomySortPillItem> EconomySortPills { get; } = new();
     public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
+    public ObservableCollection<string> EconomyMissingIconRows { get; } = new();
     public ObservableCollection<PillItem> EconomyRewardFilterPills { get; } = new();
 
     [ObservableProperty]
@@ -49,6 +50,7 @@ public partial class MainViewModel
     public bool HasMarketRows => EconomyMarketRows.Count > 0;
     public bool HasCardFlips => EconomyCardFlips.Count > 0;
     public bool HasSpreadFlips => EconomySpreadFlips.Count > 0;
+    public bool HasMissingMarketIconRows => EconomyMissingIconRows.Count > 0;
 
     [ObservableProperty]
     private string _activeFlipPane = "Divination Cards";
@@ -82,6 +84,12 @@ public partial class MainViewModel
 
     [ObservableProperty]
     private string _economyIconCoverageTooltip = "Waiting for Market rows; counts will reflect local icon files, not rendered images.";
+
+    [ObservableProperty]
+    private bool _isMissingMarketIconListVisible;
+
+    [ObservableProperty]
+    private string _economyMissingIconDetailsSummary = string.Empty;
 
     [ObservableProperty]
     private string _marketDivineText = "Divine/Chaos rate unavailable";
@@ -437,8 +445,22 @@ public partial class MainViewModel
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
+            EconomyMissingIconRows.Clear();
+            foreach (var missingRow in coverage.MissingRowLabels)
+            {
+                EconomyMissingIconRows.Add(missingRow);
+            }
+            OnPropertyChanged(nameof(HasMissingMarketIconRows));
+            EconomyMissingIconDetailsSummary =
+                $"{coverage.RowsMissing:N0} Market rows have a supported icon URL without a local cache file.";
+            if (!HasMissingMarketIconRows)
+            {
+                IsMissingMarketIconListVisible = false;
+            }
+
             EconomyIconCoverageText =
-                $"ICONS · {coverage.RowsCached:N0} CACHED · {coverage.RowsMissing:N0} MISSING";
+                $"ICONS · {coverage.RowsCached:N0} CACHED · {coverage.RowsMissing:N0} MISSING" +
+                (HasMissingMarketIconRows ? " · VIEW" : string.Empty);
             var rowsWithoutIconUrl = Math.Max(0, coverage.MarketRows - coverage.RowsWithIcon);
             EconomyIconCoverageTooltip = coverage.MarketRows == 0
                 ? "No Market rows are available to check yet."
@@ -446,9 +468,21 @@ public partial class MainViewModel
                   $"have a local file; {coverage.RowsMissing:N0} are missing. " +
                   $"{rowsWithoutIconUrl:N0} of {coverage.MarketRows:N0} total Market rows have no supported URL and are excluded. " +
                   $"Distinct icon URLs cached: {coverage.UniqueUrlsCached:N0} of {coverage.UniqueUrls:N0}. " +
-                  "These are cache-file counts, not rendered-image counts.";
+                  "These are cache-file counts, not rendered-image counts. Click VIEW to list missing rows.";
         });
     }
+
+    [RelayCommand]
+    private void ToggleMissingMarketIconList()
+    {
+        if (HasMissingMarketIconRows)
+        {
+            IsMissingMarketIconListVisible = !IsMissingMarketIconListVisible;
+        }
+    }
+
+    [RelayCommand]
+    private void CloseMissingMarketIconList() => IsMissingMarketIconListVisible = false;
 
     private void OnEconomyLeaguesChanged(IReadOnlyList<EconomyLeague> leagues) =>
         MainThread.BeginInvokeOnMainThread(PopulateEconomyLeagues);
@@ -493,6 +527,9 @@ public partial class MainViewModel
         {
             EconomyIconCoverageText = "ICONS · CHECKING";
             EconomyIconCoverageTooltip = "Checking local files for the current Market item icons.";
+            IsMissingMarketIconListVisible = false;
+            EconomyMissingIconRows.Clear();
+            OnPropertyChanged(nameof(HasMissingMarketIconRows));
             _economy.TrackMarketIconCoverage(snapshot.Markets);
             foreach (var category in EconomyCategories)
             {

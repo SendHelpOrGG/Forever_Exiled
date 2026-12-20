@@ -417,8 +417,14 @@
                            TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
                     <Label AutomationId="EconomyIconCacheStatus" Text="{Binding EconomyIconCoverageText}"
                            Style="{StaticResource EconomyAKicker}" TextColor="{DynamicResource TextSecondary}"
-                           VerticalOptions="Center" LineBreakMode="TailTruncation" MaximumWidthRequest="280"
-                           ToolTipProperties.Text="{Binding EconomyIconCoverageTooltip}" />
+                           IsEnabled="{Binding HasMissingMarketIconRows}"
+                           VerticalOptions="Center" LineBreakMode="TailTruncation" MaximumWidthRequest="340"
+                           ToolTipProperties.Text="{Binding EconomyIconCoverageTooltip}"
+                           SemanticProperties.Hint="View the names of Market rows missing local icon files">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleMissingMarketIconListCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Grid.Column="1" Spacing="13.8" VerticalOptions="Center">
                     <VerticalStackLayout Spacing="1.15" HorizontalOptions="End">
@@ -706,6 +712,46 @@
                     </Grid>
                 </Border>
             </Grid>
+
+        </Grid>
+
+        <Grid ZIndex="1" IsVisible="{Binding IsMissingMarketIconListVisible}">
+            <BoxView BackgroundColor="{DynamicResource Scrim}" Opacity="0.3">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseMissingMarketIconListCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border Style="{StaticResource EconomyAPanel}" Padding="16.1" WidthRequest="520" HeightRequest="440"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,Auto" RowSpacing="9.2">
+                    <VerticalStackLayout Spacing="2.3" VerticalOptions="Center">
+                        <Label Text="MISSING MARKET ICONS" Style="{StaticResource EconomyACap}" />
+                        <Label Text="{Binding EconomyMissingIconDetailsSummary}" Style="{StaticResource EconomyAGear}"
+                               TextColor="{DynamicResource TextSecondary}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="×" Command="{Binding CloseMissingMarketIconListCommand}"
+                            Style="{StaticResource ABtn}" WidthRequest="34" HeightRequest="34"
+                            MinimumWidthRequest="34" MinimumHeightRequest="34" Padding="0"
+                            FontSize="20" VerticalOptions="Start"
+                            SemanticProperties.Hint="Close missing icon list" />
+                    <Label Grid.Row="1" Grid.ColumnSpan="2"
+                           Text="These Market rows have a supported icon URL but no valid local cache file."
+                           Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" />
+                    <CollectionView Grid.Row="2" Grid.ColumnSpan="2" ItemsSource="{Binding EconomyMissingIconRows}"
+                                    SelectionMode="None" VerticalScrollBarVisibility="Default">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"
+                                        BackgroundColor="{DynamicResource SurfaceGlass}"
+                                        Padding="11.5,8.05" Margin="0,0,0,5.75">
+                                    <Label Text="{Binding .}" Style="{StaticResource EconomyAText}"
+                                           FontSize="13.225" LineBreakMode="WordWrap" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </ContentView>

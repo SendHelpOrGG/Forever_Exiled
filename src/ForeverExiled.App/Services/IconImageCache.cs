@@ -29,6 +29,7 @@ public sealed class IconImageCache
 #endif
     private readonly object _coverageSync = new();
     private string?[] _marketRowIconUrls = Array.Empty<string?>();
+    private string[] _marketRowLabels = Array.Empty<string>();
     private Uri[] _marketUniqueIconUris = Array.Empty<Uri>();
     private CancellationTokenSource? _coverageLogCancellation;
     private long _coverageSourceVersion;
@@ -50,6 +51,12 @@ public sealed class IconImageCache
         _ = Task.Run(() =>
         {
             var rowUrls = rows.Select(row => TryGetTrustedIconUri(row.Image)?.AbsoluteUri).ToArray();
+            var rowLabels = rows.Select(row =>
+            {
+                var name = string.IsNullOrWhiteSpace(row.Name) ? row.Metadata : row.Name;
+                if (string.IsNullOrWhiteSpace(name)) return "Unnamed Market row";
+                return string.IsNullOrWhiteSpace(row.Category) ? name : $"{name} · {row.Category}";
+            }).ToArray();
             var uniqueUris = rowUrls
                 .Where(url => !string.IsNullOrWhiteSpace(url))
                 .Distinct(StringComparer.Ordinal)
@@ -60,6 +67,7 @@ public sealed class IconImageCache
             {
                 if (version != _coverageSourceVersion) return;
                 _marketRowIconUrls = rowUrls;
+                _marketRowLabels = rowLabels;
                 _marketUniqueIconUris = uniqueUris;
             }
 
@@ -411,10 +419,12 @@ public sealed class IconImageCache
         {
             await Task.Delay(TimeSpan.FromMilliseconds(650), debounce.Token).ConfigureAwait(false);
             string?[] rowUrls;
+            string[] rowLabels;
             Uri[] uniqueUris;
             lock (_coverageSync)
             {
                 rowUrls = _marketRowIconUrls;
+                rowLabels = _marketRowLabels;
                 uniqueUris = _marketUniqueIconUris;
             }
 
@@ -427,12 +437,21 @@ public sealed class IconImageCache
 
             var rowsWithIcon = rowUrls.Count(url => !string.IsNullOrWhiteSpace(url));
             var rowsCached = rowUrls.Count(url => url is not null && cachedUrls.Contains(url));
+            var missingRowLabels = Enumerable.Range(0, rowUrls.Length)
+                .Where(index => rowUrls[index] is { } url && !cachedUrls.Contains(url))
+                .Select(index => index < rowLabels.Length && !string.IsNullOrWhiteSpace(rowLabels[index])
+                    ? rowLabels[index]
+                    : $"Market row {index + 1}")
+                .ToArray();
             var coverage = new EconomyIconCoverage(
                 rowUrls.Length,
                 rowsWithIcon,
                 rowsCached,
                 uniqueUris.Length,
-                cachedUrls.Count);
+                cachedUrls.Count)
+            {
+                MissingRowLabels = missingRowLabels,
+            };
             MarketCoverageChanged?.Invoke(coverage);
             Debug.WriteLine(
                 $"[icon-cache] market-coverage marketRows={coverage.MarketRows} rowsWithIcon={coverage.RowsWithIcon} " +
