@@ -464,6 +464,17 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             return;
         }
 
+#if DEBUG
+        if (MarketPerformanceDiagnostics.FlowAnimationsDisabled)
+        {
+            row.HeightRequest = _naturalHeight;
+            row.Margin = _originalMargin;
+            _slotCollapsed = false;
+            RestoreExpandedSlot(row);
+            return;
+        }
+#endif
+
         // Expand the sorted slot once. Animating layout size every frame repeatedly measures the
         // virtualized CollectionView; only render transforms run for the rest of the ripple.
         row.HeightRequest = _naturalHeight;

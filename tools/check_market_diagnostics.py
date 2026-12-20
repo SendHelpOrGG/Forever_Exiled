@@ -33,8 +33,10 @@ def main() -> int:
         "reset=",
         "attached=",
         "loaded=",
+        "flowMotion=",
         "flowAnimations=",
         "indexStarts:",
+        "FOREVEREXILED_MARKET_FLOW_OFF",
     ):
         if token not in diagnostics:
             failures.append(f"Market diagnostics are missing {token!r}")
@@ -58,6 +60,8 @@ def main() -> int:
             failures.append(f"Market row behavior is missing diagnostic hook {token}")
     if "bindable.Unloaded += OnUnloaded;" not in behavior or "bindable.Unloaded -= OnUnloaded;" not in behavior:
         failures.append("Market row behavior does not balance Loaded/Unloaded diagnostics")
+    if "if (MarketPerformanceDiagnostics.FlowAnimationsDisabled)" not in behavior:
+        failures.append("Market behavior has no Debug-only animation-off A/B path")
 
     if 'ItemSizingStrategy="MeasureAllItems"' not in xaml:
         failures.append("Market sizing strategy changed during diagnosis; keep the baseline controlled")
