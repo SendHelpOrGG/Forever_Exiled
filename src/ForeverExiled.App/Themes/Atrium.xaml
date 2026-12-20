@@ -506,8 +506,8 @@
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
         <Setter Property="HorizontalOptions" Value="End" />
-        <Setter Property="VerticalOptions" Value="Start" />
-        <Setter Property="Margin" Value="0,8,8,0" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0" />
         <Setter Property="StrokeShape">
             <Setter.Value>
                 <RoundRectangle CornerRadius="999" />
