@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.074", "Gives the Flips and Spread rows, and the sort pills, the same hover tint, stroke and text colour as the category rows."),
         new AppVersionChange("v1.073", "Corrects the Fragments and Threads split and restores Expedition items to Artifacts."),
         new AppVersionChange("v1.072", "Starts the Market trend and volume heads at their column edges, over the sparkline and the volume bar."),
         new AppVersionChange("v1.071", "Brings back the card lift on hover and lands it on whole screen pixels, so the text stays sharp."),
