@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.ViewModels;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
@@ -40,6 +41,10 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     private bool _initialized;
     private bool _slotCollapsed;
     private bool _needsSlotMeasure = true;
+#if DEBUG
+    private bool _diagnosticsLoaded;
+    private bool _diagnosticFlowActive;
+#endif
 
     protected override void OnAttachedTo(Border bindable)
     {
@@ -52,7 +57,13 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         _originalScale = bindable.Scale;
         bindable.Opacity = 0;
         bindable.Loaded += OnLoaded;
+#if DEBUG
+        bindable.Unloaded += OnUnloaded;
+#endif
         bindable.BindingContextChanged += OnBindingContextChanged;
+#if DEBUG
+        MarketPerformanceDiagnostics.RowAttached();
+#endif
         AttachIcon();
     }
 
@@ -60,7 +71,18 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
     {
         base.OnDetachingFrom(bindable);
         bindable.Loaded -= OnLoaded;
+#if DEBUG
+        bindable.Unloaded -= OnUnloaded;
+#endif
         bindable.BindingContextChanged -= OnBindingContextChanged;
+#if DEBUG
+        if (_diagnosticsLoaded)
+        {
+            _diagnosticsLoaded = false;
+            MarketPerformanceDiagnostics.RowUnloaded();
+        }
+        MarketPerformanceDiagnostics.RowDetached();
+#endif
         Reset();
         DetachIcon();
         bindable.HeightRequest = _originalHeightRequest;
@@ -73,11 +95,29 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 
     private void OnLoaded(object? sender, EventArgs args)
     {
+#if DEBUG
+        if (!_diagnosticsLoaded)
+        {
+            _diagnosticsLoaded = true;
+            MarketPerformanceDiagnostics.RowLoaded();
+        }
+#endif
         AttachIcon();
         PrepareCollapsedSlot();
         Reconcile(allowUntrackedImage: !_initialized);
         _initialized |= _row?.BindingContext is not null;
     }
+
+#if DEBUG
+    private void OnUnloaded(object? sender, EventArgs args)
+    {
+        if (_diagnosticsLoaded)
+        {
+            _diagnosticsLoaded = false;
+            MarketPerformanceDiagnostics.RowUnloaded();
+        }
+    }
+#endif
 
     private void OnBindingContextChanged(object? sender, EventArgs args)
     {
@@ -251,6 +291,9 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         _needsSlotMeasure = true;
         if (_row is { } row)
         {
+#if DEBUG
+            StopDiagnosticFlow(canceled: true);
+#endif
             row.CancelAnimations();
             row.Opacity = 0;
             row.TranslationY = _originalTranslationY;
@@ -323,6 +366,9 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
 
     private void CollapseSlot(Border row)
     {
+#if DEBUG
+        StopDiagnosticFlow(canceled: true);
+#endif
         row.CancelAnimations();
         row.HeightRequest = 0;
         row.Margin = new Thickness(_originalMargin.Left, 0, _originalMargin.Right, 0);
@@ -340,6 +386,9 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             _revealed = false;
             _generation++;
             CancelFallback();
+#if DEBUG
+            StopDiagnosticFlow(canceled: true);
+#endif
             row.CancelAnimations();
         }
 
@@ -442,9 +491,18 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
             row.TranslationY = _originalTranslationY + landingOffset;
             row.Scale = _originalScale * scale;
         });
+#if DEBUG
+        StopDiagnosticFlow(canceled: true);
+        _diagnosticFlowActive = true;
+        MarketPerformanceDiagnostics.FlowStarted(
+            row.BindingContext is EconomyMarketRow marketRow ? marketRow.MarketListIndex : -1);
+#endif
         animation.Commit(row, FlowAnimationName, rate: 16, length: FlowDuration, easing: Easing.Linear,
             finished: (_, canceled) =>
             {
+#if DEBUG
+                StopDiagnosticFlow(canceled);
+#endif
                 if (!IsCurrent(row, generation)) return;
                 RestoreExpandedSlot(row);
                 if (canceled && !_revealed) row.Opacity = 0;
@@ -500,6 +558,15 @@ public sealed class MarketRowImageRevealBehavior : Behavior<Border>
         catch (Exception) { /* The image may have been recycled mid-fade. */ }
         if (ReferenceEquals(_icon, image) && generation == _generation) image.Opacity = 1;
     }
+
+#if DEBUG
+    private void StopDiagnosticFlow(bool canceled)
+    {
+        if (!_diagnosticFlowActive) return;
+        _diagnosticFlowActive = false;
+        MarketPerformanceDiagnostics.FlowFinished(canceled);
+    }
+#endif
 
     private void CancelFallback() => _fallbackGeneration = -1;
 

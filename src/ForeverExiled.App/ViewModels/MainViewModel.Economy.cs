@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Maui.ApplicationModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ForeverExiled.App.Diagnostics;
 using ForeverExiled.App.Models;
 using ForeverExiled.App.Services;
 
@@ -520,6 +522,11 @@ public partial class MainViewModel
 
     private void ApplyMarketFilter()
     {
+        MarketPerformanceDiagnostics.BeginFilter();
+#if DEBUG
+        var totalTimer = Stopwatch.StartNew();
+        var categoryTimer = Stopwatch.StartNew();
+#endif
         IEnumerable<EconomyMarketRow> categoryRows = _allMarketRows;
         if (!SelectedEconomyCategory.Equals("All", StringComparison.OrdinalIgnoreCase))
         {
@@ -529,6 +536,10 @@ public partial class MainViewModel
         // Keep the denominator tied to the whole selected category, not the current search results,
         // so narrowing a search does not make every remaining bar jump to a new scale.
         var categoryScaleRows = categoryRows.ToArray();
+#if DEBUG
+        var categoryMs = categoryTimer.Elapsed.TotalMilliseconds;
+        var scaleTimer = Stopwatch.StartNew();
+#endif
         var maxVolume = categoryScaleRows
             .Select(item => item.Point.VolumeChaosPerHour)
             .Where(volume => volume > 0 && double.IsFinite(volume))
@@ -538,6 +549,10 @@ public partial class MainViewModel
         {
             item.SetVolumeScale(maxVolume);
         }
+#if DEBUG
+        var scaleMs = scaleTimer.Elapsed.TotalMilliseconds;
+        var sortAndIndexTimer = Stopwatch.StartNew();
+#endif
 
         IEnumerable<EconomyMarketRow> rows = categoryScaleRows;
         var search = MarketSearchText.Trim();
@@ -559,9 +574,29 @@ public partial class MainViewModel
         {
             orderedRows[index].SetMarketListIndex(index);
         }
+#if DEBUG
+        var sortAndIndexMs = sortAndIndexTimer.Elapsed.TotalMilliseconds;
+        var resetTimer = Stopwatch.StartNew();
+#endif
 
         EconomyMarketRows.ReplaceAll(orderedRows);
         OnPropertyChanged(nameof(HasMarketRows));
+#if DEBUG
+        var resetMs = resetTimer.Elapsed.TotalMilliseconds;
+        totalTimer.Stop();
+        MarketPerformanceDiagnostics.LogFilter(
+            SelectedEconomyCategory,
+            search.Length > 0,
+            _marketSort + (_sortDescending ? " desc" : " asc"),
+            _allMarketRows.Count,
+            categoryScaleRows.Length,
+            orderedRows.Count,
+            categoryMs,
+            scaleMs,
+            sortAndIndexMs,
+            resetMs,
+            totalTimer.Elapsed.TotalMilliseconds);
+#endif
     }
 
     private void ApplyCardFilter()
