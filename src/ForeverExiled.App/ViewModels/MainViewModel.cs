@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.080", "Sizes the Economy Item column to the longest name across all tabs plus pad, and adds a gap before the currency switch."),
         new AppVersionChange("v1.079", "Restores clicks and hover on the Economy panes, and sets the card count after the name with the reward in the name font."),
         new AppVersionChange("v1.078", "Left-aligns Market prices, drops the Spread approach, reworks card rows, and pre-loads Flips."),
         new AppVersionChange("v1.077", "Maps the remaining Anguish, Loathing and Zeal Essences to their correct icons."),

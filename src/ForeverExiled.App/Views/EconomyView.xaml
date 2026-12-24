@@ -201,8 +201,9 @@
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="2.1*,172.5,172.5,172.5" ColumnSpacing="11.5">
-                    <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center">
+                <Grid ColumnDefinitions="Auto,172.5,172.5,*" ColumnSpacing="11.5">
+                    <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center"
+                          WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
                         <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                 BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
                                 Stroke="{DynamicResource BorderBrush}" VerticalOptions="Center"
@@ -240,7 +241,7 @@
                     </Grid>
 
                     <HorizontalStackLayout Grid.Column="2" Spacing="4.6" VerticalOptions="Center"
-                                           HorizontalOptions="Start">
+                                           HorizontalOptions="Start" Margin="20.7,0,0,0">
                         <Label Text="{Binding SelectedPriceText}" Style="{StaticResource EconomyANotPct}"
                                FontSize="13.225" VerticalOptions="Center">
                             <Label.Triggers>
@@ -300,9 +301,10 @@
                                                 StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                                 TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                     </Border.Behaviors>
-                    <Grid ColumnDefinitions="2.1*,172.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
+                    <Grid ColumnDefinitions="Auto,172.5,115,115,103.5,*,32.2" ColumnSpacing="9.2">
                         <!-- Card name, set count and reward sit together: "Name ×9 → Reward". -->
-                        <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center">
+                        <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center"
+                              WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
                             <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
                                     Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}"
@@ -391,9 +393,9 @@
                                             StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                             TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="1.3*,115,103.5,161" ColumnSpacing="13.8">
+                <Grid ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
                     <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
-                                HorizontalOptions="Fill"
+                                HorizontalOptions="Fill" WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}"
                                 BindableLayout.ItemsSource="{Binding TitleEntities}"
                                 BindableLayout.ItemTemplate="{StaticResource EconomyTitleEntityTokenTemplate}" />
                     <Label Grid.Column="1" Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}"
@@ -554,16 +556,18 @@
                             </Grid>
 
                             <!-- The currency selector and headings share the row's column widths and inset.
-                                 Each head starts at its own column's left edge, over the first thing the
-                                 column prints: the icon, the sparkline, the volume bar. -->
+                                 The Item column is as wide as the longest name across all tabs plus a small
+                                 pad; each other head starts at its column's left edge, over the first
+                                 thing the column prints: the sparkline, the toggle, the volume bar. -->
                             <Grid Grid.Row="1" Padding="10.35,5.75"
-                                  ColumnDefinitions="2.1*,172.5,172.5,172.5" ColumnSpacing="11.5">
-                                <Label Text="ITEM" Style="{StaticResource EconomyATableHead}" />
+                                  ColumnDefinitions="Auto,172.5,172.5,*" ColumnSpacing="11.5">
+                                <Label Text="ITEM" Style="{StaticResource EconomyATableHead}"
+                                       WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
                                 <Label Grid.Column="1" Text="{Binding EconomyTrendHeader}" Style="{StaticResource EconomyATableHead}"
                                        HorizontalTextAlignment="Start" />
                                 <Border Grid.Column="2" AutomationId="EconomyMarketCurrencyToggle"
                                         Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
-                                        VerticalOptions="Center"
+                                        VerticalOptions="Center" Margin="20.7,0,0,0"
                                         ToolTipProperties.Text="Show each price in Divine Orbs or Chaos Orbs">
                                     <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
                                                            BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
@@ -662,8 +666,9 @@
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="10.35,5.75"
-                                  ColumnDefinitions="2.1*,172.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
-                                <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}" />
+                                  ColumnDefinitions="Auto,172.5,115,115,103.5,*,32.2" ColumnSpacing="9.2">
+                                <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}"
+                                       WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
                                 <Border Grid.Column="1" AutomationId="EconomyCardCurrencyToggle"
                                         Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
                                         VerticalOptions="Center"
@@ -701,8 +706,9 @@
                                Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="11.5,5.75"
-                                  ColumnDefinitions="1.3*,115,103.5,161" ColumnSpacing="13.8">
-                                <Label Text="PAIR" Style="{StaticResource EconomyATableHead}" />
+                                  ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
+                                <Label Text="PAIR" Style="{StaticResource EconomyATableHead}"
+                                       WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
                                 <Label Grid.Column="1" Text="RANGE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="2" Text="SEEN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="3" Text="VOLUME C/H" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />

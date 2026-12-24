@@ -75,6 +75,15 @@ public sealed partial class EconomySortPillItem : ObservableObject
     private void Leave() => IsHovered = false;
 }
 
+/// <summary>Shared Item column width for every Economy table, measured across all tabs.</summary>
+public sealed partial class EconomyItemColumnMetrics : ObservableObject
+{
+    public const double FallbackWidth = 300;
+
+    [ObservableProperty]
+    private double _itemColumnWidth = FallbackWidth;
+}
+
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
 public sealed partial class EconomyMarketRow : ObservableObject
 {
@@ -82,9 +91,10 @@ public sealed partial class EconomyMarketRow : ObservableObject
     // The market catalog's Divine Orb artwork is CurrencyModValues.png, not CurrencyDivineOrb.png.
     public const string DivineOrbIconUri = "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png?scale=1&h=1&w=1";
 
-    public EconomyMarketRow(EconomyPricePoint point, bool isDivinePrice = true)
+    public EconomyMarketRow(EconomyPricePoint point, EconomyItemColumnMetrics columnMetrics, bool isDivinePrice = true)
     {
         Point = point;
+        ColumnMetrics = columnMetrics;
         _isDivinePrice = isDivinePrice;
         Name = point.Name;
         Category = point.Category;
@@ -112,6 +122,7 @@ public sealed partial class EconomyMarketRow : ObservableObject
     }
 
     public EconomyPricePoint Point { get; }
+    public EconomyItemColumnMetrics ColumnMetrics { get; }
     public string Name { get; }
     public string Category { get; }
     public string Image { get; }
@@ -187,9 +198,11 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
         EconomyDivinationCardFlip flip,
         string rewardImage,
         double divineInChaos,
+        EconomyItemColumnMetrics columnMetrics,
         bool isDivinePrice = true)
     {
         Flip = flip;
+        ColumnMetrics = columnMetrics;
         _isDivinePrice = isDivinePrice;
         Name = flip.Name;
         Image = flip.Image;
@@ -222,6 +235,7 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     }
 
     public EconomyDivinationCardFlip Flip { get; }
+    public EconomyItemColumnMetrics ColumnMetrics { get; }
     public string Name { get; }
     public string Image { get; }
     public bool HasImage { get; }
@@ -280,12 +294,14 @@ public sealed class EconomyOpportunityRow
 {
     public EconomyOpportunityRow(
         EconomyFlipOpportunity opportunity,
-        Func<string, EconomyCatalogItem> resolveDisplayItem)
+        Func<string, EconomyCatalogItem> resolveDisplayItem,
+        EconomyItemColumnMetrics columnMetrics)
     {
         ArgumentNullException.ThrowIfNull(opportunity);
         ArgumentNullException.ThrowIfNull(resolveDisplayItem);
 
         Opportunity = opportunity;
+        ColumnMetrics = columnMetrics;
         Title = opportunity.Title;
         Route = opportunity.Route;
         var itemIds = opportunity.Key.Split('|', StringSplitOptions.RemoveEmptyEntries);
@@ -300,6 +316,7 @@ public sealed class EconomyOpportunityRow
     }
 
     public EconomyFlipOpportunity Opportunity { get; }
+    public EconomyItemColumnMetrics ColumnMetrics { get; }
     public string Title { get; }
     public IReadOnlyList<EconomyEntityToken> TitleEntities { get; }
     public string Route { get; }

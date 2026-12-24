@@ -29,6 +29,22 @@ public partial class MainViewModel
     private bool _sortDescending = true;
     private bool _useDivineMarketPrices = true;
 
+    private const double EconomyRowIconWidth = 41.4;
+    private const double EconomyMarketIconGap = 10.35;
+    private const double EconomyItemNameFontSize = 13.8;
+    private const double EconomyCardContentGap = 7;
+    private const double EconomyCardStackFontSize = 11.5;
+    private const double EconomyCardStackCharacterSpacing = 0.1;
+    private const double EconomyCardArrowFontSize = 13.2825;
+    private const double EconomyCardRewardIconWidth = 16.1;
+    private const double EconomySpreadIconWidth = 18.4;
+    private const double EconomySpreadIconGap = 3.45;
+    private const double EconomySpreadTokenMargin = 3.45;
+    private const double EconomyItemColumnPadding = 11.5;
+    private const double EconomyItemColumnMinWidth = 200;
+    private const double EconomyItemColumnMaxWidth = 420;
+
+    public EconomyItemColumnMetrics EconomyColumnMetrics { get; } = new();
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
     public ResettableObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
     public ObservableCollection<PillItem> EconomyMarketCurrencyPills { get; } = new();
@@ -546,7 +562,7 @@ public partial class MainViewModel
             }
 
             _allMarketRows = snapshot.Markets
-                .Select(item => new EconomyMarketRow(item, _useDivineMarketPrices))
+                .Select(item => new EconomyMarketRow(item, EconomyColumnMetrics, _useDivineMarketPrices))
                 .ToList();
             ApplyMarketFilter();
         }
@@ -557,6 +573,7 @@ public partial class MainViewModel
                     flip,
                     _economy.ResolveDisplayItem(flip.Reward).Image,
                     snapshot.DivineInChaos,
+                    EconomyColumnMetrics,
                     _useDivineMarketPrices))
                 .ToList();
             ApplyCardFilter();
@@ -564,8 +581,9 @@ public partial class MainViewModel
         if (spreadsChanged)
         {
             EconomySpreadFlips.ReplaceAll(snapshot.SpreadFlips
-                .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem)));
+                .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem, EconomyColumnMetrics)));
         }
+        UpdateEconomyItemColumnWidth();
 
         if (priceDataChanged)
         {
@@ -585,6 +603,52 @@ public partial class MainViewModel
 
     private List<EconomyMarketRow> _allMarketRows = new();
     private List<EconomyCardFlipRow> _allCardFlipRows = new();
+
+    /// <summary>
+    /// Sizes the shared Item column to the widest single-line item content across Market,
+    /// Divination Cards and Spread, plus a small pad after the text.
+    /// </summary>
+    private void UpdateEconomyItemColumnWidth()
+    {
+        var widest = 0d;
+        foreach (var row in _allMarketRows)
+        {
+            var width = EconomyRowIconWidth + EconomyMarketIconGap +
+                        EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize);
+            widest = Math.Max(widest, width);
+        }
+
+        foreach (var row in _allCardFlipRows)
+        {
+            var width = EconomyRowIconWidth + EconomyCardContentGap +
+                        EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize) +
+                        EconomyCardContentGap +
+                        EconomyTextMetrics.MeasureSemiBold(row.StackText, EconomyCardStackFontSize, EconomyCardStackCharacterSpacing) +
+                        EconomyCardContentGap +
+                        EconomyTextMetrics.MeasureSemiBold("→", EconomyCardArrowFontSize) +
+                        EconomyCardContentGap +
+                        (row.HasRewardImage ? EconomyCardRewardIconWidth : 0) +
+                        EconomyCardContentGap +
+                        EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize);
+            widest = Math.Max(widest, width);
+        }
+
+        foreach (var row in EconomySpreadFlips)
+        {
+            foreach (var token in row.TitleEntities)
+            {
+                var width = (token.HasImage ? EconomySpreadIconWidth + EconomySpreadIconGap : 0) +
+                            EconomyTextMetrics.MeasureSemiBold(token.Text, EconomyItemNameFontSize) +
+                            EconomySpreadTokenMargin;
+                widest = Math.Max(widest, width);
+            }
+        }
+
+        EconomyColumnMetrics.ItemColumnWidth = widest <= 0
+            ? EconomyItemColumnMetrics.FallbackWidth
+            : Math.Clamp(Math.Ceiling(widest + EconomyItemColumnPadding),
+                EconomyItemColumnMinWidth, EconomyItemColumnMaxWidth);
+    }
 
     private void ApplyMarketFilter()
     {

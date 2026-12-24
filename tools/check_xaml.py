@@ -714,9 +714,9 @@ def check_economy_table_headers() -> None:
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
-        "ITEM": ("10.35,5.75", "2.1*,172.5,172.5,172.5", "11.5", "EconomyMarketRowTemplate"),
-        "CARD · REWARD": ("10.35,5.75", "2.1*,172.5,115,115,103.5,103.5,32.2", "9.2", "EconomyCardFlipTemplate"),
-        "PAIR": ("11.5,5.75", "1.3*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
+        "ITEM": ("10.35,5.75", "Auto,172.5,172.5,*", "11.5", "EconomyMarketRowTemplate"),
+        "CARD · REWARD": ("10.35,5.75", "Auto,172.5,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
+        "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}
     for element in root.iter():
@@ -764,6 +764,24 @@ def check_economy_table_headers() -> None:
     if setters.get("VerticalOptions") != "Center" or setters.get("VerticalTextAlignment") != "Center":
         fail("EconomyView.xaml: table-head labels are not vertically centered")
 
+    # The Item column is measured from the longest name across all tabs and carries a small pad.
+    # Every heading and row must read that shared width; a star Item column comes back as a huge gap.
+    for title, grid in headers.items():
+        item_head = next((child for child in grid
+                          if local_name(child.tag) == "Label"
+                          and child.get("Text") == title), None)
+        if item_head is None or item_head.get("WidthRequest") != \
+                "{Binding EconomyColumnMetrics.ItemColumnWidth}":
+            fail(f"EconomyView.xaml: the {title} heading does not use the measured Item column width")
+    for template_key in ("EconomyMarketRowTemplate", "EconomyCardFlipTemplate", "EconomyOpportunityTemplate"):
+        row_template = next((item for item in root.iter()
+                             if local_name(item.tag) == "DataTemplate"
+                             and item.get(XNS + "Key") == template_key), None)
+        if row_template is None or not any(
+                element.get("WidthRequest") == "{Binding ColumnMetrics.ItemColumnWidth}"
+                for element in row_template.iter()):
+            fail(f"EconomyView.xaml: {template_key} does not use the measured Item column width")
+
     market_header = headers.get("ITEM")
     if market_header is not None:
         market_labels = [child for child in market_header if local_name(child.tag) == "Label"]
@@ -781,6 +799,17 @@ def check_economy_table_headers() -> None:
         elif not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
                      for element in currency_toggle.iter()):
             fail("EconomyView.xaml: the Market price selector is missing its currency options")
+        elif currency_toggle.get("Margin") != "20.7,0,0,0":
+            fail("EconomyView.xaml: the Divine/Chaos selector needs its left gap after the trend column")
+        market_template_for_gap = next((item for item in root.iter()
+                                        if local_name(item.tag) == "DataTemplate"
+                                        and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
+        price_gap = next((element for element in market_template_for_gap.iter()
+                          if element.get("Grid.Column") == "2"
+                          and local_name(element.tag) == "HorizontalStackLayout"
+                          and element.get("Margin") == "20.7,0,0,0"), None) if market_template_for_gap is not None else None
+        if price_gap is None:
+            fail("EconomyView.xaml: Market prices need the same left gap as the Divine/Chaos selector")
 
         card_toggle = next((element for element in root.iter()
                             if element.get("AutomationId") == "EconomyCardCurrencyToggle"), None)
