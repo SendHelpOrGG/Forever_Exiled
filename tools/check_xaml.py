@@ -714,7 +714,7 @@ def check_economy_table_headers() -> None:
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
-        "ITEM": ("10.35,5.75", "Auto,Auto,*,174.85,172.5", "9.2", "EconomyMarketRowTemplate"),
+        "ITEM": ("10.35,5.75", "Auto,Auto,*,199.85,172.5", "9.2", "EconomyMarketRowTemplate"),
         "CARD · REWARD": ("10.35,5.75", "Auto,155.25,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
         "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }

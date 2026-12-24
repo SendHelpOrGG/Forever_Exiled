@@ -226,7 +226,7 @@
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="Auto,Auto,*,174.85,172.5" ColumnSpacing="9.2">
+                <Grid ColumnDefinitions="Auto,Auto,*,199.85,172.5" ColumnSpacing="9.2">
                     <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center"
                           WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
                         <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
@@ -586,7 +586,7 @@
                                  text. A flexible gap after the trend column sets the Prices switch and
                                  the fixed volume column apart on the right. -->
                             <Grid Grid.Row="1" Padding="10.35,5.75"
-                                  ColumnDefinitions="Auto,Auto,*,174.85,172.5" ColumnSpacing="9.2">
+                                  ColumnDefinitions="Auto,Auto,*,199.85,172.5" ColumnSpacing="9.2">
                                 <Label Text="ITEM" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
                                 <Label Grid.Column="1" Text="{Binding EconomyTrendHeader}" Style="{StaticResource EconomyATableHead}"
