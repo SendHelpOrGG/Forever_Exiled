@@ -33,10 +33,6 @@ public partial class MainViewModel
     private const double EconomyMarketIconGap = 10.35;
     private const double EconomyItemNameFontSize = 13.8;
     private const double EconomyCardContentGap = 7;
-    private const double EconomyCardStackFontSize = 11.5;
-    private const double EconomyCardStackCharacterSpacing = 0.1;
-    private const double EconomyCardArrowFontSize = 13.2825;
-    private const double EconomyCardRewardIconWidth = 16.1;
     private const double EconomySpreadIconWidth = 18.4;
     private const double EconomySpreadIconGap = 3.45;
     private const double EconomySpreadTokenMargin = 3.45;
@@ -605,8 +601,9 @@ public partial class MainViewModel
     private List<EconomyCardFlipRow> _allCardFlipRows = new();
 
     /// <summary>
-    /// Sizes the shared Item column to the widest single-line item content across Market,
-    /// Divination Cards and Spread, plus a small pad after the text.
+    /// Sizes the shared Item column to the widest item name across Market, Divination Cards
+    /// and Spread, plus a small pad after the text. Card counts, arrows and rewards do not
+    /// widen the column: only the names do.
     /// </summary>
     private void UpdateEconomyItemColumnWidth()
     {
@@ -620,17 +617,10 @@ public partial class MainViewModel
 
         foreach (var row in _allCardFlipRows)
         {
-            var width = EconomyRowIconWidth + EconomyCardContentGap +
-                        EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize) +
-                        EconomyCardContentGap +
-                        EconomyTextMetrics.MeasureSemiBold(row.StackText, EconomyCardStackFontSize, EconomyCardStackCharacterSpacing) +
-                        EconomyCardContentGap +
-                        EconomyTextMetrics.MeasureSemiBold("→", EconomyCardArrowFontSize) +
-                        EconomyCardContentGap +
-                        (row.HasRewardImage ? EconomyCardRewardIconWidth : 0) +
-                        EconomyCardContentGap +
-                        EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize);
-            widest = Math.Max(widest, width);
+            widest = Math.Max(widest, EconomyRowIconWidth + EconomyCardContentGap +
+                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize));
+            widest = Math.Max(widest, EconomyRowIconWidth + EconomyCardContentGap +
+                EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize));
         }
 
         foreach (var row in EconomySpreadFlips)
