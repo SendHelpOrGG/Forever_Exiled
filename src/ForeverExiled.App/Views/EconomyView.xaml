@@ -240,7 +240,7 @@
                     </Grid>
 
                     <HorizontalStackLayout Grid.Column="2" Spacing="4.6" VerticalOptions="Center"
-                                           HorizontalOptions="End">
+                                           HorizontalOptions="Start">
                         <Label Text="{Binding SelectedPriceText}" Style="{StaticResource EconomyANotPct}"
                                FontSize="13.225" VerticalOptions="Center">
                             <Label.Triggers>
@@ -300,32 +300,34 @@
                                                 StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                                 TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                     </Border.Behaviors>
-                    <Grid ColumnDefinitions="2.1*,103.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
-                        <Grid ColumnDefinitions="41.4,*,Auto" ColumnSpacing="9.2" VerticalOptions="Center">
+                    <Grid ColumnDefinitions="2.1*,172.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
+                        <Grid ColumnDefinitions="41.4,*,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center">
                             <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
-                                    Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}">
+                                    Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}"
+                                    VerticalOptions="Center">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="6.9" /></Border.StrokeShape>
                                 <controls:CachedIcon ImageUrl="{Binding Image}" Aspect="AspectFit" />
                             </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
-                                <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
-                                       FontSize="13.8" LineBreakMode="TailTruncation" />
-                                <HorizontalStackLayout Spacing="3.45" VerticalOptions="Center">
-                                    <controls:CachedIcon ImageUrl="{Binding RewardImage}" WidthRequest="16.1" HeightRequest="16.1"
-                                           Aspect="AspectFit" IsVisible="{Binding HasRewardImage}" InputTransparent="True" />
-                                    <Label Text="{Binding Reward}" Style="{StaticResource EconomyAGear}" FontSize="10.925"
-                                           TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                                           LineBreakMode="TailTruncation" />
-                                </HorizontalStackLayout>
-                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
+                                   FontSize="13.8" LineBreakMode="TailTruncation" VerticalOptions="Center" />
                             <Label Grid.Column="2" Text="{Binding StackText}" Style="{StaticResource EconomyAChar}"
-                                   TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                   FontFamily="InterSemiBold" TextColor="{DynamicResource TextSecondary}" Opacity="1"
                                    VerticalOptions="Center" />
+                            <Label Grid.Column="3" Text="→" Style="{StaticResource EconomyAGear}"
+                                   TextColor="{DynamicResource TextFaint}" Opacity="1" VerticalOptions="Center" />
+                            <Grid Grid.Column="4" ColumnDefinitions="Auto,*" ColumnSpacing="3.45"
+                                  VerticalOptions="Center">
+                                <controls:CachedIcon ImageUrl="{Binding RewardImage}" WidthRequest="16.1" HeightRequest="16.1"
+                                       Aspect="AspectFit" IsVisible="{Binding HasRewardImage}" InputTransparent="True" />
+                                <Label Grid.Column="1" Text="{Binding Reward}" Style="{StaticResource EconomyAGear}" FontSize="10.925"
+                                       TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                       LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                            </Grid>
                         </Grid>
 
-                        <HorizontalStackLayout Grid.Column="1" Spacing="4.6" VerticalOptions="Center" HorizontalOptions="End"
-                                               ToolTipProperties.Text="Set cost in Chaos Orbs">
+                        <HorizontalStackLayout Grid.Column="1" Spacing="4.6" VerticalOptions="Center" HorizontalOptions="Start"
+                                               ToolTipProperties.Text="{Binding CostTooltip}">
                             <Label Text="{Binding CostText}" Style="{StaticResource EconomyANotPct}"
                                    FontSize="13.225" VerticalOptions="Center" />
                             <controls:CachedIcon ImageUrl="{Binding CostIcon}" WidthRequest="20.7" HeightRequest="20.7"
@@ -390,20 +392,17 @@
                                             StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                             TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="1.3*,2*,115,103.5,161" ColumnSpacing="13.8">
+                <Grid ColumnDefinitions="1.3*,115,103.5,161" ColumnSpacing="13.8">
                     <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
                                 HorizontalOptions="Fill"
                                 BindableLayout.ItemsSource="{Binding TitleEntities}"
                                 BindableLayout.ItemTemplate="{StaticResource EconomyTitleEntityTokenTemplate}" />
-                    <Label Grid.Column="1" Text="{Binding Route}" Style="{StaticResource EconomyAGear}"
-                           TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                           LineBreakMode="TailTruncation" VerticalOptions="Center" />
-                    <Label Grid.Column="2" Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}"
+                    <Label Grid.Column="1" Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}"
                            HorizontalTextAlignment="End" VerticalOptions="Center" />
-                    <Label Grid.Column="3" Text="{Binding HoursSeenText}" Style="{StaticResource EconomyAChar}"
+                    <Label Grid.Column="2" Text="{Binding HoursSeenText}" Style="{StaticResource EconomyAChar}"
                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
                            HorizontalTextAlignment="End" VerticalOptions="Center" />
-                    <Label Grid.Column="4" Text="{Binding VolumeText}" Style="{StaticResource EconomyAChar}"
+                    <Label Grid.Column="3" Text="{Binding VolumeText}" Style="{StaticResource EconomyAChar}"
                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
                            HorizontalTextAlignment="End" VerticalOptions="Center" />
                 </Grid>
@@ -510,8 +509,15 @@
             </HorizontalStackLayout>
             <BoxView Grid.Row="2" HeightRequest="1.15" Color="{DynamicResource Border}" VerticalOptions="End" />
 
-            <!-- Market subtab. -->
-            <Grid Grid.Row="3" Padding="0,13.8,0,0" IsVisible="{Binding IsMarketPaneActive}">
+            <!-- Market subtab. Both Economy panes stay in the visual tree and are revealed with opacity,
+                 so the Flips lists are already built and laid out before their first click. -->
+            <Grid Grid.Row="3" Padding="0,13.8,0,0" ZIndex="0" Opacity="0" InputTransparent="True">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid" Binding="{Binding IsMarketPaneActive}" Value="True">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="InputTransparent" Value="False" />
+                    </DataTrigger>
+                </Grid.Triggers>
                 <Grid ColumnDefinitions="253,*" ColumnSpacing="20.7">
                     <Border Style="{StaticResource EconomyAPanel}" Padding="13.8">
                         <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
@@ -563,7 +569,7 @@
                                 <Label Grid.Column="1" Text="{Binding EconomyTrendHeader}" Style="{StaticResource EconomyATableHead}"
                                        HorizontalTextAlignment="Start" />
                                 <Border Grid.Column="2" AutomationId="EconomyMarketCurrencyToggle"
-                                        Style="{StaticResource EconomyASegGroup}" HorizontalOptions="End"
+                                        Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
                                         VerticalOptions="Center"
                                         ToolTipProperties.Text="Show each price in Divine Orbs or Chaos Orbs">
                                     <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
@@ -596,7 +602,13 @@
 
             <!-- Flips subtab. -->
             <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="11.5" Padding="0,13.8,0,0"
-                  IsVisible="{Binding FlipsPaneActive}">
+                  ZIndex="1" Opacity="0" InputTransparent="True">
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid" Binding="{Binding FlipsPaneActive}" Value="True">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="InputTransparent" Value="False" />
+                    </DataTrigger>
+                </Grid.Triggers>
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
                     <HorizontalStackLayout Spacing="11.5" VerticalOptions="Center">
                         <Border Style="{StaticResource EconomyASeg}" Padding="9.2,0">
@@ -646,7 +658,13 @@
 
                 <!-- Divination cards: only set cost is Faustus-priced; the reward side carries the ! badge. -->
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
-                        IsVisible="{Binding IsDivinationCardsPaneActive}">
+                        Opacity="0" InputTransparent="True">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsDivinationCardsPaneActive}" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="InputTransparent" Value="False" />
+                        </DataTrigger>
+                    </Border.Triggers>
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="11.5">
                             <VerticalStackLayout Spacing="1.15">
@@ -663,9 +681,15 @@
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="10.35,5.75"
-                                  ColumnDefinitions="2.1*,103.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
+                                  ColumnDefinitions="2.1*,172.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
                                 <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}" />
-                                <Label Grid.Column="1" Text="SET COST" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Border Grid.Column="1" AutomationId="EconomyCardCurrencyToggle"
+                                        Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
+                                        VerticalOptions="Center"
+                                        ToolTipProperties.Text="Show each set cost in Divine Orbs or Chaos Orbs">
+                                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
+                                                           BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
+                                </Border>
                                 <Label Grid.Column="2" Text="REVENUE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="3" Text="PROFIT" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="4" Text="MARGIN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
@@ -690,22 +714,29 @@
 
                 <!-- In-pair spread -->
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
-                        IsVisible="{Binding IsSpreadPaneActive}">
+                        Opacity="0" InputTransparent="True">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSpreadPaneActive}" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="InputTransparent" Value="False" />
+                        </DataTrigger>
+                    </Border.Triggers>
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
                                Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="11.5,5.75"
-                                  ColumnDefinitions="1.3*,2*,115,103.5,161" ColumnSpacing="13.8">
+                                  ColumnDefinitions="1.3*,115,103.5,161" ColumnSpacing="13.8">
                                 <Label Text="PAIR" Style="{StaticResource EconomyATableHead}" />
-                                <Label Grid.Column="1" Text="APPROACH" Style="{StaticResource EconomyATableHead}" />
-                                <Label Grid.Column="2" Text="RANGE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="SEEN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="4" Text="VOLUME C/H" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="1" Text="RANGE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="2" Text="SEEN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="3" Text="VOLUME C/H" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                             </Grid>
                             <Grid Grid.Row="1">
                                 <CollectionView ItemsSource="{Binding EconomySpreadFlips}" SelectionMode="None"
-                                                ItemsLayout="VerticalList" ItemTemplate="{StaticResource EconomyOpportunityTemplate}" />
+                                                ItemsLayout="VerticalList" ItemSizingStrategy="MeasureFirstItem"
+                                                ItemTemplate="{StaticResource EconomyOpportunityTemplate}"
+                                                VerticalScrollBarVisibility="Never" />
                                 <VerticalStackLayout IsVisible="{Binding HasSpreadFlips, Converter={StaticResource InverseBool}}"
                                                      Spacing="6.9" VerticalOptions="Center" HorizontalOptions="Center" InputTransparent="True">
                                     <Label Text="No persistent in-pair spread passed the filters" Style="{StaticResource EconomyAEmptyTitle}"

@@ -32,8 +32,8 @@ public partial class MainViewModel
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
     public ResettableObservableCollection<EconomyMarketRow> EconomyMarketRows { get; } = new();
     public ObservableCollection<PillItem> EconomyMarketCurrencyPills { get; } = new();
-    public ObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
-    public ObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
+    public ResettableObservableCollection<EconomyCardFlipRow> EconomyCardFlips { get; } = new();
+    public ResettableObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
     public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
     public ObservableCollection<EconomySortPillItem> EconomySortPills { get; } = new();
     public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
@@ -367,6 +367,10 @@ public partial class MainViewModel
         {
             row.IsDivinePrice = _useDivineMarketPrices;
         }
+        foreach (var row in _allCardFlipRows)
+        {
+            row.IsDivinePrice = _useDivineMarketPrices;
+        }
     }
 
     private void SelectEconomyCategory(EconomyCategoryItem item)
@@ -549,17 +553,18 @@ public partial class MainViewModel
         if (cardsChanged)
         {
             _allCardFlipRows = snapshot.DivinationCardFlips
-                .Select(flip => new EconomyCardFlipRow(flip, _economy.ResolveDisplayItem(flip.Reward).Image))
+                .Select(flip => new EconomyCardFlipRow(
+                    flip,
+                    _economy.ResolveDisplayItem(flip.Reward).Image,
+                    snapshot.DivineInChaos,
+                    _useDivineMarketPrices))
                 .ToList();
             ApplyCardFilter();
         }
         if (spreadsChanged)
         {
-            EconomySpreadFlips.Clear();
-            foreach (var flip in snapshot.SpreadFlips)
-            {
-                EconomySpreadFlips.Add(new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem));
-            }
+            EconomySpreadFlips.ReplaceAll(snapshot.SpreadFlips
+                .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem)));
         }
 
         if (priceDataChanged)
@@ -678,11 +683,7 @@ public partial class MainViewModel
                                      !row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
         }
 
-        EconomyCardFlips.Clear();
-        foreach (var row in rows)
-        {
-            EconomyCardFlips.Add(row);
-        }
+        EconomyCardFlips.ReplaceAll(rows);
         OnPropertyChanged(nameof(HasCardFlips));
     }
 

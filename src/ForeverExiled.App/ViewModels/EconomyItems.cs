@@ -178,24 +178,40 @@ public sealed partial class EconomyMarketRow : ObservableObject
 /// <summary>Divination-card row: Faustus can price the set, while the reward needs trade search.</summary>
 public sealed partial class EconomyCardFlipRow : ObservableObject
 {
-    public EconomyCardFlipRow(EconomyDivinationCardFlip flip, string rewardImage)
+    private readonly string _chaosCostText;
+    private readonly string _divineCostText;
+    private readonly bool _hasChaosCost;
+    private readonly bool _hasDivineCost;
+
+    public EconomyCardFlipRow(
+        EconomyDivinationCardFlip flip,
+        string rewardImage,
+        double divineInChaos,
+        bool isDivinePrice = true)
     {
         Flip = flip;
+        _isDivinePrice = isDivinePrice;
         Name = flip.Name;
         Image = flip.Image;
         HasImage = !string.IsNullOrWhiteSpace(flip.Image);
         RewardImage = rewardImage;
         HasRewardImage = !string.IsNullOrWhiteSpace(rewardImage);
         StackText = flip.StackSize > 0
-            ? "× " + flip.StackSize.ToString(CultureInfo.InvariantCulture)
-            : "× ?";
+            ? "×" + flip.StackSize.ToString(CultureInfo.InvariantCulture)
+            : "×?";
         Reward = flip.Reward;
         RewardCategory = flip.RewardCategory;
-        CostText = flip.HasMarketData && flip.StackSize > 0
-            ? EconomyMarketRow.FormatCurrency(flip.SetCostChaos)
-            : "—";
-        CostIcon = EconomyMarketRow.ChaosOrbIconUri;
-        HasCostIcon = flip.HasMarketData && flip.StackSize > 0 && flip.SetCostChaos > 0;
+        var hasSetCost = flip.HasMarketData && flip.StackSize > 0;
+        var setCostChaos = hasSetCost ? flip.SetCostChaos : 0;
+        var setCostDivine = divineInChaos > 0 ? setCostChaos / divineInChaos : 0;
+        _chaosCostText = !hasSetCost
+            ? "—"
+            : setCostChaos > 0 ? EconomyMarketRow.FormatCurrency(setCostChaos) : "n/a";
+        _divineCostText = !hasSetCost
+            ? "—"
+            : setCostDivine > 0 ? EconomyMarketRow.FormatCurrency(setCostDivine) : "n/a";
+        _hasChaosCost = hasSetCost && setCostChaos > 0;
+        _hasDivineCost = hasSetCost && setCostDivine > 0;
         VolumeText = flip.HasMarketData ? EconomyMarketRow.FormatVolume(flip.VolumeChaosPerHour) : "—";
         DetailText = !flip.HasMarketData
             ? $"No Faustus trade for {flip.Name} in the latest closed hour."
@@ -214,9 +230,19 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     public string RewardImage { get; }
     public bool HasRewardImage { get; }
     public string RewardCategory { get; }
-    public string CostText { get; }
-    public string CostIcon { get; }
-    public bool HasCostIcon { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CostText))]
+    [NotifyPropertyChangedFor(nameof(CostIcon))]
+    [NotifyPropertyChangedFor(nameof(HasCostIcon))]
+    [NotifyPropertyChangedFor(nameof(CostTooltip))]
+    private bool _isDivinePrice;
+
+    /// <summary>Set cost in the currency picked by the Market Divine/Chaos switch.</summary>
+    public string CostText => IsDivinePrice ? _divineCostText : _chaosCostText;
+    public string CostIcon => IsDivinePrice ? EconomyMarketRow.DivineOrbIconUri : EconomyMarketRow.ChaosOrbIconUri;
+    public bool HasCostIcon => IsDivinePrice ? _hasDivineCost : _hasChaosCost;
+    public string CostTooltip => IsDivinePrice ? "Set cost in Divine Orbs" : "Set cost in Chaos Orbs";
     public string RevenueText => string.Empty;
     public string ProfitText => string.Empty;
     public string MarginText => string.Empty;

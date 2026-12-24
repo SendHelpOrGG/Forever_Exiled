@@ -715,8 +715,8 @@ def check_economy_table_headers() -> None:
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
         "ITEM": ("10.35,5.75", "2.1*,172.5,172.5,172.5", "11.5", "EconomyMarketRowTemplate"),
-        "CARD · REWARD": ("10.35,5.75", "2.1*,103.5,115,115,103.5,103.5,32.2", "9.2", "EconomyCardFlipTemplate"),
-        "PAIR": ("11.5,5.75", "1.3*,2*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
+        "CARD · REWARD": ("10.35,5.75", "2.1*,172.5,115,115,103.5,103.5,32.2", "9.2", "EconomyCardFlipTemplate"),
+        "PAIR": ("11.5,5.75", "1.3*,115,103.5,161", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}
     for element in root.iter():
@@ -781,6 +781,11 @@ def check_economy_table_headers() -> None:
         elif not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
                      for element in currency_toggle.iter()):
             fail("EconomyView.xaml: the Market price selector is missing its currency options")
+
+        card_toggle = next((element for element in root.iter()
+                            if element.get("AutomationId") == "EconomyCardCurrencyToggle"), None)
+        if card_toggle is None:
+            fail("EconomyView.xaml: the card set cost column is missing the shared Divine/Chaos selector")
 
     market_vm = APP / "ViewModels" / "MainViewModel.Economy.cs"
     if market_vm.exists() and 'private string _economyTrendHeader = "24H TREND";' not in market_vm.read_text(encoding="utf-8"):
