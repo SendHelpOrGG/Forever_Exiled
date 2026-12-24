@@ -787,6 +787,17 @@ def check_economy_table_headers() -> None:
         if card_toggle is None:
             fail("EconomyView.xaml: the card set cost column is missing the shared Divine/Chaos selector")
 
+    # Hidden panes must leave the visual tree: a transparent overlay on WinUI still hit-tests its
+    # children, so it swallows clicks and hover on the pane underneath.
+    for pane_binding in ("IsMarketPaneActive", "FlipsPaneActive",
+                         "IsDivinationCardsPaneActive", "IsSpreadPaneActive"):
+        if not any(element.get("IsVisible") == "{Binding " + pane_binding + "}"
+                   for element in root.iter()):
+            fail(f"EconomyView.xaml: the {pane_binding} pane must switch with IsVisible so hidden panes never catch input")
+    if any(element.get("InputTransparent") == "True" and element.get("Opacity") == "0"
+           for element in root.iter()):
+        fail("EconomyView.xaml: an invisible overlay pane is back — hidden panes must use IsVisible, not Opacity plus InputTransparent")
+
     market_vm = APP / "ViewModels" / "MainViewModel.Economy.cs"
     if market_vm.exists() and 'private string _economyTrendHeader = "24H TREND";' not in market_vm.read_text(encoding="utf-8"):
         fail("MainViewModel.Economy.cs: the default Market trend heading must be 24H TREND")

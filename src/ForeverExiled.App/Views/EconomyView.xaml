@@ -301,7 +301,8 @@
                                                 TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                     </Border.Behaviors>
                     <Grid ColumnDefinitions="2.1*,172.5,115,115,103.5,103.5,32.2" ColumnSpacing="9.2">
-                        <Grid ColumnDefinitions="41.4,*,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center">
+                        <!-- Card name, set count and reward sit together: "Name ×9 → Reward". -->
+                        <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center">
                             <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
                                     Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}"
@@ -316,14 +317,12 @@
                                    VerticalOptions="Center" />
                             <Label Grid.Column="3" Text="→" Style="{StaticResource EconomyAGear}"
                                    TextColor="{DynamicResource TextFaint}" Opacity="1" VerticalOptions="Center" />
-                            <Grid Grid.Column="4" ColumnDefinitions="Auto,*" ColumnSpacing="3.45"
-                                  VerticalOptions="Center">
-                                <controls:CachedIcon ImageUrl="{Binding RewardImage}" WidthRequest="16.1" HeightRequest="16.1"
-                                       Aspect="AspectFit" IsVisible="{Binding HasRewardImage}" InputTransparent="True" />
-                                <Label Grid.Column="1" Text="{Binding Reward}" Style="{StaticResource EconomyAGear}" FontSize="10.925"
-                                       TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                                       LineBreakMode="TailTruncation" VerticalOptions="Center" />
-                            </Grid>
+                            <controls:CachedIcon Grid.Column="4" ImageUrl="{Binding RewardImage}"
+                                   WidthRequest="16.1" HeightRequest="16.1" Aspect="AspectFit"
+                                   IsVisible="{Binding HasRewardImage}" InputTransparent="True" VerticalOptions="Center" />
+                            <Label Grid.Column="5" Text="{Binding Reward}" Style="{StaticResource EconomyAText}"
+                                   FontFamily="InterSemiBold" FontSize="13.8"
+                                   LineBreakMode="TailTruncation" VerticalOptions="Center" />
                         </Grid>
 
                         <HorizontalStackLayout Grid.Column="1" Spacing="4.6" VerticalOptions="Center" HorizontalOptions="Start"
@@ -509,15 +508,9 @@
             </HorizontalStackLayout>
             <BoxView Grid.Row="2" HeightRequest="1.15" Color="{DynamicResource Border}" VerticalOptions="End" />
 
-            <!-- Market subtab. Both Economy panes stay in the visual tree and are revealed with opacity,
-                 so the Flips lists are already built and laid out before their first click. -->
-            <Grid Grid.Row="3" Padding="0,13.8,0,0" ZIndex="0" Opacity="0" InputTransparent="True">
-                <Grid.Triggers>
-                    <DataTrigger TargetType="Grid" Binding="{Binding IsMarketPaneActive}" Value="True">
-                        <Setter Property="Opacity" Value="1" />
-                        <Setter Property="InputTransparent" Value="False" />
-                    </DataTrigger>
-                </Grid.Triggers>
+            <!-- Market subtab. Each pane uses IsVisible only: stacked hidden panes swallow clicks
+                 and hover on WinUI, because the pane on top still hit-tests its children. -->
+            <Grid Grid.Row="3" Padding="0,13.8,0,0" IsVisible="{Binding IsMarketPaneActive}">
                 <Grid ColumnDefinitions="253,*" ColumnSpacing="20.7">
                     <Border Style="{StaticResource EconomyAPanel}" Padding="13.8">
                         <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
@@ -602,13 +595,7 @@
 
             <!-- Flips subtab. -->
             <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="11.5" Padding="0,13.8,0,0"
-                  ZIndex="1" Opacity="0" InputTransparent="True">
-                <Grid.Triggers>
-                    <DataTrigger TargetType="Grid" Binding="{Binding FlipsPaneActive}" Value="True">
-                        <Setter Property="Opacity" Value="1" />
-                        <Setter Property="InputTransparent" Value="False" />
-                    </DataTrigger>
-                </Grid.Triggers>
+                  IsVisible="{Binding FlipsPaneActive}">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
                     <HorizontalStackLayout Spacing="11.5" VerticalOptions="Center">
                         <Border Style="{StaticResource EconomyASeg}" Padding="9.2,0">
@@ -658,13 +645,7 @@
 
                 <!-- Divination cards: only set cost is Faustus-priced; the reward side carries the ! badge. -->
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
-                        Opacity="0" InputTransparent="True">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border" Binding="{Binding IsDivinationCardsPaneActive}" Value="True">
-                            <Setter Property="Opacity" Value="1" />
-                            <Setter Property="InputTransparent" Value="False" />
-                        </DataTrigger>
-                    </Border.Triggers>
+                        IsVisible="{Binding IsDivinationCardsPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="11.5">
                             <VerticalStackLayout Spacing="1.15">
@@ -714,13 +695,7 @@
 
                 <!-- In-pair spread -->
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
-                        Opacity="0" InputTransparent="True">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border" Binding="{Binding IsSpreadPaneActive}" Value="True">
-                            <Setter Property="Opacity" Value="1" />
-                            <Setter Property="InputTransparent" Value="False" />
-                        </DataTrigger>
-                    </Border.Triggers>
+                        IsVisible="{Binding IsSpreadPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
                                Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
