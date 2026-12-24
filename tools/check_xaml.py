@@ -714,7 +714,7 @@ def check_economy_table_headers() -> None:
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
-        "ITEM": ("10.35,5.75", "Auto,Auto,155.25,*,172.5", "9.2", "EconomyMarketRowTemplate"),
+        "ITEM": ("10.35,5.75", "Auto,Auto,*,159.85,172.5", "9.2", "EconomyMarketRowTemplate"),
         "CARD · REWARD": ("10.35,5.75", "Auto,155.25,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
         "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }
@@ -801,7 +801,7 @@ def check_economy_table_headers() -> None:
 
         price_head = next((child for child in market_header
                            if local_name(child.tag) == "HorizontalStackLayout"
-                           and child.get("Grid.Column") == "2"), None)
+                           and child.get("Grid.Column") == "3"), None)
         currency_toggle = next((element for element in market_header.iter()
                                 if local_name(element.tag) == "Border"
                                 and element.get("AutomationId") == "EconomyMarketCurrencyToggle"), None)
@@ -819,7 +819,7 @@ def check_economy_table_headers() -> None:
                                         if local_name(item.tag) == "DataTemplate"
                                         and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
         price_gap = next((element for element in market_template_for_gap.iter()
-                          if element.get("Grid.Column") == "2"
+                          if element.get("Grid.Column") == "3"
                           and local_name(element.tag) == "HorizontalStackLayout"
                           and element.get("Margin") == "20.7,0,0,0"), None) if market_template_for_gap is not None else None
         if price_gap is None:
@@ -912,6 +912,16 @@ def check_economy_table_headers() -> None:
                             and item.get("IsVisible") == "{Binding HasVolume}"), None)
         if volume_label is None or volume_icon is None:
             fail("EconomyView.xaml: Market volume amounts must be followed by a visible Chaos Orb icon")
+        elif volume_icon.get("WidthRequest") != "20.7" or volume_icon.get("HeightRequest") != "20.7":
+            fail("EconomyView.xaml: the Market volume Chaos Orb icon must match the 20.7 price-row orb size")
+        currency_pill = next((item for item in root.iter()
+                              if local_name(item.tag) == "DataTemplate"
+                              and item.get(XNS + "Key") == "EconomyCurrencyPill"), None)
+        pill_icon = next((item for item in currency_pill.iter()
+                          if local_name(item.tag) == "CachedIcon"), None) if currency_pill is not None else None
+        if pill_icon is None or pill_icon.get("WidthRequest") != "20.7" or \
+                pill_icon.get("HeightRequest") != "20.7":
+            fail("EconomyView.xaml: the Prices switch orb icons must match the 20.7 price-row orb size")
 
         if "ShowImmediate" not in reveal_behavior_source:
             fail("MarketRowImageRevealBehavior.cs: rows outside the animated batch must show without per-row work")
