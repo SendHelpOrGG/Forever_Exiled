@@ -15,7 +15,7 @@ public partial class MainViewModel
 {
     private static readonly HashSet<string> NamedMarketCategories = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Currency", "Fragments", "Timeless Emblems", "Delirium Orbs", "Astrolabes", "Catalysts", "Chisels",
+        "Currency", "Quality Currency", "Fragments", "Splinters", "Timeless Emblems", "Delirium Orbs", "Astrolabes", "Catalysts", "Chisels",
         "Tainted Currency", "Eldritch Currency", "Lifeforce", "Threads", "Runegrafts",
         "Allflame Embers", "Tattoos", "Omens", "Ducats", "Enshrouding Crystals",
         "Divination Cards", "Artifacts", "Oils", "Fossils", "Resonators", "Essences",
@@ -244,7 +244,9 @@ public partial class MainViewModel
         {
             ("All", "All markets", false),
             ("Currency", "Currency", false),
+            ("Quality Currency", "Quality Currency", false),
             ("Fragments", "Fragments", false),
+            ("Splinters", "Splinters", false),
             ("Timeless Emblems", "Timeless Emblems", false),
             ("Delirium Orbs", "Delirium Orbs", false),
             ("Astrolabes", "Astrolabes", false),

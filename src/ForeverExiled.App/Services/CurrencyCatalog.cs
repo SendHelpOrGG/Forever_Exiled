@@ -107,7 +107,7 @@ public sealed class CurrencyCatalog
             ["afflictionorbtrinkets"] = new("DeliriumOrbTrinkets", "Jeweller's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJUcmlua2V0cyIsInNjYWxlIjoxfV0/165e84bd2a/DeliriumOrbTrinkets.png"),
             ["afflictionorbuniques"] = new("DeliriumOrbUniques", "Singular Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJVbmlxdWVzIiwic2NhbGUiOjF9XQ/f8eb9f0b63/DeliriumOrbUniques.png"),
             ["afflictionorbweapons"] = new("DeliriumOrbWeapons", "Blacksmith's Delirium Orb", "Delirium Orbs", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJXZWFwb25zIiwic2NhbGUiOjF9XQ/eaa6f85f6c/DeliriumOrbWeapons.png"),
-            ["afflictionshard"] = new("DeliriumSplinter", "Simulacrum Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bVNwbGludGVyIiwic2NhbGUiOjF9XQ/b36d2fcff6/DeliriumSplinter.png"),
+            ["afflictionshard"] = new("DeliriumSplinter", "Simulacrum Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bVNwbGludGVyIiwic2NhbGUiOjF9XQ/b36d2fcff6/DeliriumSplinter.png"),
             // Exchange fragment IDs use legacy metadata/art names; pin them to exact trade-catalog crosswalks.
             ["afflictionfragment"] = new("DeliriumFragment", "Simulacrum", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9EZWxpcml1bUZyYWdtZW50Iiwic2NhbGUiOjF9XQ/7f29157183/DeliriumFragment.png"),
             ["benevolencekey"] = new("BenevolenceBossMemoryKey", "Echo of Reverence", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9CZW5ldm9sZW5jZUJvc3NNZW1vcnlLZXkiLCJzY2FsZSI6MX1d/ca22192d81/BenevolenceBossMemoryKey.png"),
@@ -232,11 +232,11 @@ public sealed class CurrencyCatalog
             ["legioncocoonhelmet"] = new("VaalEnshroudingCrystal", "Vaal Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1ZhYWxFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/f720c31594/VaalEnshroudingCrystal.png"),
             ["legioncocoonquiver"] = new("AfarudEnshroudingCrystal", "Afarud Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL0FmYXJ1ZEVuc2hyb3VkaW5nQ3J5c3RhbCIsInNjYWxlIjoxfV0/6e040b24a0/AfarudEnshroudingCrystal.png"),
             ["legioncocoonshield"] = new("TemplarEnshroudingCrystal", "Templar Enshrouding Crystal", "Enshrouding Crystals", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTGVnaW9uL1RlbXBsYXJFbnNocm91ZGluZ0NyeXN0YWwiLCJzY2FsZSI6MX1d/bed89fe6b1/TemplarEnshroudingCrystal.png"),
-            ["legioneternalempireshard"] = new("EternalEmpireShard", "Timeless Eternal Empire Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlU2hhcmQiLCJzY2FsZSI6MX1d/f404e7925c/EternalEmpireShard.png"),
-            ["legionkaruishard"] = new("KaruiShard", "Timeless Karui Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aVNoYXJkIiwic2NhbGUiOjF9XQ/dd21055148/KaruiShard.png"),
-            ["legionmarakethshard"] = new("MarakethShard", "Timeless Maraketh Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aFNoYXJkIiwic2NhbGUiOjF9XQ/04ec0d80fe/MarakethShard.png"),
-            ["legiontemplarshard"] = new("TemplarShard", "Timeless Templar Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyU2hhcmQiLCJzY2FsZSI6MX1d/fd3d766dd5/TemplarShard.png"),
-            ["legionvaalshard"] = new("VaalShard", "Timeless Vaal Splinter", "Currency", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsU2hhcmQiLCJzY2FsZSI6MX1d/6b356215ac/VaalShard.png"),
+            ["legioneternalempireshard"] = new("EternalEmpireShard", "Timeless Eternal Empire Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9FdGVybmFsRW1waXJlU2hhcmQiLCJzY2FsZSI6MX1d/f404e7925c/EternalEmpireShard.png"),
+            ["legionkaruishard"] = new("KaruiShard", "Timeless Karui Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9LYXJ1aVNoYXJkIiwic2NhbGUiOjF9XQ/dd21055148/KaruiShard.png"),
+            ["legionmarakethshard"] = new("MarakethShard", "Timeless Maraketh Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9NYXJha2V0aFNoYXJkIiwic2NhbGUiOjF9XQ/04ec0d80fe/MarakethShard.png"),
+            ["legiontemplarshard"] = new("TemplarShard", "Timeless Templar Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9UZW1wbGFyU2hhcmQiLCJzY2FsZSI6MX1d/fd3d766dd5/TemplarShard.png"),
+            ["legionvaalshard"] = new("VaalShard", "Timeless Vaal Splinter", "Splinters", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9WYWFsU2hhcmQiLCJzY2FsZSI6MX1d/6b356215ac/VaalShard.png"),
             ["mapquality"] = new("CurrencyMapQuality", "Cartographer's Chisel", "Chisels", ""),
             ["mapqualitycurrency"] = new("MavenChisel4", "Maven's Chisel of Avarice", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw0Iiwic2NhbGUiOjF9XQ/d878502dc7/MavenChisel4.png"),
             ["mapqualitypacksize"] = new("MavenChisel2", "Maven's Chisel of Proliferation", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWwyIiwic2NhbGUiOjF9XQ/bb82bb4150/MavenChisel2.png"),
@@ -892,12 +892,12 @@ public sealed class CurrencyCatalog
             Currency("CurrencyJewellers", "Jeweller's Orb", "jew"),
             Currency("CurrencyChromatic", "Chromatic Orb", "chrom"),
             Currency("CurrencyFusing", "Orb of Fusing", "fusing"),
-            Currency("CurrencyGemQuality", "Gemcutter's Prism", "gcp"),
-            Currency("CurrencySimple", "Glassblower's Bauble", "bauble"),
+            Currency("CurrencyGemQuality", "Gemcutter's Prism", "gcp", "Quality Currency"),
+            Currency("CurrencySimple", "Glassblower's Bauble", "bauble", "Quality Currency"),
             Currency("CurrencyInstillingOrb", "Instilling Orb", "instilling"),
             Currency("CurrencyEnkindlingOrb", "Enkindling Orb", "enkindling"),
             Currency("CurrencyStackedDeck", "Stacked Deck", "stacked-deck"),
-            Currency("CurrencyRitualSplinter", "Ritual Splinter", "ritual-splinter", "Fragments"),
+            Currency("CurrencyRitualSplinter", "Ritual Splinter", "ritual-splinter", "Splinters"),
             Currency("CurrencyAncientOrb", "Ancient Orb", "ancient"),
             Currency("CurrencyAnnulment", "Orb of Annulment", "annul"),
             Currency("CurrencyBinding", "Orb of Binding", "binding"),
@@ -1068,11 +1068,13 @@ public sealed class CurrencyCatalog
             name.Contains("scarab", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("scarab", StringComparison.OrdinalIgnoreCase))
             return "Currency";
+        // Splinters are fragments, but they are many rows that players scan together.
+        if (name.Contains("splinter", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("splinter", StringComparison.OrdinalIgnoreCase))
+            return "Splinters";
         if (category.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("splinter", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("fragment", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("splinter", StringComparison.OrdinalIgnoreCase))
+            metadata.Contains("fragment", StringComparison.OrdinalIgnoreCase))
             return "Fragments";
         if (category.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("fossil", StringComparison.OrdinalIgnoreCase) ||
@@ -1106,6 +1108,17 @@ public sealed class CurrencyCatalog
              (name.Contains("eldritch", StringComparison.OrdinalIgnoreCase) ||
               metadata.Contains("eldritch", StringComparison.OrdinalIgnoreCase))))
             return "Eldritch Currency";
+        // Quality currency is a split of Currency; Tainted quality items returned above.
+        if (name.Contains("whetstone", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("armourer's scrap", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("gemcutter's prism", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("glassblower's bauble", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("ArmourQuality", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("ArmourersScrap", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("Whetstone", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("GemQuality", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("CurrencySimple", StringComparison.OrdinalIgnoreCase))
+            return "Quality Currency";
         if (category.Contains("currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return category.Length == 0 ? "Other" : category;
     }
@@ -1122,8 +1135,12 @@ public sealed class CurrencyCatalog
         if (metadata.Contains("Scarab", StringComparison.OrdinalIgnoreCase)) return "Currency";
         if (metadata.Contains("Oil", StringComparison.OrdinalIgnoreCase)) return "Oils";
         if (metadata.Contains("Omen", StringComparison.OrdinalIgnoreCase)) return "Omens";
-        if (metadata.Contains("Fragment", StringComparison.OrdinalIgnoreCase) ||
-            metadata.Contains("Splinter", StringComparison.OrdinalIgnoreCase)) return "Fragments";
+        if (metadata.Contains("Splinter", StringComparison.OrdinalIgnoreCase)) return "Splinters";
+        if (metadata.Contains("Fragment", StringComparison.OrdinalIgnoreCase)) return "Fragments";
+        if (metadata.Contains("GemQuality", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("Whetstone", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("ArmourersScrap", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("CurrencySimple", StringComparison.OrdinalIgnoreCase)) return "Quality Currency";
         if (metadata.Contains("Currency", StringComparison.OrdinalIgnoreCase)) return "Currency";
         return "Other";
     }
