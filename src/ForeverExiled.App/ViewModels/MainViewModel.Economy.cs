@@ -32,7 +32,6 @@ public partial class MainViewModel
     private const double EconomyRowIconWidth = 41.4;
     private const double EconomyMarketIconGap = 10.35;
     private const double EconomyItemNameFontSize = 13.8;
-    private const double EconomyCardContentGap = 7;
     private const double EconomySpreadIconWidth = 18.4;
     private const double EconomySpreadIconGap = 3.45;
     private const double EconomySpreadTokenMargin = 3.45;
@@ -44,8 +43,6 @@ public partial class MainViewModel
     private const double EconomyTrendChangeFontSize = 12.075;
     private const double EconomyTrendTextPadding = 6.9;
     private const double EconomyCardStackFontSize = 11.5;
-    private const double EconomyCardArrowFontSize = 13.2825;
-    private const double EconomyCardRewardIconWidth = 16.1;
     private const double EconomyCardColumnMinWidth = 200;
     private const double EconomyCardColumnMaxWidth = 460;
     private const double EconomySpreadColumnMinWidth = 200;
@@ -309,7 +306,7 @@ public partial class MainViewModel
 
         foreach (var filter in new[] { "All", "Uniques", "Currency", "Other" })
         {
-            EconomyRewardFilterPills.Add(new PillItem(filter, filter.ToUpperInvariant(), string.Empty, SelectRewardFilter));
+            EconomyRewardFilterPills.Add(new PillItem(filter, filter, "0", SelectRewardFilter));
         }
         EconomyRewardFilterPills[0].IsSelected = true;
 
@@ -389,10 +386,6 @@ public partial class MainViewModel
             option.IsSelected = option.Key == pill.Key;
         }
         foreach (var row in _allMarketRows)
-        {
-            row.IsDivinePrice = _useDivineMarketPrices;
-        }
-        foreach (var row in _allCardFlipRows)
         {
             row.IsDivinePrice = _useDivineMarketPrices;
         }
@@ -582,8 +575,7 @@ public partial class MainViewModel
                     flip,
                     _economy.ResolveDisplayItem(flip.Reward).Image,
                     snapshot.DivineInChaos,
-                    EconomyColumnMetrics,
-                    _useDivineMarketPrices))
+                    EconomyColumnMetrics))
                 .ToList();
             ApplyCardFilter();
         }
@@ -635,14 +627,11 @@ public partial class MainViewModel
         var widestCard = 0d;
         foreach (var row in _allCardFlipRows)
         {
-            // Icon column, name, stack count, arrow, reward icon and reward text with five gaps.
-            var width = EconomyRowIconWidth + EconomyCardContentGap * 5 +
-                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize) +
-                EconomyTextMetrics.MeasureSemiBold(row.StackText, EconomyCardStackFontSize) +
-                EconomyTextMetrics.MeasureSemiBold("→", EconomyCardArrowFontSize) +
-                (row.HasRewardImage ? EconomyCardRewardIconWidth : 0) +
-                EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize);
-            widestCard = Math.Max(widestCard, width);
+            // Icon column plus the two-line name and "N cards" count, like the Market item cell.
+            var textWidth = Math.Max(
+                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize),
+                EconomyTextMetrics.MeasureSemiBold(row.StackText, EconomyCardStackFontSize));
+            widestCard = Math.Max(widestCard, EconomyRowIconWidth + EconomyMarketIconGap + textWidth);
         }
 
         var widestSpread = 0d;
@@ -759,6 +748,23 @@ public partial class MainViewModel
 
     private void ApplyCardFilter()
     {
+        var allCount = _allCardFlipRows.Count;
+        var uniqueCount = _allCardFlipRows.Count(row => row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase));
+        var currencyCount = _allCardFlipRows.Count(row => row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
+        var otherCount = Math.Max(0, allCount - uniqueCount - currencyCount);
+        foreach (var pill in EconomyRewardFilterPills)
+        {
+            var count = pill.Key switch
+            {
+                "All" => allCount,
+                "Uniques" => uniqueCount,
+                "Currency" => currencyCount,
+                "Other" => otherCount,
+                _ => 0,
+            };
+            pill.CountText = count.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
         IEnumerable<EconomyCardFlipRow> rows = _allCardFlipRows;
         if (EconomyRewardFilter == "Uniques")
         {

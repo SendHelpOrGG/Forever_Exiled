@@ -198,52 +198,131 @@ public sealed partial class EconomyMarketRow : ObservableObject
     };
 }
 
-/// <summary>Divination-card row: Faustus can price the set, while the reward needs trade search.</summary>
+/// <summary>
+/// Divination-card row: the set cost comes from Faustus. The reward side is priced locally when
+/// the reward item is already in Faustus data (for example Divine Orb or Mirror of Kalandra);
+/// other rewards keep the ! badge until a trade search supplies their price.
+/// </summary>
 public sealed partial class EconomyCardFlipRow : ObservableObject
 {
-    private readonly string _chaosCostText;
-    private readonly string _divineCostText;
-    private readonly bool _hasChaosCost;
-    private readonly bool _hasDivineCost;
+    private readonly double _divineInChaos;
+
+    private readonly record struct PriceLines(
+        string Primary,
+        string Secondary,
+        string PrimaryIcon,
+        string SecondaryIcon,
+        bool HasSecondary);
 
     public EconomyCardFlipRow(
         EconomyDivinationCardFlip flip,
         string rewardImage,
         double divineInChaos,
-        EconomyItemColumnMetrics columnMetrics,
-        bool isDivinePrice = true)
+        EconomyItemColumnMetrics columnMetrics)
     {
         Flip = flip;
         ColumnMetrics = columnMetrics;
-        _isDivinePrice = isDivinePrice;
+        _divineInChaos = divineInChaos;
         Name = flip.Name;
         Image = flip.Image;
         HasImage = !string.IsNullOrWhiteSpace(flip.Image);
         RewardImage = rewardImage;
         HasRewardImage = !string.IsNullOrWhiteSpace(rewardImage);
-        StackText = flip.StackSize > 0
-            ? "×" + flip.StackSize.ToString(CultureInfo.InvariantCulture)
-            : "×?";
+        HasMarketData = flip.HasMarketData;
         Reward = flip.Reward;
         RewardCategory = flip.RewardCategory;
-        var hasSetCost = flip.HasMarketData && flip.StackSize > 0;
-        var setCostChaos = hasSetCost ? flip.SetCostChaos : 0;
-        var setCostDivine = divineInChaos > 0 ? setCostChaos / divineInChaos : 0;
-        _chaosCostText = !hasSetCost
-            ? "—"
-            : setCostChaos > 0 ? EconomyMarketRow.FormatCurrency(setCostChaos) : "n/a";
-        _divineCostText = !hasSetCost
-            ? "—"
-            : setCostDivine > 0 ? EconomyMarketRow.FormatCurrency(setCostDivine) : "n/a";
-        _hasChaosCost = hasSetCost && setCostChaos > 0;
-        _hasDivineCost = hasSetCost && setCostDivine > 0;
-        VolumeText = flip.HasMarketData ? EconomyMarketRow.FormatVolume(flip.VolumeChaosPerHour) : "—";
+        var rewardCount = Math.Max(1, flip.RewardCount);
+        StackText = flip.StackSize > 0
+            ? flip.StackSize.ToString(CultureInfo.InvariantCulture) + " cards"
+            : "? cards";
+        BuyLine = (flip.StackSize > 0 ? flip.StackSize.ToString(CultureInfo.InvariantCulture) : "?") +
+                  " × " + flip.Name;
+        RewardLine = rewardCount.ToString(CultureInfo.InvariantCulture) + " × " +
+                     (string.IsNullOrWhiteSpace(flip.Reward) ? "Reward not mapped" : flip.Reward);
+        HasCost = flip.HasMarketData && flip.StackSize > 0 && flip.SetCostChaos > 0;
+        CardUnitText = HasCost ? FormatEach(flip.CardChaos) : "—";
+        HasRewardPrice = flip.HasRewardPrice && flip.RewardUnitChaos > 0;
+        RewardUnitText = HasRewardPrice ? FormatEach(flip.RewardUnitChaos) : "Needs trade search";
+
+        if (HasCost)
+        {
+            var cost = BuildLines(flip.SetCostChaos, signed: false);
+            CostPrimaryText = cost.Primary;
+            CostSecondaryText = cost.Secondary;
+            CostPrimaryIcon = cost.PrimaryIcon;
+            CostSecondaryIcon = cost.SecondaryIcon;
+            HasCostSecondary = cost.HasSecondary;
+        }
+        else
+        {
+            CostPrimaryText = "—";
+            CostSecondaryText = string.Empty;
+            CostPrimaryIcon = string.Empty;
+            CostSecondaryIcon = string.Empty;
+            HasCostSecondary = false;
+        }
+
+        if (HasRewardPrice)
+        {
+            var revenue = BuildLines(flip.RevenueChaos, signed: false);
+            RevenuePrimaryText = revenue.Primary;
+            RevenueSecondaryText = revenue.Secondary;
+            RevenuePrimaryIcon = revenue.PrimaryIcon;
+            RevenueSecondaryIcon = revenue.SecondaryIcon;
+            HasRevenueSecondary = revenue.HasSecondary;
+        }
+        else
+        {
+            RevenuePrimaryText = string.Empty;
+            RevenueSecondaryText = string.Empty;
+            RevenuePrimaryIcon = string.Empty;
+            RevenueSecondaryIcon = string.Empty;
+            HasRevenueSecondary = false;
+        }
+        ShowRevenueMissing = !HasRewardPrice;
+
+        HasProfit = HasRewardPrice && HasCost;
+        if (HasProfit)
+        {
+            var profitChaos = flip.RevenueChaos - flip.SetCostChaos;
+            var profit = BuildLines(profitChaos, signed: true);
+            ProfitPrimaryText = profit.Primary;
+            ProfitSecondaryText = profit.Secondary;
+            ProfitPrimaryIcon = profit.PrimaryIcon;
+            ProfitSecondaryIcon = profit.SecondaryIcon;
+            HasProfitSecondary = profit.HasSecondary;
+            ProfitIsPositive = profitChaos > 0;
+            ProfitIsNegative = profitChaos < 0;
+            MarginText = FormatSignedPercent(flip.MarginPercent);
+            MarginIsPositive = flip.MarginPercent > 0;
+            MarginIsNegative = flip.MarginPercent < 0;
+            ConfidenceText = flip.RewardTradedInLatestHour ? "High" : "Medium";
+            HasConfidence = true;
+        }
+        else
+        {
+            ProfitPrimaryText = HasRewardPrice ? "—" : string.Empty;
+            ProfitSecondaryText = string.Empty;
+            ProfitPrimaryIcon = string.Empty;
+            ProfitSecondaryIcon = string.Empty;
+            HasProfitSecondary = false;
+            MarginText = HasRewardPrice ? "—" : string.Empty;
+            ConfidenceText = HasRewardPrice ? "—" : string.Empty;
+            HasConfidence = false;
+        }
+        ShowProfitMissing = !HasRewardPrice;
+        ShowMarginMissing = !HasRewardPrice;
+        ShowConfidenceMissing = !HasRewardPrice;
+        IsHighConfidence = ConfidenceText == "High";
+        IsMediumConfidence = ConfidenceText == "Medium";
+
         DetailText = !flip.HasMarketData
             ? $"No Faustus trade for {flip.Name} in the latest closed hour."
             : flip.StackSize > 0
-                ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price is not requested in Faustus-only v1."
-                : $"{flip.Name} traded at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each, but its stack size is unavailable, so set cost cannot be calculated. Reward price is not requested in Faustus-only v1.";
-        HasMarketData = flip.HasMarketData;
+                ? HasRewardPrice
+                    ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward: {rewardCount} × {flip.Reward} priced from local Faustus data."
+                    : $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price needs a trade search."
+                : $"{flip.Name} traded at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each, but its stack size is unavailable, so set cost cannot be calculated.";
     }
 
     public EconomyDivinationCardFlip Flip { get; }
@@ -252,32 +331,55 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     public string Image { get; }
     public bool HasImage { get; }
     public string StackText { get; }
+    public string BuyLine { get; }
     public string Reward { get; }
+    public string RewardLine { get; }
     public string RewardImage { get; }
     public bool HasRewardImage { get; }
     public string RewardCategory { get; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CostText))]
-    [NotifyPropertyChangedFor(nameof(CostIcon))]
-    [NotifyPropertyChangedFor(nameof(HasCostIcon))]
-    [NotifyPropertyChangedFor(nameof(CostTooltip))]
-    private bool _isDivinePrice;
-
-    /// <summary>Set cost in the currency picked by the Market Divine/Chaos switch.</summary>
-    public string CostText => IsDivinePrice ? _divineCostText : _chaosCostText;
-    public string CostIcon => IsDivinePrice ? EconomyMarketRow.DivineOrbIconUri : EconomyMarketRow.ChaosOrbIconUri;
-    public bool HasCostIcon => IsDivinePrice ? _hasDivineCost : _hasChaosCost;
-    public string CostTooltip => IsDivinePrice ? "Set cost in Divine Orbs" : "Set cost in Chaos Orbs";
-    public string RevenueText => string.Empty;
-    public string ProfitText => string.Empty;
-    public string MarginText => string.Empty;
-    public string ConfidenceText => string.Empty;
-    public string VolumeText { get; }
-    public string DetailText { get; }
     public bool HasMarketData { get; }
+    public bool HasCost { get; }
+    public bool HasRewardPrice { get; }
+    public bool HasProfit { get; }
+    public string CardUnitText { get; }
+    public string RewardUnitText { get; }
+
+    public string CostPrimaryText { get; }
+    public string CostSecondaryText { get; }
+    public string CostPrimaryIcon { get; }
+    public string CostSecondaryIcon { get; }
+    public bool HasCostSecondary { get; }
+
+    public string RevenuePrimaryText { get; }
+    public string RevenueSecondaryText { get; }
+    public string RevenuePrimaryIcon { get; }
+    public string RevenueSecondaryIcon { get; }
+    public bool HasRevenueSecondary { get; }
+    public bool ShowRevenueMissing { get; }
+
+    public string ProfitPrimaryText { get; }
+    public string ProfitSecondaryText { get; }
+    public string ProfitPrimaryIcon { get; }
+    public string ProfitSecondaryIcon { get; }
+    public bool HasProfitSecondary { get; }
+    public bool ProfitIsPositive { get; }
+    public bool ProfitIsNegative { get; }
+    public bool ShowProfitMissing { get; }
+
+    public string MarginText { get; }
+    public bool MarginIsPositive { get; }
+    public bool MarginIsNegative { get; }
+    public bool ShowMarginMissing { get; }
+
+    public string ConfidenceText { get; }
+    public bool HasConfidence { get; }
+    public bool IsHighConfidence { get; }
+    public bool IsMediumConfidence { get; }
+    public bool ShowConfidenceMissing { get; }
+
+    public string DetailText { get; }
     public string TradeSearchTooltip => "Needs trade search — not requested yet";
-    public string ExpandGlyph => IsExpanded ? "⌄" : "›";
+    public string ExpandGlyph => IsExpanded ? "⌃" : "⌄";
 
     [ObservableProperty]
     [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(ExpandGlyph))]
@@ -285,6 +387,52 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
 
     [RelayCommand]
     private void ToggleDetails() => IsExpanded = !IsExpanded;
+
+    private PriceLines BuildLines(double chaos, bool signed)
+    {
+        var value = Math.Abs(chaos);
+        var hasDivine = _divineInChaos > 0 && double.IsFinite(_divineInChaos);
+        if (hasDivine && value >= _divineInChaos)
+        {
+            return new PriceLines(
+                FormatValue(chaos / _divineInChaos, signed),
+                FormatValue(chaos, signed),
+                EconomyMarketRow.DivineOrbIconUri,
+                EconomyMarketRow.ChaosOrbIconUri,
+                true);
+        }
+
+        return new PriceLines(
+            FormatValue(chaos, signed),
+            hasDivine ? FormatValue(chaos / _divineInChaos, signed) : string.Empty,
+            EconomyMarketRow.ChaosOrbIconUri,
+            hasDivine ? EconomyMarketRow.DivineOrbIconUri : string.Empty,
+            hasDivine);
+    }
+
+    private string FormatEach(double chaos)
+    {
+        if (_divineInChaos > 0 && double.IsFinite(_divineInChaos) && chaos >= _divineInChaos)
+        {
+            return EconomyMarketRow.FormatCurrency(chaos / _divineInChaos) + " div each";
+        }
+
+        return EconomyMarketRow.FormatCurrency(chaos) + " chaos each";
+    }
+
+    private static string FormatValue(double value, bool signed)
+    {
+        if (!signed)
+        {
+            return EconomyMarketRow.FormatCurrency(Math.Abs(value));
+        }
+
+        var prefix = value > 0 ? "+" : value < 0 ? "-" : string.Empty;
+        return prefix + EconomyMarketRow.FormatCurrency(Math.Abs(value));
+    }
+
+    private static string FormatSignedPercent(double percent) =>
+        (percent > 0 ? "+" : string.Empty) + percent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
 }
 
 /// <summary>One text/image segment in a flip route.</summary>

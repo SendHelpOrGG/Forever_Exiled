@@ -16,7 +16,8 @@ public sealed record EconomyCatalogItem(
     int StackSize = 1,
     string Reward = "",
     string RewardTradeId = "",
-    string RewardCategory = "");
+    string RewardCategory = "",
+    int RewardCount = 1);
 
 /// <summary>One hourly public digest. Its markets contain observations for every league.</summary>
 public sealed record CurrencyExchangeDigest(
@@ -71,7 +72,14 @@ public sealed record EconomyDivinationCardFlip(
     double SetCostChaos,
     double VolumeChaosPerHour,
     bool HasMarketData,
-    bool NeedsTradeSearch = true);
+    bool NeedsTradeSearch = true,
+    int RewardCount = 1,
+    double RewardUnitChaos = 0,
+    double RevenueChaos = 0,
+    double ProfitChaos = 0,
+    double MarginPercent = 0,
+    bool HasRewardPrice = false,
+    bool RewardTradedInLatestHour = false);
 
 /// <summary>A locally detected Faustus-only in-pair spread opportunity.</summary>
 public sealed record EconomyFlipOpportunity(

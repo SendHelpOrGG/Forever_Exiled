@@ -714,8 +714,8 @@ def check_economy_table_headers() -> None:
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
-        "ITEM": ("10.35,5.75", "Auto,Auto,*,199.85,172.5", "9.2", "EconomyMarketRowTemplate"),
-        "CARD · REWARD": ("10.35,5.75", "Auto,155.25,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
+        "VOLUME": ("10.35,5.75", "Auto,Auto,*,199.85,172.5", "9.2", "EconomyMarketRowTemplate"),
+        "COST": ("10.35,5.75", "Auto,140,140,140,100,*,32.2", "9.2", "EconomyCardFlipTemplate"),
         "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}
@@ -768,18 +768,18 @@ def check_economy_table_headers() -> None:
     # fits each whole card line, and Spread fits each pair on one line. A shared width made
     # card rewards clip and spread pairs wrap. The Market tab keeps its ItemColumnWidth.
     first_column_bindings = {
-        "ITEM": ("EconomyColumnMetrics.ItemColumnWidth", "EconomyMarketRowTemplate",
+        "VOLUME": ("ITEM", "EconomyColumnMetrics.ItemColumnWidth", "EconomyMarketRowTemplate",
                  "ColumnMetrics.ItemColumnWidth"),
-        "CARD · REWARD": ("EconomyColumnMetrics.CardColumnWidth", "EconomyCardFlipTemplate",
-                          "ColumnMetrics.CardColumnWidth"),
-        "PAIR": ("EconomyColumnMetrics.SpreadColumnWidth", "EconomyOpportunityTemplate",
+        "COST": ("ITEM", "EconomyColumnMetrics.CardColumnWidth", "EconomyCardFlipTemplate",
+                 "ColumnMetrics.CardColumnWidth"),
+        "PAIR": ("PAIR", "EconomyColumnMetrics.SpreadColumnWidth", "EconomyOpportunityTemplate",
                  "ColumnMetrics.SpreadColumnWidth"),
     }
-    for title, (header_binding, template_key, row_binding) in first_column_bindings.items():
+    for title, (item_label, header_binding, template_key, row_binding) in first_column_bindings.items():
         grid = headers.get(title)
         item_head = next((child for child in grid
                           if local_name(child.tag) == "Label"
-                          and child.get("Text") == title), None) if grid is not None else None
+                          and child.get("Text") == item_label), None) if grid is not None else None
         if item_head is None or item_head.get("WidthRequest") != "{Binding " + header_binding + "}":
             fail(f"EconomyView.xaml: the {title} heading does not use its own first-column width")
         row_template = next((item for item in root.iter()
@@ -809,7 +809,7 @@ def check_economy_table_headers() -> None:
     if trend_row_grid is None:
         fail("EconomyView.xaml: the Market trend row must start the measured percent text after the 121.9 sparkline")
 
-    market_header = headers.get("ITEM")
+    market_header = headers.get("VOLUME")
     if market_header is not None:
         market_labels = [child for child in market_header if local_name(child.tag) == "Label"]
         trend_head = next((label for label in market_labels
@@ -848,18 +848,26 @@ def check_economy_table_headers() -> None:
         if price_gap is None:
             fail("EconomyView.xaml: Market prices need the same left gap as the Divine/Chaos selector")
 
-        card_toggle = next((element for element in root.iter()
-                            if element.get("AutomationId") == "EconomyCardCurrencyToggle"), None)
-        card_price_head = parents.get(card_toggle) if card_toggle is not None else None
-        if card_toggle is None:
-            fail("EconomyView.xaml: the card set cost column is missing the shared Divine/Chaos selector")
-        elif card_price_head is None or card_price_head.get("Grid.Column") != "1" or \
-                not any(local_name(child.tag) == "Label" and child.get("Text") == "PRICES"
-                        for child in card_price_head) or \
-                not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
-                        and element.get("BindableLayout.ItemTemplate") == "{StaticResource EconomyCurrencyPill}"
-                        for element in card_toggle.iter()):
-            fail("EconomyView.xaml: the card price column must say PRICES with the icon-only currency switch")
+        card_header = headers.get("COST")
+        if card_header is not None:
+            card_labels = {child.get("Text") for child in card_header if local_name(child.tag) == "Label"}
+            for title in ("ITEM", "COST", "REVENUE", "PROFIT ↓", "MARGIN", "CONFIDENCE"):
+                if title not in card_labels:
+                    fail(f"EconomyView.xaml: the card table heading is missing {title}")
+        if any(element.get("AutomationId") == "EconomyCardCurrencyToggle" for element in root.iter()):
+            fail("EconomyView.xaml: the card table must show both Divine and Chaos values, not a currency switch")
+        card_template = next((item for item in root.iter()
+                              if local_name(item.tag) == "DataTemplate"
+                              and item.get(XNS + "Key") == "EconomyCardFlipTemplate"), None)
+        card_bindings = {element.get("Text") for element in card_template.iter()
+                         if local_name(element.tag) == "Label"} if card_template is not None else set()
+        for binding in ("{Binding CostPrimaryText}", "{Binding CostSecondaryText}",
+                        "{Binding RevenuePrimaryText}", "{Binding RevenueSecondaryText}",
+                        "{Binding ProfitPrimaryText}", "{Binding ProfitSecondaryText}",
+                        "{Binding MarginText}", "{Binding ConfidenceText}",
+                        "{Binding BuyLine}", "{Binding RewardLine}"):
+            if binding not in card_bindings:
+                fail(f"EconomyView.xaml: the card rows are missing {binding}")
 
     # Hidden panes must leave the visual tree: a transparent overlay on WinUI still hit-tests its
     # children, so it swallows clicks and hover on the pane underneath.
@@ -979,7 +987,12 @@ def check_economy_icon_cache() -> None:
         "{Binding SelectedPriceIcon}",
         "{Binding ChaosIcon}",
         "{Binding RewardImage}",
-        "{Binding CostIcon}",
+        "{Binding CostPrimaryIcon}",
+        "{Binding CostSecondaryIcon}",
+        "{Binding RevenuePrimaryIcon}",
+        "{Binding RevenueSecondaryIcon}",
+        "{Binding ProfitPrimaryIcon}",
+        "{Binding ProfitSecondaryIcon}",
     }
     cached_icons = [element for element in root.iter() if local_name(element.tag) == "CachedIcon"]
     cached_bindings = {element.get("ImageUrl") for element in cached_icons}

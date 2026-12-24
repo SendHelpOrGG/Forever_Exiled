@@ -112,9 +112,12 @@
             </Border>
         </DataTemplate>
 
-        <!-- SettingsView's SegPill resource is page-scoped, so EconomyView owns its matching template. -->
-        <DataTemplate x:Key="EconomySegPill">
-            <Border Style="{StaticResource EconomyASeg}" Margin="0,0,2.3,0">
+        <!-- Card reward filter pill with its live count, matching the sort pill surface. -->
+        <DataTemplate x:Key="EconomyFilterPill">
+            <Border Style="{StaticResource EconomyASizeChip}" Padding="12.42,7.245" Margin="0,0,6.9,0">
+                <Border.Behaviors>
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
                     <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
@@ -130,17 +133,29 @@
                         <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
                     </DataTrigger>
                 </Border.Triggers>
-                <Label Text="{Binding Label}" Style="{StaticResource EconomyASegLabel}">
-                    <Label.Triggers>
-                        <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
-                            <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
-                        </DataTrigger>
-                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                            <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
-                            <Setter Property="FontFamily" Value="InterSemiBold" />
-                        </DataTrigger>
-                    </Label.Triggers>
-                </Label>
+                <HorizontalStackLayout Spacing="6.9" VerticalOptions="Center">
+                    <Label Text="{Binding Label}" Style="{StaticResource EconomyASizeLabel}" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="{Binding CountText}" Style="{StaticResource EconomyASizeLabel}"
+                           TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsHovered}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="TextColor" Value="{DynamicResource AccentInk}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </HorizontalStackLayout>
             </Border>
         </DataTemplate>
 
@@ -327,9 +342,9 @@
                                                 StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                                 TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                     </Border.Behaviors>
-                    <Grid ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
-                        <!-- Card name, set count and reward sit together: "Name ×9 → Reward". -->
-                        <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center"
+                    <Grid ColumnDefinitions="Auto,140,140,140,100,*,32.2" ColumnSpacing="9.2">
+                        <!-- Card art, name and set count: "Name" over "N cards". -->
+                        <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center"
                               WidthRequest="{Binding ColumnMetrics.CardColumnWidth}">
                             <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
@@ -338,57 +353,132 @@
                                 <Border.StrokeShape><RoundRectangle CornerRadius="6.9" /></Border.StrokeShape>
                                 <controls:CachedIcon ImageUrl="{Binding Image}" Aspect="AspectFit" />
                             </Border>
-                            <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
-                                   FontSize="13.8" LineBreakMode="TailTruncation" VerticalOptions="Center" />
-                            <Label Grid.Column="2" Text="{Binding StackText}" Style="{StaticResource EconomyAChar}"
-                                   FontFamily="InterSemiBold" TextColor="{DynamicResource TextSecondary}" Opacity="1"
-                                   VerticalOptions="Center" />
-                            <Label Grid.Column="3" Text="→" Style="{StaticResource EconomyAGear}"
-                                   TextColor="{DynamicResource TextFaint}" Opacity="1" VerticalOptions="Center" />
-                            <controls:CachedIcon Grid.Column="4" ImageUrl="{Binding RewardImage}"
-                                   WidthRequest="16.1" HeightRequest="16.1" Aspect="AspectFit"
-                                   IsVisible="{Binding HasRewardImage}" InputTransparent="True" VerticalOptions="Center" />
-                            <Label Grid.Column="5" Text="{Binding Reward}" Style="{StaticResource EconomyAText}"
-                                   FontFamily="InterSemiBold" FontSize="13.8"
-                                   LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
+                                       FontSize="13.8" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding StackText}" Style="{StaticResource EconomyAGear}"
+                                       FontSize="10.925" TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
                         </Grid>
 
-                        <HorizontalStackLayout Grid.Column="1" Spacing="4.6" VerticalOptions="Center" HorizontalOptions="Start"
-                                               ToolTipProperties.Text="{Binding CostTooltip}">
-                            <Label Text="{Binding CostText}" Style="{StaticResource EconomyANotPct}"
+                        <!-- Cost: heavier currency on top, the other currency beneath. -->
+                        <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center" HorizontalOptions="Start">
+                            <HorizontalStackLayout Spacing="4.6">
+                                <Label Text="{Binding CostPrimaryText}" Style="{StaticResource EconomyANotPct}"
+                                       FontSize="13.225" VerticalOptions="Center" />
+                                <controls:CachedIcon ImageUrl="{Binding CostPrimaryIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                                       Aspect="AspectFit" IsVisible="{Binding HasCost}" InputTransparent="True" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="4.6" IsVisible="{Binding HasCostSecondary}">
+                                <Label Text="{Binding CostSecondaryText}" Style="{StaticResource EconomyAChar}"
+                                       TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center" />
+                                <controls:CachedIcon ImageUrl="{Binding CostSecondaryIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                                       Aspect="AspectFit" InputTransparent="True" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Revenue: known when the reward is priced locally, else !. -->
+                        <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto" ColumnSpacing="5.75"
+                              VerticalOptions="Center" HorizontalOptions="Start">
+                            <VerticalStackLayout Spacing="1.15" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="4.6">
+                                    <Label Text="{Binding RevenuePrimaryText}" Style="{StaticResource EconomyANotPct}"
+                                           FontSize="13.225" VerticalOptions="Center" />
+                                    <controls:CachedIcon ImageUrl="{Binding RevenuePrimaryIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                                           Aspect="AspectFit" IsVisible="{Binding HasRewardPrice}" InputTransparent="True" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="4.6" IsVisible="{Binding HasRevenueSecondary}">
+                                    <Label Text="{Binding RevenueSecondaryText}" Style="{StaticResource EconomyAChar}"
+                                           TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center" />
+                                    <controls:CachedIcon ImageUrl="{Binding RevenueSecondaryIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                                           Aspect="AspectFit" InputTransparent="True" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" IsVisible="{Binding ShowRevenueMissing}"
+                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                        </Grid>
+
+                        <!-- Profit: green when positive, red when negative. -->
+                        <Grid Grid.Column="3" ColumnDefinitions="Auto,Auto" ColumnSpacing="5.75"
+                              VerticalOptions="Center" HorizontalOptions="Start">
+                            <VerticalStackLayout Spacing="1.15" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="4.6">
+                                    <Label Text="{Binding ProfitPrimaryText}" Style="{StaticResource EconomyANotPct}"
+                                           FontSize="13.225" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding ProfitIsPositive}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding ProfitIsNegative}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <controls:CachedIcon ImageUrl="{Binding ProfitPrimaryIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                                           Aspect="AspectFit" IsVisible="{Binding HasProfit}" InputTransparent="True" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="4.6" IsVisible="{Binding HasProfitSecondary}">
+                                    <Label Text="{Binding ProfitSecondaryText}" Style="{StaticResource EconomyAChar}"
+                                           TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding ProfitIsPositive}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding ProfitIsNegative}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <controls:CachedIcon ImageUrl="{Binding ProfitSecondaryIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                                           Aspect="AspectFit" InputTransparent="True" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" IsVisible="{Binding ShowProfitMissing}"
+                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                        </Grid>
+
+                        <!-- Margin. -->
+                        <Grid Grid.Column="4" ColumnDefinitions="Auto,Auto" ColumnSpacing="5.75"
+                              VerticalOptions="Center" HorizontalOptions="Start">
+                            <Label Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}" FontSize="13.225"
+                                   VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding MarginIsPositive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding MarginIsNegative}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="1" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" IsVisible="{Binding ShowMarginMissing}"
+                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                        </Grid>
+
+                        <!-- Confidence: colored dot and level from the local price data. -->
+                        <Grid Grid.Column="5" ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="6.9"
+                              VerticalOptions="Center" HorizontalOptions="Start">
+                            <BoxView WidthRequest="8.05" HeightRequest="8.05" CornerRadius="4.025"
+                                     VerticalOptions="Center" IsVisible="{Binding HasConfidence}" InputTransparent="True">
+                                <BoxView.Triggers>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsHighConfidence}" Value="True">
+                                        <Setter Property="Color" Value="{DynamicResource AccentSoft}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsMediumConfidence}" Value="True">
+                                        <Setter Property="Color" Value="{DynamicResource Gold}" />
+                                    </DataTrigger>
+                                </BoxView.Triggers>
+                            </BoxView>
+                            <Label Grid.Column="1" Text="{Binding ConfidenceText}" Style="{StaticResource EconomyANotPct}"
                                    FontSize="13.225" VerticalOptions="Center" />
-                            <controls:CachedIcon ImageUrl="{Binding CostIcon}" WidthRequest="20.7" HeightRequest="20.7"
-                                   Aspect="AspectFit" IsVisible="{Binding HasCostIcon}" />
-                        </HorizontalStackLayout>
-
-                        <HorizontalStackLayout Grid.Column="2" Spacing="5.75" VerticalOptions="Center" HorizontalOptions="End"
-                                               ToolTipProperties.Text="{Binding TradeSearchTooltip}">
-                            <Label Text="{Binding RevenueText}" Style="{StaticResource EconomyANotPct}" FontSize="13.225"
-                                   VerticalOptions="Center" />
-                            <Label Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-
-                        <HorizontalStackLayout Grid.Column="3" Spacing="5.75" VerticalOptions="Center" HorizontalOptions="End"
-                                               ToolTipProperties.Text="{Binding TradeSearchTooltip}">
-                            <Label Text="{Binding ProfitText}" Style="{StaticResource EconomyANotPct}" FontSize="13.225" VerticalOptions="Center" />
-                            <Label Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-
-                        <HorizontalStackLayout Grid.Column="4" Spacing="5.75" VerticalOptions="Center" HorizontalOptions="End"
-                                               ToolTipProperties.Text="{Binding TradeSearchTooltip}">
-                            <Label Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}" FontSize="13.225" VerticalOptions="Center" />
-                            <Label Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-
-                        <HorizontalStackLayout Grid.Column="5" Spacing="5.75" VerticalOptions="Center" HorizontalOptions="End"
-                                               ToolTipProperties.Text="{Binding TradeSearchTooltip}">
-                            <Label Text="{Binding ConfidenceText}" Style="{StaticResource EconomyANotPct}" FontSize="13.225" VerticalOptions="Center" />
-                            <Label Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                            <Label Grid.Column="2" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                   VerticalOptions="Center" IsVisible="{Binding ShowConfidenceMissing}"
+                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                        </Grid>
 
                         <Label Grid.Column="6" Text="{Binding ExpandGlyph}" Style="{StaticResource EconomyASubtab}"
                                VerticalOptions="Center" HorizontalTextAlignment="Center">
@@ -399,11 +489,88 @@
                     </Grid>
                 </Border>
 
+                <!-- Expanded row: buy the set, turn it in, sell the reward. -->
                 <Border IsVisible="{Binding IsExpanded}" BackgroundColor="{DynamicResource SurfaceSunken}"
-                        StrokeThickness="0" Padding="13.8,9.2" Margin="9.2,0,9.2,9.2">
+                        StrokeThickness="0" Padding="13.8" Margin="9.2,0,9.2,9.2">
                     <Border.StrokeShape><RoundRectangle CornerRadius="9.2" /></Border.StrokeShape>
-                    <Label Text="{Binding DetailText}" Style="{StaticResource EconomyAGear}"
-                           TextColor="{DynamicResource TextSecondary}" Opacity="1" LineBreakMode="WordWrap" />
+                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="13.8">
+                        <Border Style="{StaticResource EconomyAPanel}" Padding="13.8">
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="6.9">
+                                <Label Text="Buy the set" Style="{StaticResource EconomyACap}" />
+                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9.2">
+                                    <controls:CachedIcon ImageUrl="{Binding Image}" WidthRequest="36.8" HeightRequest="36.8"
+                                           Aspect="AspectFit" IsVisible="{Binding HasImage}" InputTransparent="True" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
+                                        <Label Text="{Binding BuyLine}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
+                                               FontSize="13.8" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding CardUnitText}" Style="{StaticResource EconomyAChar}"
+                                               TextColor="{DynamicResource TextSecondary}" Opacity="1" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" Spacing="1.15" HorizontalOptions="End" VerticalOptions="Center">
+                                        <HorizontalStackLayout Spacing="4.6" HorizontalOptions="End">
+                                            <Label Text="{Binding CostPrimaryText}" Style="{StaticResource EconomyANotPct}"
+                                                   FontSize="13.225" VerticalOptions="Center" />
+                                            <controls:CachedIcon ImageUrl="{Binding CostPrimaryIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                                                   Aspect="AspectFit" IsVisible="{Binding HasCost}" InputTransparent="True" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Spacing="4.6" HorizontalOptions="End" IsVisible="{Binding HasCostSecondary}">
+                                            <Label Text="{Binding CostSecondaryText}" Style="{StaticResource EconomyAChar}"
+                                                   TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center" />
+                                            <controls:CachedIcon ImageUrl="{Binding CostSecondaryIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                                                   Aspect="AspectFit" InputTransparent="True" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center" HorizontalOptions="Center">
+                            <Border WidthRequest="34.5" HeightRequest="34.5" Padding="0"
+                                    BackgroundColor="{DynamicResource SurfaceGlass}"
+                                    Stroke="{DynamicResource BorderBrush}" StrokeThickness="1.15"
+                                    HorizontalOptions="Center">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="17.25" /></Border.StrokeShape>
+                                <Label Text="›" Style="{StaticResource EconomyASubtab}" FontSize="20.7"
+                                       HorizontalOptions="Center" VerticalOptions="Center"
+                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                            </Border>
+                            <Label Text="Turn in the set" Style="{StaticResource EconomyAText}" FontSize="13.225"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <Border Grid.Column="2" Style="{StaticResource EconomyAPanel}" Padding="13.8">
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="6.9">
+                                <Label Text="Sell the reward" Style="{StaticResource EconomyACap}" />
+                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9.2">
+                                    <controls:CachedIcon ImageUrl="{Binding RewardImage}" WidthRequest="36.8" HeightRequest="36.8"
+                                           Aspect="AspectFit" IsVisible="{Binding HasRewardImage}" InputTransparent="True" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1.15" VerticalOptions="Center">
+                                        <Label Text="{Binding RewardLine}" Style="{StaticResource EconomyAText}" FontFamily="InterSemiBold"
+                                               FontSize="13.8" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding RewardUnitText}" Style="{StaticResource EconomyAChar}"
+                                               TextColor="{DynamicResource TextSecondary}" Opacity="1" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" Spacing="1.15" HorizontalOptions="End" VerticalOptions="Center">
+                                        <HorizontalStackLayout Spacing="4.6" HorizontalOptions="End">
+                                            <Label Text="{Binding RevenuePrimaryText}" Style="{StaticResource EconomyANotPct}"
+                                                   FontSize="13.225" VerticalOptions="Center" />
+                                            <controls:CachedIcon ImageUrl="{Binding RevenuePrimaryIcon}" WidthRequest="20.7" HeightRequest="20.7"
+                                                   Aspect="AspectFit" IsVisible="{Binding HasRewardPrice}" InputTransparent="True" VerticalOptions="Center" />
+                                            <Label Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                                   VerticalOptions="Center" IsVisible="{Binding ShowRevenueMissing}"
+                                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Spacing="4.6" HorizontalOptions="End" IsVisible="{Binding HasRevenueSecondary}">
+                                            <Label Text="{Binding RevenueSecondaryText}" Style="{StaticResource EconomyAChar}"
+                                                   TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center" />
+                                            <controls:CachedIcon ImageUrl="{Binding RevenueSecondaryIcon}" WidthRequest="16.1" HeightRequest="16.1"
+                                                   Aspect="AspectFit" InputTransparent="True" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Border>
             </VerticalStackLayout>
         </DataTemplate>
@@ -678,42 +845,24 @@
                     </HorizontalStackLayout>
                 </Grid>
 
-                <!-- Divination cards: only set cost is Faustus-priced; the reward side carries the ! badge. -->
+                <!-- Divination cards: set cost from Faustus; reward value when already priced locally, else !. -->
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
                         IsVisible="{Binding IsDivinationCardsPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="11.5">
-                            <VerticalStackLayout Spacing="1.15">
-                                <Label Text="Buy a full set, turn it in, then check the reward's market price."
-                                       Style="{StaticResource EconomyASub}" LineBreakMode="WordWrap" />
-                                <Label Text="Faustus prices the set locally. Reward prices and profit need a later trade-search phase."
-                                       Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
-                            </VerticalStackLayout>
-                            <Border Grid.Column="1" Style="{StaticResource EconomyASegGroup}" VerticalOptions="Center">
-                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
-                                                       BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
-                            </Border>
-                        </Grid>
+                        <FlexLayout Direction="Row" Wrap="NoWrap" AlignItems="Center" HorizontalOptions="Start"
+                                    BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
+                                    BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="10.35,5.75"
-                                  ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
-                                <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}"
+                                  ColumnDefinitions="Auto,140,140,140,100,*,32.2" ColumnSpacing="9.2">
+                                <Label Text="ITEM" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.CardColumnWidth}" />
-                                <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
-                                    <Label Text="PRICES" Style="{StaticResource EconomyATableHead}" VerticalOptions="Center" />
-                                    <Border AutomationId="EconomyCardCurrencyToggle"
-                                            Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
-                                            VerticalOptions="Center"
-                                            ToolTipProperties.Text="Show each set cost in Divine Orbs or Chaos Orbs">
-                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
-                                                               BindableLayout.ItemTemplate="{StaticResource EconomyCurrencyPill}" />
-                                    </Border>
-                                </HorizontalStackLayout>
-                                <Label Grid.Column="2" Text="REVENUE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="PROFIT" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="4" Text="MARGIN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="5" Text="CONFIDENCE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="1" Text="COST" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="2" Text="REVENUE" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="3" Text="PROFIT ↓" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="4" Text="MARGIN" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="5" Text="CONFIDENCE" Style="{StaticResource EconomyATableHead}" />
                             </Grid>
                             <Grid Grid.Row="1">
                                 <CollectionView ItemsSource="{Binding EconomyCardFlips}" SelectionMode="None"

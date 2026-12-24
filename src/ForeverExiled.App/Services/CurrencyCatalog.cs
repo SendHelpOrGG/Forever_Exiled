@@ -616,7 +616,8 @@ public sealed class CurrencyCatalog
                 stackSize,
                 knownItem?.Reward ?? string.Empty,
                 knownItem?.RewardTradeId ?? string.Empty,
-                knownItem?.RewardCategory ?? string.Empty);
+                knownItem?.RewardCategory ?? string.Empty,
+                knownItem?.RewardCount ?? 1);
         }
 
         if (map.TryGetValue(key, out var direct))
@@ -850,7 +851,8 @@ public sealed class CurrencyCatalog
                 stackSize,
                 item.Reward.Length > 0 ? item.Reward : existing.Reward,
                 item.RewardTradeId.Length > 0 ? item.RewardTradeId : existing.RewardTradeId,
-                item.RewardCategory.Length > 0 ? item.RewardCategory : existing.RewardCategory);
+                item.RewardCategory.Length > 0 ? item.RewardCategory : existing.RewardCategory,
+                item.RewardCount > 0 ? item.RewardCount : existing.RewardCount);
         }
 
         return result.Values.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -872,9 +874,9 @@ public sealed class CurrencyCatalog
     {
         static EconomyCatalogItem Currency(string key, string name, string tradeId, string category = "Currency") =>
             new("Metadata/Items/Currency/" + key, tradeId, name, string.Empty, category);
-        static EconomyCatalogItem Card(string key, string name, int stack, string reward, string rewardCategory) =>
+        static EconomyCatalogItem Card(string key, string name, int stack, string reward, string rewardCategory, int rewardCount = 1) =>
             new("Metadata/Items/DivinationCards/DivinationCard" + key, key.ToLowerInvariant(), name,
-                string.Empty, "Divination Cards", stack, reward, string.Empty, rewardCategory);
+                string.Empty, "Divination Cards", stack, reward, string.Empty, rewardCategory, rewardCount);
 
         return new[]
         {
@@ -919,8 +921,8 @@ public sealed class CurrencyCatalog
             Card("TheDoctor", "The Doctor", 8, "Headhunter", "Unique Belt"),
             Card("TheApothecary", "The Apothecary", 5, "Mageblood", "Unique Belt"),
             Card("HouseOfMirrors", "House of Mirrors", 9, "Mirror of Kalandra", "Currency"),
-            Card("TheFortunate", "The Fortunate", 12, "Divine Orb", "Currency"),
-            Card("TheSephirot", "The Sephirot", 11, "Divine Orb", "Currency"),
+            Card("TheFortunate", "The Fortunate", 12, "Divine Orb", "Currency", 2),
+            Card("TheSephirot", "The Sephirot", 11, "Divine Orb", "Currency", 10),
             Card("TheFiend", "The Fiend", 11, "Headhunter", "Unique Belt"),
             Card("Humility", "Humility", 9, "Tabula Rasa", "Unique Body Armour"),
             Card("TheDapperProdigy", "The Dapper Prodigy", 6, "Six-Link Body Armour", "Other"),

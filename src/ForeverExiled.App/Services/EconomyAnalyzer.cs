@@ -300,38 +300,96 @@ public static class EconomyAnalyzer
             var resolvedCard = card;
             var reward = resolvedCard.Reward.Length > 0 ? resolvedCard.Reward : "Reward not mapped";
             var rewardCategory = resolvedCard.RewardCategory.Length > 0 ? resolvedCard.RewardCategory : "Other";
-            if (!latest.ChaosPrices.TryGetValue(resolvedCard.Metadata, out var cardChaos) || cardChaos <= 0)
+            var rewardCount = Math.Max(1, resolvedCard.RewardCount);
+            // Reward-side prices come only from items already priced locally by Faustus. A reward
+            // that is a currency or another card can be valued now; other rewards keep the ! badge
+            // until a trade-site request supplies their price.
+            var hasRewardPrice = TryFindChaosPrice(reward, latest, catalog, out var rewardUnitChaos, out var rewardTraded);
+            var hasCardPrice = latest.ChaosPrices.TryGetValue(resolvedCard.Metadata, out var cardChaos) && cardChaos > 0;
+            if (!hasCardPrice)
             {
                 // Metadata aliases can differ in their prefix; resolve once by the catalog label.
                 var match = latest.ChaosPrices.FirstOrDefault(pair =>
                     catalog.Resolve(pair.Key).Name.Equals(resolvedCard.Name, StringComparison.OrdinalIgnoreCase));
-                if (string.IsNullOrEmpty(match.Key))
+                if (!string.IsNullOrEmpty(match.Key))
                 {
-                    results.Add(new EconomyDivinationCardFlip(resolvedCard.Metadata, resolvedCard.Name, MakeImageUri(resolvedCard.Image, resolvedCard.Metadata, resolvedCard.Name, resolvedCard.Category),
-                        Math.Max(0, resolvedCard.StackSize), reward, rewardCategory, 0, 0, 0, false));
-                    continue;
+                    cardChaos = match.Value;
+                    resolvedCard = resolvedCard with { Metadata = match.Key };
+                    hasCardPrice = cardChaos > 0;
                 }
-                cardChaos = match.Value;
-                resolvedCard = resolvedCard with { Metadata = match.Key };
             }
 
             latest.ItemVolumes.TryGetValue(resolvedCard.Metadata, out var volume);
+            var stackSize = Math.Max(0, resolvedCard.StackSize);
+            var setCostChaos = hasCardPrice && stackSize > 0 ? cardChaos * stackSize : 0;
+            var revenueChaos = hasRewardPrice ? rewardUnitChaos * rewardCount : 0;
+            var profitChaos = hasRewardPrice && setCostChaos > 0 ? revenueChaos - setCostChaos : 0;
+            var marginPercent = hasRewardPrice && setCostChaos > 0 ? profitChaos / setCostChaos * 100 : 0;
             results.Add(new EconomyDivinationCardFlip(
                 resolvedCard.Metadata,
                 resolvedCard.Name,
                 MakeImageUri(resolvedCard.Image, resolvedCard.Metadata, resolvedCard.Name, resolvedCard.Category),
-                Math.Max(0, resolvedCard.StackSize),
+                stackSize,
                 reward,
                 rewardCategory,
-                cardChaos,
-                resolvedCard.StackSize > 0 ? cardChaos * resolvedCard.StackSize : 0,
-                volume,
-                true));
+                hasCardPrice ? cardChaos : 0,
+                setCostChaos,
+                hasCardPrice ? volume : 0,
+                hasCardPrice,
+                !hasRewardPrice,
+                rewardCount,
+                hasRewardPrice ? rewardUnitChaos : 0,
+                revenueChaos,
+                profitChaos,
+                marginPercent,
+                hasRewardPrice,
+                rewardTraded));
         }
 
-        return results.OrderByDescending(item => item.HasMarketData)
+        // Profitable cards with both sides priced first, high profit to low; cards that still
+        // need a trade search for the reward follow by set cost.
+        return results.OrderByDescending(item => item.HasRewardPrice && item.HasMarketData)
+            .ThenByDescending(item => item.ProfitChaos)
             .ThenByDescending(item => item.SetCostChaos)
             .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    private static bool TryFindChaosPrice(
+        string itemName,
+        HourlyValue latest,
+        CurrencyCatalog catalog,
+        out double unitChaos,
+        out bool tradedInLatestHour)
+    {
+        unitChaos = 0;
+        tradedInLatestHour = false;
+        if (string.IsNullOrWhiteSpace(itemName))
+        {
+            return false;
+        }
+
+        var resolved = catalog.Resolve(itemName);
+        foreach (var key in new[] { resolved.Metadata, resolved.TradeId })
+        {
+            if (key.Length == 0) continue;
+            if (latest.ChaosPrices.TryGetValue(key, out var price) && price > 0 && double.IsFinite(price))
+            {
+                unitChaos = price;
+                tradedInLatestHour = latest.ItemVolumes.TryGetValue(key, out var volume) && volume > 0;
+                return true;
+            }
+        }
+
+        foreach (var pair in latest.ChaosPrices)
+        {
+            if (pair.Value <= 0 || !double.IsFinite(pair.Value)) continue;
+            if (!catalog.Resolve(pair.Key).Name.Equals(itemName, StringComparison.OrdinalIgnoreCase)) continue;
+            unitChaos = pair.Value;
+            tradedInLatestHour = latest.ItemVolumes.TryGetValue(pair.Key, out var volume) && volume > 0;
+            return true;
+        }
+
+        return false;
     }
 
     private static IReadOnlyList<EconomyFlipOpportunity> BuildSpreadFlips(

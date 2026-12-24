@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.088", "Reworks the Divination Cards tab to the poestash layout and prices rewards already in local data."),
         new AppVersionChange("v1.087", "Adds separate Splinters and Quality Currency categories to the Market filter rail."),
         new AppVersionChange("v1.086", "Shifts the Market Prices column 25 px further left, keeping Volume in place."),
         new AppVersionChange("v1.085", "Starts the Market trend percent right after its sparkline and shifts the Prices column 15 px left."),
