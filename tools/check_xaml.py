@@ -714,8 +714,8 @@ def check_economy_table_headers() -> None:
     root = ET.parse(path).getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     expected = {
-        "ITEM": ("10.35,5.75", "Auto,172.5,172.5,*", "11.5", "EconomyMarketRowTemplate"),
-        "CARD · REWARD": ("10.35,5.75", "Auto,172.5,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
+        "ITEM": ("10.35,5.75", "Auto,Auto,155.25,*,172.5", "9.2", "EconomyMarketRowTemplate"),
+        "CARD · REWARD": ("10.35,5.75", "Auto,155.25,115,115,103.5,*,32.2", "9.2", "EconomyCardFlipTemplate"),
         "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}
@@ -781,26 +781,40 @@ def check_economy_table_headers() -> None:
                 element.get("WidthRequest") == "{Binding ColumnMetrics.ItemColumnWidth}"
                 for element in row_template.iter()):
             fail(f"EconomyView.xaml: {template_key} does not use the measured Item column width")
+        if template_key == "EconomyMarketRowTemplate" and (row_template is None or not any(
+                element.get("WidthRequest") == "{Binding ColumnMetrics.TrendColumnWidth}"
+                for element in row_template.iter())):
+            fail("EconomyView.xaml: EconomyMarketRowTemplate does not use the measured trend column width")
 
     market_header = headers.get("ITEM")
     if market_header is not None:
         market_labels = [child for child in market_header if local_name(child.tag) == "Label"]
-        if not any(label.get("Text") == "{Binding EconomyTrendHeader}" for label in market_labels):
+        trend_head = next((label for label in market_labels
+                           if label.get("Text") == "{Binding EconomyTrendHeader}"), None)
+        if trend_head is None:
             fail("EconomyView.xaml: the Market trend heading no longer binds its history-aware label")
-        if not any(label.get("Text") == "VOLUME" and label.get("Grid.Column") == "3"
+        elif trend_head.get("WidthRequest") != "{Binding EconomyColumnMetrics.TrendColumnWidth}":
+            fail("EconomyView.xaml: the Market trend heading must use the measured trend column width")
+        if not any(label.get("Text") == "VOLUME" and label.get("Grid.Column") == "4"
                    for label in market_labels):
             fail("EconomyView.xaml: the Market volume heading must be VOLUME in the final column")
 
-        currency_toggle = next((element for element in market_header
+        price_head = next((child for child in market_header
+                           if local_name(child.tag) == "HorizontalStackLayout"
+                           and child.get("Grid.Column") == "2"), None)
+        currency_toggle = next((element for element in market_header.iter()
                                 if local_name(element.tag) == "Border"
                                 and element.get("AutomationId") == "EconomyMarketCurrencyToggle"), None)
-        if currency_toggle is None or currency_toggle.get("Grid.Column") != "2":
-            fail("EconomyView.xaml: the Divine/Chaos selector is not aligned in the Market price column")
-        elif not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
-                     for element in currency_toggle.iter()):
-            fail("EconomyView.xaml: the Market price selector is missing its currency options")
-        elif currency_toggle.get("Margin") != "20.7,0,0,0":
-            fail("EconomyView.xaml: the Divine/Chaos selector needs its left gap after the trend column")
+        if price_head is None or price_head.get("Margin") != "20.7,0,0,0":
+            fail("EconomyView.xaml: the Prices heading needs its left gap after the trend column")
+        elif not any(local_name(child.tag) == "Label" and child.get("Text") == "PRICES"
+                     for child in price_head):
+            fail("EconomyView.xaml: the Market price column heading must say PRICES")
+        elif currency_toggle is None or not any(
+                element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
+                and element.get("BindableLayout.ItemTemplate") == "{StaticResource EconomyCurrencyPill}"
+                for element in currency_toggle.iter()):
+            fail("EconomyView.xaml: the Market price switch must carry the icon-only currency options")
         market_template_for_gap = next((item for item in root.iter()
                                         if local_name(item.tag) == "DataTemplate"
                                         and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
@@ -813,8 +827,16 @@ def check_economy_table_headers() -> None:
 
         card_toggle = next((element for element in root.iter()
                             if element.get("AutomationId") == "EconomyCardCurrencyToggle"), None)
+        card_price_head = parents.get(card_toggle) if card_toggle is not None else None
         if card_toggle is None:
             fail("EconomyView.xaml: the card set cost column is missing the shared Divine/Chaos selector")
+        elif card_price_head is None or card_price_head.get("Grid.Column") != "1" or \
+                not any(local_name(child.tag) == "Label" and child.get("Text") == "PRICES"
+                        for child in card_price_head) or \
+                not any(element.get("BindableLayout.ItemsSource") == "{Binding EconomyMarketCurrencyPills}"
+                        and element.get("BindableLayout.ItemTemplate") == "{StaticResource EconomyCurrencyPill}"
+                        for element in card_toggle.iter()):
+            fail("EconomyView.xaml: the card price column must say PRICES with the icon-only currency switch")
 
     # Hidden panes must leave the visual tree: a transparent overlay on WinUI still hit-tests its
     # children, so it swallows clicks and hover on the pane underneath.

@@ -82,11 +82,12 @@ public sealed partial class NavItem : ObservableObject
 /// <summary>Generic segmented-control pill (cluster size, sort mode, sample depth...).</summary>
 public sealed partial class PillItem : ObservableObject
 {
-    public PillItem(string key, string label, string countText, Action<PillItem> onSelected)
+    public PillItem(string key, string label, string countText, Action<PillItem> onSelected, string iconUrl = "")
     {
         Key = key;
         Label = label;
         _countText = countText;
+        IconUrl = iconUrl;
         Command = new RelayCommand(() => onSelected(this));
         // only the cluster-size pills carry item art
         SizeImage = Enum.TryParse<ClusterSize>(key, ignoreCase: true, out var size)
@@ -101,6 +102,8 @@ public sealed partial class PillItem : ObservableObject
     public bool HasSizeImage => SizeImage.Length > 0;
 
     public string Label { get; }
+    public string IconUrl { get; }
+    public bool HasIconUrl => IconUrl.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCount))]

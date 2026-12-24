@@ -39,6 +39,10 @@ public partial class MainViewModel
     private const double EconomyItemColumnPadding = 11.5;
     private const double EconomyItemColumnMinWidth = 200;
     private const double EconomyItemColumnMaxWidth = 420;
+    private const double EconomyTrendSparklineColumn = 126.5;
+    private const double EconomyTrendSparklineGap = 5.75;
+    private const double EconomyTrendChangeFontSize = 12.075;
+    private const double EconomyTrendTextPadding = 6.9;
 
     public EconomyItemColumnMetrics EconomyColumnMetrics { get; } = new();
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
@@ -278,13 +282,13 @@ public partial class MainViewModel
         }
         EconomySortPills.First(pill => pill.Key == _marketSort).IsSelected = true;
 
-        foreach (var (key, label) in new[]
+        foreach (var (key, label, icon) in new[]
                  {
-                     ("divine", "DIVINE"),
-                     ("chaos", "CHAOS"),
+                     ("divine", "Divine", EconomyMarketRow.DivineOrbIconUri),
+                     ("chaos", "Chaos", EconomyMarketRow.ChaosOrbIconUri),
                  })
         {
-            EconomyMarketCurrencyPills.Add(new PillItem(key, label, string.Empty, SelectMarketCurrency));
+            EconomyMarketCurrencyPills.Add(new PillItem(key, label, string.Empty, SelectMarketCurrency, icon));
         }
         EconomyMarketCurrencyPills[0].IsSelected = true;
 
@@ -579,7 +583,7 @@ public partial class MainViewModel
             EconomySpreadFlips.ReplaceAll(snapshot.SpreadFlips
                 .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem, EconomyColumnMetrics)));
         }
-        UpdateEconomyItemColumnWidth();
+        UpdateEconomyColumnMetrics();
 
         if (priceDataChanged)
         {
@@ -603,16 +607,20 @@ public partial class MainViewModel
     /// <summary>
     /// Sizes the shared Item column to the widest item name across Market, Divination Cards
     /// and Spread, plus a small pad after the text. Card counts, arrows and rewards do not
-    /// widen the column: only the names do.
+    /// widen the column: only the names do. The Market trend column fits its widest
+    /// percentage text, so large changes never clip.
     /// </summary>
-    private void UpdateEconomyItemColumnWidth()
+    private void UpdateEconomyColumnMetrics()
     {
         var widest = 0d;
+        var widestTrend = 0d;
         foreach (var row in _allMarketRows)
         {
             var width = EconomyRowIconWidth + EconomyMarketIconGap +
                         EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize);
             widest = Math.Max(widest, width);
+            widestTrend = Math.Max(widestTrend,
+                EconomyTextMetrics.MeasureSemiBold(row.ChangeText, EconomyTrendChangeFontSize));
         }
 
         foreach (var row in _allCardFlipRows)
@@ -638,6 +646,10 @@ public partial class MainViewModel
             ? EconomyItemColumnMetrics.FallbackWidth
             : Math.Clamp(Math.Ceiling(widest + EconomyItemColumnPadding),
                 EconomyItemColumnMinWidth, EconomyItemColumnMaxWidth);
+        EconomyColumnMetrics.TrendColumnWidth = widestTrend <= 0
+            ? EconomyItemColumnMetrics.FallbackTrendWidth
+            : Math.Ceiling(EconomyTrendSparklineColumn + EconomyTrendSparklineGap +
+                widestTrend + EconomyTrendTextPadding);
     }
 
     private void ApplyMarketFilter()

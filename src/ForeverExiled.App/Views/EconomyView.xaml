@@ -144,6 +144,31 @@
             </Border>
         </DataTemplate>
 
+        <!-- Compact Divine/Chaos price switch: the column heading says PRICES, the pills carry the orb art. -->
+        <DataTemplate x:Key="EconomyCurrencyPill">
+            <Border Style="{StaticResource EconomyASeg}" Padding="6.9,4.6" Margin="0,0,2.3,0"
+                    ToolTipProperties.Text="{Binding Label}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Command}" />
+                    <PointerGestureRecognizer PointerEnteredCommand="{Binding HoverCommand}"
+                                              PointerExitedCommand="{Binding LeaveCommand}" />
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsHovered}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource HoverFill}" />
+                        <Setter Property="Stroke" Value="{DynamicResource BorderStrongBrush}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <controls:CachedIcon ImageUrl="{Binding IconUrl}" WidthRequest="16.1" HeightRequest="16.1"
+                                     Aspect="AspectFit" IsVisible="{Binding HasIconUrl}"
+                                     InputTransparent="True" VerticalOptions="Center" />
+            </Border>
+        </DataTemplate>
+
         <DataTemplate x:Key="EconomyCategoryRow">
             <Border Style="{StaticResource EconomyASeg}" Padding="10.35,8.05" Margin="0,0,0,3.45"
                     ToolTipProperties.Text="{Binding Tooltip}">
@@ -201,7 +226,7 @@
                     <!-- Keep hover paint-only so WinUI never races a DropShadow against a recycled row. -->
                     <behaviors:HoverBehavior TintKey="GlassOn" RestingTintKey="GlassHi" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="Auto,172.5,172.5,*" ColumnSpacing="11.5">
+                <Grid ColumnDefinitions="Auto,Auto,155.25,*,172.5" ColumnSpacing="9.2">
                     <Grid ColumnDefinitions="41.4,*" ColumnSpacing="10.35" VerticalOptions="Center"
                           WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
                         <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
@@ -220,7 +245,8 @@
                         </VerticalStackLayout>
                     </Grid>
 
-                    <Grid Grid.Column="1" ColumnDefinitions="126.5,*" ColumnSpacing="5.75" VerticalOptions="Center">
+                    <Grid Grid.Column="1" ColumnDefinitions="126.5,*" ColumnSpacing="5.75" VerticalOptions="Center"
+                          WidthRequest="{Binding ColumnMetrics.TrendColumnWidth}">
                         <controls:SparklineView Values="{Binding Sparkline}" ChangePercent="{Binding ChangePercent}"
                                                 PositiveColor="{DynamicResource AccentSoft}"
                                                 NegativeColor="{DynamicResource Note}"
@@ -254,7 +280,7 @@
                                Aspect="AspectFit" IsVisible="{Binding HasSelectedPrice}" />
                     </HorizontalStackLayout>
 
-                    <Grid Grid.Column="3" ColumnDefinitions="*,Auto" ColumnSpacing="9.2" VerticalOptions="Center">
+                    <Grid Grid.Column="4" ColumnDefinitions="*,Auto" ColumnSpacing="9.2" VerticalOptions="Center">
                         <Grid Grid.Column="0" HeightRequest="5.75" VerticalOptions="Center">
                             <Border BackgroundColor="{DynamicResource Track}" StrokeThickness="0">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="3.45" /></Border.StrokeShape>
@@ -301,7 +327,7 @@
                                                 StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                                 TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                     </Border.Behaviors>
-                    <Grid ColumnDefinitions="Auto,172.5,115,115,103.5,*,32.2" ColumnSpacing="9.2">
+                    <Grid ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
                         <!-- Card name, set count and reward sit together: "Name ×9 → Reward". -->
                         <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center"
                               WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
@@ -555,24 +581,28 @@
                                 </HorizontalStackLayout>
                             </Grid>
 
-                            <!-- The currency selector and headings share the row's column widths and inset.
-                                 The Item column is as wide as the longest name across all tabs plus a small
-                                 pad; each other head starts at its column's left edge, over the first
-                                 thing the column prints: the sparkline, the toggle, the volume bar. -->
+                            <!-- The Item and trend columns size themselves: the item column fits the
+                                 longest name across all tabs, and the trend column fits its percentage
+                                 text. The compact Prices switch and the fixed volume column stay put. -->
                             <Grid Grid.Row="1" Padding="10.35,5.75"
-                                  ColumnDefinitions="Auto,172.5,172.5,*" ColumnSpacing="11.5">
+                                  ColumnDefinitions="Auto,Auto,155.25,*,172.5" ColumnSpacing="9.2">
                                 <Label Text="ITEM" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
                                 <Label Grid.Column="1" Text="{Binding EconomyTrendHeader}" Style="{StaticResource EconomyATableHead}"
+                                       WidthRequest="{Binding EconomyColumnMetrics.TrendColumnWidth}"
                                        HorizontalTextAlignment="Start" />
-                                <Border Grid.Column="2" AutomationId="EconomyMarketCurrencyToggle"
-                                        Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
-                                        VerticalOptions="Center" Margin="20.7,0,0,0"
-                                        ToolTipProperties.Text="Show each price in Divine Orbs or Chaos Orbs">
-                                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
-                                                           BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
-                                </Border>
-                                <Label Grid.Column="3" Text="VOLUME" Style="{StaticResource EconomyATableHead}"
+                                <HorizontalStackLayout Grid.Column="2" Spacing="6.9" VerticalOptions="Center"
+                                                       Margin="20.7,0,0,0">
+                                    <Label Text="PRICES" Style="{StaticResource EconomyATableHead}" VerticalOptions="Center" />
+                                    <Border AutomationId="EconomyMarketCurrencyToggle"
+                                            Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
+                                            VerticalOptions="Center"
+                                            ToolTipProperties.Text="Show each price in Divine Orbs or Chaos Orbs">
+                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
+                                                               BindableLayout.ItemTemplate="{StaticResource EconomyCurrencyPill}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <Label Grid.Column="4" Text="VOLUME" Style="{StaticResource EconomyATableHead}"
                                        HorizontalTextAlignment="Start" />
                             </Grid>
 
@@ -666,16 +696,19 @@
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="10.35,5.75"
-                                  ColumnDefinitions="Auto,172.5,115,115,103.5,*,32.2" ColumnSpacing="9.2">
+                                  ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
                                 <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
-                                <Border Grid.Column="1" AutomationId="EconomyCardCurrencyToggle"
-                                        Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
-                                        VerticalOptions="Center"
-                                        ToolTipProperties.Text="Show each set cost in Divine Orbs or Chaos Orbs">
-                                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
-                                                           BindableLayout.ItemTemplate="{StaticResource EconomySegPill}" />
-                                </Border>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                                    <Label Text="PRICES" Style="{StaticResource EconomyATableHead}" VerticalOptions="Center" />
+                                    <Border AutomationId="EconomyCardCurrencyToggle"
+                                            Style="{StaticResource EconomyASegGroup}" HorizontalOptions="Start"
+                                            VerticalOptions="Center"
+                                            ToolTipProperties.Text="Show each set cost in Divine Orbs or Chaos Orbs">
+                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding EconomyMarketCurrencyPills}"
+                                                               BindableLayout.ItemTemplate="{StaticResource EconomyCurrencyPill}" />
+                                    </Border>
+                                </HorizontalStackLayout>
                                 <Label Grid.Column="2" Text="REVENUE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="3" Text="PROFIT" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="4" Text="MARGIN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />

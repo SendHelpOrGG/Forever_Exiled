@@ -79,9 +79,13 @@ public sealed partial class EconomySortPillItem : ObservableObject
 public sealed partial class EconomyItemColumnMetrics : ObservableObject
 {
     public const double FallbackWidth = 300;
+    public const double FallbackTrendWidth = 195.5;
 
     [ObservableProperty]
     private double _itemColumnWidth = FallbackWidth;
+
+    [ObservableProperty]
+    private double _trendColumnWidth = FallbackTrendWidth;
 }
 
 /// <summary>One sortable, searchable row in the full-volume Market browser.</summary>
