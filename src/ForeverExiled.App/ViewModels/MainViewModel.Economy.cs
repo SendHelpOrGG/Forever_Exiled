@@ -39,7 +39,7 @@ public partial class MainViewModel
     private const double EconomyItemColumnPadding = 11.5;
     private const double EconomyItemColumnMinWidth = 200;
     private const double EconomyItemColumnMaxWidth = 420;
-    private const double EconomyTrendSparklineColumn = 126.5;
+    private const double EconomyTrendSparklineColumn = 121.9;
     private const double EconomyTrendSparklineGap = 5.75;
     private const double EconomyTrendChangeFontSize = 12.075;
     private const double EconomyTrendTextPadding = 6.9;
