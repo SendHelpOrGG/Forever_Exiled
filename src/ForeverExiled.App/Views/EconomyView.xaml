@@ -330,7 +330,7 @@
                     <Grid ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
                         <!-- Card name, set count and reward sit together: "Name ×9 → Reward". -->
                         <Grid ColumnDefinitions="41.4,Auto,Auto,Auto,Auto,*" ColumnSpacing="7" VerticalOptions="Center"
-                              WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}">
+                              WidthRequest="{Binding ColumnMetrics.CardColumnWidth}">
                             <Border WidthRequest="36.8" HeightRequest="36.8" Padding="1.15"
                                     BackgroundColor="{DynamicResource SurfaceSunken}" StrokeThickness="0.575"
                                     Stroke="{DynamicResource BorderBrush}" IsVisible="{Binding HasImage}"
@@ -421,7 +421,7 @@
                 </Border.Behaviors>
                 <Grid ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
                     <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
-                                HorizontalOptions="Fill" WidthRequest="{Binding ColumnMetrics.ItemColumnWidth}"
+                                HorizontalOptions="Fill" WidthRequest="{Binding ColumnMetrics.SpreadColumnWidth}"
                                 BindableLayout.ItemsSource="{Binding TitleEntities}"
                                 BindableLayout.ItemTemplate="{StaticResource EconomyTitleEntityTokenTemplate}" />
                     <Label Grid.Column="1" Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}"
@@ -699,7 +699,7 @@
                             <Grid Padding="10.35,5.75"
                                   ColumnDefinitions="Auto,155.25,115,115,103.5,*,32.2" ColumnSpacing="9.2">
                                 <Label Text="CARD · REWARD" Style="{StaticResource EconomyATableHead}"
-                                       WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
+                                       WidthRequest="{Binding EconomyColumnMetrics.CardColumnWidth}" />
                                 <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
                                     <Label Text="PRICES" Style="{StaticResource EconomyATableHead}" VerticalOptions="Center" />
                                     <Border AutomationId="EconomyCardCurrencyToggle"
@@ -742,7 +742,7 @@
                             <Grid Padding="11.5,5.75"
                                   ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
                                 <Label Text="PAIR" Style="{StaticResource EconomyATableHead}"
-                                       WidthRequest="{Binding EconomyColumnMetrics.ItemColumnWidth}" />
+                                       WidthRequest="{Binding EconomyColumnMetrics.SpreadColumnWidth}" />
                                 <Label Grid.Column="1" Text="RANGE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="2" Text="SEEN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                                 <Label Grid.Column="3" Text="VOLUME C/H" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />

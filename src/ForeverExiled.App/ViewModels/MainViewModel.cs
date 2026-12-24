@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.084", "Gives each Economy subtab its own first-column width, so card rewards and spread pairs fit on one line."),
         new AppVersionChange("v1.083", "Enlarges the Economy Prices switch and volume orb icons to match price rows, and widens the gap after the trend column."),
         new AppVersionChange("v1.082", "Fits the Economy trend column to its text, shortens the volume column, and makes the Prices switch icon-only."),
         new AppVersionChange("v1.081", "Sizes the Economy Item column to the longest item name, not the full card row text, so the gap stays small."),

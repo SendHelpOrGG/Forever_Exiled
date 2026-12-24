@@ -43,6 +43,13 @@ public partial class MainViewModel
     private const double EconomyTrendSparklineGap = 5.75;
     private const double EconomyTrendChangeFontSize = 12.075;
     private const double EconomyTrendTextPadding = 6.9;
+    private const double EconomyCardStackFontSize = 11.5;
+    private const double EconomyCardArrowFontSize = 13.2825;
+    private const double EconomyCardRewardIconWidth = 16.1;
+    private const double EconomyCardColumnMinWidth = 200;
+    private const double EconomyCardColumnMaxWidth = 460;
+    private const double EconomySpreadColumnMinWidth = 200;
+    private const double EconomySpreadColumnMaxWidth = 480;
 
     public EconomyItemColumnMetrics EconomyColumnMetrics { get; } = new();
     public ObservableCollection<EconomyCategoryItem> EconomyCategories { get; } = new();
@@ -605,47 +612,63 @@ public partial class MainViewModel
     private List<EconomyCardFlipRow> _allCardFlipRows = new();
 
     /// <summary>
-    /// Sizes the shared Item column to the widest item name across Market, Divination Cards
-    /// and Spread, plus a small pad after the text. Card counts, arrows and rewards do not
-    /// widen the column: only the names do. The Market trend column fits its widest
-    /// percentage text, so large changes never clip.
+    /// Sizes each subtab's first column on its own: the Market Item column fits the longest
+    /// Market name, the Divination Cards column fits every full "Name ×N → Reward" line, and
+    /// the Spread pair column fits every full pair on one line. The Market trend column fits
+    /// its widest percentage text, so large changes never clip.
     /// </summary>
     private void UpdateEconomyColumnMetrics()
     {
-        var widest = 0d;
+        var widestMarket = 0d;
         var widestTrend = 0d;
         foreach (var row in _allMarketRows)
         {
-            var width = EconomyRowIconWidth + EconomyMarketIconGap +
-                        EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize);
-            widest = Math.Max(widest, width);
+            widestMarket = Math.Max(widestMarket,
+                EconomyRowIconWidth + EconomyMarketIconGap +
+                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize));
             widestTrend = Math.Max(widestTrend,
                 EconomyTextMetrics.MeasureSemiBold(row.ChangeText, EconomyTrendChangeFontSize));
         }
 
+        var widestCard = 0d;
         foreach (var row in _allCardFlipRows)
         {
-            widest = Math.Max(widest, EconomyRowIconWidth + EconomyCardContentGap +
-                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize));
-            widest = Math.Max(widest, EconomyRowIconWidth + EconomyCardContentGap +
-                EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize));
+            // Icon column, name, stack count, arrow, reward icon and reward text with five gaps.
+            var width = EconomyRowIconWidth + EconomyCardContentGap * 5 +
+                EconomyTextMetrics.MeasureSemiBold(row.Name, EconomyItemNameFontSize) +
+                EconomyTextMetrics.MeasureSemiBold(row.StackText, EconomyCardStackFontSize) +
+                EconomyTextMetrics.MeasureSemiBold("→", EconomyCardArrowFontSize) +
+                (row.HasRewardImage ? EconomyCardRewardIconWidth : 0) +
+                EconomyTextMetrics.MeasureSemiBold(row.Reward, EconomyItemNameFontSize);
+            widestCard = Math.Max(widestCard, width);
         }
 
+        var widestSpread = 0d;
         foreach (var row in EconomySpreadFlips)
         {
+            var width = 0d;
             foreach (var token in row.TitleEntities)
             {
-                var width = (token.HasImage ? EconomySpreadIconWidth + EconomySpreadIconGap : 0) +
-                            EconomyTextMetrics.MeasureSemiBold(token.Text, EconomyItemNameFontSize) +
-                            EconomySpreadTokenMargin;
-                widest = Math.Max(widest, width);
+                width += (token.HasImage ? EconomySpreadIconWidth + EconomySpreadIconGap : 0) +
+                         EconomyTextMetrics.MeasureSemiBold(token.Text, EconomyItemNameFontSize) +
+                         EconomySpreadTokenMargin;
             }
+
+            widestSpread = Math.Max(widestSpread, width);
         }
 
-        EconomyColumnMetrics.ItemColumnWidth = widest <= 0
+        EconomyColumnMetrics.ItemColumnWidth = widestMarket <= 0
             ? EconomyItemColumnMetrics.FallbackWidth
-            : Math.Clamp(Math.Ceiling(widest + EconomyItemColumnPadding),
+            : Math.Clamp(Math.Ceiling(widestMarket + EconomyItemColumnPadding),
                 EconomyItemColumnMinWidth, EconomyItemColumnMaxWidth);
+        EconomyColumnMetrics.CardColumnWidth = widestCard <= 0
+            ? EconomyItemColumnMetrics.FallbackCardWidth
+            : Math.Clamp(Math.Ceiling(widestCard + EconomyItemColumnPadding),
+                EconomyCardColumnMinWidth, EconomyCardColumnMaxWidth);
+        EconomyColumnMetrics.SpreadColumnWidth = widestSpread <= 0
+            ? EconomyItemColumnMetrics.FallbackSpreadWidth
+            : Math.Clamp(Math.Ceiling(widestSpread + EconomyItemColumnPadding),
+                EconomySpreadColumnMinWidth, EconomySpreadColumnMaxWidth);
         EconomyColumnMetrics.TrendColumnWidth = widestTrend <= 0
             ? EconomyItemColumnMetrics.FallbackTrendWidth
             : Math.Ceiling(EconomyTrendSparklineColumn + EconomyTrendSparklineGap +

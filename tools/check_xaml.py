@@ -764,27 +764,38 @@ def check_economy_table_headers() -> None:
     if setters.get("VerticalOptions") != "Center" or setters.get("VerticalTextAlignment") != "Center":
         fail("EconomyView.xaml: table-head labels are not vertically centered")
 
-    # The Item column is measured from the longest name across all tabs and carries a small pad.
-    # Every heading and row must read that shared width; a star Item column comes back as a huge gap.
-    for title, grid in headers.items():
+    # Each subtab sizes its own first column: Market fits its longest name, Divination Cards
+    # fits each whole card line, and Spread fits each pair on one line. A shared width made
+    # card rewards clip and spread pairs wrap. The Market tab keeps its ItemColumnWidth.
+    first_column_bindings = {
+        "ITEM": ("EconomyColumnMetrics.ItemColumnWidth", "EconomyMarketRowTemplate",
+                 "ColumnMetrics.ItemColumnWidth"),
+        "CARD · REWARD": ("EconomyColumnMetrics.CardColumnWidth", "EconomyCardFlipTemplate",
+                          "ColumnMetrics.CardColumnWidth"),
+        "PAIR": ("EconomyColumnMetrics.SpreadColumnWidth", "EconomyOpportunityTemplate",
+                 "ColumnMetrics.SpreadColumnWidth"),
+    }
+    for title, (header_binding, template_key, row_binding) in first_column_bindings.items():
+        grid = headers.get(title)
         item_head = next((child for child in grid
                           if local_name(child.tag) == "Label"
-                          and child.get("Text") == title), None)
-        if item_head is None or item_head.get("WidthRequest") != \
-                "{Binding EconomyColumnMetrics.ItemColumnWidth}":
-            fail(f"EconomyView.xaml: the {title} heading does not use the measured Item column width")
-    for template_key in ("EconomyMarketRowTemplate", "EconomyCardFlipTemplate", "EconomyOpportunityTemplate"):
+                          and child.get("Text") == title), None) if grid is not None else None
+        if item_head is None or item_head.get("WidthRequest") != "{Binding " + header_binding + "}":
+            fail(f"EconomyView.xaml: the {title} heading does not use its own first-column width")
         row_template = next((item for item in root.iter()
                              if local_name(item.tag) == "DataTemplate"
                              and item.get(XNS + "Key") == template_key), None)
         if row_template is None or not any(
-                element.get("WidthRequest") == "{Binding ColumnMetrics.ItemColumnWidth}"
+                element.get("WidthRequest") == "{Binding " + row_binding + "}"
                 for element in row_template.iter()):
-            fail(f"EconomyView.xaml: {template_key} does not use the measured Item column width")
-        if template_key == "EconomyMarketRowTemplate" and (row_template is None or not any(
-                element.get("WidthRequest") == "{Binding ColumnMetrics.TrendColumnWidth}"
-                for element in row_template.iter())):
-            fail("EconomyView.xaml: EconomyMarketRowTemplate does not use the measured trend column width")
+            fail(f"EconomyView.xaml: {template_key} does not use its own first-column width")
+    market_row_template = next((item for item in root.iter()
+                                if local_name(item.tag) == "DataTemplate"
+                                and item.get(XNS + "Key") == "EconomyMarketRowTemplate"), None)
+    if market_row_template is None or not any(
+            element.get("WidthRequest") == "{Binding ColumnMetrics.TrendColumnWidth}"
+            for element in market_row_template.iter()):
+        fail("EconomyView.xaml: EconomyMarketRowTemplate does not use the measured trend column width")
 
     market_header = headers.get("ITEM")
     if market_header is not None:
