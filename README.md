@@ -43,10 +43,12 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   24-hour trends by default (7-day history optional), Value high-to-low sorting by default, and
   search/sort across all items. Items that did not trade in the latest closed hour keep their last
   known price with a `STALE` marker.
-- **Flips**: divination-card set costs, reward values and in-pair spreads. A reward already
-  priced in local Faustus data (for example Divine Orb or Mirror of Kalandra) fills Revenue,
-  Profit, Margin and Confidence; other rewards carry `!` until trade search arrives. A missing
-  Faustus trade in the latest closed hour is shown as `—`.
+- **Flips**: divination-card set costs, reward values and in-pair spreads. Both Flips subtabs
+  have the same Market-style sort pills: divination cards sort by Profit, Margin or Volume, and
+  spreads sort by Range, Seen or Volume. A reward already priced in local Faustus data (for
+  example Divine Orb or Mirror of Kalandra) fills Revenue, Profit, Margin and Confidence; other
+  rewards carry `!` until trade search arrives. A missing Faustus trade in the latest closed hour
+  is shown as `—`.
 - Uses only hourly public Faustus data in v1. No OAuth, trade-site searches or listing fetches.
 - Threads are identified by item metadata/name so fragments do not inherit a broad Threads category;
   Astragali, Burial Medallion, Scrap Metal, and Exotic Coinage appear under Artifacts.
@@ -90,7 +92,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.089` for this source revision), sourced from
+The top-right label is the app version (`v1.090` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

@@ -857,9 +857,17 @@
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
                         IsVisible="{Binding IsDivinationCardsPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
-                        <FlexLayout Direction="Row" Wrap="NoWrap" AlignItems="Center" HorizontalOptions="Start"
-                                    BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
-                                    BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
+                            <FlexLayout Direction="Row" Wrap="NoWrap" AlignItems="Center" HorizontalOptions="Start"
+                                        BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
+                                        BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                                <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
+                                <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
+                                            BindableLayout.ItemsSource="{Binding EconomyCardSortPills}"
+                                            BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
+                            </HorizontalStackLayout>
+                        </Grid>
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="10.35,5.75"
@@ -868,8 +876,8 @@
                                        WidthRequest="{Binding EconomyColumnMetrics.CardColumnWidth}" />
                                 <Label Grid.Column="1" Text="COST" Style="{StaticResource EconomyATableHead}" />
                                 <Label Grid.Column="2" Text="REVENUE" Style="{StaticResource EconomyATableHead}" />
-                                <Label Grid.Column="3" Text="PROFIT ↓" Style="{StaticResource EconomyATableHead}" />
-                                <Label Grid.Column="4" Text="MARGIN" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="3" Text="{Binding CardProfitHeader}" Style="{StaticResource EconomyATableHead}" />
+                                <Label Grid.Column="4" Text="{Binding CardMarginHeader}" Style="{StaticResource EconomyATableHead}" />
                                 <Label Grid.Column="5" Text="CONFIDENCE" Style="{StaticResource EconomyATableHead}" />
                             </Grid>
                             <Grid Grid.Row="1">
@@ -893,16 +901,25 @@
                 <Border Grid.Row="1" Style="{StaticResource EconomyAPanel}" Padding="13.8"
                         IsVisible="{Binding IsSpreadPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
-                        <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
-                               Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
+                            <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
+                                   Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                   LineBreakMode="WordWrap" VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                                <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
+                                <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
+                                            BindableLayout.ItemsSource="{Binding EconomySpreadSortPills}"
+                                            BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
+                            </HorizontalStackLayout>
+                        </Grid>
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="11.5,5.75"
                                   ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
                                 <Label Text="PAIR" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.SpreadColumnWidth}" />
-                                <Label Grid.Column="1" Text="RANGE" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="2" Text="SEEN" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="VOLUME C/H" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="1" Text="{Binding SpreadRangeHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="2" Text="{Binding SpreadSeenHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="3" Text="{Binding SpreadVolumeHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                             </Grid>
                             <Grid Grid.Row="1">
                                 <CollectionView ItemsSource="{Binding EconomySpreadFlips}" SelectionMode="None"

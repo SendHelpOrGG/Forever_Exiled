@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.090", "Adds Market-style sort pills to both Flips subtabs: cards by Profit, Margin, Volume; spreads by Range, Seen, Volume."),
         new AppVersionChange("v1.089", "Shows last known prices with a STALE marker for Market items that did not trade in the latest closed hour."),
         new AppVersionChange("v1.088", "Reworks the Divination Cards tab to the poestash layout and prices rewards already in local data."),
         new AppVersionChange("v1.087", "Adds separate Splinters and Quality Currency categories to the Market filter rail."),

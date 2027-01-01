@@ -27,6 +27,10 @@ public partial class MainViewModel
     private EconomySnapshot _economySnapshot = new();
     private string _marketSort = "value";
     private bool _sortDescending = true;
+    private string _cardSort = "profit";
+    private bool _cardSortDescending = true;
+    private string _spreadSort = "range";
+    private bool _spreadSortDescending = true;
     private bool _useDivineMarketPrices = true;
 
     private const double EconomyRowIconWidth = 41.4;
@@ -56,6 +60,8 @@ public partial class MainViewModel
     public ResettableObservableCollection<EconomyOpportunityRow> EconomySpreadFlips { get; } = new();
     public ObservableCollection<EconomyLeague> EconomyLeagueOptions { get; } = new();
     public ObservableCollection<EconomySortPillItem> EconomySortPills { get; } = new();
+    public ObservableCollection<EconomySortPillItem> EconomyCardSortPills { get; } = new();
+    public ObservableCollection<EconomySortPillItem> EconomySpreadSortPills { get; } = new();
     public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
     public ObservableCollection<string> EconomyMissingIconRows { get; } = new();
     public ObservableCollection<PillItem> EconomyRewardFilterPills { get; } = new();
@@ -86,6 +92,21 @@ public partial class MainViewModel
 
     [ObservableProperty]
     private string _marketSortText = "Value · high to low";
+
+    [ObservableProperty]
+    private string _cardProfitHeader = "PROFIT ↓";
+
+    [ObservableProperty]
+    private string _cardMarginHeader = "MARGIN";
+
+    [ObservableProperty]
+    private string _spreadRangeHeader = "RANGE ↓";
+
+    [ObservableProperty]
+    private string _spreadSeenHeader = "SEEN";
+
+    [ObservableProperty]
+    private string _spreadVolumeHeader = "VOLUME C/H";
 
     [ObservableProperty]
     private string _economyTrendHeader = "24H TREND";
@@ -288,6 +309,29 @@ public partial class MainViewModel
         }
         EconomySortPills.First(pill => pill.Key == _marketSort).IsSelected = true;
 
+        foreach (var (key, label) in new[]
+                 {
+                     ("profit", "PROFIT"),
+                     ("margin", "MARGIN"),
+                     ("volume", "VOLUME"),
+                 })
+        {
+            EconomyCardSortPills.Add(new EconomySortPillItem(key, label, SelectCardSort));
+        }
+        EconomyCardSortPills.First(pill => pill.Key == _cardSort).IsSelected = true;
+
+        foreach (var (key, label) in new[]
+                 {
+                     ("range", "RANGE"),
+                     ("seen", "SEEN"),
+                     ("volume", "VOLUME"),
+                 })
+        {
+            EconomySpreadSortPills.Add(new EconomySortPillItem(key, label, SelectSpreadSort));
+        }
+        EconomySpreadSortPills.First(pill => pill.Key == _spreadSort).IsSelected = true;
+        RefreshFlipSortHeaders();
+
         foreach (var (key, label, icon) in new[]
                  {
                      ("divine", "Divine", EconomyMarketRow.DivineOrbIconUri),
@@ -372,6 +416,62 @@ public partial class MainViewModel
     }
 
     private void SelectEconomySort(EconomySortPillItem item) => SetSort(item.Key);
+
+    private void SelectCardSort(EconomySortPillItem item) => SetCardSort(item.Key);
+
+    private void SelectSpreadSort(EconomySortPillItem item) => SetSpreadSort(item.Key);
+
+    private void SetCardSort(string sort)
+    {
+        if (_cardSort == sort)
+        {
+            _cardSortDescending = !_cardSortDescending;
+        }
+        else
+        {
+            _cardSort = sort;
+            _cardSortDescending = true;
+        }
+
+        foreach (var pill in EconomyCardSortPills)
+        {
+            pill.IsSelected = pill.Key == _cardSort;
+        }
+        RefreshFlipSortHeaders();
+        ApplyCardFilter();
+    }
+
+    private void SetSpreadSort(string sort)
+    {
+        if (_spreadSort == sort)
+        {
+            _spreadSortDescending = !_spreadSortDescending;
+        }
+        else
+        {
+            _spreadSort = sort;
+            _spreadSortDescending = true;
+        }
+
+        foreach (var pill in EconomySpreadSortPills)
+        {
+            pill.IsSelected = pill.Key == _spreadSort;
+        }
+        RefreshFlipSortHeaders();
+        ApplySpreadSort();
+    }
+
+    private void RefreshFlipSortHeaders()
+    {
+        CardProfitHeader = SortHeader("PROFIT", "profit", _cardSort, _cardSortDescending);
+        CardMarginHeader = SortHeader("MARGIN", "margin", _cardSort, _cardSortDescending);
+        SpreadRangeHeader = SortHeader("RANGE", "range", _spreadSort, _spreadSortDescending);
+        SpreadSeenHeader = SortHeader("SEEN", "seen", _spreadSort, _spreadSortDescending);
+        SpreadVolumeHeader = SortHeader("VOLUME C/H", "volume", _spreadSort, _spreadSortDescending);
+    }
+
+    private static string SortHeader(string label, string sortKey, string activeSortKey, bool descending) =>
+        sortKey == activeSortKey ? label + (descending ? " ↓" : " ↑") : label;
 
     private void SelectMarketCurrency(PillItem pill)
     {
@@ -581,8 +681,10 @@ public partial class MainViewModel
         }
         if (spreadsChanged)
         {
-            EconomySpreadFlips.ReplaceAll(snapshot.SpreadFlips
-                .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem, EconomyColumnMetrics)));
+            _allSpreadFlipRows = snapshot.SpreadFlips
+                .Select(flip => new EconomyOpportunityRow(flip, _economy.ResolveDisplayItem, EconomyColumnMetrics))
+                .ToList();
+            ApplySpreadSort();
         }
         UpdateEconomyColumnMetrics();
 
@@ -604,6 +706,7 @@ public partial class MainViewModel
 
     private List<EconomyMarketRow> _allMarketRows = new();
     private List<EconomyCardFlipRow> _allCardFlipRows = new();
+    private List<EconomyOpportunityRow> _allSpreadFlipRows = new();
 
     /// <summary>
     /// Sizes each subtab's first column on its own: the Market Item column fits the longest
@@ -780,8 +883,64 @@ public partial class MainViewModel
                                      !row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
         }
 
-        EconomyCardFlips.ReplaceAll(rows);
+        EconomyCardFlips.ReplaceAll(SortCardRows(rows));
         OnPropertyChanged(nameof(HasCardFlips));
+    }
+
+    private IEnumerable<EconomyCardFlipRow> SortCardRows(IEnumerable<EconomyCardFlipRow> rows)
+    {
+        IOrderedEnumerable<EconomyCardFlipRow> ordered;
+        if (_cardSort == "volume")
+        {
+            ordered = _cardSortDescending
+                ? rows.OrderByDescending(row => row.Flip.VolumeChaosPerHour)
+                : rows.OrderBy(row => row.Flip.VolumeChaosPerHour);
+            ordered = ordered
+                .ThenByDescending(row => row.HasMarketData && row.HasRewardPrice)
+                .ThenByDescending(row => row.Flip.ProfitChaos);
+        }
+        else
+        {
+            var pricedFirst = rows.OrderByDescending(row => row.HasMarketData && row.HasRewardPrice);
+            ordered = _cardSort switch
+            {
+                "margin" => _cardSortDescending
+                    ? pricedFirst.ThenByDescending(row => row.Flip.MarginPercent)
+                    : pricedFirst.ThenBy(row => row.Flip.MarginPercent),
+                _ => _cardSortDescending
+                    ? pricedFirst.ThenByDescending(row => row.Flip.ProfitChaos)
+                    : pricedFirst.ThenBy(row => row.Flip.ProfitChaos),
+            };
+            ordered = ordered.ThenByDescending(row => row.Flip.SetCostChaos);
+        }
+
+        return ordered
+            .ThenByDescending(row => row.Flip.ProfitChaos)
+            .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private void ApplySpreadSort()
+    {
+        IOrderedEnumerable<EconomyOpportunityRow> rows = _spreadSort switch
+        {
+            "seen" => _spreadSortDescending
+                ? _allSpreadFlipRows.OrderByDescending(row => row.Opportunity.HoursSeen)
+                : _allSpreadFlipRows.OrderBy(row => row.Opportunity.HoursSeen),
+            "volume" => _spreadSortDescending
+                ? _allSpreadFlipRows.OrderByDescending(row => row.Opportunity.VolumeChaosPerHour)
+                : _allSpreadFlipRows.OrderBy(row => row.Opportunity.VolumeChaosPerHour),
+            _ => _spreadSortDescending
+                ? _allSpreadFlipRows.OrderByDescending(row => row.Opportunity.MarginPercent)
+                : _allSpreadFlipRows.OrderBy(row => row.Opportunity.MarginPercent),
+        };
+
+        var ordered = rows
+            .ThenByDescending(row => row.Opportunity.MarginPercent)
+            .ThenByDescending(row => row.Opportunity.VolumeChaosPerHour)
+            .ThenBy(row => row.Title, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        EconomySpreadFlips.ReplaceAll(ordered);
+        OnPropertyChanged(nameof(HasSpreadFlips));
     }
 
     private void PopulateEconomyLeagues()

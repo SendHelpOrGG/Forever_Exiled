@@ -851,9 +851,17 @@ def check_economy_table_headers() -> None:
         card_header = headers.get("COST")
         if card_header is not None:
             card_labels = {child.get("Text") for child in card_header if local_name(child.tag) == "Label"}
-            for title in ("ITEM", "COST", "REVENUE", "PROFIT ↓", "MARGIN", "CONFIDENCE"):
+            for title in ("ITEM", "COST", "REVENUE", "CONFIDENCE"):
                 if title not in card_labels:
                     fail(f"EconomyView.xaml: the card table heading is missing {title}")
+            for binding in ("{Binding CardProfitHeader}", "{Binding CardMarginHeader}"):
+                if binding not in card_labels:
+                    fail(f"EconomyView.xaml: the card table heading is missing {binding}")
+        for pill_source in ("EconomyCardSortPills", "EconomySpreadSortPills"):
+            if not any(element.get("BindableLayout.ItemsSource") == "{Binding " + pill_source + "}"
+                       and element.get("BindableLayout.ItemTemplate") == "{StaticResource EconomySortPill}"
+                       for element in root.iter()):
+                fail(f"EconomyView.xaml: Flips subtabs must have a Market-style SORT row bound to {pill_source}")
         if any(element.get("AutomationId") == "EconomyCardCurrencyToggle" for element in root.iter()):
             fail("EconomyView.xaml: the card table must show both Divine and Chaos values, not a currency switch")
         card_template = next((item for item in root.iter()

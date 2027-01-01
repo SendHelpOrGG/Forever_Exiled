@@ -181,7 +181,9 @@ Economy HTTP requests.
 - **Flips:** header + warning banner, sub-subtabs (Divination Cards / Spread),
   filters (`All/Uniques/Currency/Other` for div cards), table
   (`Item+count | Cost | Revenue | Profit | Margin | Confidence` + expand chevron).
-  Div-card Revenue/Profit/Margin/Confidence show **`!` badge**.
+  Both subtabs carry the same Market-style sort pills: cards sort by Profit, Margin or
+  Volume; spreads sort by Range, Seen or Volume. Div-card Revenue/Profit/Margin/Confidence
+  show **`!` badge**.
 - **Sparklines:** custom `SparklineView : View` using `Microsoft.Maui.Graphics`
   (built-in, no new dependency) — line + fill, green/red by change. Volume bars:
   simple `BoxView` stack.
