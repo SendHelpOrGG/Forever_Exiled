@@ -157,8 +157,11 @@ public sealed class HoverBehavior : Behavior<View>
         _pointer = new PointerGestureRecognizer();
         _pointer.PointerEntered += OnEntered;
         _pointer.PointerExited += OnLeft;
-        _pointer.PointerPressed += OnPressed;
-        _pointer.PointerReleased += OnReleased;
+        if (PressScale != 1)
+        {
+            _pointer.PointerPressed += OnPressed;
+            _pointer.PointerReleased += OnReleased;
+        }
         bindable.GestureRecognizers.Add(_pointer);
     }
 
@@ -170,8 +173,11 @@ public sealed class HoverBehavior : Behavior<View>
         {
             _pointer.PointerEntered -= OnEntered;
             _pointer.PointerExited -= OnLeft;
-            _pointer.PointerPressed -= OnPressed;
-            _pointer.PointerReleased -= OnReleased;
+            if (PressScale != 1)
+            {
+                _pointer.PointerPressed -= OnPressed;
+                _pointer.PointerReleased -= OnReleased;
+            }
             bindable.GestureRecognizers.Remove(_pointer);
             _pointer = null;
         }
@@ -183,8 +189,12 @@ public sealed class HoverBehavior : Behavior<View>
         }
 
         // A recycled row can be detached while its lift is still running; stop the animation
-        // instead of letting it tick on a view that is being reused for another item.
-        bindable.CancelAnimations();
+        // instead of letting it tick on a view that is being reused for another item. Paint-only
+        // hover rows start no animation, so skip the native cancel call on every recycle.
+        if (LiftX != 0 || LiftY != 0 || Rotation != 0 || Scale != 1 || PressScale != 1)
+        {
+            bindable.CancelAnimations();
+        }
         if (Scale != 1 || PressScale != 1)
         {
             bindable.Scale = 1;
