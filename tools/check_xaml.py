@@ -905,6 +905,13 @@ def check_economy_table_headers() -> None:
                            and item.get("IsVisible") == "{Binding HasSelectedPrice}"), None)
         if price_icon is None:
             fail("EconomyView.xaml: the selected price is missing its matching currency icon")
+        stale_marker = next((item for item in market_template.iter()
+                             if local_name(item.tag) == "Border"
+                             and item.get("IsVisible") == "{Binding IsStalePrice}"
+                             and any(local_name(child.tag) == "Label" and child.get("Text") == "STALE"
+                                     for child in item.iter())), None)
+        if stale_marker is None:
+            fail("EconomyView.xaml: Market rows must mark a last known price with a STALE label")
         item_icon = next((item for item in market_template.iter()
                           if local_name(item.tag) == "CachedIcon"
                           and item.get("ImageUrl") == "{Binding Image}"), None)

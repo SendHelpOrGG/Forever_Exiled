@@ -710,7 +710,7 @@ public partial class MainViewModel
 
         rows = _marketSort switch
         {
-            "value" => _sortDescending ? rows.OrderByDescending(item => item.Point.Chaos) : rows.OrderBy(item => item.Point.Chaos),
+            "value" => _sortDescending ? rows.OrderByDescending(item => item.SortChaos) : rows.OrderBy(item => item.SortChaos),
             "change" => _sortDescending ? rows.OrderByDescending(item => item.ChangePercent) : rows.OrderBy(item => item.ChangePercent),
             _ => _sortDescending ? rows.OrderByDescending(item => item.Point.VolumeChaosPerHour) : rows.OrderBy(item => item.Point.VolumeChaosPerHour),
         };

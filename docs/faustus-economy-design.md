@@ -15,7 +15,7 @@ This document is the contract for implementation. It does not contain code.
 |---|---|
 | Scope | Full Faustus volume (all stackables); no special label or sort priority for crafting currencies. |
 | Subtabs | Economy → Market + Flips (2). Flips → Divination Cards + Spread (2). 6-Link/Vendor/Harvest greyed with `!` until trade search arrives. |
-| `!` | Badge next to value. `!` = needs trade search, not requested yet. `—` = no Faustus trade this hour. |
+| `!` | Badge next to value. `!` = needs trade search, not requested yet. `—` = no price available. A Market row that did not trade in the latest closed hour shows its last known price with a `STALE` marker. |
 | League | Settings picker, default = current softcore (resolved from `category.current`, never hardcoded). |
 | Refresh | Hour boundary + 5–10 min grace, but use header time if GGG ever sends one (parse headers first, fallback to grace). |
 | Limiter | Per-policy, header-driven trackers. One `HttpClient`, one tracker per policy. |
@@ -150,8 +150,10 @@ Economy HTTP requests.
 4. Hourly chaos equivalent = BFS price. 24h series = median of hourly averages.
    `change24hPct` = (latest − 24h-ago) / 24h-ago.
 5. Market rows cover every item with traded volume in the retained league digests,
-   including items outside the Chaos-connected graph. Those rows remain visible with `—`
-   for price/chaos volume and explain that no conversion path is available.
+   including items outside the Chaos-connected graph. Rows with older history but no trade
+   in the latest closed hour show the last known price with a `STALE` marker and `—` for
+   volume. Rows with no Chaos conversion path anywhere in retained history remain `—` and
+   explain why.
 6. Volume c/h = chaos volume that hour (converted via hub if vs divine/exalted).
    Spread = `(highest − lowest) / avg` (detail view).
 7. Icons: hot-link `https://web.poecdn.com/image/...`, fallback placeholder offline.

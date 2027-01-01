@@ -126,6 +126,7 @@ public static class EconomyAnalyzer
             latest.ItemVolumes.TryGetValue(metadata, out var volume);
             var chaosPerDivine = latest.DivineInChaos;
             var divine = chaosPerDivine > 0 ? price / chaosPerDivine : 0;
+            var lastKnownDivine = chaosPerDivine > 0 ? lastKnown / chaosPerDivine : 0;
             records.Add(new EconomyPricePoint(
                 metadata,
                 item.Name,
@@ -140,6 +141,8 @@ public static class EconomyAnalyzer
                 IsTradedInLatestHour: current)
             {
                 HasPriceHistory = hasPriceHistory,
+                LastKnownChaos = lastKnown,
+                LastKnownDivine = lastKnownDivine,
             });
         }
 

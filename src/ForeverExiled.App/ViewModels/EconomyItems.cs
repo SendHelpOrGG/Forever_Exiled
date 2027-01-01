@@ -112,13 +112,25 @@ public sealed partial class EconomyMarketRow : ObservableObject
         Category = point.Category;
         Image = point.Image;
         HasImage = !string.IsNullOrWhiteSpace(point.Image);
-        ChaosText = !point.IsTradedInLatestHour ? "—" : point.Chaos > 0 ? FormatCurrency(point.Chaos) : "n/a";
-        DivineText = !point.IsTradedInLatestHour ? "—" :
-            point.Divine > 0 ? FormatCurrency(point.Divine) : "n/a";
+        // Older persisted snapshots do not carry the LastKnown fields yet; fall back to the
+        // stored price so a stale row still has a value until raw history rebuilds it.
+        var lastKnownChaos = point.LastKnownChaos > 0 ? point.LastKnownChaos : point.Chaos;
+        var lastKnownDivine = point.LastKnownDivine > 0 ? point.LastKnownDivine : point.Divine;
+        var hasLastKnownChaos = point.HasPriceHistory && lastKnownChaos > 0;
+        var hasLastKnownDivine = point.HasPriceHistory && lastKnownDivine > 0;
+        ChaosText = !point.IsTradedInLatestHour
+            ? (hasLastKnownChaos ? FormatCurrency(lastKnownChaos) : "—")
+            : point.Chaos > 0 ? FormatCurrency(point.Chaos) : "n/a";
+        DivineText = !point.IsTradedInLatestHour
+            ? (hasLastKnownDivine ? FormatCurrency(lastKnownDivine) : "—")
+            : point.Divine > 0 ? FormatCurrency(point.Divine) : "n/a";
         ChaosIcon = ChaosOrbIconUri;
         DivineIcon = DivineOrbIconUri;
-        HasChaosPrice = point.IsTradedInLatestHour && point.Chaos > 0;
-        HasDivinePrice = point.IsTradedInLatestHour && point.Divine > 0;
+        HasChaosPrice = point.IsTradedInLatestHour ? point.Chaos > 0 : hasLastKnownChaos;
+        HasDivinePrice = point.IsTradedInLatestHour ? point.Divine > 0 : hasLastKnownDivine;
+        SortChaos = point.IsTradedInLatestHour
+            ? point.Chaos
+            : hasLastKnownChaos ? lastKnownChaos : point.Chaos;
         VolumeText = point.IsTradedInLatestHour ? FormatVolume(point.VolumeChaosPerHour) : "—";
         ChangePercent = point.ChangePercent;
         ChangeText = (point.ChangePercent > 0 ? "+" : string.Empty) + point.ChangePercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
@@ -130,7 +142,7 @@ public sealed partial class EconomyMarketRow : ObservableObject
             ? $"{point.Name} · traded in retained Faustus history, but no Chaos conversion path is available; price and chaos volume are unavailable."
             : point.IsTradedInLatestHour
                 ? $"{point.Name} · {point.Category} · latest closed hour"
-                : $"{point.Name} · no Faustus trade in the latest closed hour; current price and volume are unavailable.";
+                : $"{point.Name} · no Faustus trade in the latest closed hour; showing the last known price. Volume is unavailable.";
     }
 
     public EconomyPricePoint Point { get; }
@@ -145,6 +157,7 @@ public sealed partial class EconomyMarketRow : ObservableObject
     public string DivineIcon { get; }
     public bool HasChaosPrice { get; }
     public bool HasDivinePrice { get; }
+    public double SortChaos { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedPriceText))]
@@ -152,9 +165,12 @@ public sealed partial class EconomyMarketRow : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedPrice))]
     private bool _isDivinePrice;
 
+    partial void OnIsDivinePriceChanged(bool value) => OnPropertyChanged(nameof(IsStalePrice));
+
     public string SelectedPriceText => IsDivinePrice ? DivineText : ChaosText;
     public string SelectedPriceIcon => IsDivinePrice ? DivineIcon : ChaosIcon;
     public bool HasSelectedPrice => IsDivinePrice ? HasDivinePrice : HasChaosPrice;
+    public bool IsStalePrice => !IsTradedInLatestHour && HasSelectedPrice;
     public string VolumeText { get; }
     public bool HasVolume => IsTradedInLatestHour;
 

@@ -293,6 +293,14 @@
                         </Label>
                         <controls:CachedIcon ImageUrl="{Binding SelectedPriceIcon}" WidthRequest="20.7" HeightRequest="20.7"
                                Aspect="AspectFit" IsVisible="{Binding HasSelectedPrice}" />
+                        <Border BackgroundColor="{DynamicResource SurfaceSunken}" Stroke="{DynamicResource BorderBrush}"
+                                StrokeThickness="0.575" Padding="5.75,2.3" VerticalOptions="Center"
+                                IsVisible="{Binding IsStalePrice}"
+                                ToolTipProperties.Text="Last known price from an earlier closed hour; this item did not trade in the latest closed hour.">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="5.75" /></Border.StrokeShape>
+                            <Label Text="STALE" FontFamily="InterSemiBold" FontSize="9.2" CharacterSpacing="0.46"
+                                   TextColor="{DynamicResource Gold}" VerticalOptions="Center" />
+                        </Border>
                     </HorizontalStackLayout>
 
                     <Grid Grid.Column="4" ColumnDefinitions="*,Auto" ColumnSpacing="9.2" VerticalOptions="Center">

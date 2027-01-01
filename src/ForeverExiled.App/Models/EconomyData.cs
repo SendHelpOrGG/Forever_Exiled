@@ -58,6 +58,12 @@ public sealed record EconomyPricePoint(
 {
     /// <summary>False when the digest has volume but no Chaos conversion path in the retained history.</summary>
     public bool HasPriceHistory { get; init; } = true;
+
+    /// <summary>Most recent Chaos price in retained history, shown with a STALE marker when the latest hour had no trade.</summary>
+    public double LastKnownChaos { get; init; }
+
+    /// <summary>Most recent Divine price in retained history, using the latest Divine/Chaos rate.</summary>
+    public double LastKnownDivine { get; init; }
 }
 
 /// <summary>A Faustus-only divination-card flip row; reward-side pricing is deliberately absent.</summary>
