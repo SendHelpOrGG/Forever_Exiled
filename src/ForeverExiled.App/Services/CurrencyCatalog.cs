@@ -309,7 +309,6 @@ public sealed class CurrencyCatalog
             ["wishsupportgemgreen"] = new("SoulCoreGenericDexterity", "Soul Core of Finesse", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU291bGNvcmVzL1NvdWxDb3JlR2VuZXJpY0RleHRlcml0eSIsInNjYWxlIjoxfV0/2729235e41/SoulCoreGenericDexterity.png"),
             ["wishsupportgemred"] = new("SoulCoreGenericStrength", "Soul Core of Might", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU291bGNvcmVzL1NvdWxDb3JlR2VuZXJpY1N0cmVuZ3RoIiwic2NhbGUiOjF9XQ/ec0c904c58/SoulCoreGenericStrength.png"),
             ["afflictionorbdivinationcards"] = new("DeliriumOrbDivinationCards", "Diviner's Delirium Orb", "Divination Cards", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJEaXZpbmF0aW9uQ2FyZHMiLCJzY2FsZSI6MX1d/9ab37abc47/DeliriumOrbDivinationCards.png"),
-            ["ddeck"] = new("Deck", "Stacked Deck", "Divination Cards", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwic2NhbGUiOjF9XQ/8e83aea79a/Deck.png"),
             ["mapqualitydivinationcards"] = new("MavenChisel5", "Maven's Chisel of Divination", "Chisels", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTWF2ZW5DaGlzZWw1Iiwic2NhbGUiOjF9XQ/ff3e7f02eb/MavenChisel5.png"),
             ["afflictionorbessences"] = new("DeliriumOrbEssence", "Whispering Delirium Orb", "Essences", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJFc3NlbmNlIiwic2NhbGUiOjF9XQ/e9f784c467/DeliriumOrbEssence.png"),
             ["anger1"] = new("Anger2", "Muttering Essence of Anger", "Essences", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BbmdlcjIiLCJzY2FsZSI6MX1d/3963f7ecaf/Anger2.png"),
@@ -910,7 +909,7 @@ public sealed class CurrencyCatalog
             Currency("CurrencyFlaskQuality", "Glassblower's Bauble", "bauble", "Quality Currency"),
             Currency("CurrencyInstillingOrb", "Instilling Orb", "instilling"),
             Currency("CurrencyEnkindlingOrb", "Enkindling Orb", "enkindling"),
-            Currency("CurrencyStackedDeck", "Stacked Deck", "stacked-deck"),
+            new EconomyCatalogItem("Metadata/Items/DivinationCards/DivinationCardDeck", "stacked-deck", "Stacked Deck", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9EZWNrIiwic2NhbGUiOjF9XQ/8e83aea79a/Deck.png", "Currency", 20),
             Currency("CurrencyRitualSplinter", "Ritual Splinter", "ritual-splinter", "Splinters"),
             Currency("CurrencyRerollUnique", "Ancient Orb", "ancient"),
             Currency("CurrencyRemoveMod", "Orb of Annulment", "annul"),
@@ -1123,6 +1122,11 @@ public sealed class CurrencyCatalog
             metadata.Contains("DelveSocketableCurrency", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("SocketableCurrency", StringComparison.OrdinalIgnoreCase))
             return "Resonators";
+        // Stacked Deck lives in the Divination Cards metadata folder but is a stackable currency item.
+        if (name.Equals("Stacked Deck", StringComparison.OrdinalIgnoreCase) ||
+            metadata.Contains("DivinationCardDeck", StringComparison.OrdinalIgnoreCase) ||
+            category.Equals("Stacked Deck", StringComparison.OrdinalIgnoreCase))
+            return "Currency";
         if (category.Contains("divination", StringComparison.OrdinalIgnoreCase) ||
             category.Contains("card", StringComparison.OrdinalIgnoreCase) ||
             metadata.Contains("DivinationCard", StringComparison.OrdinalIgnoreCase))

@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.105", "Puts Stacked Deck in the Market as a Currency item with its own Deck art."),
         new AppVersionChange("v1.104", "Adds the missing Merrick's Ducat icon to the Market catalog."),
         new AppVersionChange("v1.103", "Fixes Orb of Annulment showing as a second Orb of Scouring row by correcting seed metadata names."),
         new AppVersionChange("v1.102", "Rebuilds the page on theme change so all tabs use the new palette, and stops cropping Flips sort pills."),

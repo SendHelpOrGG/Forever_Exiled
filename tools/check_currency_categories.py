@@ -91,6 +91,16 @@ def main() -> int:
     if 'DucatAbyssal.png' not in catalog:
         failures.append("CurrencyCatalog: Merrick's Ducat is missing its DucatAbyssal icon")
 
+    if ('Metadata/Items/DivinationCards/DivinationCardDeck' not in catalog
+            or 'Deck.png' not in catalog
+            or '["ddeck"]' in catalog):
+        failures.append("CurrencyCatalog: Stacked Deck must use DivinationCardDeck metadata, Deck.png art, and no wrong ddeck alias")
+    if 'metadata.Contains("DivinationCardDeck"' not in catalog:
+        failures.append("CurrencyCatalog: Stacked Deck must classify as Currency, not Divination Cards")
+    analyzer = (ROOT / "src" / "ForeverExiled.App" / "Services" / "EconomyAnalyzer.cs").read_text(encoding="utf-8")
+    if 'isStackedDeck' not in analyzer:
+        failures.append("EconomyAnalyzer: Stacked Deck must keep its own Deck art instead of the shared divination card icon")
+
     for key, (catalog_alias, name, image) in EXPECTED_ESSENCE_ICON_MAPPINGS.items():
         expected_line = f'["{key}"] = new("{catalog_alias}", "{name}", "Essences", "{image}"),'
         if expected_line not in catalog:

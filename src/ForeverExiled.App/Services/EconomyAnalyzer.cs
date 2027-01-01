@@ -557,9 +557,14 @@ public static class EconomyAnalyzer
         const string divinationCardImageUri = "https://web.poecdn.com/image/Art/2DItems/Divination/InventoryIcon.png";
         var metadataPath = metadata.Replace('\\', '/').Trim('/');
         var leaf = metadataPath.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
-        var isDivinationCard = category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
-                               metadataPath.Contains("/DivinationCards/", StringComparison.OrdinalIgnoreCase) ||
-                               leaf.StartsWith("DivinationCard", StringComparison.OrdinalIgnoreCase);
+        // Stacked Deck shares the Divination Cards metadata folder but uses its own Deck artwork and
+        // is a currency item, not one of the shared card-back icons.
+        var isStackedDeck = leaf.Equals("DivinationCardDeck", StringComparison.OrdinalIgnoreCase) ||
+                            name.Equals("Stacked Deck", StringComparison.OrdinalIgnoreCase);
+        var isDivinationCard = !isStackedDeck &&
+                               (category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
+                                metadataPath.Contains("/DivinationCards/", StringComparison.OrdinalIgnoreCase) ||
+                                leaf.StartsWith("DivinationCard", StringComparison.OrdinalIgnoreCase));
         if (isDivinationCard)
         {
             // PoE uses one shared InventoryIcon for divination cards; don't synthesize per-card art names.
