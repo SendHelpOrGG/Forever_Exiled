@@ -50,8 +50,8 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   spreads sort by Range, Seen or Volume, and each row shows exact Buy and Sell ratios.
   A reward already priced in local Faustus data (for
   example Divine Orb or Mirror of Kalandra) fills Revenue, Profit, Margin and Confidence; other
-  rewards carry `!` until trade search arrives. A missing Faustus trade in the latest closed hour
-  is shown as `—`.
+  rewards carry `!` until trade search arrives. Cards and rewards that did not trade in the latest
+  closed hour keep their most recent earlier Faustus price instead of showing `—`.
 - Uses only hourly public Faustus data in v1. No OAuth, trade-site searches or listing fetches.
 - Threads are identified by item metadata/name so fragments do not inherit a broad Threads category;
   Astragali, Burial Medallion, Scrap Metal, and Exotic Coinage appear under Artifacts.
@@ -95,7 +95,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.096` for this source revision), sourced from
+The top-right label is the app version (`v1.097` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

@@ -332,13 +332,17 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
         IsHighConfidence = ConfidenceText == "High";
         IsMediumConfidence = ConfidenceText == "Medium";
 
+        var cardPriceText = flip.CardTradedInLatestHour
+            ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each."
+            : $"{flip.StackSize} × {flip.Name} at the last known price of {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each.";
+        var rewardPriceText = HasRewardPrice
+            ? $"Reward: {rewardCount} × {flip.Reward} priced from {(flip.RewardTradedInLatestHour ? "local Faustus data" : "the last known local Faustus price")}."
+            : "Reward price needs a trade search.";
         DetailText = !flip.HasMarketData
-            ? $"No Faustus trade for {flip.Name} in the latest closed hour."
+            ? $"No Faustus trade for {flip.Name} in retained history."
             : flip.StackSize > 0
-                ? HasRewardPrice
-                    ? $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward: {rewardCount} × {flip.Reward} priced from local Faustus data."
-                    : $"{flip.StackSize} × {flip.Name} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each. Reward price needs a trade search."
-                : $"{flip.Name} traded at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each, but its stack size is unavailable, so set cost cannot be calculated.";
+                ? cardPriceText + " " + rewardPriceText
+                : $"{flip.Name} {(flip.CardTradedInLatestHour ? "traded" : "last traded")} at {EconomyMarketRow.FormatCurrency(flip.CardChaos)} chaos each, but its stack size is unavailable, so set cost cannot be calculated.";
     }
 
     public EconomyDivinationCardFlip Flip { get; }

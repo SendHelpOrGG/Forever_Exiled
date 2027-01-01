@@ -146,7 +146,7 @@ public static class EconomyAnalyzer
             });
         }
 
-        var divCards = BuildCardFlips(latest, catalog);
+        var divCards = BuildCardFlips(hourly, catalog);
         var spread = BuildSpreadFlips(selected, hourly, catalog, league);
         var latestFetchedAt = selected[^1].FetchedAt;
         var leagueName = catalog.Leagues.FirstOrDefault(item => LeagueEquals(item.Id, league))?.Name ?? league;
@@ -291,8 +291,34 @@ public static class EconomyAnalyzer
     private static string FindNodeByName(IEnumerable<string> nodes, CurrencyCatalog catalog, string name) =>
         nodes.FirstOrDefault(id => catalog.Resolve(id).Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
 
-    private static IReadOnlyList<EconomyDivinationCardFlip> BuildCardFlips(HourlyValue latest, CurrencyCatalog catalog)
+    private static IReadOnlyList<EconomyDivinationCardFlip> BuildCardFlips(
+        IReadOnlyList<HourlyValue> hourly,
+        CurrencyCatalog catalog)
     {
+        var latest = hourly[^1];
+        var lastKnownByKey = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        var lastKnownByCatalogName = new Dictionary<string, (string Key, double Price)>(StringComparer.OrdinalIgnoreCase);
+        var catalogNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var point in hourly)
+        {
+            foreach (var pair in point.ChaosPrices)
+            {
+                if (pair.Value <= 0 || !double.IsFinite(pair.Value))
+                {
+                    continue;
+                }
+
+                lastKnownByKey[pair.Key] = pair.Value;
+                if (!catalogNames.TryGetValue(pair.Key, out var name))
+                {
+                    name = catalog.Resolve(pair.Key).Name;
+                    catalogNames[pair.Key] = name;
+                }
+
+                lastKnownByCatalogName[name] = (pair.Key, pair.Value);
+            }
+        }
+
         var cards = catalog.Items.Where(item => item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase))
             .GroupBy(item => item.Metadata, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
@@ -304,22 +330,30 @@ public static class EconomyAnalyzer
             var reward = resolvedCard.Reward.Length > 0 ? resolvedCard.Reward : "Reward not mapped";
             var rewardCategory = resolvedCard.RewardCategory.Length > 0 ? resolvedCard.RewardCategory : "Other";
             var rewardCount = Math.Max(1, resolvedCard.RewardCount);
-            // Reward-side prices come only from items already priced locally by Faustus. A reward
-            // that is a currency or another card can be valued now; other rewards keep the ! badge
-            // until a trade-site request supplies their price.
-            var hasRewardPrice = TryFindChaosPrice(reward, latest, catalog, out var rewardUnitChaos, out var rewardTraded);
-            var hasCardPrice = latest.ChaosPrices.TryGetValue(resolvedCard.Metadata, out var cardChaos) && cardChaos > 0;
-            if (!hasCardPrice)
+            // Reward-side and card prices come from items already priced locally by Faustus. If an
+            // item did not trade in the latest closed hour, keep its most recent earlier price
+            // instead of dropping the row to no value.
+            var hasRewardPrice = TryFindChaosPrice(
+                reward,
+                lastKnownByKey,
+                lastKnownByCatalogName,
+                latest,
+                catalog,
+                out var rewardUnitChaos,
+                out var rewardTraded);
+            var hasCardPrice = TryFindChaosPrice(
+                resolvedCard.Name,
+                lastKnownByKey,
+                lastKnownByCatalogName,
+                latest,
+                catalog,
+                resolvedCard.Metadata,
+                out var cardChaos,
+                out var cardKey,
+                out var cardTraded) && cardChaos > 0;
+            if (hasCardPrice)
             {
-                // Metadata aliases can differ in their prefix; resolve once by the catalog label.
-                var match = latest.ChaosPrices.FirstOrDefault(pair =>
-                    catalog.Resolve(pair.Key).Name.Equals(resolvedCard.Name, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrEmpty(match.Key))
-                {
-                    cardChaos = match.Value;
-                    resolvedCard = resolvedCard with { Metadata = match.Key };
-                    hasCardPrice = cardChaos > 0;
-                }
+                resolvedCard = resolvedCard with { Metadata = cardKey };
             }
 
             latest.ItemVolumes.TryGetValue(resolvedCard.Metadata, out var volume);
@@ -337,7 +371,7 @@ public static class EconomyAnalyzer
                 rewardCategory,
                 hasCardPrice ? cardChaos : 0,
                 setCostChaos,
-                hasCardPrice ? volume : 0,
+                hasCardPrice && cardTraded ? volume : 0,
                 hasCardPrice,
                 !hasRewardPrice,
                 rewardCount,
@@ -346,7 +380,10 @@ public static class EconomyAnalyzer
                 profitChaos,
                 marginPercent,
                 hasRewardPrice,
-                rewardTraded));
+                rewardTraded)
+            {
+                CardTradedInLatestHour = cardTraded,
+            });
         }
 
         // Profitable cards with both sides priced first, high profit to low; cards that still
@@ -359,12 +396,36 @@ public static class EconomyAnalyzer
 
     private static bool TryFindChaosPrice(
         string itemName,
+        IReadOnlyDictionary<string, double> lastKnownByKey,
+        IReadOnlyDictionary<string, (string Key, double Price)> lastKnownByCatalogName,
         HourlyValue latest,
         CurrencyCatalog catalog,
         out double unitChaos,
+        out bool tradedInLatestHour) =>
+        TryFindChaosPrice(
+            itemName,
+            lastKnownByKey,
+            lastKnownByCatalogName,
+            latest,
+            catalog,
+            string.Empty,
+            out unitChaos,
+            out _,
+            out tradedInLatestHour);
+
+    private static bool TryFindChaosPrice(
+        string itemName,
+        IReadOnlyDictionary<string, double> lastKnownByKey,
+        IReadOnlyDictionary<string, (string Key, double Price)> lastKnownByCatalogName,
+        HourlyValue latest,
+        CurrencyCatalog catalog,
+        string preferredKey,
+        out double unitChaos,
+        out string priceKey,
         out bool tradedInLatestHour)
     {
         unitChaos = 0;
+        priceKey = preferredKey;
         tradedInLatestHour = false;
         if (string.IsNullOrWhiteSpace(itemName))
         {
@@ -372,28 +433,33 @@ public static class EconomyAnalyzer
         }
 
         var resolved = catalog.Resolve(itemName);
-        foreach (var key in new[] { resolved.Metadata, resolved.TradeId })
+        foreach (var key in new[] { preferredKey, resolved.Metadata, resolved.TradeId })
         {
             if (key.Length == 0) continue;
-            if (latest.ChaosPrices.TryGetValue(key, out var price) && price > 0 && double.IsFinite(price))
+            if (lastKnownByKey.TryGetValue(key, out var price) && price > 0 && double.IsFinite(price))
             {
                 unitChaos = price;
-                tradedInLatestHour = latest.ItemVolumes.TryGetValue(key, out var volume) && volume > 0;
+                priceKey = key;
+                tradedInLatestHour = IsTradedInLatestHour(latest, key);
                 return true;
             }
         }
 
-        foreach (var pair in latest.ChaosPrices)
+        if (lastKnownByCatalogName.TryGetValue(itemName, out var matched) &&
+            matched.Price > 0 && double.IsFinite(matched.Price))
         {
-            if (pair.Value <= 0 || !double.IsFinite(pair.Value)) continue;
-            if (!catalog.Resolve(pair.Key).Name.Equals(itemName, StringComparison.OrdinalIgnoreCase)) continue;
-            unitChaos = pair.Value;
-            tradedInLatestHour = latest.ItemVolumes.TryGetValue(pair.Key, out var volume) && volume > 0;
+            unitChaos = matched.Price;
+            priceKey = matched.Key;
+            tradedInLatestHour = IsTradedInLatestHour(latest, matched.Key);
             return true;
         }
 
         return false;
     }
+
+    private static bool IsTradedInLatestHour(HourlyValue latest, string key) =>
+        latest.ChaosPrices.TryGetValue(key, out var price) && price > 0 &&
+        latest.ItemVolumes.TryGetValue(key, out var volume) && volume > 0;
 
     private static IReadOnlyList<EconomyFlipOpportunity> BuildSpreadFlips(
         IReadOnlyList<CurrencyExchangeDigest> digests,

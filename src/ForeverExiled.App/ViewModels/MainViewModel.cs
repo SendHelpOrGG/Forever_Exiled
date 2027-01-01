@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.097", "Uses the most recent earlier price for Divination Cards and rewards that did not trade in the latest hour."),
         new AppVersionChange("v1.096", "Fixes the spread observation list type so the project compiles."),
         new AppVersionChange("v1.095", "Uses fixed green and red colors for positive and negative trend text, sparklines, profit, and margin."),
         new AppVersionChange("v1.094", "Removes the Margin sort button from Divination Cards, leaving Profit and Volume."),

@@ -85,7 +85,11 @@ public sealed record EconomyDivinationCardFlip(
     double ProfitChaos = 0,
     double MarginPercent = 0,
     bool HasRewardPrice = false,
-    bool RewardTradedInLatestHour = false);
+    bool RewardTradedInLatestHour = false)
+{
+    /// <summary>False when the card price comes from an earlier closed hour.</summary>
+    public bool CardTradedInLatestHour { get; init; } = true;
+}
 
 /// <summary>A locally detected Faustus-only in-pair spread opportunity.</summary>
 public sealed record EconomyFlipOpportunity(
