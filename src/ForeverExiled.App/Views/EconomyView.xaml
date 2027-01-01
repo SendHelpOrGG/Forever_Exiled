@@ -80,9 +80,9 @@
         <!-- Match ClusterView's size-chip construction, not a native Button template: same Border,
              stroke shape, 10% inset, label metrics, and hover/selected states. -->
         <DataTemplate x:Key="EconomySortPill">
-            <Border Style="{StaticResource EconomyASizeChip}" Margin="4.14,0,0,0">
+            <Border Style="{StaticResource EconomyASizeChip}" Margin="4.14,0,3.45,0">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior PressScale="0.985" />
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
@@ -116,7 +116,7 @@
         <DataTemplate x:Key="EconomyFilterPill">
             <Border Style="{StaticResource EconomyASizeChip}" Padding="12.42,7.245">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior PressScale="0.985" />
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
@@ -188,7 +188,7 @@
             <Border Style="{StaticResource EconomyASeg}" Padding="10.35,8.05" Margin="0,0,0,3.45"
                     ToolTipProperties.Text="{Binding Tooltip}">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior PressScale="0.985" />
+                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
@@ -742,7 +742,7 @@
                                        TextColor="{DynamicResource TextSecondary}" Opacity="1" />
                             </VerticalStackLayout>
                             <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
-                                <VerticalStackLayout Spacing="0" Padding="0,2.3,0,9.2"
+                                <VerticalStackLayout Spacing="0" Padding="0,2.3,3.45,9.2"
                                                      BindableLayout.ItemsSource="{Binding EconomyCategories}"
                                                      BindableLayout.ItemTemplate="{StaticResource EconomyCategoryRow}" />
                             </ScrollView>
@@ -877,7 +877,7 @@
                         IsVisible="{Binding IsDivinationCardsPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
-                            <controls:WrapPanel RowSpacing="6.9" ColumnSpacing="6.9" HorizontalOptions="Start"
+                            <controls:WrapPanel RowSpacing="6.9" ColumnSpacing="6.9" Padding="0,0,3.45,0" HorizontalOptions="Start"
                                                 BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
                                                 BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
                             <HorizontalStackLayout Grid.Column="1" Spacing="9.2" VerticalOptions="Center">

@@ -257,15 +257,15 @@
 
         <!-- ========================= the combination list ======================= -->
         <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
-            <VerticalStackLayout Spacing="6.9" Padding="0,2.3,0,9.2"
+            <VerticalStackLayout Spacing="6.9" Padding="0,2.3,3.45,9.2"
                 BindableLayout.ItemsSource="{Binding Combos}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ClusterACard}">
                             <Border.Behaviors>
-                                <!-- no lift and no press scale on a card that carries text: a
-                                     half-pixel slide resamples the glyphs and the words go soft. -->
-                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" />
+                                <!-- The 2.3px rightward hover shift needs the right gutter on the list;
+                                     keep it so the card edge is not cropped by the ScrollView. -->
+                                <behaviors:HoverBehavior GlowKey="Glow" GlowRadius="29.9" GlowOffsetY="20.7" LiftX="2.3" PressScale="0.985" />
                             </Border.Behaviors>
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Command}" />

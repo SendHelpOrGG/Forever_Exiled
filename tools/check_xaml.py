@@ -1490,8 +1490,29 @@ def check_market_volume_bar() -> None:
         fail("EconomyView.xaml: the Market volume bar still has a fixed-width cap")
 
 
+def _right_thickness(value: str | None) -> float:
+    if not value:
+        return 0.0
+    try:
+        parts = [float(part.strip()) for part in value.split(",")]
+    except ValueError:
+        return 0.0
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return parts[1]
+    if len(parts) == 4:
+        return parts[2]
+    return 0.0
+
+
 def check_hover_lift_bounds() -> None:
-    """Sideways hover lift pushes full-width rows and edge pills under their clipped parent."""
+    """The 2.3px rightward hover shift must fit inside its parent's right gutter.
+
+    v1.098 removed the shift to stop the crop; that removed a wanted interaction. Keep the shift
+    on the pill, row and combo-card controls and require a right gutter on every clipping parent.
+    """
+    max_lift = 2.3
     for path in sorted(APP.rglob("*.xaml")):
         try:
             root = ET.parse(path).getroot()
@@ -1506,9 +1527,87 @@ def check_hover_lift_bounds() -> None:
             try:
                 value = float(lift)
             except ValueError:
-                value = 1
-            if value != 0:
-                fail(f"{path.name}: HoverBehavior LiftX shifts content sideways and crops its edge; use color, glow, or vertical lift instead")
+                value = max_lift + 1
+            if value < 0 or value > max_lift + 1e-6:
+                fail(f"{path.name}: HoverBehavior LiftX must stay between 0 and {max_lift:g}px so the shift fits its right gutter")
+
+    def template_hover_lift(root: ET.Element, key: str) -> float:
+        template = next((item for item in root.iter()
+                         if local_name(item.tag) == "DataTemplate"
+                         and item.get(XNS + "Key") == key), None)
+        hover = next((item for item in template.iter()
+                      if local_name(item.tag) == "HoverBehavior"), None) if template is not None else None
+        if hover is None:
+            fail(f"{key}: missing HoverBehavior; the 2.3px hover shift was removed")
+            return 0.0
+        try:
+            return float(hover.get("LiftX", "0"))
+        except ValueError:
+            return 0.0
+
+    def require_lift(label: str, value: float) -> None:
+        if abs(value - max_lift) > 1e-6:
+            fail(f"{label}: HoverBehavior LiftX must stay at {max_lift:g}px, not {value:g}")
+
+    def require_gutter(label: str, value: float, lift: float) -> None:
+        if value + 1e-6 < lift:
+            fail(f"{label}: right-side gutter {value:g}px is smaller than the {lift:g}px hover shift; the control will be cropped")
+
+    economy_path = APP / "Views" / "EconomyView.xaml"
+    try:
+        economy_root = ET.parse(economy_path).getroot()
+    except ET.ParseError:
+        economy_root = None
+    if economy_root is not None:
+        sort_lift = template_hover_lift(economy_root, "EconomySortPill")
+        require_lift("EconomyView.xaml: EconomySortPill", sort_lift)
+        sort_border = next((item for item in economy_root.iter()
+                            if local_name(item.tag) == "DataTemplate"
+                            and item.get(XNS + "Key") == "EconomySortPill"), None)
+        sort_border = next((item for item in sort_border.iter()
+                            if local_name(item.tag) == "Border"), None) if sort_border is not None else None
+        require_gutter("EconomyView.xaml: EconomySortPill margin",
+                       _right_thickness(sort_border.get("Margin") if sort_border is not None else None), sort_lift)
+
+        filter_lift = template_hover_lift(economy_root, "EconomyFilterPill")
+        require_lift("EconomyView.xaml: EconomyFilterPill", filter_lift)
+        filter_host = next((item for item in economy_root.iter()
+                            if item.get("BindableLayout.ItemsSource") == "{Binding EconomyRewardFilterPills}"), None)
+        require_gutter("EconomyView.xaml: reward filter WrapPanel padding",
+                       _right_thickness(filter_host.get("Padding") if filter_host is not None else None), filter_lift)
+
+        category_lift = template_hover_lift(economy_root, "EconomyCategoryRow")
+        require_lift("EconomyView.xaml: EconomyCategoryRow", category_lift)
+        category_host = next((item for item in economy_root.iter()
+                              if item.get("BindableLayout.ItemsSource") == "{Binding EconomyCategories}"), None)
+        require_gutter("EconomyView.xaml: category list padding",
+                       _right_thickness(category_host.get("Padding") if category_host is not None else None), category_lift)
+
+    for view_name, binding, label in (
+        ("ClusterView.xaml", "{Binding Combos}", "ClusterView.xaml: combo list padding"),
+        ("WatchersEyeView.xaml", "{Binding EyeCombos}", "WatchersEyeView.xaml: eye combo list padding"),
+    ):
+        view_path = APP / "Views" / view_name
+        try:
+            view_root = ET.parse(view_path).getroot()
+        except ET.ParseError:
+            continue
+        lifts = []
+        for element in view_root.iter():
+            if local_name(element.tag) != "HoverBehavior":
+                continue
+            try:
+                lifts.append(float(element.get("LiftX", "0")))
+            except ValueError:
+                pass
+        positive = [value for value in lifts if value > 0]
+        if not positive:
+            fail(f"{view_name}: combo card hover shift was removed; restore LiftX=2.3")
+            continue
+        require_lift(f"{view_name}: combo card", max(positive))
+        host = next((item for item in view_root.iter()
+                     if item.get("BindableLayout.ItemsSource") == binding), None)
+        require_gutter(label, _right_thickness(host.get("Padding") if host is not None else None), max(positive))
 
 
 def main() -> int:
