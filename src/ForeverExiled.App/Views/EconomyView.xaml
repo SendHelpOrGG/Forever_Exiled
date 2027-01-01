@@ -263,8 +263,8 @@
                     <Grid Grid.Column="1" ColumnDefinitions="121.9,*" ColumnSpacing="5.75" VerticalOptions="Center"
                           WidthRequest="{Binding ColumnMetrics.TrendColumnWidth}">
                         <controls:SparklineView Values="{Binding Sparkline}" ChangePercent="{Binding ChangePercent}"
-                                                PositiveColor="{DynamicResource AccentSoft}"
-                                                NegativeColor="{DynamicResource Note}"
+                                                PositiveColor="{DynamicResource Success}"
+                                                NegativeColor="{DynamicResource Danger}"
                                                 NeutralColor="{DynamicResource TextFaint}"
                                                 HeightRequest="33.35" WidthRequest="121.9" />
                         <Label Grid.Column="1" Text="{Binding ChangeText}" Style="{StaticResource EconomyANotPct}"
@@ -272,10 +272,10 @@
                                VerticalOptions="Center" HorizontalTextAlignment="Start">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding IsPositive}" Value="True">
-                                    <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                    <Setter Property="TextColor" Value="{DynamicResource Success}" />
                                 </DataTrigger>
                                 <DataTrigger TargetType="Label" Binding="{Binding IsNegative}" Value="True">
-                                    <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                    <Setter Property="TextColor" Value="{DynamicResource Danger}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>
@@ -417,10 +417,10 @@
                                            FontSize="13.225" VerticalOptions="Center">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding ProfitIsPositive}" Value="True">
-                                                <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                                <Setter Property="TextColor" Value="{DynamicResource Success}" />
                                             </DataTrigger>
                                             <DataTrigger TargetType="Label" Binding="{Binding ProfitIsNegative}" Value="True">
-                                                <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                                <Setter Property="TextColor" Value="{DynamicResource Danger}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
@@ -432,10 +432,10 @@
                                            TextColor="{DynamicResource TextSecondary}" Opacity="1" VerticalOptions="Center">
                                         <Label.Triggers>
                                             <DataTrigger TargetType="Label" Binding="{Binding ProfitIsPositive}" Value="True">
-                                                <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                                <Setter Property="TextColor" Value="{DynamicResource Success}" />
                                             </DataTrigger>
                                             <DataTrigger TargetType="Label" Binding="{Binding ProfitIsNegative}" Value="True">
-                                                <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                                <Setter Property="TextColor" Value="{DynamicResource Danger}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
@@ -455,10 +455,10 @@
                                    VerticalOptions="Center">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding MarginIsPositive}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource AccentSoft}" />
+                                        <Setter Property="TextColor" Value="{DynamicResource Success}" />
                                     </DataTrigger>
                                     <DataTrigger TargetType="Label" Binding="{Binding MarginIsNegative}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource Note}" />
+                                        <Setter Property="TextColor" Value="{DynamicResource Danger}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
