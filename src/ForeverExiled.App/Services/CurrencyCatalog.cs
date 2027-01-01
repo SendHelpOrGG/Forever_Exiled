@@ -183,7 +183,7 @@ public sealed class CurrencyCatalog
             ["breachupgradeuniquegeneral"] = new("CoreBreachCurrency", "Flesh of Xesht", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9Db3JlQnJlYWNoQ3VycmVuY3kiLCJzY2FsZSI6MX1d/32fda5c220/CoreBreachCurrency.png"),
             ["conflictorb"] = new("ConflictOrbRank1", "Orb of Conflict", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ29uZmxpY3RPcmJSYW5rMSIsInNjYWxlIjoxfV0/7e02c990fc/ConflictOrbRank1.png"),
             ["corrupt"] = new("CurrencyVaal", "Vaal Orb", "Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwic2NhbGUiOjF9XQ/593fe2e22e/CurrencyVaal.png"),
-            ["deepwaterabysscurrency"] = new("Merrick's Ducat", "Merrick's Ducat", "Ducats", ""),
+            ["deepwaterabysscurrency"] = new("Merrick's Ducat", "Merrick's Ducat", "Ducats", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVlcHdhdGVyL0R1Y2F0QWJ5c3NhbCIsInNjYWxlIjoxfV0/fba53bdbf2/DucatAbyssal.png"),
             ["eldritchaddmodtorare"] = new("EldritchExaltedOrb", "Eldritch Exalted Orb", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRWxkcml0Y2hFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/2da131e652/EldritchExaltedOrb.png"),
             ["eldritchember1"] = new("CleansingFireOrbRank1", "Lesser Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsxIiwic2NhbGUiOjF9XQ/c7df0e0316/CleansingFireOrbRank1.png"),
             ["eldritchember2"] = new("CleansingFireOrbRank2", "Greater Eldritch Ember", "Eldritch Currency", "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xlYW5zaW5nRmlyZU9yYlJhbmsyIiwic2NhbGUiOjF9XQ/698817b93d/CleansingFireOrbRank2.png"),

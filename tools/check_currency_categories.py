@@ -88,6 +88,9 @@ def main() -> int:
         if wrong in catalog:
             failures.append("CurrencyCatalog: seed uses a wrong metadata key/name pair: " + wrong)
 
+    if 'DucatAbyssal.png' not in catalog:
+        failures.append("CurrencyCatalog: Merrick's Ducat is missing its DucatAbyssal icon")
+
     for key, (catalog_alias, name, image) in EXPECTED_ESSENCE_ICON_MAPPINGS.items():
         expected_line = f'["{key}"] = new("{catalog_alias}", "{name}", "Essences", "{image}"),'
         if expected_line not in catalog:
