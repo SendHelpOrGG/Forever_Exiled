@@ -227,6 +227,21 @@ def check_plumbing() -> None:
     if app.index("ThemeManager.Initialize(") > app.index("protected override Window CreateWindow"):
         fail("App.xaml.cs: the palette is installed after the window is built — the first frame is wrong")
 
+    # Trigger-set palette colours do not follow a swapped palette dictionary, so a palette change
+    # must rebuild the page tree against the new palette.
+    for needle, why in [
+        ("ThemeManager.Changed += OnThemeChanged", "the window does not rebuild the page after a palette change"),
+        ("_window.Page = _services.GetRequiredService<MainPage>()", "the page is never replaced for the new palette"),
+    ]:
+        if needle not in app:
+            fail(f"App.xaml.cs: {why}")
+    program = (APP / "MauiProgram.cs").read_text(encoding="utf-8")
+    if "AddTransient<MainPage>()" not in program:
+        fail("MauiProgram.cs: MainPage must be transient so a palette change can rebuild it")
+    main_page = (APP / "Views" / "MainPage.xaml.cs").read_text(encoding="utf-8")
+    if "public void Detach()" not in main_page:
+        fail("MainPage.xaml.cs: the old page must detach from the shared view model before it is replaced")
+
     manager = MANAGER.read_text(encoding="utf-8")
     for needle, why in [
         ("MergedDictionaries", "the palette never reaches the application's resources"),

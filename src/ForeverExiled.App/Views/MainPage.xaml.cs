@@ -58,6 +58,12 @@ public partial class MainPage : ContentPage
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    /// <summary>Stops listening to the shared view model before the window swaps in a fresh page.</summary>
+    public void Detach()
+    {
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(MainViewModel.ActivePlate))

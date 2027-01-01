@@ -71,7 +71,10 @@ public static class MauiProgram
 
         // ---- mvvm
         builder.Services.AddSingleton<MainViewModel>();
-        builder.Services.AddSingleton<MainPage>();
+        // Transient so a palette change can rebuild the page tree: trigger-set palette colours
+        // (selected rows, pills, nav tiles) do not follow a swapped palette dictionary, and a
+        // fresh page resolves every trigger against the new palette.
+        builder.Services.AddTransient<MainPage>();
 
         return builder.Build();
     }

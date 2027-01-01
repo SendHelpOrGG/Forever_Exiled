@@ -767,11 +767,12 @@
                                                VerticalOptions="Center" HeightRequest="32.2" MinimumHeightRequest="32.2" />
                                     </Grid>
                                 </Border>
-                                <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                                <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center"
+                                                       Padding="0,0,3.45,0">
                                     <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
-                                    <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
-                                                BindableLayout.ItemsSource="{Binding EconomySortPills}"
-                                                BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
+                                    <HorizontalStackLayout Spacing="0" VerticalOptions="Center"
+                                                          BindableLayout.ItemsSource="{Binding EconomySortPills}"
+                                                          BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
                                 </HorizontalStackLayout>
                             </Grid>
 
@@ -880,7 +881,8 @@
                             <controls:WrapPanel RowSpacing="6.9" ColumnSpacing="6.9" Padding="0,0,3.45,0" HorizontalOptions="Start"
                                                 BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
                                                 BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="9.2" VerticalOptions="Center">
+                            <HorizontalStackLayout Grid.Column="1" Spacing="9.2" VerticalOptions="Center"
+                                                   Padding="0,0,3.45,0">
                                 <Border Style="{StaticResource EconomyASeg}" Padding="10.35,5.75" VerticalOptions="Center"
                                         ToolTipProperties.Text="Add a Divination Card to this list">
                                     <Border.Behaviors>
@@ -893,9 +895,9 @@
                                            FontSize="11.385" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
                                 </Border>
                                 <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
-                                <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
-                                            BindableLayout.ItemsSource="{Binding EconomyCardSortPills}"
-                                            BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
+                                <HorizontalStackLayout Spacing="0" VerticalOptions="Center"
+                                                      BindableLayout.ItemsSource="{Binding EconomyCardSortPills}"
+                                                      BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
                             </HorizontalStackLayout>
                         </Grid>
 
@@ -935,11 +937,12 @@
                             <Label Text="Average buy and sell ratios from hourly low-to-high range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
                                    Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1"
                                    LineBreakMode="WordWrap" VerticalOptions="Center" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                            <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center"
+                                                   Padding="0,0,3.45,0">
                                 <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
-                                <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
-                                            BindableLayout.ItemsSource="{Binding EconomySpreadSortPills}"
-                                            BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
+                                <HorizontalStackLayout Spacing="0" VerticalOptions="Center"
+                                                      BindableLayout.ItemsSource="{Binding EconomySpreadSortPills}"
+                                                      BindableLayout.ItemTemplate="{StaticResource EconomySortPill}" />
                             </HorizontalStackLayout>
                         </Grid>
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">

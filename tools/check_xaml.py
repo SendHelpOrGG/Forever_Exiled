@@ -1569,6 +1569,30 @@ def check_hover_lift_bounds() -> None:
         require_gutter("EconomyView.xaml: EconomySortPill margin",
                        _right_thickness(sort_border.get("Margin") if sort_border is not None else None), sort_lift)
 
+        # FlexLayout ignored the pill's right margin for its own bounds, so the 2.3px hover shift
+        # crossed the FlexLayout edge and was cropped. Host the pills in a stack layout whose
+        # owner carries the right gutter as padding inside its own bounds.
+        parents = {child: parent for parent in economy_root.iter() for child in parent}
+        for binding in ("{Binding EconomySortPills}", "{Binding EconomyCardSortPills}",
+                        "{Binding EconomySpreadSortPills}"):
+            host = next((item for item in economy_root.iter()
+                         if item.get("BindableLayout.ItemsSource") == binding), None)
+            if host is None:
+                fail(f"EconomyView.xaml: no pill host for {binding}")
+                continue
+            if local_name(host.tag) == "FlexLayout":
+                fail(f"EconomyView.xaml: {binding} is hosted in FlexLayout; its right gutter is cropped on hover")
+            owner = parents.get(host)
+            gutter = 0.0
+            for _ in range(3):
+                if owner is None:
+                    break
+                gutter += (_right_thickness(owner.get("Padding")) + _right_thickness(owner.get("Margin")))
+                if gutter >= sort_lift:
+                    break
+                owner = parents.get(owner)
+            require_gutter(f"EconomyView.xaml: {binding} host gutter", gutter, sort_lift)
+
         filter_lift = template_hover_lift(economy_root, "EconomyFilterPill")
         require_lift("EconomyView.xaml: EconomyFilterPill", filter_lift)
         filter_host = next((item for item in economy_root.iter()

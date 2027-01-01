@@ -99,7 +99,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.101` for this source revision), sourced from
+The top-right label is the app version (`v1.102` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.
@@ -613,10 +613,13 @@ old palette — there is nowhere for one to be left.
 Switching is live. The XAML layer names no colour: every colour and brush it asks for is a
 `DynamicResource`, and `Theming/ThemeManager` swaps the one palette dictionary in the
 application's merged dictionaries — the palette is the only owner of those keys, so the merge order
-never decides a colour. The window repaints in place — no view is rebuilt, no selection
-is lost, no flicker — and the choice is written to `settings.json` next to the other preferences,
-so the app opens in it next time. The saved palette is installed in `App`'s constructor, before the
-first page exists, which is why there is no flash of the default green on launch.
+never decides a colour. Direct `DynamicResource` values repaint in place, but trigger-set colours
+(selected rows, pills and nav tiles) keep the palette they were first applied with, so `App` rebuilds
+the page tree against the new palette after a switch. The shared view model keeps every selection,
+tab and draft; only the view tree is rebuilt. The choice is written to `settings.json` next to the
+other preferences, so the app opens in it next time. The saved palette is installed in `App`'s
+constructor, before the first page exists, which is why there is no flash of the default green on
+launch.
 
 Two things do not follow the palette, on purpose. **Meaning** does not move with the theme: a cold
 skill is cold, a rare name is yellow, a large cluster jewel is gold, a failure is red, in all
