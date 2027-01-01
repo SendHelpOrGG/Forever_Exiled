@@ -425,7 +425,7 @@ public static class EconomyAnalyzer
                 var key = market.ItemA + "|" + market.ItemB;
                 if (!observations.TryGetValue(key, out var values))
                 {
-                    observations[key] = values = new List<(double, double)>();
+                    observations[key] = values = new List<(double Margin, double Volume, double Low, double High)>();
                 }
                 values.Add((margin, ToChaosVolume(market, hourly[index].ChaosPrices), minimum, maximum));
             }
