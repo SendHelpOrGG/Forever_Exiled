@@ -594,17 +594,27 @@
                                             StrokeKey="BorderStrongBrush" RestingStrokeKey="BorderBrush"
                                             TextKey="TextPrimary" RestingTextKey="TextSecondary" />
                 </Border.Behaviors>
-                <Grid ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
+                <Grid ColumnDefinitions="Auto,115,115,103.5,*" ColumnSpacing="13.8">
                     <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
                                 HorizontalOptions="Fill" WidthRequest="{Binding ColumnMetrics.SpreadColumnWidth}"
                                 BindableLayout.ItemsSource="{Binding TitleEntities}"
                                 BindableLayout.ItemTemplate="{StaticResource EconomyTitleEntityTokenTemplate}" />
-                    <Label Grid.Column="1" Text="{Binding MarginText}" Style="{StaticResource EconomyANotPct}"
-                           HorizontalTextAlignment="End" VerticalOptions="Center" />
-                    <Label Grid.Column="2" Text="{Binding HoursSeenText}" Style="{StaticResource EconomyAChar}"
+                    <HorizontalStackLayout Grid.Column="1" Spacing="4.6" HorizontalOptions="End" VerticalOptions="Center">
+                        <Label Text="{Binding BuyText}" Style="{StaticResource EconomyANotPct}"
+                               HorizontalTextAlignment="End" VerticalOptions="Center" />
+                        <controls:CachedIcon ImageUrl="{Binding QuoteImage}" WidthRequest="16.1" HeightRequest="16.1"
+                               Aspect="AspectFit" IsVisible="{Binding HasQuoteImage}" InputTransparent="True" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Grid.Column="2" Spacing="4.6" HorizontalOptions="End" VerticalOptions="Center">
+                        <Label Text="{Binding SellText}" Style="{StaticResource EconomyANotPct}"
+                               HorizontalTextAlignment="End" VerticalOptions="Center" />
+                        <controls:CachedIcon ImageUrl="{Binding QuoteImage}" WidthRequest="16.1" HeightRequest="16.1"
+                               Aspect="AspectFit" IsVisible="{Binding HasQuoteImage}" InputTransparent="True" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Grid.Column="3" Text="{Binding HoursSeenText}" Style="{StaticResource EconomyAChar}"
                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
                            HorizontalTextAlignment="End" VerticalOptions="Center" />
-                    <Label Grid.Column="3" Text="{Binding VolumeText}" Style="{StaticResource EconomyAChar}"
+                    <Label Grid.Column="4" Text="{Binding VolumeText}" Style="{StaticResource EconomyAChar}"
                            TextColor="{DynamicResource TextSecondary}" Opacity="1"
                            HorizontalTextAlignment="End" VerticalOptions="Center" />
                 </Grid>
@@ -902,7 +912,7 @@
                         IsVisible="{Binding IsSpreadPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
-                            <Label Text="Observed low-to-high ratio range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
+                            <Label Text="Average buy and sell ratios from hourly low-to-high range · 90th-percentile volume floor · 2-hour persistence · 2% minimum margin"
                                    Style="{StaticResource EconomyAGear}" TextColor="{DynamicResource TextSecondary}" Opacity="1"
                                    LineBreakMode="WordWrap" VerticalOptions="Center" />
                             <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
@@ -914,12 +924,13 @@
                         </Grid>
                         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6.9">
                             <Grid Padding="11.5,5.75"
-                                  ColumnDefinitions="Auto,115,103.5,*" ColumnSpacing="13.8">
+                                  ColumnDefinitions="Auto,115,115,103.5,*" ColumnSpacing="13.8">
                                 <Label Text="PAIR" Style="{StaticResource EconomyATableHead}"
                                        WidthRequest="{Binding EconomyColumnMetrics.SpreadColumnWidth}" />
-                                <Label Grid.Column="1" Text="{Binding SpreadRangeHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="2" Text="{Binding SpreadSeenHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="{Binding SpreadVolumeHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="1" Text="{Binding SpreadBuyHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="2" Text="{Binding SpreadSellHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="3" Text="{Binding SpreadSeenHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="4" Text="{Binding SpreadVolumeHeader}" Style="{StaticResource EconomyATableHead}" HorizontalTextAlignment="End" />
                             </Grid>
                             <Grid Grid.Row="1">
                                 <CollectionView ItemsSource="{Binding EconomySpreadFlips}" SelectionMode="None"

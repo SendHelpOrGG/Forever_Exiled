@@ -401,7 +401,7 @@ public static class EconomyAnalyzer
         CurrencyCatalog catalog,
         string league)
     {
-        var observations = new Dictionary<string, List<(double Margin, double Volume)>>(StringComparer.OrdinalIgnoreCase);
+        var observations = new Dictionary<string, List<(double Margin, double Volume, double Low, double High)>>(StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < digests.Count; index++)
         {
             var markets = EligibleMarkets(digests[index], league);
@@ -427,7 +427,7 @@ public static class EconomyAnalyzer
                 {
                     observations[key] = values = new List<(double, double)>();
                 }
-                values.Add((margin, ToChaosVolume(market, hourly[index].ChaosPrices)));
+                values.Add((margin, ToChaosVolume(market, hourly[index].ChaosPrices), minimum, maximum));
             }
         }
 
@@ -441,7 +441,11 @@ public static class EconomyAnalyzer
             result.Add(new EconomyFlipOpportunity(
                 key, nameA + " ↔ " + nameB, "Buy at the lower observed ratio · sell at the higher",
                 values.Average(item => item.Margin), values.Count, values.Min(item => item.Volume),
-                "Gross observed range before gold fees, from closed-hour digests. Verify the executable order book and gold fee in-game."));
+                "Gross observed range before gold fees, from closed-hour digests. Verify the executable order book and gold fee in-game.")
+            {
+                BuyRate = values.Average(item => item.Low),
+                SellRate = values.Average(item => item.High),
+            });
         }
 
         return result.OrderByDescending(item => item.MarginPercent).Take(100).ToArray();

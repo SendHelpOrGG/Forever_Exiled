@@ -716,7 +716,7 @@ def check_economy_table_headers() -> None:
     expected = {
         "VOLUME": ("10.35,5.75", "Auto,Auto,*,199.85,172.5", "9.2", "EconomyMarketRowTemplate"),
         "COST": ("10.35,5.75", "Auto,140,140,140,100,*,32.2", "9.2", "EconomyCardFlipTemplate"),
-        "PAIR": ("11.5,5.75", "Auto,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
+        "PAIR": ("11.5,5.75", "Auto,115,115,103.5,*", "13.8", "EconomyOpportunityTemplate"),
     }
     headers: dict[str, ET.Element] = {}
     for element in root.iter():

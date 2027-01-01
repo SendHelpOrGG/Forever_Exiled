@@ -486,9 +486,15 @@ public sealed class EconomyOpportunityRow
             ? BuildEntityTokens(items, opportunity.Title, " ↔ ", "↔")
             : new[] { new EconomyEntityToken(opportunity.Title) };
         MarginText = opportunity.MarginPercent.ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        BuyText = FormatRate(opportunity.BuyRate);
+        SellText = FormatRate(opportunity.SellRate);
+        QuoteImage = items.Length > 1 ? items[1].Image : string.Empty;
+        HasQuoteImage = !string.IsNullOrWhiteSpace(QuoteImage);
         HoursSeenText = opportunity.HoursSeen + " h";
         VolumeText = EconomyMarketRow.FormatVolume(opportunity.VolumeChaosPerHour) + " c/h";
-        DetailText = opportunity.Detail;
+        DetailText = items.Length > 1 && opportunity.BuyRate > 0 && opportunity.SellRate > 0
+            ? $"Buy 1 {items[0].Name} for {BuyText} {items[1].Name}; sell 1 {items[0].Name} for {SellText} {items[1].Name}. {opportunity.Detail}"
+            : opportunity.Detail;
     }
 
     public EconomyFlipOpportunity Opportunity { get; }
@@ -498,9 +504,35 @@ public sealed class EconomyOpportunityRow
     public string Route { get; }
     public string MarginText { get; }
     public int MarginPercent => (int)Math.Round(Opportunity.MarginPercent);
+    public string BuyText { get; }
+    public string SellText { get; }
+    public string QuoteImage { get; }
+    public bool HasQuoteImage { get; }
     public string HoursSeenText { get; }
     public string VolumeText { get; }
     public string DetailText { get; }
+
+    private static string FormatRate(double value)
+    {
+        if (!double.IsFinite(value) || value <= 0)
+        {
+            return "—";
+        }
+
+        if (value >= 1000)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        if (value >= 1)
+        {
+            return value.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+
+        return value >= 0.01
+            ? value.ToString("0.####", CultureInfo.InvariantCulture)
+            : value.ToString("0.######", CultureInfo.InvariantCulture);
+    }
 
     private static IReadOnlyList<EconomyEntityToken> BuildEntityTokens(
         IReadOnlyList<EconomyCatalogItem> items,

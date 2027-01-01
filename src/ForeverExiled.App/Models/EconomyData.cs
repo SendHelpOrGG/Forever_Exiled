@@ -95,7 +95,14 @@ public sealed record EconomyFlipOpportunity(
     double MarginPercent,
     int HoursSeen,
     double VolumeChaosPerHour,
-    string Detail);
+    string Detail)
+{
+    /// <summary>Average lower observed rate: units of B received per 1 unit of A when buying A.</summary>
+    public double BuyRate { get; init; }
+
+    /// <summary>Average higher observed rate: units of B received per 1 unit of A when selling A.</summary>
+    public double SellRate { get; init; }
+}
 
 /// <summary>Local icon-file coverage for the current Market rows.</summary>
 public sealed record EconomyIconCoverage(

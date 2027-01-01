@@ -100,7 +100,10 @@ public partial class MainViewModel
     private string _cardMarginHeader = "MARGIN";
 
     [ObservableProperty]
-    private string _spreadRangeHeader = "RANGE ↓";
+    private string _spreadBuyHeader = "BUY ↓";
+
+    [ObservableProperty]
+    private string _spreadSellHeader = "SELL ↓";
 
     [ObservableProperty]
     private string _spreadSeenHeader = "SEEN";
@@ -465,7 +468,8 @@ public partial class MainViewModel
     {
         CardProfitHeader = SortHeader("PROFIT", "profit", _cardSort, _cardSortDescending);
         CardMarginHeader = SortHeader("MARGIN", "margin", _cardSort, _cardSortDescending);
-        SpreadRangeHeader = SortHeader("RANGE", "range", _spreadSort, _spreadSortDescending);
+        SpreadBuyHeader = SortHeader("BUY", "range", _spreadSort, _spreadSortDescending);
+        SpreadSellHeader = SortHeader("SELL", "range", _spreadSort, _spreadSortDescending);
         SpreadSeenHeader = SortHeader("SEEN", "seen", _spreadSort, _spreadSortDescending);
         SpreadVolumeHeader = SortHeader("VOLUME C/H", "volume", _spreadSort, _spreadSortDescending);
     }
