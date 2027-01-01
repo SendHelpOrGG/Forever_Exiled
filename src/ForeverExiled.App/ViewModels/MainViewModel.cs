@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.094", "Removes the Margin sort button from Divination Cards, leaving Profit and Volume."),
         new AppVersionChange("v1.093", "Replaces the Spread range column with exact Buy and Sell prices for each pair."),
         new AppVersionChange("v1.092", "Adds all 63 Divination Cards and prices rewards from local Faustus data, keeping ! when unavailable."),
         new AppVersionChange("v1.091", "Fixes the card reward filter pills clipping on the right by arranging them at full width."),

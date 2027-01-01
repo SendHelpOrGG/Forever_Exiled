@@ -315,7 +315,6 @@ public partial class MainViewModel
         foreach (var (key, label) in new[]
                  {
                      ("profit", "PROFIT"),
-                     ("margin", "MARGIN"),
                      ("volume", "VOLUME"),
                  })
         {
@@ -467,7 +466,7 @@ public partial class MainViewModel
     private void RefreshFlipSortHeaders()
     {
         CardProfitHeader = SortHeader("PROFIT", "profit", _cardSort, _cardSortDescending);
-        CardMarginHeader = SortHeader("MARGIN", "margin", _cardSort, _cardSortDescending);
+        CardMarginHeader = "MARGIN";
         SpreadBuyHeader = SortHeader("BUY", "range", _spreadSort, _spreadSortDescending);
         SpreadSellHeader = SortHeader("SELL", "range", _spreadSort, _spreadSortDescending);
         SpreadSeenHeader = SortHeader("SEEN", "seen", _spreadSort, _spreadSortDescending);
@@ -906,15 +905,9 @@ public partial class MainViewModel
         else
         {
             var pricedFirst = rows.OrderByDescending(row => row.HasMarketData && row.HasRewardPrice);
-            ordered = _cardSort switch
-            {
-                "margin" => _cardSortDescending
-                    ? pricedFirst.ThenByDescending(row => row.Flip.MarginPercent)
-                    : pricedFirst.ThenBy(row => row.Flip.MarginPercent),
-                _ => _cardSortDescending
-                    ? pricedFirst.ThenByDescending(row => row.Flip.ProfitChaos)
-                    : pricedFirst.ThenBy(row => row.Flip.ProfitChaos),
-            };
+            ordered = _cardSortDescending
+                ? pricedFirst.ThenByDescending(row => row.Flip.ProfitChaos)
+                : pricedFirst.ThenBy(row => row.Flip.ProfitChaos);
             ordered = ordered.ThenByDescending(row => row.Flip.SetCostChaos);
         }
 
