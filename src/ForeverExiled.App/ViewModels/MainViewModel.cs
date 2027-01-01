@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.103", "Fixes Orb of Annulment showing as a second Orb of Scouring row by correcting seed metadata names."),
         new AppVersionChange("v1.102", "Rebuilds the page on theme change so all tabs use the new palette, and stops cropping Flips sort pills."),
         new AppVersionChange("v1.101", "Restores the 2px rightward hover shift and adds right-side clearance so controls are not cropped."),
         new AppVersionChange("v1.100", "Caches Flips card and picker rows and stops re-measuring table columns on idle refreshes to reduce lag spikes."),

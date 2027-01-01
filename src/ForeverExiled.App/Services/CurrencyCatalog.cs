@@ -460,12 +460,12 @@ public sealed class CurrencyCatalog
             ["voidbornvaultkey"] = new("CosmicCoreSupporterVaultKey", "Voidborn Reliquary Key", "Fragments", "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Db3NtaWNDb3JlU3VwcG9ydGVyVmF1bHRLZXkiLCJzY2FsZSI6MX1d/1f2d34a36d/CosmicCoreSupporterVaultKey.png"),
         };
 
-    // CurrencyRemoveMod has an intentionally unresolved name alias, but the trade catalog has no
-    // image for its Orb of Scouring entry. Reuse the exact catalog art for that same trade item.
+    // CurrencyRemoveMod is Orb of Annulment. Its game art is AnnullOrb.png, not the Orb of
+    // Scouring artwork (CurrencyConvertToNormal.png).
     private static readonly IReadOnlyDictionary<string, string> MetadataImageFallbacks =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["removemod"] = "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lDb252ZXJ0VG9Ob3JtYWwiLCJzY2FsZSI6MX1d/a0981d67fe/CurrencyConvertToNormal.png",
+            ["removemod"] = "https://web.poecdn.com/image/Art/2DItems/Currency/AnnullOrb.png?scale=1&h=1&w=1",
         };
 
     private readonly HttpClient _http;
@@ -894,34 +894,34 @@ public sealed class CurrencyCatalog
         {
             Currency("CurrencyRerollMagic", "Orb of Alteration", "alt"),
             Currency("CurrencyAddModToMagic", "Orb of Augmentation", "aug"),
-            Currency("CurrencyAddModToRare", "Regal Orb", "regal"),
+            Currency("CurrencyUpgradeMagicToRare", "Regal Orb", "regal"),
             Currency("CurrencyRerollRare", "Chaos Orb", "chaos"),
             Currency("CurrencyUpgradeToRare", "Orb of Alchemy", "alch"),
-            Currency("CurrencyRemoveMod", "Orb of Scouring", "scour"),
+            Currency("CurrencyConvertToNormal", "Orb of Scouring", "scour"),
             Currency("CurrencyUpgradeToMagic", "Orb of Transmutation", "transmute"),
-            Currency("CurrencyExaltedOrb", "Exalted Orb", "exalted"),
-            Currency("CurrencyDivineOrb", "Divine Orb", "divine"),
-            Currency("CurrencyMirror", "Mirror of Kalandra", "mirror"),
-            Currency("CurrencyVaalOrb", "Vaal Orb", "vaal"),
+            Currency("CurrencyAddModToRare", "Exalted Orb", "exalted"),
+            Currency("CurrencyModValues", "Divine Orb", "divine"),
+            Currency("CurrencyDuplicate", "Mirror of Kalandra", "mirror"),
+            Currency("CurrencyCorrupt", "Vaal Orb", "vaal"),
             Currency("CurrencyJewellers", "Jeweller's Orb", "jew"),
-            Currency("CurrencyChromatic", "Chromatic Orb", "chrom"),
-            Currency("CurrencyFusing", "Orb of Fusing", "fusing"),
+            Currency("CurrencyRerollSocketColours", "Chromatic Orb", "chrom"),
+            Currency("CurrencyRerollSocketLinks", "Orb of Fusing", "fusing"),
             Currency("CurrencyGemQuality", "Gemcutter's Prism", "gcp", "Quality Currency"),
-            Currency("CurrencySimple", "Glassblower's Bauble", "bauble", "Quality Currency"),
+            Currency("CurrencyFlaskQuality", "Glassblower's Bauble", "bauble", "Quality Currency"),
             Currency("CurrencyInstillingOrb", "Instilling Orb", "instilling"),
             Currency("CurrencyEnkindlingOrb", "Enkindling Orb", "enkindling"),
             Currency("CurrencyStackedDeck", "Stacked Deck", "stacked-deck"),
             Currency("CurrencyRitualSplinter", "Ritual Splinter", "ritual-splinter", "Splinters"),
-            Currency("CurrencyAncientOrb", "Ancient Orb", "ancient"),
-            Currency("CurrencyAnnulment", "Orb of Annulment", "annul"),
-            Currency("CurrencyBinding", "Orb of Binding", "binding"),
-            Currency("CurrencyHorizon", "Orb of Horizons", "horizon"),
-            Currency("CurrencyHarbinger", "Harbinger's Orb", "harbinger"),
-            Currency("CurrencyShardMirror", "Mirror Shard", "mirror-shard"),
+            Currency("CurrencyRerollUnique", "Ancient Orb", "ancient"),
+            Currency("CurrencyRemoveMod", "Orb of Annulment", "annul"),
+            Currency("CurrencyUpgradeToRareAndSetSockets", "Orb of Binding", "binding"),
+            Currency("CurrencyRerollMapType", "Orb of Horizons", "horizon"),
+            Currency("CurrencyUpgradeMapTier", "Harbinger's Orb", "harbinger"),
+            Currency("CurrencyDuplicateShard", "Mirror Shard", "mirror-shard"),
             new EconomyCatalogItem("Delirium", "cluster-fog", "Refracting Fog", string.Empty, "Currency"),
             new EconomyCatalogItem("VillageRune11", "runegraft-of-the-warp", "Runegraft of the Warp", string.Empty, "Runegrafts"),
-            Currency("CurrencyShardExalted", "Exalted Shard", "exalted-shard"),
-            Currency("CurrencyShardChaos", "Chaos Shard", "chaos-shard"),
+            Currency("CurrencyAddModToRareShard", "Exalted Shard", "exalted-shard"),
+            Currency("CurrencyRerollRareShard", "Chaos Shard", "chaos-shard"),
             Currency("CurrencyFossil", "Fossil", "fossil", "Fossils"),
             Currency("CurrencyResonator", "Resonator", "resonator", "Resonators"),
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareEssence", "essence", "Essence", string.Empty, "Essences"),

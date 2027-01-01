@@ -66,6 +66,28 @@ def main() -> int:
     if any(check not in catalog for check in essence_normalization):
         failures.append("CurrencyCatalog must normalize CurrencyEssence metadata before resolving Essence aliases")
 
+    # Orb of Scouring is CurrencyConvertToNormal and Orb of Annulment is CurrencyRemoveMod. A seed
+    # that maps a real metadata key to the wrong display name produces two Market rows with one name.
+    for needle, why in [
+        ('Currency("CurrencyConvertToNormal", "Orb of Scouring", "scour")',
+         "CurrencyConvertToNormal must seed Orb of Scouring"),
+        ('Currency("CurrencyRemoveMod", "Orb of Annulment", "annul")',
+         "CurrencyRemoveMod must seed Orb of Annulment"),
+        ('Currency("CurrencyAddModToRare", "Exalted Orb", "exalted")',
+         "CurrencyAddModToRare must seed Exalted Orb"),
+        ('Currency("CurrencyUpgradeMagicToRare", "Regal Orb", "regal")',
+         "CurrencyUpgradeMagicToRare must seed Regal Orb"),
+    ]:
+        if needle not in catalog:
+            failures.append("CurrencyCatalog: " + why)
+    for wrong in (
+        'Currency("CurrencyRemoveMod", "Orb of Scouring"',
+        'Currency("CurrencyAddModToRare", "Regal Orb"',
+        'Currency("CurrencyAnnulment"',
+    ):
+        if wrong in catalog:
+            failures.append("CurrencyCatalog: seed uses a wrong metadata key/name pair: " + wrong)
+
     for key, (catalog_alias, name, image) in EXPECTED_ESSENCE_ICON_MAPPINGS.items():
         expected_line = f'["{key}"] = new("{catalog_alias}", "{name}", "Essences", "{image}"),'
         if expected_line not in catalog:
