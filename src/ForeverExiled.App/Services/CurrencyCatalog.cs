@@ -803,7 +803,18 @@ public sealed class CurrencyCatalog
 
     private static EconomyCatalogDocument MergeSeeds(EconomyCatalogDocument document)
     {
-        var items = MergeItems(SeedItems(), document.Items ?? new List<EconomyCatalogItem>());
+        var seeds = SeedItems().ToList();
+        var seedCardAliases = seeds
+            .Where(item => item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase))
+            .Select(item => NormalizeMetadata(item.Metadata))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // The seed list is the complete Divination Cards tab. Drop older cached card entries that
+        // are no longer in that list so removed placeholder cards do not linger after an upgrade.
+        var existing = (document.Items ?? new List<EconomyCatalogItem>())
+            .Where(item => !item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
+                           seedCardAliases.Contains(NormalizeMetadata(item.Metadata)))
+            .ToList();
+        var items = MergeItems(seeds, existing);
         return new EconomyCatalogDocument
         {
             SchemaVersion = document.SchemaVersion,
@@ -915,17 +926,69 @@ public sealed class CurrencyCatalog
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareEssence", "essence", "Essence", string.Empty, "Essences"),
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyRerollRareVeiled", "veiled-exalted-orb", "Veiled Exalted Orb", string.Empty, "Currency"),
             new EconomyCatalogItem("Metadata/Items/Currency/CurrencyDeliriumOrb", "delirium-orb", "Delirium Orb", string.Empty, "Delirium Orbs"),
-            Card("SuccorOfTheSinless", "Succor of the Sinless", 6, "Bottled Faith", "Unique Flask"),
-            Card("ThePatient", "The Patient", 8, "The Nurse", "Divination Card"),
-            Card("TheNurse", "The Nurse", 8, "The Doctor", "Divination Card"),
             Card("TheDoctor", "The Doctor", 8, "Headhunter", "Unique Belt"),
-            Card("TheApothecary", "The Apothecary", 5, "Mageblood", "Unique Belt"),
-            Card("HouseOfMirrors", "House of Mirrors", 9, "Mirror of Kalandra", "Currency"),
+            Card("SuccorOfTheSinless", "Succor of the Sinless", 6, "Bottled Faith", "Unique Flask"),
+            Card("FireOfUnknownOrigin", "Fire Of Unknown Origin", 7, "Nimis", "Unique"),
+            Card("SevenYearsBadLuck", "Seven Years Bad Luck", 13, "Mirror Shard", "Currency"),
+            Card("TheShieldbearer", "The Shieldbearer", 8, "The Squire", "Unique"),
+            Card("TheSlumberingBeast", "The Slumbering Beast", 5, "Hinekora's Lock", "Currency"),
+            Card("TheLake", "The Lake", 8, "Reflecting Mist", "Currency"),
+            Card("TheSoul", "The Soul", 9, "Soul Taker", "Unique"),
+            Card("TheProgenyOfLunaris", "The Progeny of Lunaris", 2, "Dying Sun", "Unique"),
+            Card("TheNurse", "The Nurse", 8, "The Doctor", "Divination Card"),
+            Card("ReflectionOfTheHeart", "Reflection of the Heart", 2, "Kalandra's Touch", "Unique"),
+            Card("ISeeBrothers", "I See Brothers", 2, "Fracturing Orb", "Currency", 2),
+            Card("TheFormlessSea", "The Formless Sea", 7, "Varunastra", "Unique"),
+            Card("DivineBeauty", "Divine Beauty", 12, "Divine Orb", "Currency", 7),
+            Card("DarkerHalf", "Darker Half", 3, "Eldritch Chaos Orb", "Currency", 5),
+            Card("AlteredPerception", "Altered Perception", 3, "Simulacrum", "Fragments"),
+            Card("EnergySword", "Energy Sword", 3, "Ephemeral Edge", "Unique"),
+            Card("Checkmate", "Checkmate", 8, "Simulacrum Splinter", "Splinters", 76),
+            Card("EternalBonds", "Eternal Bonds", 4, "Replica Cortex", "Unique"),
+            Card("Monochrome", "Monochrome", 3, "Valdo's Puzzle Box", "Fragments"),
             Card("TheFortunate", "The Fortunate", 12, "Divine Orb", "Currency", 2),
+            Card("TheDeepOnes", "The Deep Ones", 5, "Tidebreaker", "Unique"),
+            Card("TheWeddingGift", "The Wedding Gift", 2, "Arakaali's Fang", "Unique"),
+            Card("NoTraces", "No Traces", 9, "Orb of Scouring", "Currency", 30),
+            Card("LuckyDeck", "Lucky Deck", 9, "Stacked Deck", "Currency", 10),
+            Card("HuntersReward", "Hunter's Reward", 3, "The Taming", "Unique"),
+            Card("TheHeroicShot", "The Heroic Shot", 1, "Chromatic Orb", "Currency", 17),
+            Card("TheUnion", "The Union", 7, "Gemcutter's Prism", "Currency", 10),
+            Card("BrothersStash", "Brother's Stash", 1, "Exalted Orb", "Currency", 5),
+            Card("TheDragon", "The Dragon", 4, "Coruscating Elixir", "Unique"),
+            Card("TheWrath", "The Wrath", 8, "Chaos Orb", "Currency", 10),
+            Card("AlluringBounty", "Alluring Bounty", 7, "Exalted Orb", "Currency", 10),
+            Card("AbandonedWealth", "Abandoned Wealth", 5, "Exalted Orb", "Currency", 3),
+            Card("GuardiansChallenge", "Guardian's Challenge", 4, "Shaper Guardian Map", "Other"),
+            Card("SocietysRemorse", "Society's Remorse", 1, "Orb of Alteration", "Currency", 10),
+            Card("AvianPursuit", "Avian Pursuit", 3, "Vivid Crystallised Lifeforce", "Currency", 1500),
+            Card("UndergroundForest", "Underground Forest", 4, "Grand Eldritch Ichor", "Currency", 10),
+            Card("ThePatient", "The Patient", 8, "The Nurse", "Divination Card"),
+            Card("AliviasGrace", "Alivia's Grace", 6, "Queen of the Forest", "Unique"),
+            Card("TheDemoness", "The Demoness", 5, "Death's Hand", "Unique"),
+            Card("TheArmyOfBlood", "The Army of Blood", 6, "Bloodbond", "Unique"),
+            Card("TheSurvivalist", "The Survivalist", 3, "Orb of Alchemy", "Currency", 7),
+            Card("ChaoticDisposition", "Chaotic Disposition", 1, "Chaos Orb", "Currency", 5),
+            Card("CursedWords", "Cursed Words", 13, "Maw of Mischief", "Unique"),
+            Card("BrushPaintAndPalette", "Brush, Paint and Palette", 5, "The Artist", "Divination Card"),
+            Card("DarkTemptation", "Dark Temptation", 5, "Obliteration", "Unique"),
+            Card("TheVisionary", "The Visionary", 6, "Lioneye's Vision", "Unique"),
+            Card("TheWolfsShadow", "The Wolf's Shadow", 3, "Hyaon's Fury", "Unique"),
+            Card("TheAdventuringSpirit", "The Adventuring Spirit", 6, "Victario's Influence", "Unique"),
+            Card("TheSun", "The Sun", 7, "Rise of the Phoenix", "Unique"),
+            Card("TheHunger", "The Hunger", 9, "Taste of Hate", "Unique"),
+            Card("TheFathomlessDepths", "The Fathomless Depths", 8, "Lightpoacher", "Unique"),
+            Card("DesperateCrusade", "Desperate Crusade", 3, "Prism Guardian", "Unique"),
+            Card("ThePrinceOfDarkness", "The Prince of Darkness", 6, "Elegant Hubris", "Unique"),
+            Card("ThePolymath", "The Polymath", 3, "Astramentis", "Unique"),
             Card("TheSephirot", "The Sephirot", 11, "Divine Orb", "Currency", 10),
-            Card("TheFiend", "The Fiend", 11, "Headhunter", "Unique Belt"),
-            Card("Humility", "Humility", 9, "Tabula Rasa", "Unique Body Armour"),
-            Card("TheDapperProdigy", "The Dapper Prodigy", 6, "Six-Link Body Armour", "Other"),
+            Card("TheSamuraisEye", "The Samurai's Eye", 3, "Watcher's Eye", "Unique"),
+            Card("UnrequitedLove", "Unrequited Love", 16, "Mirror Shard", "Currency", 19),
+            Card("TheApothecary", "The Apothecary", 5, "Mageblood", "Unique Belt"),
+            Card("MawrBlaidd", "Mawr Blaidd", 16, "Eyes of the Greatwolf", "Unique"),
+            Card("History", "History", 5, "Hinekora's Lock", "Currency", 2),
+            Card("TheImmortal", "The Immortal", 10, "House of Mirrors", "Divination Card"),
+            Card("HouseOfMirrors", "House of Mirrors", 9, "Mirror of Kalandra", "Currency"),
         };
     }
 

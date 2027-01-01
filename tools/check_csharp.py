@@ -1373,10 +1373,13 @@ def main() -> int:
                 ((row, 0), "empty implicitly-typed array (CS0826) — name the type or Array.Empty<T>()", b""))
         # a type from another namespace needs its using: the compiler only searches the
         # enclosing namespaces, so ForeverExiled.App.ViewModels does not see .Theming
-        theming_types = r"\b(NotableWeights|NotableText|GemArt|TagColors|Palette|CurrencyPrices)\b"
+        theming_types = {"NotableWeights", "NotableText", "GemArt", "TagColors", "Palette", "CurrencyPrices"}
+        uses_theming_type = any(
+            node.type == "identifier" and node.text.decode("utf-8") in theming_types
+            for node in walk(tree.root_node))
         if ('namespace ForeverExiled.App.Theming' not in text
                 and "using ForeverExiled.App.Theming;" not in text
-                and re.search(theming_types, text)):
+                and uses_theming_type):
             problems.append(
                 ((0, 0), "uses a Theming type without `using ForeverExiled.App.Theming;` (CS0103)", b""))
 
