@@ -1490,6 +1490,27 @@ def check_market_volume_bar() -> None:
         fail("EconomyView.xaml: the Market volume bar still has a fixed-width cap")
 
 
+def check_hover_lift_bounds() -> None:
+    """Sideways hover lift pushes full-width rows and edge pills under their clipped parent."""
+    for path in sorted(APP.rglob("*.xaml")):
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        for element in root.iter():
+            if local_name(element.tag) != "HoverBehavior":
+                continue
+            lift = element.get("LiftX")
+            if lift is None:
+                continue
+            try:
+                value = float(lift)
+            except ValueError:
+                value = 1
+            if value != 0:
+                fail(f"{path.name}: HoverBehavior LiftX shifts content sideways and crops its edge; use color, glow, or vertical lift instead")
+
+
 def main() -> int:
     global BRUSHES
     properties, commands = collect_csharp_symbols()
@@ -1515,6 +1536,7 @@ def main() -> int:
     check_cards()
     check_market_volume_bar()
     check_hover_text()
+    check_hover_lift_bounds()
     check_custom_prefixes(properties, commands, keys)
 
     print(f"resources: {len(keys)}   properties: {len(properties)}   commands: {len(commands)}")

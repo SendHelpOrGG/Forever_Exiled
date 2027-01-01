@@ -82,7 +82,7 @@
         <DataTemplate x:Key="EconomySortPill">
             <Border Style="{StaticResource EconomyASizeChip}" Margin="4.14,0,0,0">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                    <behaviors:HoverBehavior PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
@@ -116,7 +116,7 @@
         <DataTemplate x:Key="EconomyFilterPill">
             <Border Style="{StaticResource EconomyASizeChip}" Padding="12.42,7.245">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                    <behaviors:HoverBehavior PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
@@ -188,7 +188,7 @@
             <Border Style="{StaticResource EconomyASeg}" Padding="10.35,8.05" Margin="0,0,0,3.45"
                     ToolTipProperties.Text="{Binding Tooltip}">
                 <Border.Behaviors>
-                    <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
+                    <behaviors:HoverBehavior PressScale="0.985" />
                 </Border.Behaviors>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding Command}" />
