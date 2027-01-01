@@ -1,0 +1,3614 @@
+{
+ "source": "west-duo/poe-game-data poe1 DivinationCard_base_types.json; curated poestash defaults",
+ "defaultKeys": [
+  "AbandonedWealth",
+  "AliviasGrace",
+  "AlluringBounty",
+  "AlteredPerception",
+  "AvianPursuit",
+  "BrothersStash",
+  "BrushPaintAndPalette",
+  "ChaoticDisposition",
+  "Checkmate",
+  "CursedWords",
+  "DarkerHalf",
+  "DarkTemptation",
+  "DesperateCrusade",
+  "DivineBeauty",
+  "EnergySword",
+  "EternalBonds",
+  "FireOfUnknownOrigin",
+  "GuardiansChallenge",
+  "History",
+  "HouseOfMirrors",
+  "HuntersReward",
+  "ISeeBrothers",
+  "LuckyDeck",
+  "MawrBlaidd",
+  "Monochrome",
+  "NoTraces",
+  "ReflectionOfTheHeart",
+  "SevenYearsBadLuck",
+  "SocietysRemorse",
+  "SuccorOfTheSinless",
+  "TheAdventuringSpirit",
+  "TheApothecary",
+  "TheArmyOfBlood",
+  "TheDeepOnes",
+  "TheDemoness",
+  "TheDoctor",
+  "TheDragon",
+  "TheFathomlessDepths",
+  "TheFormlessSea",
+  "TheFortunate",
+  "TheHeroicShot",
+  "TheHunger",
+  "TheImmortal",
+  "TheLake",
+  "TheNurse",
+  "ThePatient",
+  "ThePolymath",
+  "ThePrinceOfDarkness",
+  "TheProgenyOfLunaris",
+  "TheSamuraisEye",
+  "TheSephirot",
+  "TheShieldbearer",
+  "TheSlumberingBeast",
+  "TheSoul",
+  "TheSun",
+  "TheSurvivalist",
+  "TheUnion",
+  "TheVisionary",
+  "TheWeddingGift",
+  "TheWolfsShadow",
+  "TheWrath",
+  "UndergroundForest",
+  "UnrequitedLove"
+ ],
+ "cards": [
+  {
+   "key": "AChillingWind",
+   "name": "A Chilling Wind",
+   "stackSize": 4,
+   "reward": "Level 21 Vaal Cold Snap",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ADabOfInk",
+   "name": "A Dab of Ink",
+   "stackSize": 9,
+   "reward": "The Poet's Pen",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ADustyMemory",
+   "name": "A Dusty Memory",
+   "stackSize": 5,
+   "reward": "Item",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "AFamiliarCall",
+   "name": "A Familiar Call",
+   "stackSize": 3,
+   "reward": "Jewellery of Farrul",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "AFateWorseThanDeath",
+   "name": "A Fate Worse Than Death",
+   "stackSize": 4,
+   "reward": "Cortex",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AModestRequest",
+   "name": "A Modest Request",
+   "stackSize": 3,
+   "reward": "Megalomaniac",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AMothersPartingGift",
+   "name": "A Mother's Parting Gift",
+   "stackSize": 6,
+   "reward": "Fertile Mind",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ANoteInTheWind",
+   "name": "A Note in the Wind",
+   "stackSize": 4,
+   "reward": "Asenath's Mark",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ASeaOfBlue",
+   "name": "A Sea of Blue",
+   "stackSize": 3,
+   "reward": "Orb of Alteration",
+   "rewardCategory": "Currency",
+   "rewardCount": 13
+  },
+  {
+   "key": "AStonePerfected",
+   "name": "A Stone Perfected",
+   "stackSize": 5,
+   "reward": "Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AbandonedWealth",
+   "name": "Abandoned Wealth",
+   "stackSize": 5,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "Acclimatisation",
+   "name": "Acclimatisation",
+   "stackSize": 2,
+   "reward": "Orb of Alteration",
+   "rewardCategory": "Currency",
+   "rewardCount": 20
+  },
+  {
+   "key": "AkilsProphecy",
+   "name": "Akil's Prophecy",
+   "stackSize": 3,
+   "reward": "Elegant Round Shield",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AliviasGrace",
+   "name": "Alivia's Grace",
+   "stackSize": 6,
+   "reward": "Queen of the Forest",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AlluringBounty",
+   "name": "Alluring Bounty",
+   "stackSize": 7,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "AloneInTheDarkness",
+   "name": "Alone in the Darkness",
+   "stackSize": 5,
+   "reward": "Delve Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AlteredPerception",
+   "name": "Altered Perception",
+   "stackSize": 3,
+   "reward": "Simulacrum",
+   "rewardCategory": "Fragments",
+   "rewardCount": 1
+  },
+  {
+   "key": "AmbitiousObsession",
+   "name": "Ambitious Obsession",
+   "stackSize": 4,
+   "reward": "Skittering Delirium Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "AnarchysPrice",
+   "name": "Anarchy's Price",
+   "stackSize": 13,
+   "reward": "Voltaxic Rift",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Apocalypse",
+   "name": "Apocalypse",
+   "stackSize": 2,
+   "reward": "Eyes of the Greatwolf",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ArroganceOfTheVaal",
+   "name": "Arrogance of the Vaal",
+   "stackSize": 8,
+   "reward": "Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AssassinsFavour",
+   "name": "Assassin's Favour",
+   "stackSize": 9,
+   "reward": "Dagger",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AssassinsGift",
+   "name": "Assassin's Gift",
+   "stackSize": 9,
+   "reward": "Divinarius",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AstralProtection",
+   "name": "Astral Protection",
+   "stackSize": 5,
+   "reward": "Shield",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "AtzirisArsenal",
+   "name": "Atziri's Arsenal",
+   "stackSize": 4,
+   "reward": "Weapon",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Audacity",
+   "name": "Audacity",
+   "stackSize": 5,
+   "reward": "Doryani's Fist",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "AuspiciousAmbitions",
+   "name": "Auspicious Ambitions",
+   "stackSize": 4,
+   "reward": "Experimented Item",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "AvianPursuit",
+   "name": "Avian Pursuit",
+   "stackSize": 3,
+   "reward": "Vivid Crystallised Lifeforce",
+   "rewardCategory": "Currency",
+   "rewardCount": 1500
+  },
+  {
+   "key": "AzureRage",
+   "name": "Azure Rage",
+   "stackSize": 4,
+   "reward": "Punishing Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "AzyransReward",
+   "name": "Azyran's Reward",
+   "stackSize": 9,
+   "reward": "Prismatic Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BaitedExpectations",
+   "name": "Baited Expectations",
+   "stackSize": 8,
+   "reward": "Fishing Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BeautyThroughDeath",
+   "name": "Beauty Through Death",
+   "stackSize": 5,
+   "reward": "Atziri's Reflection",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Bijoux",
+   "name": "Bijoux",
+   "stackSize": 3,
+   "reward": "Cluster Jewel",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "BlindVenture",
+   "name": "Blind Venture",
+   "stackSize": 7,
+   "reward": "Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BoonOfJustice",
+   "name": "Boon of Justice",
+   "stackSize": 6,
+   "reward": "Offering to the Goddess",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "BoonOfTheFirstOnes",
+   "name": "Boon of the First Ones",
+   "stackSize": 6,
+   "reward": "Bestiary Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BoundByFlame",
+   "name": "Bound by Flame",
+   "stackSize": 2,
+   "reward": "Level 21 Flame Link",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "BoundlessRealms",
+   "name": "Boundless Realms",
+   "stackSize": 4,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "BowyersDream",
+   "name": "Bowyer's Dream",
+   "stackSize": 6,
+   "reward": "Six-Link Harbinger Bow",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "BrokenTruce",
+   "name": "Broken Truce",
+   "stackSize": 5,
+   "reward": "Cold Iron Point",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BrothersGift",
+   "name": "Brother's Gift",
+   "stackSize": 1,
+   "reward": "Divine Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "BrothersStash",
+   "name": "Brother's Stash",
+   "stackSize": 1,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "BrotherhoodInExile",
+   "name": "Brotherhood in Exile",
+   "stackSize": 5,
+   "reward": "One With Nothing",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "BrushPaintAndPalette",
+   "name": "Brush, Paint and Palette",
+   "stackSize": 5,
+   "reward": "The Artist",
+   "rewardCategory": "Divination Card",
+   "rewardCount": 1
+  },
+  {
+   "key": "BurningBlood",
+   "name": "Burning Blood",
+   "stackSize": 6,
+   "reward": "Xoph's Blood",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "CallToTheFirstOnes",
+   "name": "Call to the First Ones",
+   "stackSize": 5,
+   "reward": "Talisman",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "CartographersDelight",
+   "name": "Cartographer's Delight",
+   "stackSize": 3,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ChaoticDisposition",
+   "name": "Chaotic Disposition",
+   "stackSize": 1,
+   "reward": "Chaos Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "ChasingRisk",
+   "name": "Chasing Risk",
+   "stackSize": 4,
+   "reward": "Synthesis Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Checkmate",
+   "name": "Checkmate",
+   "stackSize": 8,
+   "reward": "Simulacrum Splinter",
+   "rewardCategory": "Splinters",
+   "rewardCount": 76
+  },
+  {
+   "key": "ChokingGuilt",
+   "name": "Choking Guilt",
+   "stackSize": 6,
+   "reward": "Stranglegasp",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "CostlyCurio",
+   "name": "Costly Curio",
+   "stackSize": 6,
+   "reward": "Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "CouncilOfCats",
+   "name": "Council of Cats",
+   "stackSize": 4,
+   "reward": "Farrul Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "CovetedPossession",
+   "name": "Coveted Possession",
+   "stackSize": 9,
+   "reward": "Regal Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "CursedWords",
+   "name": "Cursed Words",
+   "stackSize": 13,
+   "reward": "Maw of Mischief",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Damnation",
+   "name": "Damnation",
+   "stackSize": 16,
+   "reward": "The Original Scripture",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DarkDreams",
+   "name": "Dark Dreams",
+   "stackSize": 4,
+   "reward": "Bone Helmet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DarkTemptation",
+   "name": "Dark Temptation",
+   "stackSize": 5,
+   "reward": "Obliteration",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DarkerHalf",
+   "name": "Darker Half",
+   "stackSize": 3,
+   "reward": "Eldritch Chaos Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "DeadlyJoy",
+   "name": "Deadly Joy",
+   "stackSize": 6,
+   "reward": "Torrent's Reclamation",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Death",
+   "name": "Death",
+   "stackSize": 4,
+   "reward": "Mon'tregul's Grasp",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DeathlyDesigns",
+   "name": "Deathly Designs",
+   "stackSize": 7,
+   "reward": "Level 21 Trap Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Dementophobia",
+   "name": "Dementophobia",
+   "stackSize": 11,
+   "reward": "Delirium Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "DemigodsWager",
+   "name": "Demigod's Wager",
+   "stackSize": 7,
+   "reward": "Orb of Annulment",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "DesecratedVirtue",
+   "name": "Desecrated Virtue",
+   "stackSize": 9,
+   "reward": "Level 4 Exceptional Support Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DesperateCrusade",
+   "name": "Desperate Crusade",
+   "stackSize": 3,
+   "reward": "Prism Guardian",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DestinedToCrumble",
+   "name": "Destined to Crumble",
+   "stackSize": 5,
+   "reward": "Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DiallasSubjugation",
+   "name": "Dialla's Subjugation",
+   "stackSize": 7,
+   "reward": "Support Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Disdain",
+   "name": "Disdain",
+   "stackSize": 5,
+   "reward": "Delirium Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "DivineBeauty",
+   "name": "Divine Beauty",
+   "stackSize": 12,
+   "reward": "Divine Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 7
+  },
+  {
+   "key": "DivineJustice",
+   "name": "Divine Justice",
+   "stackSize": 1,
+   "reward": "Grand Spectrum",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DivineShard",
+   "name": "Divine Shard",
+   "stackSize": 2,
+   "reward": "Divine Vessel",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "DoedresMadness",
+   "name": "Doedre's Madness",
+   "stackSize": 9,
+   "reward": "Doedre Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "DoryanisEpiphany",
+   "name": "Doryani's Epiphany",
+   "stackSize": 3,
+   "reward": "Level 21 Transfigured Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DrapedInDreams",
+   "name": "Draped in Dreams",
+   "stackSize": 5,
+   "reward": "Six-Link Astral Plate",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Duality",
+   "name": "Duality",
+   "stackSize": 2,
+   "reward": "Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DyingAnguish",
+   "name": "Dying Anguish",
+   "stackSize": 8,
+   "reward": "Level 19 Transfigured Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "DyingLight",
+   "name": "Dying Light",
+   "stackSize": 10,
+   "reward": "Diamond Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "EarthDrinker",
+   "name": "Earth Drinker",
+   "stackSize": 5,
+   "reward": "Granite Flask",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EchoesOfLove",
+   "name": "Echoes of Love",
+   "stackSize": 3,
+   "reward": "Fidelitas' Spike",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EldritchPerfection",
+   "name": "Eldritch Perfection",
+   "stackSize": 4,
+   "reward": "Item",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "EmperorOfPurity",
+   "name": "Emperor of Purity",
+   "stackSize": 7,
+   "reward": "Six-Link Holy Chainmail",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "EmperorsLuck",
+   "name": "Emperor's Luck",
+   "stackSize": 5,
+   "reward": "Currency",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "EndlessNight",
+   "name": "Endless Night",
+   "stackSize": 7,
+   "reward": "Maloney's Mechanism",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EnergySword",
+   "name": "Energy Sword",
+   "stackSize": 3,
+   "reward": "Ephemeral Edge",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EtchedInBlood",
+   "name": "Etched in Blood",
+   "stackSize": 9,
+   "reward": "Rigwald's Quills",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EternalBonds",
+   "name": "Eternal Bonds",
+   "stackSize": 4,
+   "reward": "Replica Cortex",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "EverChanging",
+   "name": "Ever-Changing",
+   "stackSize": 3,
+   "reward": "Orb of Unmaking",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "FatefulMeeting",
+   "name": "Fateful Meeting",
+   "stackSize": 9,
+   "reward": "League-Specific Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "FathersLove",
+   "name": "Father's Love",
+   "stackSize": 2,
+   "reward": "Sublime Vision",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "FireOfUnknownOrigin",
+   "name": "Fire Of Unknown Origin",
+   "stackSize": 7,
+   "reward": "Nimis",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ForbiddenPower",
+   "name": "Forbidden Power",
+   "stackSize": 4,
+   "reward": "Balefire",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Friendship",
+   "name": "Friendship",
+   "stackSize": 3,
+   "reward": "Aul's Uprising",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "FromBoneToAshes",
+   "name": "From Bone to Ashes",
+   "stackSize": 8,
+   "reward": "Ngamahu's Flame",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "FurtherInvention",
+   "name": "Further Invention",
+   "stackSize": 4,
+   "reward": "Helmet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "GemcuttersMercy",
+   "name": "Gemcutter's Mercy",
+   "stackSize": 3,
+   "reward": "Empower, Enhance or Enlighten",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "GemcuttersPromise",
+   "name": "Gemcutter's Promise",
+   "stackSize": 3,
+   "reward": "Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "GiftOfAsenath",
+   "name": "Gift of Asenath",
+   "stackSize": 5,
+   "reward": "Asenath's Gentle Touch",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "GiftOfTheGemlingQueen",
+   "name": "Gift of the Gemling Queen",
+   "stackSize": 9,
+   "reward": "Level 20 Support Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "GlimmerOfHope",
+   "name": "Glimmer of Hope",
+   "stackSize": 8,
+   "reward": "Gold Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "GraveKnowledge",
+   "name": "Grave Knowledge",
+   "stackSize": 6,
+   "reward": "Summon Raging Spirit",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "GuardiansChallenge",
+   "name": "Guardian's Challenge",
+   "stackSize": 4,
+   "reward": "Shaper Guardian Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "HarmonyOfSouls",
+   "name": "Harmony of Souls",
+   "stackSize": 9,
+   "reward": "Shrieking Essence",
+   "rewardCategory": "Currency",
+   "rewardCount": 9
+  },
+  {
+   "key": "HauntingShadows",
+   "name": "Haunting Shadows",
+   "stackSize": 4,
+   "reward": "Metamorph Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Heterochromia",
+   "name": "Heterochromia",
+   "stackSize": 2,
+   "reward": "Two-Stone Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "History",
+   "name": "History",
+   "stackSize": 5,
+   "reward": "Hinekora's Lock",
+   "rewardCategory": "Currency",
+   "rewardCount": 2
+  },
+  {
+   "key": "Home",
+   "name": "Home",
+   "stackSize": 3,
+   "reward": "Exceptional Support Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Hope",
+   "name": "Hope",
+   "stackSize": 5,
+   "reward": "Prismatic Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "HouseOfMirrors",
+   "name": "House of Mirrors",
+   "stackSize": 9,
+   "reward": "Mirror of Kalandra",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "Hubris",
+   "name": "Hubris",
+   "stackSize": 5,
+   "reward": "Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Humility",
+   "name": "Humility",
+   "stackSize": 9,
+   "reward": "Tabula Rasa",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "HuntersResolve",
+   "name": "Hunter's Resolve",
+   "stackSize": 8,
+   "reward": "Bow",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "HuntersReward",
+   "name": "Hunter's Reward",
+   "stackSize": 3,
+   "reward": "The Taming",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ISeeBrothers",
+   "name": "I See Brothers",
+   "stackSize": 2,
+   "reward": "Fracturing Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 2
+  },
+  {
+   "key": "ImmortalResolve",
+   "name": "Immortal Resolve",
+   "stackSize": 6,
+   "reward": "Six-Linked Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ImperfectMemories",
+   "name": "Imperfect Memories",
+   "stackSize": 5,
+   "reward": "Astrolabe",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "ImperialLegacy",
+   "name": "Imperial Legacy",
+   "stackSize": 22,
+   "reward": "Six-Link Imperial Bow",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "JackInTheBox",
+   "name": "Jack in the Box",
+   "stackSize": 4,
+   "reward": "Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "JudgingVoices",
+   "name": "Judging Voices",
+   "stackSize": 9,
+   "reward": "Forbidden Shako",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "JustifiedAmbition",
+   "name": "Justified Ambition",
+   "stackSize": 5,
+   "reward": "Synthesis Map",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "KeepersCorruption",
+   "name": "Keeper's Corruption",
+   "stackSize": 7,
+   "reward": "Eldritch Bone Helmet (Concentrated Effect)",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LachrymalNecrosis",
+   "name": "Lachrymal Necrosis",
+   "stackSize": 3,
+   "reward": "Jewel",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LantadorsLostLove",
+   "name": "Lantador's Lost Love",
+   "stackSize": 7,
+   "reward": "Two-Stone Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LastStand",
+   "name": "Last Stand",
+   "stackSize": 3,
+   "reward": "The Surrender",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LeftToFate",
+   "name": "Left to Fate",
+   "stackSize": 4,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LetheanTemptation",
+   "name": "Lethean Temptation",
+   "stackSize": 6,
+   "reward": "Nebulis",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LightAndTruth",
+   "name": "Light and Truth",
+   "stackSize": 2,
+   "reward": "Crystal Sceptre",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LingeringRemnants",
+   "name": "Lingering Remnants",
+   "stackSize": 16,
+   "reward": "Vaal Temple Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LonelyWarrior",
+   "name": "Lonely Warrior",
+   "stackSize": 10,
+   "reward": "Defiance of Destiny",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LostWorlds",
+   "name": "Lost Worlds",
+   "stackSize": 8,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "LoveThroughIce",
+   "name": "Love Through Ice",
+   "stackSize": 4,
+   "reward": "Unnatural Instinct",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Loyalty",
+   "name": "Loyalty",
+   "stackSize": 5,
+   "reward": "Orb of Fusing",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "LuckOfTheVaal",
+   "name": "Luck of the Vaal",
+   "stackSize": 1,
+   "reward": "Vaal Gauntlets",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LuckyBastion",
+   "name": "Lucky Bastion",
+   "stackSize": 6,
+   "reward": "Svalinn",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LuckyConnections",
+   "name": "Lucky Connections",
+   "stackSize": 7,
+   "reward": "Orb of Fusing",
+   "rewardCategory": "Currency",
+   "rewardCount": 20
+  },
+  {
+   "key": "LuckyDeck",
+   "name": "Lucky Deck",
+   "stackSize": 9,
+   "reward": "Stacked Deck",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "LuminousTrove",
+   "name": "Luminous Trove",
+   "stackSize": 7,
+   "reward": "Voices",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "LysahsRespite",
+   "name": "Lysah's Respite",
+   "stackSize": 6,
+   "reward": "Agate Amulet",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Matryoshka",
+   "name": "Matryoshka",
+   "stackSize": 8,
+   "reward": "Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "MawrBlaidd",
+   "name": "Mawr Blaidd",
+   "stackSize": 16,
+   "reward": "Eyes of the Greatwolf",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "MercilessArmament",
+   "name": "Merciless Armament",
+   "stackSize": 4,
+   "reward": "Merciless Two-Hand Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "MightIsRight",
+   "name": "Might is Right",
+   "stackSize": 9,
+   "reward": "Trypanon",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "MiseryInDarkness",
+   "name": "Misery in Darkness",
+   "stackSize": 6,
+   "reward": "Shroud of the Lightless",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Mitts",
+   "name": "Mitts",
+   "stackSize": 5,
+   "reward": "Gloves",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Monochrome",
+   "name": "Monochrome",
+   "stackSize": 3,
+   "reward": "Valdo's Puzzle Box",
+   "rewardCategory": "Fragments",
+   "rewardCount": 1
+  },
+  {
+   "key": "NoTraces",
+   "name": "No Traces",
+   "stackSize": 9,
+   "reward": "Orb of Scouring",
+   "rewardCategory": "Currency",
+   "rewardCount": 30
+  },
+  {
+   "key": "NooksCrown",
+   "name": "Nook's Crown",
+   "stackSize": 4,
+   "reward": "Bone Helmet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "OneLastScore",
+   "name": "One Last Score",
+   "stackSize": 5,
+   "reward": "Experimented Jewellery",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Outfoxed",
+   "name": "Outfoxed",
+   "stackSize": 2,
+   "reward": "Veiled Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "PeacefulMoments",
+   "name": "Peaceful Moments",
+   "stackSize": 5,
+   "reward": "Timeless Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "PearlsBeforeSwine",
+   "name": "Pearls Before Swine",
+   "stackSize": 3,
+   "reward": "Progenesis",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Perfection",
+   "name": "Perfection",
+   "stackSize": 5,
+   "reward": "Jewellery",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "PoisonedFaith",
+   "name": "Poisoned Faith",
+   "stackSize": 8,
+   "reward": "Arakaali's Fang",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Prejudice",
+   "name": "Prejudice",
+   "stackSize": 7,
+   "reward": "Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "PrideBeforeTheFall",
+   "name": "Pride Before the Fall",
+   "stackSize": 8,
+   "reward": "Kaom's Heart",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "PrideOfTheFirstOnes",
+   "name": "Pride of the First Ones",
+   "stackSize": 7,
+   "reward": "Farrul's Fur",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "PrometheusArmoury",
+   "name": "Prometheus' Armoury",
+   "stackSize": 6,
+   "reward": "One-Hand Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Prosperity",
+   "name": "Prosperity",
+   "stackSize": 10,
+   "reward": "Perandus' Gold Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "RainOfChaos",
+   "name": "Rain of Chaos",
+   "stackSize": 8,
+   "reward": "Chaos Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "RainTempter",
+   "name": "Rain Tempter",
+   "stackSize": 9,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "Rats",
+   "name": "Rats",
+   "stackSize": 8,
+   "reward": "Rat's Nest",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Rebirth",
+   "name": "Rebirth",
+   "stackSize": 27,
+   "reward": "Charan's Sword",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "RebirthAndRenewal",
+   "name": "Rebirth and Renewal",
+   "stackSize": 12,
+   "reward": "Simplex Amulet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "RecklessAmbition",
+   "name": "Reckless Ambition",
+   "stackSize": 6,
+   "reward": "Omeyocan",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ReflectionOfTheHeart",
+   "name": "Reflection of the Heart",
+   "stackSize": 2,
+   "reward": "Kalandra's Touch",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Remembrance",
+   "name": "Remembrance",
+   "stackSize": 8,
+   "reward": "Precursor's Emblem",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "RunicLuck",
+   "name": "Runic Luck",
+   "stackSize": 4,
+   "reward": "Vendor Refresh Currency",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "SambodhisWisdom",
+   "name": "Sambodhi's Wisdom",
+   "stackSize": 3,
+   "reward": "Tabula Rasa",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ScholarOfTheSeas",
+   "name": "Scholar of the Seas",
+   "stackSize": 7,
+   "reward": "Mao Kun",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "SevenYearsBadLuck",
+   "name": "Seven Years Bad Luck",
+   "stackSize": 13,
+   "reward": "Mirror Shard",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "ShardOfFate",
+   "name": "Shard of Fate",
+   "stackSize": 4,
+   "reward": "Vivid Jewel",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "SilenceAndFrost",
+   "name": "Silence and Frost",
+   "stackSize": 7,
+   "reward": "The Pandemonius",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "SocietysRemorse",
+   "name": "Society's Remorse",
+   "stackSize": 1,
+   "reward": "Orb of Alteration",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "SomethingDark",
+   "name": "Something Dark",
+   "stackSize": 5,
+   "reward": "Blueprint",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "SquanderedProsperity",
+   "name": "Squandered Prosperity",
+   "stackSize": 5,
+   "reward": "The Light of Meaning",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "StruckByLightning",
+   "name": "Struck by Lightning",
+   "stackSize": 3,
+   "reward": "Electrocuting Jewellery",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "SuccorOfTheSinless",
+   "name": "Succor of the Sinless",
+   "stackSize": 6,
+   "reward": "Bottled Faith",
+   "rewardCategory": "Unique Flask",
+   "rewardCount": 1
+  },
+  {
+   "key": "Temperance",
+   "name": "Temperance",
+   "stackSize": 4,
+   "reward": "Relic",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TerribleSecretOfSpace",
+   "name": "Terrible Secret of Space",
+   "stackSize": 8,
+   "reward": "Level 21 Transfigured Golem Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAcademic",
+   "name": "The Academic",
+   "stackSize": 8,
+   "reward": "Inspired Learning",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAdmirer",
+   "name": "The Admirer",
+   "stackSize": 9,
+   "reward": "Atziri Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAdventuringSpirit",
+   "name": "The Adventuring Spirit",
+   "stackSize": 6,
+   "reward": "Victario's Influence",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAesthete",
+   "name": "The Aesthete",
+   "stackSize": 8,
+   "reward": "Shavronne Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheApothecary",
+   "name": "The Apothecary",
+   "stackSize": 5,
+   "reward": "Mageblood",
+   "rewardCategory": "Unique Belt",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheArchmagesRightHand",
+   "name": "The Archmage's Right Hand",
+   "stackSize": 7,
+   "reward": "Glyphic Prophecy Wand",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheArenaChampion",
+   "name": "The Arena Champion",
+   "stackSize": 10,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheArmyOfBlood",
+   "name": "The Army of Blood",
+   "stackSize": 6,
+   "reward": "Bloodbond",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheArtist",
+   "name": "The Artist",
+   "stackSize": 11,
+   "reward": "Level 4 Enhance",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAspirant",
+   "name": "The Aspirant",
+   "stackSize": 5,
+   "reward": "Item",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAstromancer",
+   "name": "The Astromancer",
+   "stackSize": 7,
+   "reward": "The Eternity Shroud",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAvenger",
+   "name": "The Avenger",
+   "stackSize": 12,
+   "reward": "Mjölner",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheAwakened",
+   "name": "The Awakened",
+   "stackSize": 6,
+   "reward": "Jewellery",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBattleBorn",
+   "name": "The Battle Born",
+   "stackSize": 5,
+   "reward": "Axe",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBearWoman",
+   "name": "The Bear Woman",
+   "stackSize": 6,
+   "reward": "Fecund Ursine Pelt",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBeast",
+   "name": "The Beast",
+   "stackSize": 6,
+   "reward": "Belly of the Beast",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBetrayal",
+   "name": "The Betrayal",
+   "stackSize": 9,
+   "reward": "Maligaro's Virtuosity",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBitterBlossom",
+   "name": "The Bitter Blossom",
+   "stackSize": 3,
+   "reward": "Level 21 Chaos Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBlazingFire",
+   "name": "The Blazing Fire",
+   "stackSize": 6,
+   "reward": "Chin Sol",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBlessingOfMoosh",
+   "name": "The Blessing of Moosh",
+   "stackSize": 4,
+   "reward": "Level 21 Transfigured Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBody",
+   "name": "The Body",
+   "stackSize": 4,
+   "reward": "Body Armour",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBones",
+   "name": "The Bones",
+   "stackSize": 6,
+   "reward": "Level 21 Vaal Summon Skeletons",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBrawnyBattleMage",
+   "name": "The Brawny Battle Mage",
+   "stackSize": 5,
+   "reward": "Merciless Tornado Wand",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBreach",
+   "name": "The Breach",
+   "stackSize": 4,
+   "reward": "Breach Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheBrittleEmperor",
+   "name": "The Brittle Emperor",
+   "stackSize": 8,
+   "reward": "Voll's Devotion",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCache",
+   "name": "The Cache",
+   "stackSize": 6,
+   "reward": "Jewellery",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCacophony",
+   "name": "The Cacophony",
+   "stackSize": 8,
+   "reward": "Deafening Essence",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "TheCalling",
+   "name": "The Calling",
+   "stackSize": 6,
+   "reward": "Beyond Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCarrionCrow",
+   "name": "The Carrion Crow",
+   "stackSize": 4,
+   "reward": "Life Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCataclysm",
+   "name": "The Cataclysm",
+   "stackSize": 13,
+   "reward": "Level 21 Spell Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCatalyst",
+   "name": "The Catalyst",
+   "stackSize": 3,
+   "reward": "Vaal Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCatch",
+   "name": "The Catch",
+   "stackSize": 18,
+   "reward": "Fishing Rod",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCelestialJusticar",
+   "name": "The Celestial Justicar",
+   "stackSize": 6,
+   "reward": "Six-Link Astral Plate",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCelestialStone",
+   "name": "The Celestial Stone",
+   "stackSize": 10,
+   "reward": "Opal Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheChainsThatBind",
+   "name": "The Chains that Bind",
+   "stackSize": 11,
+   "reward": "Six-Link Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheChosen",
+   "name": "The Chosen",
+   "stackSize": 5,
+   "reward": "Skin of the Lords",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheComingStorm",
+   "name": "The Coming Storm",
+   "stackSize": 8,
+   "reward": "Lightning Coil",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheConduit",
+   "name": "The Conduit",
+   "stackSize": 9,
+   "reward": "Doryani's Fist",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCraving",
+   "name": "The Craving",
+   "stackSize": 4,
+   "reward": "Unending Hunger",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheCursedKing",
+   "name": "The Cursed King",
+   "stackSize": 8,
+   "reward": "Rigwald's Curse",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDamned",
+   "name": "The Damned",
+   "stackSize": 6,
+   "reward": "Soul Ripper",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDapperProdigy",
+   "name": "The Dapper Prodigy",
+   "stackSize": 6,
+   "reward": "Six-Link Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDarkMage",
+   "name": "The Dark Mage",
+   "stackSize": 6,
+   "reward": "Six-Link Staff",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDarkestDream",
+   "name": "The Darkest Dream",
+   "stackSize": 6,
+   "reward": "Severed in Sleep",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDeceiver",
+   "name": "The Deceiver",
+   "stackSize": 4,
+   "reward": "Belt of the Deceiver",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDeepOnes",
+   "name": "The Deep Ones",
+   "stackSize": 5,
+   "reward": "Tidebreaker",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDemon",
+   "name": "The Demon",
+   "stackSize": 10,
+   "reward": "Headhunter",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDemoness",
+   "name": "The Demoness",
+   "stackSize": 5,
+   "reward": "Death's Hand",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDestination",
+   "name": "The Destination",
+   "stackSize": 9,
+   "reward": "Watcher's Eye",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDevastator",
+   "name": "The Devastator",
+   "stackSize": 8,
+   "reward": "Atziri's Disfavour",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDoctor",
+   "name": "The Doctor",
+   "stackSize": 8,
+   "reward": "Headhunter",
+   "rewardCategory": "Unique Belt",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDoppelganger",
+   "name": "The Doppelganger",
+   "stackSize": 2,
+   "reward": "Mirror Arrow",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDragon",
+   "name": "The Dragon",
+   "stackSize": 4,
+   "reward": "Coruscating Elixir",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDragonsHeart",
+   "name": "The Dragon's Heart",
+   "stackSize": 11,
+   "reward": "Level 4 Empower",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDreamer",
+   "name": "The Dreamer",
+   "stackSize": 6,
+   "reward": "Chayula Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDreamland",
+   "name": "The Dreamland",
+   "stackSize": 8,
+   "reward": "Poorjoy's Asylum",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDrunkenAristocrat",
+   "name": "The Drunken Aristocrat",
+   "stackSize": 8,
+   "reward": "Divination Distillate",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheDungeonMaster",
+   "name": "The Dungeon Master",
+   "stackSize": 7,
+   "reward": "Belt",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEasyStroll",
+   "name": "The Easy Stroll",
+   "stackSize": 2,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEldritchDecay",
+   "name": "The Eldritch Decay",
+   "stackSize": 4,
+   "reward": "Uber Elder Fragment",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEncroachingDarkness",
+   "name": "The Encroaching Darkness",
+   "stackSize": 8,
+   "reward": "Map",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEndlessDarkness",
+   "name": "The Endless Darkness",
+   "stackSize": 9,
+   "reward": "Voidforge",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEndurance",
+   "name": "The Endurance",
+   "stackSize": 4,
+   "reward": "Vivid Crimson Jewel",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEnforcer",
+   "name": "The Enforcer",
+   "stackSize": 4,
+   "reward": "Spiked Gloves of the Conquest (Culling Strike)",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEnlightened",
+   "name": "The Enlightened",
+   "stackSize": 6,
+   "reward": "Level 3 Enlighten",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEnthusiasts",
+   "name": "The Enthusiasts",
+   "stackSize": 3,
+   "reward": "Victario's Influence",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEscape",
+   "name": "The Escape",
+   "stackSize": 5,
+   "reward": "Seven-League Step",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEternalWar",
+   "name": "The Eternal War",
+   "stackSize": 4,
+   "reward": "Timeless Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEthereal",
+   "name": "The Ethereal",
+   "stackSize": 7,
+   "reward": "Six-Link Vaal Regalia",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEverlasting",
+   "name": "The Everlasting",
+   "stackSize": 3,
+   "reward": "Originator Incarnation Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheExplorer",
+   "name": "The Explorer",
+   "stackSize": 6,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEyeOfTerror",
+   "name": "The Eye of Terror",
+   "stackSize": 8,
+   "reward": "Mageblood",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheEyeOfTheDragon",
+   "name": "The Eye of the Dragon",
+   "stackSize": 10,
+   "reward": "Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFathomlessDepths",
+   "name": "The Fathomless Depths",
+   "stackSize": 8,
+   "reward": "Lightpoacher",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFeast",
+   "name": "The Feast",
+   "stackSize": 5,
+   "reward": "Romira's Banquet",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFiend",
+   "name": "The Fiend",
+   "stackSize": 11,
+   "reward": "Headhunter",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFinishingTouch",
+   "name": "The Finishing Touch",
+   "stackSize": 2,
+   "reward": "Fertile Catalyst",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFishmonger",
+   "name": "The Fishmonger",
+   "stackSize": 4,
+   "reward": "Albino Rhoa Feather",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFletcher",
+   "name": "The Fletcher",
+   "stackSize": 5,
+   "reward": "Drillneck",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFlorasGift",
+   "name": "The Flora's Gift",
+   "stackSize": 5,
+   "reward": "Five-Link Staff",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFool",
+   "name": "The Fool",
+   "stackSize": 4,
+   "reward": "Orb of Chance",
+   "rewardCategory": "Currency",
+   "rewardCount": 20
+  },
+  {
+   "key": "TheForbiddenFruit",
+   "name": "The Forbidden Fruit",
+   "stackSize": 1,
+   "reward": "Uber Pinnacle Fragment",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheForgottenTreasure",
+   "name": "The Forgotten Treasure",
+   "stackSize": 6,
+   "reward": "Leather Belt",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFormlessSea",
+   "name": "The Formless Sea",
+   "stackSize": 7,
+   "reward": "Varunastra",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheForsaken",
+   "name": "The Forsaken",
+   "stackSize": 7,
+   "reward": "Umbilicus Immortalis",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFortunate",
+   "name": "The Fortunate",
+   "stackSize": 12,
+   "reward": "Divine Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 2
+  },
+  {
+   "key": "TheForwardGaze",
+   "name": "The Forward Gaze",
+   "stackSize": 6,
+   "reward": "Replica Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFox",
+   "name": "The Fox",
+   "stackSize": 6,
+   "reward": "Level 20 Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheFoxInTheBrambles",
+   "name": "The Fox in the Brambles",
+   "stackSize": 7,
+   "reward": "Bramblejack",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGambler",
+   "name": "The Gambler",
+   "stackSize": 5,
+   "reward": "Divination Card",
+   "rewardCategory": "Divination Card",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGarishPower",
+   "name": "The Garish Power",
+   "stackSize": 4,
+   "reward": "Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGemcutter",
+   "name": "The Gemcutter",
+   "stackSize": 3,
+   "reward": "Gemcutter's Prism",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGentleman",
+   "name": "The Gentleman",
+   "stackSize": 4,
+   "reward": "Sword",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGladiator",
+   "name": "The Gladiator",
+   "stackSize": 5,
+   "reward": "Nightmare Bascinet",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGoldenEra",
+   "name": "The Golden Era",
+   "stackSize": 7,
+   "reward": "Flaring Eclipse Staff",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGreatestIntentions",
+   "name": "The Greatest Intentions",
+   "stackSize": 10,
+   "reward": "The Saviour",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheGulf",
+   "name": "The Gulf",
+   "stackSize": 5,
+   "reward": "Thread of Hope",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHaleHeart",
+   "name": "The Hale Heart",
+   "stackSize": 4,
+   "reward": "Item",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHarvester",
+   "name": "The Harvester",
+   "stackSize": 11,
+   "reward": "The Harvest",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHermit",
+   "name": "The Hermit",
+   "stackSize": 9,
+   "reward": "Lifesprig",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHeroicShot",
+   "name": "The Heroic Shot",
+   "stackSize": 1,
+   "reward": "Chromatic Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 17
+  },
+  {
+   "key": "TheHiveOfKnowledge",
+   "name": "The Hive of Knowledge",
+   "stackSize": 6,
+   "reward": "Machina Mitts",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHoarder",
+   "name": "The Hoarder",
+   "stackSize": 12,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHook",
+   "name": "The Hook",
+   "stackSize": 8,
+   "reward": "Level 21 Transfigured Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheHunger",
+   "name": "The Hunger",
+   "stackSize": 9,
+   "reward": "Taste of Hate",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheImmortal",
+   "name": "The Immortal",
+   "stackSize": 10,
+   "reward": "House of Mirrors",
+   "rewardCategory": "Divination Card",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheIncantation",
+   "name": "The Incantation",
+   "stackSize": 4,
+   "reward": "The Whispering Ice",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheInnocent",
+   "name": "The Innocent",
+   "stackSize": 10,
+   "reward": "Orb of Regret",
+   "rewardCategory": "Currency",
+   "rewardCount": 40
+  },
+  {
+   "key": "TheInoculated",
+   "name": "The Inoculated",
+   "stackSize": 4,
+   "reward": "Seraphim's Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheInsaneCat",
+   "name": "The Insane Cat",
+   "stackSize": 9,
+   "reward": "Mageblood",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheInsatiable",
+   "name": "The Insatiable",
+   "stackSize": 3,
+   "reward": "The Harvest",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheInventor",
+   "name": "The Inventor",
+   "stackSize": 6,
+   "reward": "Vaal Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "TheJester",
+   "name": "The Jester",
+   "stackSize": 9,
+   "reward": "Merciless One-Hand Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheJewellersBoon",
+   "name": "The Jeweller's Boon",
+   "stackSize": 5,
+   "reward": "Five-Linked Body Armour",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheJournalist",
+   "name": "The Journalist",
+   "stackSize": 10,
+   "reward": "Helmet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheJourney",
+   "name": "The Journey",
+   "stackSize": 4,
+   "reward": "Journey Tattoo",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheKingsBlade",
+   "name": "The King's Blade",
+   "stackSize": 5,
+   "reward": "Bloodthirsty Eternal Sword",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheKingsHeart",
+   "name": "The King's Heart",
+   "stackSize": 8,
+   "reward": "Kaom's Heart",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLake",
+   "name": "The Lake",
+   "stackSize": 8,
+   "reward": "Reflecting Mist",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLastLaugh",
+   "name": "The Last Laugh",
+   "stackSize": 5,
+   "reward": "Replica Dragonfang's Flight",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLastOneStanding",
+   "name": "The Last One Standing",
+   "stackSize": 10,
+   "reward": "Atziri's Disfavour",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLastSupper",
+   "name": "The Last Supper",
+   "stackSize": 6,
+   "reward": "Bino's Kitchen Knife",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLeviathan",
+   "name": "The Leviathan",
+   "stackSize": 7,
+   "reward": "Maven Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLich",
+   "name": "The Lich",
+   "stackSize": 12,
+   "reward": "Midnight Bargain",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLifeThief",
+   "name": "The Life Thief",
+   "stackSize": 6,
+   "reward": "Zerphi's Heart",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLion",
+   "name": "The Lion",
+   "stackSize": 5,
+   "reward": "Lioneye Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLongCon",
+   "name": "The Long Con",
+   "stackSize": 4,
+   "reward": "Elderslayer's Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLongWatch",
+   "name": "The Long Watch",
+   "stackSize": 3,
+   "reward": "The Fourth Vow",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLordInBlack",
+   "name": "The Lord in Black",
+   "stackSize": 6,
+   "reward": "Ring of Bameth",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLordOfCelebration",
+   "name": "The Lord of Celebration",
+   "stackSize": 4,
+   "reward": "Sceptre of Celebration",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLover",
+   "name": "The Lover",
+   "stackSize": 2,
+   "reward": "Jewellery",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheLunarisPriestess",
+   "name": "The Lunaris Priestess",
+   "stackSize": 5,
+   "reward": "Sire of Shards",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMadKing",
+   "name": "The Mad King",
+   "stackSize": 7,
+   "reward": "Vaal Aspect",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMagmaCrab",
+   "name": "The Magma Crab",
+   "stackSize": 6,
+   "reward": "Level 21 Vaal Molten Shell",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMasterArtisan",
+   "name": "The Master Artisan",
+   "stackSize": 5,
+   "reward": "Quality Currency",
+   "rewardCategory": "Currency",
+   "rewardCount": 20
+  },
+  {
+   "key": "TheMayor",
+   "name": "The Mayor",
+   "stackSize": 5,
+   "reward": "The Light of Meaning",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMercenary",
+   "name": "The Mercenary",
+   "stackSize": 5,
+   "reward": "Shield",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMessenger",
+   "name": "The Messenger",
+   "stackSize": 4,
+   "reward": "Harbinger Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMetalsmithsGift",
+   "name": "The Metalsmith's Gift",
+   "stackSize": 6,
+   "reward": "Prismatic Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMindsEyes",
+   "name": "The Mind's Eyes",
+   "stackSize": 7,
+   "reward": "Astral Projector",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMiracle",
+   "name": "The Miracle",
+   "stackSize": 3,
+   "reward": "Awakened Exceptional Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheMountain",
+   "name": "The Mountain",
+   "stackSize": 6,
+   "reward": "Jewel of Potency",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheNurse",
+   "name": "The Nurse",
+   "stackSize": 8,
+   "reward": "The Doctor",
+   "rewardCategory": "Divination Card",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOath",
+   "name": "The Oath",
+   "stackSize": 6,
+   "reward": "Death's Oath",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOffering",
+   "name": "The Offering",
+   "stackSize": 8,
+   "reward": "Shavronne's Wrappings",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOffspring",
+   "name": "The Offspring",
+   "stackSize": 9,
+   "reward": "Ryslatha's Coil",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOldMan",
+   "name": "The Old Man",
+   "stackSize": 12,
+   "reward": "Fishing Rod",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOneThatGotAway",
+   "name": "The One That Got Away",
+   "stackSize": 7,
+   "reward": "Replica Bated Breath",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOneWithAll",
+   "name": "The One With All",
+   "stackSize": 6,
+   "reward": "Le Heup of All",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheOpulent",
+   "name": "The Opulent",
+   "stackSize": 5,
+   "reward": "Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePackLeader",
+   "name": "The Pack Leader",
+   "stackSize": 6,
+   "reward": "Alpha's Howl",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePact",
+   "name": "The Pact",
+   "stackSize": 9,
+   "reward": "Pledge of Hands",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePatient",
+   "name": "The Patient",
+   "stackSize": 8,
+   "reward": "The Nurse",
+   "rewardCategory": "Divination Card",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePenitent",
+   "name": "The Penitent",
+   "stackSize": 5,
+   "reward": "Unset Ring",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePoet",
+   "name": "The Poet",
+   "stackSize": 9,
+   "reward": "Blood of Corruption",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePolymath",
+   "name": "The Polymath",
+   "stackSize": 3,
+   "reward": "Astramentis",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePorcupine",
+   "name": "The Porcupine",
+   "stackSize": 6,
+   "reward": "Six-Link Short Bow",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePriceOfDevotion",
+   "name": "The Price of Devotion",
+   "stackSize": 7,
+   "reward": "Mageblood",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePriceOfLoyalty",
+   "name": "The Price of Loyalty",
+   "stackSize": 4,
+   "reward": "Skin of the Loyal",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePriceOfPrescience",
+   "name": "The Price of Prescience",
+   "stackSize": 5,
+   "reward": "Vaal Temple Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePriceOfProtection",
+   "name": "The Price of Protection",
+   "stackSize": 5,
+   "reward": "Elder Guardian Occupied Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePrimordial",
+   "name": "The Primordial",
+   "stackSize": 5,
+   "reward": "Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThePrinceOfDarkness",
+   "name": "The Prince of Darkness",
+   "stackSize": 6,
+   "reward": "Elegant Hubris",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheProfessor",
+   "name": "The Professor",
+   "stackSize": 4,
+   "reward": "The Putrid Cloister",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheProgenyOfLunaris",
+   "name": "The Progeny of Lunaris",
+   "stackSize": 2,
+   "reward": "Dying Sun",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheQueen",
+   "name": "The Queen",
+   "stackSize": 16,
+   "reward": "Atziri's Acuity",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRabidRhoa",
+   "name": "The Rabid Rhoa",
+   "stackSize": 4,
+   "reward": "Malicious Gemini Claw",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRealm",
+   "name": "The Realm",
+   "stackSize": 5,
+   "reward": "Portal",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheReturnOfTheRat",
+   "name": "The Return of the Rat",
+   "stackSize": 3,
+   "reward": "Tavukai",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRisk",
+   "name": "The Risk",
+   "stackSize": 3,
+   "reward": "Ventor's Gamble",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRiteOfElements",
+   "name": "The Rite of Elements",
+   "stackSize": 5,
+   "reward": "Level 21 Golem Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRoadToPower",
+   "name": "The Road to Power",
+   "stackSize": 7,
+   "reward": "Runic One-Hand Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheRustedBard",
+   "name": "The Rusted Bard",
+   "stackSize": 9,
+   "reward": "Tainted Mythic Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 4
+  },
+  {
+   "key": "TheRuthlessCeinture",
+   "name": "The Ruthless Ceinture",
+   "stackSize": 7,
+   "reward": "Meginord's Girdle",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSacrifice",
+   "name": "The Sacrifice",
+   "stackSize": 4,
+   "reward": "Six-Link Sacrificial Garb",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSaintsTreasure",
+   "name": "The Saint's Treasure",
+   "stackSize": 10,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 2
+  },
+  {
+   "key": "TheSamuraisEye",
+   "name": "The Samurai's Eye",
+   "stackSize": 3,
+   "reward": "Watcher's Eye",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheScarredMeadow",
+   "name": "The Scarred Meadow",
+   "stackSize": 9,
+   "reward": "Wake of Destruction",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheScavenger",
+   "name": "The Scavenger",
+   "stackSize": 8,
+   "reward": "Carcass Jack",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheScholar",
+   "name": "The Scholar",
+   "stackSize": 3,
+   "reward": "Scroll of Wisdom",
+   "rewardCategory": "Currency",
+   "rewardCount": 40
+  },
+  {
+   "key": "TheScout",
+   "name": "The Scout",
+   "stackSize": 8,
+   "reward": "Exalted Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 7
+  },
+  {
+   "key": "TheSeeker",
+   "name": "The Seeker",
+   "stackSize": 9,
+   "reward": "Orb of Annulment",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "TheSephirot",
+   "name": "The Sephirot",
+   "stackSize": 11,
+   "reward": "Divine Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "TheShepherdsSandals",
+   "name": "The Shepherd's Sandals",
+   "stackSize": 3,
+   "reward": "Boots",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheShieldbearer",
+   "name": "The Shieldbearer",
+   "stackSize": 8,
+   "reward": "The Squire",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheShortcut",
+   "name": "The Shortcut",
+   "stackSize": 1,
+   "reward": "Quicksilver Flask of the Cheetah",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSideQuest",
+   "name": "The Side Quest",
+   "stackSize": 5,
+   "reward": "Incarnation Echo",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSigil",
+   "name": "The Sigil",
+   "stackSize": 3,
+   "reward": "Unassailable Amulet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSiren",
+   "name": "The Siren",
+   "stackSize": 7,
+   "reward": "The Whispering Ice",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSkeleton",
+   "name": "The Skeleton",
+   "stackSize": 6,
+   "reward": "Level 1 Summon Skeletons",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSlumberingBeast",
+   "name": "The Slumbering Beast",
+   "stackSize": 5,
+   "reward": "Hinekora's Lock",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSoul",
+   "name": "The Soul",
+   "stackSize": 9,
+   "reward": "Soul Taker",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSparkAndTheFlame",
+   "name": "The Spark and the Flame",
+   "stackSize": 2,
+   "reward": "Berek's Respite",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSpoiledPrince",
+   "name": "The Spoiled Prince",
+   "stackSize": 4,
+   "reward": "Dictator's Prophecy Wand",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheStandoff",
+   "name": "The Standoff",
+   "stackSize": 3,
+   "reward": "Rustic Sash",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheStormcaller",
+   "name": "The Stormcaller",
+   "stackSize": 4,
+   "reward": "Agnerod Staff",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheStrategist",
+   "name": "The Strategist",
+   "stackSize": 6,
+   "reward": "Inspired Learning",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSummoner",
+   "name": "The Summoner",
+   "stackSize": 6,
+   "reward": "Minion Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSun",
+   "name": "The Sun",
+   "stackSize": 7,
+   "reward": "Rise of the Phoenix",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSurgeon",
+   "name": "The Surgeon",
+   "stackSize": 4,
+   "reward": "Surgeon's Flask",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSurveyor",
+   "name": "The Surveyor",
+   "stackSize": 4,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheSurvivalist",
+   "name": "The Survivalist",
+   "stackSize": 3,
+   "reward": "Orb of Alchemy",
+   "rewardCategory": "Currency",
+   "rewardCount": 7
+  },
+  {
+   "key": "TheSwordKingsSalute",
+   "name": "The Sword King's Salute",
+   "stackSize": 7,
+   "reward": "Daresso's Salute",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheThaumaturgist",
+   "name": "The Thaumaturgist",
+   "stackSize": 8,
+   "reward": "Shavronne's Revelation",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheThrone",
+   "name": "The Throne",
+   "stackSize": 2,
+   "reward": "Kaom's Roots",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTinkerersTable",
+   "name": "The Tinkerer's Table",
+   "stackSize": 5,
+   "reward": "Fossil",
+   "rewardCategory": "Currency",
+   "rewardCount": 5
+  },
+  {
+   "key": "TheTirelessExtractor",
+   "name": "The Tireless Extractor",
+   "stackSize": 8,
+   "reward": "Oil",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "TheTower",
+   "name": "The Tower",
+   "stackSize": 6,
+   "reward": "Staff",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTraitor",
+   "name": "The Traitor",
+   "stackSize": 4,
+   "reward": "Wand",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTransformation",
+   "name": "The Transformation",
+   "stackSize": 5,
+   "reward": "Tainted Mythic Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTrial",
+   "name": "The Trial",
+   "stackSize": 7,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTumbleweed",
+   "name": "The Tumbleweed",
+   "stackSize": 2,
+   "reward": "Diamond Ring of Redemption",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTwilightMoon",
+   "name": "The Twilight Moon",
+   "stackSize": 6,
+   "reward": "The Twilight Temple",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTwins",
+   "name": "The Twins",
+   "stackSize": 8,
+   "reward": "Gemini Claw of Celebration",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheTyrant",
+   "name": "The Tyrant",
+   "stackSize": 9,
+   "reward": "Merciless Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheUndaunted",
+   "name": "The Undaunted",
+   "stackSize": 5,
+   "reward": "Nemesis Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheUndisputed",
+   "name": "The Undisputed",
+   "stackSize": 8,
+   "reward": "Merciless Vaal Axe",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheUnexpectedPrize",
+   "name": "The Unexpected Prize",
+   "stackSize": 2,
+   "reward": "Attribute Transforming Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheUnion",
+   "name": "The Union",
+   "stackSize": 7,
+   "reward": "Gemcutter's Prism",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "TheValkyrie",
+   "name": "The Valkyrie",
+   "stackSize": 8,
+   "reward": "Nemesis Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheVast",
+   "name": "The Vast",
+   "stackSize": 7,
+   "reward": "Song of the Sirens",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheVisionary",
+   "name": "The Visionary",
+   "stackSize": 6,
+   "reward": "Lioneye's Vision",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheVoid",
+   "name": "The Void",
+   "stackSize": 1,
+   "reward": "",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWarden",
+   "name": "The Warden",
+   "stackSize": 4,
+   "reward": "Amulet",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWarlord",
+   "name": "The Warlord",
+   "stackSize": 6,
+   "reward": "Six-Link Coronal Maul",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWatcher",
+   "name": "The Watcher",
+   "stackSize": 12,
+   "reward": "Crown of Eyes",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWeb",
+   "name": "The Web",
+   "stackSize": 8,
+   "reward": "Weapon of Crafting",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWeddingGift",
+   "name": "The Wedding Gift",
+   "stackSize": 2,
+   "reward": "Arakaali's Fang",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWhiteKnight",
+   "name": "The White Knight",
+   "stackSize": 8,
+   "reward": "Six-Link Astral Plate",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWhiteout",
+   "name": "The Whiteout",
+   "stackSize": 8,
+   "reward": "Cospri's Malice",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWiltedRose",
+   "name": "The Wilted Rose",
+   "stackSize": 7,
+   "reward": "Level 21 Aura Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWind",
+   "name": "The Wind",
+   "stackSize": 7,
+   "reward": "Windripper",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWitch",
+   "name": "The Witch",
+   "stackSize": 8,
+   "reward": "Kiara's Determination",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWolf",
+   "name": "The Wolf",
+   "stackSize": 5,
+   "reward": "Rigwald Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWolfsLegacy",
+   "name": "The Wolf's Legacy",
+   "stackSize": 4,
+   "reward": "Vaults of Atziri",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWolfsShadow",
+   "name": "The Wolf's Shadow",
+   "stackSize": 3,
+   "reward": "Hyaon's Fury",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWolvenKingsBite",
+   "name": "The Wolven King's Bite",
+   "stackSize": 8,
+   "reward": "Rigwald's Quills",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWolverine",
+   "name": "The Wolverine",
+   "stackSize": 4,
+   "reward": "Claw",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWorldEater",
+   "name": "The World Eater",
+   "stackSize": 8,
+   "reward": "Starforge",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TheWrath",
+   "name": "The Wrath",
+   "stackSize": 8,
+   "reward": "Chaos Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "TheWretched",
+   "name": "The Wretched",
+   "stackSize": 6,
+   "reward": "Belt",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThirstForKnowledge",
+   "name": "Thirst for Knowledge",
+   "stackSize": 5,
+   "reward": "Gluttony",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ThreeFacesInTheDark",
+   "name": "Three Faces in the Dark",
+   "stackSize": 7,
+   "reward": "Chaos Orb",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "ThreeVoices",
+   "name": "Three Voices",
+   "stackSize": 3,
+   "reward": "Essence",
+   "rewardCategory": "Currency",
+   "rewardCount": 3
+  },
+  {
+   "key": "ThunderousSkies",
+   "name": "Thunderous Skies",
+   "stackSize": 5,
+   "reward": "Storm Cloud",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TimeLostRelic",
+   "name": "Time-Lost Relic",
+   "stackSize": 10,
+   "reward": "League-Specific Item",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ToxicTidings",
+   "name": "Toxic Tidings",
+   "stackSize": 5,
+   "reward": "Dendrobate",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Tranquillity",
+   "name": "Tranquillity",
+   "stackSize": 7,
+   "reward": "Voltaxic Rift",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TreasureHunter",
+   "name": "Treasure Hunter",
+   "stackSize": 7,
+   "reward": "Vaults of Atziri",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "TreasuresOfTheVaal",
+   "name": "Treasures of the Vaal",
+   "stackSize": 12,
+   "reward": "Vaal Jewel",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Triskaidekaphobia",
+   "name": "Triskaidekaphobia",
+   "stackSize": 13,
+   "reward": "Map",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "TurnTheOtherCheek",
+   "name": "Turn the Other Cheek",
+   "stackSize": 3,
+   "reward": "Pacifism",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "Unchained",
+   "name": "Unchained",
+   "stackSize": 4,
+   "reward": "Facebreaker",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "UndergroundForest",
+   "name": "Underground Forest",
+   "stackSize": 4,
+   "reward": "Grand Eldritch Ichor",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "UnrequitedLove",
+   "name": "Unrequited Love",
+   "stackSize": 16,
+   "reward": "Mirror Shard",
+   "rewardCategory": "Currency",
+   "rewardCount": 19
+  },
+  {
+   "key": "Vanity",
+   "name": "Vanity",
+   "stackSize": 9,
+   "reward": "Tabula Rasa",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "VilePower",
+   "name": "Vile Power",
+   "stackSize": 5,
+   "reward": "Doomfletch",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "ViniasToken",
+   "name": "Vinia's Token",
+   "stackSize": 5,
+   "reward": "Orb of Regret",
+   "rewardCategory": "Currency",
+   "rewardCount": 10
+  },
+  {
+   "key": "VoidOfTheElements",
+   "name": "Void of the Elements",
+   "stackSize": 3,
+   "reward": "Overpowering Opal Ring",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "VolatilePower",
+   "name": "Volatile Power",
+   "stackSize": 9,
+   "reward": "Vaal Gem",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "WealthAndPower",
+   "name": "Wealth and Power",
+   "stackSize": 11,
+   "reward": "Level 4 Enlighten",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "WhenCurrentsBlaze",
+   "name": "When Currents Blaze",
+   "stackSize": 2,
+   "reward": "Stormfire",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  },
+  {
+   "key": "WhoAsked",
+   "name": "Who Asked",
+   "stackSize": 9,
+   "reward": "Dictator's Weapon",
+   "rewardCategory": "Other",
+   "rewardCount": 1
+  },
+  {
+   "key": "WintersEmbrace",
+   "name": "Winter's Embrace",
+   "stackSize": 2,
+   "reward": "Circle of Fear",
+   "rewardCategory": "Unique",
+   "rewardCount": 1
+  }
+ ]
+}

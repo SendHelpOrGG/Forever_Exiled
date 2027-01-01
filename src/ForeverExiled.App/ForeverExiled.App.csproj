@@ -30,8 +30,8 @@
     <ApplicationTitle>Forever Exiled</ApplicationTitle>
     <ApplicationId>com.foreverexiled.app</ApplicationId>
     <!-- User-facing version shown in the app bar. Increment both values once for every commit. -->
-    <ApplicationDisplayVersion>1.098</ApplicationDisplayVersion>
-    <ApplicationVersion>1098</ApplicationVersion>
+    <ApplicationDisplayVersion>1.099</ApplicationDisplayVersion>
+    <ApplicationVersion>1099</ApplicationVersion>
 
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
@@ -105,6 +105,8 @@
                       LogicalName="ForeverExiled.App.Models.Resources.demo-snapshot.json" />
     <EmbeddedResource Include="Models\Resources\gem-tags.json"
                       LogicalName="ForeverExiled.App.Models.Resources.gem-tags.json" />
+    <EmbeddedResource Include="Models\Resources\divination-cards.json"
+                      LogicalName="ForeverExiled.App.Models.Resources.divination-cards.json" />
   </ItemGroup>
 
 </Project>

@@ -84,6 +84,13 @@ public partial class MainViewModel
     }
 
     /// <summary>Compares the live settings with the draft taken when Settings opened.</summary>
+    private static bool CardNamesEqual(List<string>? left, List<string>? right)
+    {
+        if (ReferenceEquals(left, right)) return true;
+        if (left is null || right is null) return false;
+        return left.Count == right.Count && left.SequenceEqual(right, StringComparer.OrdinalIgnoreCase);
+    }
+
     private void RefreshSettingsDirtyState()
     {
         if (_settingsDraft is null)
@@ -105,6 +112,7 @@ public partial class MainViewModel
         if (_settings.AnimateMarketRows != _settingsDraft.AnimateMarketRows) changes++;
         if (_settings.AutoRefreshEconomy != _settingsDraft.AutoRefreshEconomy) changes++;
         if (_settings.ShowPrivateLeagues != _settingsDraft.ShowPrivateLeagues) changes++;
+        if (!CardNamesEqual(_settings.EconomyDivinationCardNames, _settingsDraft.EconomyDivinationCardNames)) changes++;
 
         SettingsHasUnsavedChanges = changes > 0;
         SettingsSaveStateText = changes > 0 ? "Unsaved changes" : "All changes saved";
@@ -164,8 +172,12 @@ public partial class MainViewModel
         _settings.AnimateMarketRows = draft.AnimateMarketRows;
         _settings.AutoRefreshEconomy = draft.AutoRefreshEconomy;
         _settings.ShowPrivateLeagues = draft.ShowPrivateLeagues;
+        _settings.EconomyDivinationCardNames = draft.EconomyDivinationCardNames is null
+            ? null
+            : new List<string>(draft.EconomyDivinationCardNames);
 
         _store.SaveSettings(_settings);
+        LoadDivinationCardSelection();
         _economy.Configure(_settings);
 
         ShowUniqueJewels = _settings.ShowUniqueJewels;

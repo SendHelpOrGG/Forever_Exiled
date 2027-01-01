@@ -45,7 +45,9 @@ Winter Orb  →  Medium cluster  →  Eye to Eye + Repeater   53.8%   7 / 13 bui
   known price with a `STALE` marker. Positive changes use the semantic green, and negative
   changes use the semantic red, in both the trend text and the sparkline.
 - **Flips**: divination-card set costs, reward values and in-pair spreads, including all 63
-  Divination Cards from the poestash flip list. Both Flips subtabs
+  Divination Cards from the poestash flip list. Use **+ Add card** to search and add any existing
+  Divination Card to the list, or use the **×** control on a row to remove it. The selected cards
+  are saved in Settings. Both Flips subtabs
   have the same Market-style sort pills: divination cards sort by Profit or Volume, and
   spreads sort by Range, Seen or Volume, and each row shows exact Buy and Sell ratios.
   A reward already priced in local Faustus data (for
@@ -95,7 +97,7 @@ keeps the raw and derived history as local JSON, and never calls OAuth, trade se
 The UI shows the timestamp and age of its last digest; it does not present historical ratios as a
 live order book. The app bar shows a stable in-app version, independent of Git metadata.
 
-The top-right label is the app version (`v1.098` for this source revision), sourced from
+The top-right label is the app version (`v1.099` for this source revision), sourced from
 `ApplicationDisplayVersion`; it does not change between builds of the same version. Increment
 `ApplicationDisplayVersion` by `.001` and `ApplicationVersion` by `1` for every commit, and add a
 short, informative matching entry to `MainViewModel.VersionHistory`.

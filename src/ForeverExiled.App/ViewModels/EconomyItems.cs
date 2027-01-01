@@ -75,6 +75,32 @@ public sealed partial class EconomySortPillItem : ObservableObject
     private void Leave() => IsHovered = false;
 }
 
+/// <summary>One addable card in the searchable Divination Cards picker.</summary>
+public sealed class EconomyCardPickerRow
+{
+    public EconomyCardPickerRow(DivinationCardDefinition card, Action<EconomyCardPickerRow> onAdd)
+    {
+        Card = card;
+        Name = card.Name;
+        StackText = card.StackSize > 0
+            ? card.StackSize.ToString(CultureInfo.InvariantCulture) + " cards"
+            : "? cards";
+        var reward = string.IsNullOrWhiteSpace(card.Reward) ? "Reward not mapped" : card.Reward;
+        RewardText = (card.RewardCount > 1
+                         ? card.RewardCount.ToString(CultureInfo.InvariantCulture) + " × "
+                         : string.Empty) + reward;
+        DetailText = StackText + " · " + RewardText;
+        AddCommand = new RelayCommand(() => onAdd(this));
+    }
+
+    public DivinationCardDefinition Card { get; }
+    public string Name { get; }
+    public string StackText { get; }
+    public string RewardText { get; }
+    public string DetailText { get; }
+    public RelayCommand AddCommand { get; }
+}
+
 /// <summary>Shared Item column width for every Economy table, measured across all tabs.</summary>
 public sealed partial class EconomyItemColumnMetrics : ObservableObject
 {
@@ -234,9 +260,11 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
         EconomyDivinationCardFlip flip,
         string rewardImage,
         double divineInChaos,
-        EconomyItemColumnMetrics columnMetrics)
+        EconomyItemColumnMetrics columnMetrics,
+        Action<EconomyCardFlipRow>? onRemove = null)
     {
         Flip = flip;
+        RemoveCommand = new RelayCommand(() => onRemove?.Invoke(this));
         ColumnMetrics = columnMetrics;
         _divineInChaos = divineInChaos;
         Name = flip.Name;
@@ -346,6 +374,7 @@ public sealed partial class EconomyCardFlipRow : ObservableObject
     }
 
     public EconomyDivinationCardFlip Flip { get; }
+    public RelayCommand RemoveCommand { get; }
     public EconomyItemColumnMetrics ColumnMetrics { get; }
     public string Name { get; }
     public string Image { get; }

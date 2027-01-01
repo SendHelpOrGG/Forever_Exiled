@@ -32,6 +32,7 @@ public partial class MainViewModel
     private string _spreadSort = "range";
     private bool _spreadSortDescending = true;
     private bool _useDivineMarketPrices = true;
+    private readonly HashSet<string> _selectedCardNames = new(StringComparer.OrdinalIgnoreCase);
 
     private const double EconomyRowIconWidth = 41.4;
     private const double EconomyMarketIconGap = 10.35;
@@ -65,6 +66,7 @@ public partial class MainViewModel
     public ObservableCollection<PillItem> EconomyHistoryPills { get; } = new();
     public ObservableCollection<string> EconomyMissingIconRows { get; } = new();
     public ObservableCollection<PillItem> EconomyRewardFilterPills { get; } = new();
+    public ResettableObservableCollection<EconomyCardPickerRow> EconomyCardPickerRows { get; } = new();
 
     [ObservableProperty]
     private bool _flipsPaneActive;
@@ -121,6 +123,27 @@ public partial class MainViewModel
     private string _economyRewardFilter = "All";
 
     [ObservableProperty]
+    private bool _isCardPickerOpen;
+
+    [ObservableProperty]
+    private string _cardPickerSearchText = string.Empty;
+
+    [ObservableProperty]
+    private string _cardPickerSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _cardPickerEmptyText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasCardPickerRows;
+
+    [ObservableProperty]
+    private string _cardListEmptyTitle = "No divination-card sets priced this hour";
+
+    [ObservableProperty]
+    private string _cardListEmptyDetail = "A card absent from the latest Faustus digest is shown as no trade (—), not as a missing trade-search price (!).";
+
+    [ObservableProperty]
     private string _economyStatusText = "Waiting for the first closed-hour digest.";
 
     [ObservableProperty]
@@ -173,6 +196,14 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(IsDivinationCardsPaneActive));
         OnPropertyChanged(nameof(IsSpreadPaneActive));
+    }
+
+    partial void OnCardPickerSearchTextChanged(string value)
+    {
+        if (IsCardPickerOpen)
+        {
+            RefreshCardPickerRows();
+        }
     }
 
     partial void OnMarketSearchTextChanged(string value)
@@ -356,6 +387,7 @@ public partial class MainViewModel
         }
         EconomyRewardFilterPills[0].IsSelected = true;
 
+        LoadDivinationCardSelection();
         _economy.SnapshotChanged += OnEconomySnapshotChanged;
         _economy.MarketIconCoverageChanged += OnEconomyIconCoverageChanged;
         _economy.LeaguesChanged += OnEconomyLeaguesChanged;
@@ -377,6 +409,23 @@ public partial class MainViewModel
 
     [RelayCommand]
     private void ShowSpreadPane() => ActiveFlipPane = "Spread";
+
+    [RelayCommand]
+    private void ToggleCardPicker()
+    {
+        if (IsCardPickerOpen)
+        {
+            IsCardPickerOpen = false;
+            return;
+        }
+
+        CardPickerSearchText = string.Empty;
+        IsCardPickerOpen = true;
+        RefreshCardPickerRows();
+    }
+
+    [RelayCommand]
+    private void CloseCardPicker() => IsCardPickerOpen = false;
 
     [RelayCommand]
     private void SortMarketByValue() => SetSort("value");
@@ -678,7 +727,8 @@ public partial class MainViewModel
                     flip,
                     _economy.ResolveDisplayItem(flip.Reward).Image,
                     snapshot.DivineInChaos,
-                    EconomyColumnMetrics))
+                    EconomyColumnMetrics,
+                    RemoveDivinationCard))
                 .ToList();
             ApplyCardFilter();
         }
@@ -731,7 +781,7 @@ public partial class MainViewModel
         }
 
         var widestCard = 0d;
-        foreach (var row in _allCardFlipRows)
+        foreach (var row in _allCardFlipRows.Where(row => IsCardSelected(row.Name)))
         {
             // Icon column plus the two-line name and "N cards" count, like the Market item cell.
             var textWidth = Math.Max(
@@ -854,9 +904,10 @@ public partial class MainViewModel
 
     private void ApplyCardFilter()
     {
-        var allCount = _allCardFlipRows.Count;
-        var uniqueCount = _allCardFlipRows.Count(row => row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase));
-        var currencyCount = _allCardFlipRows.Count(row => row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
+        var selectedRows = _allCardFlipRows.Where(row => IsCardSelected(row.Name)).ToList();
+        var allCount = selectedRows.Count;
+        var uniqueCount = selectedRows.Count(row => row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase));
+        var currencyCount = selectedRows.Count(row => row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
         var otherCount = Math.Max(0, allCount - uniqueCount - currencyCount);
         foreach (var pill in EconomyRewardFilterPills)
         {
@@ -871,7 +922,7 @@ public partial class MainViewModel
             pill.CountText = count.ToString("N0", CultureInfo.InvariantCulture);
         }
 
-        IEnumerable<EconomyCardFlipRow> rows = _allCardFlipRows;
+        IEnumerable<EconomyCardFlipRow> rows = selectedRows;
         if (EconomyRewardFilter == "Uniques")
         {
             rows = rows.Where(row => row.RewardCategory.StartsWith("Unique", StringComparison.OrdinalIgnoreCase));
@@ -886,8 +937,114 @@ public partial class MainViewModel
                                      !row.RewardCategory.Equals("Currency", StringComparison.OrdinalIgnoreCase));
         }
 
-        EconomyCardFlips.ReplaceAll(SortCardRows(rows));
+        var visibleRows = SortCardRows(rows).ToList();
+        EconomyCardFlips.ReplaceAll(visibleRows);
         OnPropertyChanged(nameof(HasCardFlips));
+        if (_selectedCardNames.Count == 0)
+        {
+            CardListEmptyTitle = "No divination cards selected";
+            CardListEmptyDetail = "Use Add card to choose from all existing Divination Cards.";
+        }
+        else if (_allCardFlipRows.Count == 0)
+        {
+            CardListEmptyTitle = "No divination-card sets priced this hour";
+            CardListEmptyDetail = "Refresh Economy once Faustus data is available to price your selected cards.";
+        }
+        else
+        {
+            CardListEmptyTitle = "No selected cards match this reward filter";
+            CardListEmptyDetail = "Choose All or another reward type to see your selected cards.";
+        }
+    }
+
+    private bool IsCardSelected(string name) => _selectedCardNames.Contains(name);
+
+    private void LoadDivinationCardSelection()
+    {
+        _selectedCardNames.Clear();
+        if (_settings.EconomyDivinationCardNames is null)
+        {
+            var defaultKeys = DivinationCards.DefaultKeys;
+            foreach (var card in DivinationCards.All)
+            {
+                if (defaultKeys.Contains(card.Key, StringComparer.OrdinalIgnoreCase))
+                {
+                    _selectedCardNames.Add(card.Name);
+                }
+            }
+        }
+        else
+        {
+            foreach (var name in _settings.EconomyDivinationCardNames)
+            {
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    _selectedCardNames.Add(name.Trim());
+                }
+            }
+        }
+
+        RefreshCardPickerRows();
+        ApplyCardFilter();
+        UpdateEconomyColumnMetrics();
+    }
+
+    private void RefreshCardPickerRows()
+    {
+        var search = CardPickerSearchText.Trim();
+        var available = DivinationCards.All
+            .Where(card => !IsCardSelected(card.Name))
+            .Where(card => search.Length == 0 ||
+                           card.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                           card.Reward.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(card => card.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(card => new EconomyCardPickerRow(card, AddDivinationCard))
+            .ToList();
+        EconomyCardPickerRows.ReplaceAll(available);
+        HasCardPickerRows = available.Count > 0;
+        var selectedKnown = DivinationCards.All.Count(card => IsCardSelected(card.Name));
+        CardPickerSummary = selectedKnown + " of " + DivinationCards.All.Count + " cards selected" +
+            (search.Length > 0 ? " · " + available.Count + " match" : string.Empty);
+        CardPickerEmptyText = search.Length > 0
+            ? "No unselected cards match this search."
+            : selectedKnown > 0 && selectedKnown == DivinationCards.All.Count
+                ? "All cards are already in your list."
+                : "No cards are available to add.";
+    }
+
+    private void AddDivinationCard(EconomyCardPickerRow row)
+    {
+        if (!_selectedCardNames.Add(row.Name))
+        {
+            return;
+        }
+
+        PersistDivinationCardSelection();
+        RefreshCardPickerRows();
+        ApplyCardFilter();
+        UpdateEconomyColumnMetrics();
+    }
+
+    private void RemoveDivinationCard(EconomyCardFlipRow row)
+    {
+        if (!_selectedCardNames.Remove(row.Name))
+        {
+            return;
+        }
+
+        PersistDivinationCardSelection();
+        RefreshCardPickerRows();
+        ApplyCardFilter();
+        UpdateEconomyColumnMetrics();
+    }
+
+    private void PersistDivinationCardSelection()
+    {
+        _settings.EconomyDivinationCardNames = _selectedCardNames
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        _store.SaveSettings(_settings);
+        RefreshSettingsDirtyState();
     }
 
     private IEnumerable<EconomyCardFlipRow> SortCardRows(IEnumerable<EconomyCardFlipRow> rows)

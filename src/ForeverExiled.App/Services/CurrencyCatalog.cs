@@ -10,7 +10,7 @@ namespace ForeverExiled.App.Services;
 /// </summary>
 public sealed class CurrencyCatalog
 {
-    private const int CurrentCatalogSchemaVersion = 10;
+    private const int CurrentCatalogSchemaVersion = 11;
     private static readonly Uri StaticUri = new("https://www.pathofexile.com/api/trade/data/static");
     private static readonly Uri ItemsUri = new("https://www.pathofexile.com/api/trade/data/items");
     private static readonly Uri LeaguesUri = new("https://api.pathofexile.com/leagues?type=main&limit=50");
@@ -808,8 +808,9 @@ public sealed class CurrencyCatalog
             .Where(item => item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase))
             .Select(item => NormalizeMetadata(item.Metadata))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        // The seed list is the complete Divination Cards tab. Drop older cached card entries that
-        // are no longer in that list so removed placeholder cards do not linger after an upgrade.
+        // The seed list is the complete Divination Cards catalog; the selected subset lives in
+        // settings. Drop older cached card entries that are no longer in that list so removed
+        // placeholder cards do not linger after an upgrade.
         var existing = (document.Items ?? new List<EconomyCatalogItem>())
             .Where(item => !item.Category.Equals("Divination Cards", StringComparison.OrdinalIgnoreCase) ||
                            seedCardAliases.Contains(NormalizeMetadata(item.Metadata)))
@@ -889,7 +890,7 @@ public sealed class CurrencyCatalog
             new("Metadata/Items/DivinationCards/DivinationCard" + key, key.ToLowerInvariant(), name,
                 string.Empty, "Divination Cards", stack, reward, string.Empty, rewardCategory, rewardCount);
 
-        return new[]
+        var seedItems = new[]
         {
             Currency("CurrencyRerollMagic", "Orb of Alteration", "alt"),
             Currency("CurrencyAddModToMagic", "Orb of Augmentation", "aug"),
@@ -990,6 +991,17 @@ public sealed class CurrencyCatalog
             Card("TheImmortal", "The Immortal", 10, "House of Mirrors", "Divination Card"),
             Card("HouseOfMirrors", "House of Mirrors", 9, "Mirror of Kalandra", "Currency"),
         };
+        return seedItems.Concat(DivinationCards.All.Select(card => new EconomyCatalogItem(
+            DivinationCards.MetadataFor(card.Key),
+            card.Key.ToLowerInvariant(),
+            card.Name,
+            string.Empty,
+            "Divination Cards",
+            card.StackSize,
+            card.Reward,
+            string.Empty,
+            card.RewardCategory,
+            card.RewardCount)));
     }
 
     private EconomyCatalogDocument EnsureDocument()

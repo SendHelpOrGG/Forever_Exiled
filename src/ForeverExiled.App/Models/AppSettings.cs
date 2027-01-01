@@ -41,5 +41,18 @@ public sealed class AppSettings
     /// <summary>Include private leagues in the league picker when the API exposes them.</summary>
     public bool ShowPrivateLeagues { get; set; }
 
-    public AppSettings Clone() => (AppSettings)MemberwiseClone();
+    /// <summary>
+    /// Names of the Divination Cards shown in the Flips subtab. Null keeps the default 63-card
+    /// poestash list; an empty list means every card was removed.
+    /// </summary>
+    public List<string>? EconomyDivinationCardNames { get; set; }
+
+    public AppSettings Clone()
+    {
+        var clone = (AppSettings)MemberwiseClone();
+        clone.EconomyDivinationCardNames = EconomyDivinationCardNames is null
+            ? null
+            : new List<string>(EconomyDivinationCardNames);
+        return clone;
+    }
 }

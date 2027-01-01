@@ -59,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Short release notes for every published app version, newest first.</summary>
     public IReadOnlyList<AppVersionChange> VersionHistory { get; } = new[]
     {
+        new AppVersionChange("v1.099", "Adds an Add card picker and row remove control to Divination Cards, saving the chosen cards in settings."),
         new AppVersionChange("v1.098", "Removes sideways hover shifts that cropped right edges on Economy rows and Cluster and Watcher's Eye cards."),
         new AppVersionChange("v1.097", "Uses the most recent earlier price for Divination Cards and rewards that did not trade in the latest hour."),
         new AppVersionChange("v1.096", "Fixes the spread observation list type so the project compiles."),

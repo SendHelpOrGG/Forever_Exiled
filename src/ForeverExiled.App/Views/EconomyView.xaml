@@ -468,24 +468,33 @@
                         </Grid>
 
                         <!-- Confidence: colored dot and level from the local price data. -->
-                        <Grid Grid.Column="5" ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="6.9"
-                              VerticalOptions="Center" HorizontalOptions="Start">
-                            <BoxView WidthRequest="8.05" HeightRequest="8.05" CornerRadius="4.025"
-                                     VerticalOptions="Center" IsVisible="{Binding HasConfidence}" InputTransparent="True">
-                                <BoxView.Triggers>
-                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsHighConfidence}" Value="True">
-                                        <Setter Property="Color" Value="{DynamicResource AccentSoft}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsMediumConfidence}" Value="True">
-                                        <Setter Property="Color" Value="{DynamicResource Gold}" />
-                                    </DataTrigger>
-                                </BoxView.Triggers>
-                            </BoxView>
-                            <Label Grid.Column="1" Text="{Binding ConfidenceText}" Style="{StaticResource EconomyANotPct}"
-                                   FontSize="13.225" VerticalOptions="Center" />
-                            <Label Grid.Column="2" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
-                                   VerticalOptions="Center" IsVisible="{Binding ShowConfidenceMissing}"
-                                   ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                        <Grid Grid.Column="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9.2"
+                              VerticalOptions="Center" HorizontalOptions="Fill">
+                            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="6.9"
+                                  VerticalOptions="Center" HorizontalOptions="Start">
+                                <BoxView WidthRequest="8.05" HeightRequest="8.05" CornerRadius="4.025"
+                                         VerticalOptions="Center" IsVisible="{Binding HasConfidence}" InputTransparent="True">
+                                    <BoxView.Triggers>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding IsHighConfidence}" Value="True">
+                                            <Setter Property="Color" Value="{DynamicResource AccentSoft}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding IsMediumConfidence}" Value="True">
+                                            <Setter Property="Color" Value="{DynamicResource Gold}" />
+                                        </DataTrigger>
+                                    </BoxView.Triggers>
+                                </BoxView>
+                                <Label Grid.Column="1" Text="{Binding ConfidenceText}" Style="{StaticResource EconomyANotPct}"
+                                       FontSize="13.225" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="!" FontFamily="InterBold" FontSize="17.25" TextColor="{DynamicResource Gold}"
+                                       VerticalOptions="Center" IsVisible="{Binding ShowConfidenceMissing}"
+                                       ToolTipProperties.Text="{Binding TradeSearchTooltip}" />
+                            </Grid>
+                            <Button Grid.Column="2" Text="×" Command="{Binding RemoveCommand}"
+                                    Style="{StaticResource ABtn}" WidthRequest="28" HeightRequest="28"
+                                    MinimumWidthRequest="28" MinimumHeightRequest="28" Padding="0"
+                                    FontSize="16" VerticalOptions="Center" HorizontalOptions="End"
+                                    ToolTipProperties.Text="Remove card from this list"
+                                    SemanticProperties.Hint="Remove card from this list" />
                         </Grid>
 
                         <Label Grid.Column="6" Text="{Binding ExpandGlyph}" Style="{StaticResource EconomyASubtab}"
@@ -871,7 +880,18 @@
                             <controls:WrapPanel RowSpacing="6.9" ColumnSpacing="6.9" HorizontalOptions="Start"
                                                 BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
                                                 BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
-                            <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
+                            <HorizontalStackLayout Grid.Column="1" Spacing="9.2" VerticalOptions="Center">
+                                <Border Style="{StaticResource EconomyASeg}" Padding="10.35,5.75" VerticalOptions="Center"
+                                        ToolTipProperties.Text="Add a Divination Card to this list">
+                                    <Border.Behaviors>
+                                        <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
+                                    </Border.Behaviors>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleCardPickerCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="+ ADD CARD" Style="{StaticResource EconomyASizeLabel}" FontFamily="InterSemiBold"
+                                           FontSize="11.385" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                                </Border>
                                 <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
                                 <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"
                                             BindableLayout.ItemsSource="{Binding EconomyCardSortPills}"
@@ -896,9 +916,9 @@
                                                 VerticalScrollBarVisibility="Never" />
                                 <Grid IsVisible="{Binding HasCardFlips, Converter={StaticResource InverseBool}}" InputTransparent="True">
                                     <VerticalStackLayout Spacing="6.9" VerticalOptions="Center" HorizontalOptions="Center" MaximumWidthRequest="552">
-                                        <Label Text="No divination-card sets priced this hour" Style="{StaticResource EconomyAEmptyTitle}"
+                                        <Label Text="{Binding CardListEmptyTitle}" Style="{StaticResource EconomyAEmptyTitle}"
                                                FontSize="23" HorizontalTextAlignment="Center" />
-                                        <Label Text="A card absent from the latest Faustus digest is shown as no trade (—), not as a missing trade-search price (!)."
+                                        <Label Text="{Binding CardListEmptyDetail}"
                                                Style="{StaticResource EconomyAEmptySub}" />
                                     </VerticalStackLayout>
                                 </Grid>
@@ -950,6 +970,83 @@
                 </Border>
             </Grid>
 
+        </Grid>
+
+        <Grid ZIndex="2" IsVisible="{Binding IsCardPickerOpen}">
+            <BoxView BackgroundColor="{DynamicResource Scrim}" Opacity="0.3">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseCardPickerCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border Style="{StaticResource EconomyAPanel}" Padding="16.1" WidthRequest="620" HeightRequest="560"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,Auto" RowSpacing="9.2">
+                    <VerticalStackLayout Spacing="2.3" VerticalOptions="Center">
+                        <Label Text="ADD DIVINATION CARD" Style="{StaticResource EconomyACap}" />
+                        <Label Text="{Binding CardPickerSummary}" Style="{StaticResource EconomyAGear}"
+                               TextColor="{DynamicResource TextSecondary}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="×" Command="{Binding CloseCardPickerCommand}"
+                            Style="{StaticResource ABtn}" WidthRequest="34" HeightRequest="34"
+                            MinimumWidthRequest="34" MinimumHeightRequest="34" Padding="0"
+                            FontSize="20" VerticalOptions="Start"
+                            SemanticProperties.Hint="Close card picker" />
+                    <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource EconomyASegGroup}"
+                            Padding="11.5,0" HeightRequest="34.5">
+                        <Grid ColumnDefinitions="20.7,*" ColumnSpacing="8.05" VerticalOptions="Center">
+                            <Label Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="16.1"
+                                   TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
+                            <Entry Grid.Column="1" AutomationId="EconomyCardPickerSearch"
+                                   Placeholder="Search cards or rewards"
+                                   Text="{Binding CardPickerSearchText, Mode=TwoWay}"
+                                   FontSize="15" TextColor="{DynamicResource TextPrimary}"
+                                   PlaceholderColor="{DynamicResource TextFaint}"
+                                   BackgroundColor="Transparent" ClearButtonVisibility="WhileEditing"
+                                   HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
+                                   VerticalOptions="Center" HeightRequest="32.2" MinimumHeightRequest="32.2" />
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="2" Grid.ColumnSpan="2">
+                        <CollectionView ItemsSource="{Binding EconomyCardPickerRows}" SelectionMode="None"
+                                        ItemsLayout="VerticalList" ItemSizingStrategy="MeasureFirstItem"
+                                        VerticalScrollBarVisibility="Default">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="10.35,8.05"
+                                            Margin="0,0,0,3.45" ToolTipProperties.Text="{Binding DetailText}">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="9.2" /></Border.StrokeShape>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9.2">
+                                            <VerticalStackLayout Spacing="1.15" VerticalOptions="Center">
+                                                <Label Text="{Binding Name}" Style="{StaticResource EconomyAText}"
+                                                       FontFamily="InterSemiBold" FontSize="13.225"
+                                                       LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding DetailText}" Style="{StaticResource EconomyAGear}"
+                                                       TextColor="{DynamicResource TextSecondary}" Opacity="1"
+                                                       LineBreakMode="TailTruncation" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" Style="{StaticResource EconomyASeg}" Padding="10.35,4.6"
+                                                    VerticalOptions="Center">
+                                                <Border.Behaviors>
+                                                    <behaviors:HoverBehavior TintKey="HoverFill" RestingTintKey="Clear" />
+                                                </Border.Behaviors>
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding AddCommand}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="ADD" Style="{StaticResource EconomyASizeLabel}"
+                                                       FontFamily="InterSemiBold" FontSize="11.385"
+                                                       TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        <Label IsVisible="{Binding HasCardPickerRows, Converter={StaticResource InverseBool}}"
+                               Text="{Binding CardPickerEmptyText}" Style="{StaticResource EconomyAEmptySub}"
+                               HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
 
         <Grid ZIndex="1" IsVisible="{Binding IsMissingMarketIconListVisible}">
