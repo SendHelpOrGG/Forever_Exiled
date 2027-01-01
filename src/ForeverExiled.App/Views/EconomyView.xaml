@@ -114,7 +114,7 @@
 
         <!-- Card reward filter pill with its live count, matching the sort pill surface. -->
         <DataTemplate x:Key="EconomyFilterPill">
-            <Border Style="{StaticResource EconomyASizeChip}" Padding="12.42,7.245" Margin="0,0,6.9,0">
+            <Border Style="{StaticResource EconomyASizeChip}" Padding="12.42,7.245">
                 <Border.Behaviors>
                     <behaviors:HoverBehavior LiftX="2.3" PressScale="0.985" />
                 </Border.Behaviors>
@@ -858,9 +858,9 @@
                         IsVisible="{Binding IsDivinationCardsPaneActive}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="9.2">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16.1">
-                            <FlexLayout Direction="Row" Wrap="NoWrap" AlignItems="Center" HorizontalOptions="Start"
-                                        BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
-                                        BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
+                            <controls:WrapPanel RowSpacing="6.9" ColumnSpacing="6.9" HorizontalOptions="Start"
+                                                BindableLayout.ItemsSource="{Binding EconomyRewardFilterPills}"
+                                                BindableLayout.ItemTemplate="{StaticResource EconomyFilterPill}" />
                             <HorizontalStackLayout Grid.Column="1" Spacing="6.9" VerticalOptions="Center">
                                 <Label Text="SORT" Style="{StaticResource EconomyACap}" VerticalOptions="Center" />
                                 <FlexLayout Direction="Row" Wrap="NoWrap" JustifyContent="End" AlignItems="Center"

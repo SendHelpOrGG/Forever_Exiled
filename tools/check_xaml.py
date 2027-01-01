@@ -862,6 +862,11 @@ def check_economy_table_headers() -> None:
                        and element.get("BindableLayout.ItemTemplate") == "{StaticResource EconomySortPill}"
                        for element in root.iter()):
                 fail(f"EconomyView.xaml: Flips subtabs must have a Market-style SORT row bound to {pill_source}")
+        filter_panel = next((element for element in root.iter()
+                             if local_name(element.tag) == "WrapPanel"
+                             and element.get("BindableLayout.ItemsSource") == "{Binding EconomyRewardFilterPills}"), None)
+        if filter_panel is None:
+            fail("EconomyView.xaml: the card reward filter pills must use WrapPanel so they keep their full width")
         if any(element.get("AutomationId") == "EconomyCardCurrencyToggle" for element in root.iter()):
             fail("EconomyView.xaml: the card table must show both Divine and Chaos values, not a currency switch")
         card_template = next((item for item in root.iter()
